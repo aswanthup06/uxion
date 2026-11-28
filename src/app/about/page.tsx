@@ -64,18 +64,18 @@ export default function AboutPage() {
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link
                 href="/jobs"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-brand px-5 py-3 text-sm font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover"
               >
                 Explore opportunities
-                <ArrowUpRight size={16} strokeWidth={1.8} />
+                <ArrowUpRight size={15} strokeWidth={1.8} />
               </Link>
 
               <Link
                 href="/contact"
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text-secondary transition-colors hover:text-brand"
+                className="inline-flex h-9 items-center gap-2 text-xs font-medium text-text-secondary transition-colors hover:text-brand"
               >
                 Get in touch
-                <ArrowUpRight size={16} strokeWidth={1.8} />
+                <ArrowUpRight size={15} strokeWidth={1.8} />
               </Link>
             </div>
           </section>
@@ -147,9 +147,9 @@ export default function AboutPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow Zenoway on LinkedIn"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-brand px-4 py-3 text-sm font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover"
+                  className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover"
                 >
-                  <PiLinkedinLogoFill size={17} />
+                  <PiLinkedinLogoFill size={16} />
                   <span>LinkedIn</span>
                   <ArrowUpRight size={14} />
                 </a>
@@ -159,9 +159,9 @@ export default function AboutPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow Zenoway on Instagram"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 py-3 text-sm font-medium text-text-secondary shadow-xs transition-colors hover:border-brand hover:text-brand"
+                  className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-medium text-text-secondary shadow-xs transition-colors hover:border-brand hover:text-brand"
                 >
-                  <Instagram size={17} strokeWidth={1.8} />
+                  <Instagram size={16} strokeWidth={1.8} />
                   <span>Instagram</span>
                   <ArrowUpRight size={14} />
                 </a>

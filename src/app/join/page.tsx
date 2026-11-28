@@ -144,16 +144,16 @@ function GroupResult({
         href={group.link}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-3 py-2.5 text-sm font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+        className="mt-4 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
       >
-        <FaWhatsapp className="h-5 w-5" /> Join WhatsApp group{" "}
+        <FaWhatsapp className="h-4 w-4" /> Join WhatsApp group{" "}
         <FiArrowUpRight className="h-4 w-4" />
       </a>
       <div className="mt-3 flex gap-2">
         <button
           type="button"
           onClick={() => onCopy(group.link)}
-          className="flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 py-2 text-xs font-semibold text-text-primary transition hover:border-brand hover:bg-brand-soft"
+          className="flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition hover:border-brand hover:bg-brand-soft"
         >
           {copied ? (
             <IoCheckmark className="h-4 w-4 text-brand" />
@@ -165,7 +165,7 @@ function GroupResult({
         <button
           type="button"
           onClick={() => onShare(group)}
-          className="flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 py-2 text-xs font-semibold text-text-primary transition hover:border-brand hover:bg-brand-soft"
+          className="flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition hover:border-brand hover:bg-brand-soft"
         >
           <IoShareSocial className="h-4 w-4" /> Share
         </button>
@@ -358,7 +358,7 @@ export default function SharePage() {
                   <button
                     type="button"
                     onClick={openGroupModal}
-                    className="group inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 self-start rounded-control bg-brand px-4 py-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="group inline-flex h-9 cursor-pointer items-center justify-center gap-2 self-start rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <FaWhatsapp className="h-4 w-4" />
                     <span>WhatsApp Groups</span>
@@ -367,7 +367,7 @@ export default function SharePage() {
                   <button
                     type="button"
                     onClick={() => setChannelModalOpen(true)}
-                    className="group inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 self-start rounded-control border border-border-default px-4 py-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="group inline-flex h-9 cursor-pointer items-center justify-center gap-2 self-start rounded-control border border-border-default px-4 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <HiOutlineSpeakerphone className="h-4 w-4 text-brand" />
                     <span>WhatsApp Channel</span>
@@ -440,7 +440,7 @@ export default function SharePage() {
                 <h2 id="categories-title" className="mt-3 text-2xl font-medium tracking-tight text-text-primary sm:text-3xl">Find your community</h2>
                 <p className="mt-3 text-sm leading-7 text-text-secondary sm:text-base">Start with a field that fits you. You can choose an available state or group next.</p>
               </div>
-              <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-control border border-border-default px-4 py-2.5 text-sm font-semibold text-text-primary transition hover:border-brand hover:text-brand sm:self-auto">
+              <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex h-9 shrink-0 items-center justify-center gap-2 self-start rounded-control border border-border-default px-4 text-xs font-semibold text-text-primary transition hover:border-brand hover:text-brand sm:self-auto">
                 View all communities <FiArrowUpRight className="h-4 w-4" />
               </button>
             </div>
@@ -502,7 +502,7 @@ export default function SharePage() {
             </div>
             <div className="mt-8 flex flex-col gap-4 border-t border-border-default pt-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl text-sm leading-6 text-text-secondary">Ready to find your people? Explore the available groups and choose the one that fits.</p>
-              <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-control bg-brand px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover">Find a community <FiArrowRight className="h-4 w-4" /></button>
+              <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex h-9 items-center justify-center gap-2 self-start rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover">Find a community <FiArrowRight className="h-4 w-4" /></button>
             </div>
           </section>
 
@@ -619,7 +619,7 @@ export default function SharePage() {
           <button
             type="button"
             onClick={closeGroupModal}
-            className="mt-3 w-full cursor-pointer rounded-control px-3 py-2.5 text-sm font-medium text-text-muted transition hover:bg-surface-subtle hover:text-text-primary"
+            className="mt-3 inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-control px-3 text-xs font-medium text-text-muted transition hover:bg-surface-subtle hover:text-text-primary"
           >
             Close
           </button>
@@ -670,15 +670,15 @@ export default function SharePage() {
             href={channel.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+            className="mt-6 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
           >
-            <FaWhatsapp className="h-5 w-5" /> Join WhatsApp Channel{" "}
+            <FaWhatsapp className="h-4 w-4" /> Join WhatsApp Channel{" "}
             <FiArrowUpRight className="h-4 w-4" />
           </a>
           <button
             type="button"
             onClick={closeChannelModal}
-            className="mt-3 w-full cursor-pointer rounded-control px-3 py-2.5 text-sm font-medium text-text-muted transition hover:bg-surface-subtle hover:text-text-primary"
+            className="mt-3 inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-control px-3 text-xs font-medium text-text-muted transition hover:bg-surface-subtle hover:text-text-primary"
           >
             Maybe later
           </button>

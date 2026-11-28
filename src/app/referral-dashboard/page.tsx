@@ -186,14 +186,14 @@ export default function ReferralDashboardPage() {
                     <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                         <Link
                             href="/login?redirect=/referral-dashboard"
-                            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-control bg-brand text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
+                            className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-control bg-brand text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
                         >
                             <LogIn size={14} />
                             Sign in to get started
                         </Link>
                         <Link
                             href="/referral"
-                            className="inline-flex h-10 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-base px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle"
+                            className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-base px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle"
                         >
                             Program rules &amp; FAQs
                         </Link>

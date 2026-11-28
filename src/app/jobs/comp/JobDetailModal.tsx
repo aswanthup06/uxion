@@ -193,7 +193,7 @@ export function JobDetailModal({
                 variant="secondary"
                 size="sm"
                 href={`/job-posters?jobId=${encodeURIComponent(currentJob.id)}${userReferralCode ? `&ref=${encodeURIComponent(userReferralCode)}` : ""}`}
-                className="w-full sm:w-auto h-11 sm:h-9 text-xs font-semibold"
+                className="w-full sm:w-auto h-9 text-xs font-semibold"
               >
                 <ImageDown className="h-4 w-4" strokeWidth={1.75} />
                 <span>Poster</span>
@@ -203,7 +203,7 @@ export function JobDetailModal({
                 variant="secondary"
                 size="sm"
                 onClick={() => onShare(currentJob)}
-                className="w-full sm:w-auto h-11 sm:h-9 text-xs font-semibold"
+                className="w-full sm:w-auto h-9 text-xs font-semibold"
               >
                 {shareCopied ? (
                   <Check className="h-4 w-4 text-brand" strokeWidth={1.75} />
@@ -220,7 +220,7 @@ export function JobDetailModal({
                 variant="primary"
                 size="sm"
                 href={`/jobs/${currentJob.id}${userReferralCode ? `?ref=${encodeURIComponent(userReferralCode)}` : ""}`}
-                className="w-full sm:w-auto h-11 sm:h-9 text-sm sm:text-xs font-semibold shadow-subtle"
+                className="w-full sm:w-auto h-9 text-xs font-semibold shadow-subtle"
               >
                 <span>Open Full Page & Apply</span>
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2} />

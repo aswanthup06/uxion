@@ -575,7 +575,7 @@ function JobsViewContent({
               <button
                 type="button"
                 onClick={loadJobs}
-                className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-control bg-brand px-4 py-2.5 text-sm font-semibold text-text-inverse shadow-subtle transition-colors duration-200 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="mt-5 inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors duration-200 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} /> Try again
               </button>
@@ -596,7 +596,7 @@ function JobsViewContent({
               <button
                 type="button"
                 onClick={noUnlockedYet ? () => setUnlockedOnly(false) : clearFilters}
-                className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-control border border-border-default bg-surface-card px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors duration-200 hover:bg-surface-subtle hover:text-text-primary"
+                className="mt-5 inline-flex h-9 cursor-pointer items-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary transition-colors duration-200 hover:bg-surface-subtle hover:text-text-primary"
               >
                 <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
                 {noUnlockedYet ? "Browse all jobs" : "Reset search and filters"}
@@ -627,7 +627,7 @@ function JobsViewContent({
                     onClick={() =>
                       setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, filteredJobs.length))
                     }
-                    className="cursor-pointer rounded-control border border-border-default bg-surface-card px-6 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary"
+                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-card px-5 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary"
                   >
                     Load more roles
                   </button>

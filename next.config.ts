@@ -71,6 +71,14 @@ const nextConfig: NextConfig = {
         source: "/home",
         destination: "/",
       },
+      {
+        source: "/refund",
+        destination: "/cancellation-and-refund",
+      },
+      {
+        source: "/refund-policy",
+        destination: "/cancellation-and-refund",
+      },
     ];
   },
   async redirects() {

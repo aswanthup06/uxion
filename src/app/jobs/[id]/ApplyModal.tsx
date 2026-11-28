@@ -508,7 +508,7 @@ export default function ApplyModal({
               <Link
                 href={`/login?next=/jobs/${jobId || ""}`}
                 onClick={onClose}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-control bg-brand px-4 py-2.5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover active:scale-[0.99]"
+                className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover active:scale-[0.99]"
               >
                 <LogIn size={15} />
                 Sign in to Unlock for ₹5
@@ -646,7 +646,7 @@ export default function ApplyModal({
         <Link
           href="/join"
           onClick={onClose}
-          className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+          className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default px-4 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
         >
           <IoLogoWhatsapp size={16} className="text-brand" />
           Join Zenoway Community

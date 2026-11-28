@@ -3275,7 +3275,7 @@ export default function JobFormWizard({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={handleBack}
                       disabled={isSubmitting}
-                      className="inline-flex items-center justify-center rounded-control border border-border-default bg-surface-card px-4 py-2.5 text-xs font-medium text-text-secondary shadow-subtle transition-all hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary disabled:opacity-50 cursor-pointer"
+                      className="inline-flex h-9 items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-medium text-text-secondary shadow-subtle transition-all hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary disabled:opacity-50 cursor-pointer"
                     >
                       <span>Back</span>
                     </button>
@@ -3284,7 +3284,7 @@ export default function JobFormWizard({
                       <button
                         type="button"
                         onClick={handleSaveDraftAndRedirectToLogin}
-                        className="inline-flex items-center justify-center gap-2 rounded-control bg-brand px-4 py-2.5 text-xs font-medium text-text-inverse shadow-subtle transition-all duration-200 hover:bg-brand-hover ring-1 ring-brand/30 cursor-pointer"
+                        className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-subtle transition-all duration-200 hover:bg-brand-hover ring-1 ring-brand/30 cursor-pointer"
                         title="Log in to submit your job listing"
                       >
                         <LogIn size={15} />

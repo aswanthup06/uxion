@@ -62,7 +62,7 @@ function MinimalAccountView() {
           </p>
           <Link
             href="/login?redirect=/profile"
-            className="mt-5 inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-control bg-brand text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.99]"
+            className="mt-5 inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-control bg-brand text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.99]"
           >
             Sign In
           </Link>
@@ -195,7 +195,7 @@ function MinimalAccountView() {
         <div className="mt-7 space-y-3">
           <Link
             href="/referral-dashboard"
-            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-soft px-4 text-xs font-semibold text-brand shadow-subtle transition hover:bg-brand-soft/80 active:scale-[0.99]"
+            className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-soft px-4 text-xs font-semibold text-brand shadow-subtle transition hover:bg-brand-soft/80 active:scale-[0.99]"
           >
             <Wallet size={14} />
             <span>Referral Partner Dashboard</span>
@@ -204,7 +204,7 @@ function MinimalAccountView() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand active:scale-[0.99]"
+            className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand active:scale-[0.99]"
           >
             <LogOut size={13} />
             <span>Sign Out</span>

@@ -239,7 +239,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading || !password}
-              className="group flex h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-control bg-brand px-4 text-sm font-semibold text-text-inverse transition duration-normal hover:bg-brand-hover shadow-subtle focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-focus-ring active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              className="group flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition duration-normal hover:bg-brand-hover shadow-subtle focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-focus-ring active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
                 <>

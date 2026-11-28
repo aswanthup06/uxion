@@ -97,7 +97,7 @@ export default function ContactPage() {
                   }
                   className="group flex items-center gap-4 py-6 transition-colors sm:gap-6 sm:py-7"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-text-inverse">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
                     <Icon size={19} strokeWidth={1.7} />
                   </div>
 
@@ -149,10 +149,10 @@ export default function ContactPage() {
 
             <Link
               href="/join"
-              className="inline-flex w-fit items-center justify-center gap-2 rounded-control bg-brand px-4 py-2.5 text-sm font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="inline-flex h-9 w-fit items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               Join the community
-              <ArrowUpRight size={16} strokeWidth={1.8} />
+              <ArrowUpRight size={15} strokeWidth={1.8} />
             </Link>
           </div>
         </section>

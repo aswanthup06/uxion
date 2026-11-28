@@ -1060,7 +1060,7 @@ export default function Navbar() {
                       <Link
                         href="/profile"
                         onClick={closeMenus}
-                        className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-sm font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+                        className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
                       >
                         {navAvatarUrl && !navAvatarError ? (
                           <Image
@@ -1073,7 +1073,7 @@ export default function Navbar() {
                             className="h-5 w-5 rounded-full object-cover"
                           />
                         ) : (
-                          <UserRound size={16} />
+                          <UserRound size={15} />
                         )}
                         My Profile
                       </Link>
@@ -1081,7 +1081,7 @@ export default function Navbar() {
                       <Link
                         href={loginHref}
                         onClick={handleSignInClick}
-                        className="flex h-11 cursor-pointer items-center justify-center rounded-control bg-brand px-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
+                        className="flex h-9 cursor-pointer items-center justify-center rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
                       >
                         Sign in
                       </Link>
@@ -1090,10 +1090,10 @@ export default function Navbar() {
                     <Link
                       href={POST_JOB}
                       onClick={closeMenus}
-                      className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
+                      className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
                     >
                       Post a job
-                      <ArrowUpRight size={15} className={iconClass} />
+                      <ArrowUpRight size={14} className={iconClass} />
                     </Link>
                   </div>
 
@@ -1104,7 +1104,7 @@ export default function Navbar() {
                         closeMenus();
                         await signOut();
                       }}
-                      className="mt-3 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-status-error/20 bg-status-error-bg/30 text-sm font-semibold text-status-error transition-colors hover:bg-status-error-bg/50"
+                      className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-status-error/20 bg-status-error-bg/30 text-xs font-semibold text-status-error transition-colors hover:bg-status-error-bg/50"
                     >
                       <LogOut size={15} />
                       Sign out
@@ -1158,18 +1158,18 @@ export default function Navbar() {
                       type="button"
                       disabled={loggingOut}
                       onClick={handleAdminLogout}
-                      className="mb-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 py-2.5 text-xs font-semibold text-text-primary shadow-subtle transition-colors hover:border-status-error/40 hover:bg-status-error-bg hover:text-status-error disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mb-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary shadow-subtle transition-colors hover:border-status-error/40 hover:bg-status-error-bg hover:text-status-error disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <LogOut size={16} className={iconClass} />
+                      <LogOut size={15} className={iconClass} />
                       {loggingOut ? "Logging out..." : "Log out"}
                     </button>
 
                     <Link
                       href="/admin/jobs/add"
                       onClick={closeMenus}
-                      className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-sm font-semibold text-text-inverse transition-colors hover:bg-brand-hover shadow-subtle"
+                      className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover shadow-subtle"
                     >
-                      <Plus size={16} />
+                      <Plus size={15} />
                       Post Job
                     </Link>
                   </div>

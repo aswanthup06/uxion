@@ -27,6 +27,7 @@ const COLUMNS = [
     links: [
       ["/privacy-policy", "Privacy policy"],
       ["/terms", "Terms of service"],
+      ["/cancellation-and-refund", "Cancellation & refund"],
     ],
   },
 ] as const;

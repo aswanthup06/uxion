@@ -983,7 +983,7 @@ export function JobPosterCreator({
                 type="button"
                 onClick={handleCycleTemplate}
                 disabled={!selectedJob || exporting}
-                className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition-colors hover:border-border-strong hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition-colors hover:border-border-strong hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RefreshCw size={14} strokeWidth={1.85} />
                 <span>Shuffle template</span>
@@ -995,7 +995,7 @@ export function JobPosterCreator({
               <button
                 type="button"
                 onClick={() => setMobileTab("preview")}
-                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-bold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
+                className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-bold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
               >
                 <Layers size={14} />
                 <span>View Live Poster Preview ({formatSpec.label})</span>

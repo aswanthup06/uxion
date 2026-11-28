@@ -846,7 +846,7 @@ export default function JobDetailsClient({
                   href={matchedGroup.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-5 py-2 text-xs font-semibold text-text-inverse shadow-subtle transition-colors duration-normal hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors duration-normal hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <FaWhatsapp size={16} />
                   Join WhatsApp Group

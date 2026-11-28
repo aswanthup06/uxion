@@ -114,7 +114,7 @@ export function WizardSuccessScreen({
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
           <Link
             href="/jobs"
-            className="inline-flex items-center justify-center gap-1.5 rounded-control bg-brand px-4 py-2.5 text-xs font-medium text-text-inverse shadow-subtle transition hover:bg-brand-hover"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-subtle transition hover:bg-brand-hover"
           >
             <span>Browse Job Listings</span>
             <ArrowUpRight size={14} />
@@ -122,7 +122,7 @@ export function WizardSuccessScreen({
           <button
             type="button"
             onClick={onPostAnother}
-            className="inline-flex items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-4 py-2.5 text-xs font-medium text-text-secondary transition hover:bg-surface-subtle hover:text-text-primary"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-4 text-xs font-medium text-text-secondary transition hover:bg-surface-subtle hover:text-text-primary"
           >
             <span>Post Another Job</span>
           </button>

@@ -370,7 +370,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
                     type="button"
                     onClick={handleGoogleSignInFallback}
                     disabled={isLoading}
-                    className="group relative flex h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-control border border-border-default bg-surface-card px-4 text-sm font-semibold text-text-primary shadow-subtle transition-all duration-200 hover:border-border-strong hover:bg-surface-subtle active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 dark:border-white/12 dark:bg-surface-muted dark:hover:border-white/20 dark:hover:bg-[#202024]"
+                    className="group relative flex h-9 w-full cursor-pointer items-center justify-center gap-2.5 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition-all duration-200 hover:border-border-strong hover:bg-surface-subtle active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 dark:border-white/12 dark:bg-surface-muted dark:hover:border-white/20 dark:hover:bg-[#202024]"
                   >
                     {isLoading ? (
                       <>

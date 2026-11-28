@@ -31,7 +31,7 @@ export function MobileFilterSheet({
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-control bg-brand py-3 text-sm font-semibold text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-soft"
+            className="inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-control bg-brand text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-soft"
           >
             Show {resultCount} {resultCount === 1 ? "job" : "jobs"}
           </button>

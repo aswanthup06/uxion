@@ -79,7 +79,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
             <button
               type="button"
               onClick={() => reset()}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-control bg-brand px-5 py-2.5 text-sm font-medium text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-5 text-xs font-medium text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               <RotateCcw size={15} strokeWidth={2} />
               Try again
@@ -87,7 +87,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
 
             <Link
               href="/jobs"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-control border border-border-default bg-surface-subtle px-5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control border border-border-default bg-surface-subtle px-5 text-xs font-medium text-text-primary transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               Explore jobs
               <ArrowUpRight size={15} strokeWidth={1.8} />

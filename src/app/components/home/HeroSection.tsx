@@ -7,6 +7,7 @@ import {
   motion,
   useReducedMotion,
 } from "framer-motion";
+import { Button } from "../Button";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -184,16 +185,20 @@ export default function HeroSection({
                   }
                   transition={{ duration: 0.22 }}
                 >
-                  <Link
+                  <Button
                     href={active.href}
-                    className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    variant="primary"
+                    size="lg"
+                    className="group gap-3 font-semibold"
+                    rightIcon={
+                      <ArrowUpRight
+                        size={15}
+                        className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      />
+                    }
                   >
                     {active.button}
-                    <ArrowUpRight
-                      size={15}
-                      className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </Link>
+                  </Button>
                 </motion.div>
               </AnimatePresence>
 

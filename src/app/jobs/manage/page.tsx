@@ -149,7 +149,7 @@ export default function HRManagementPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={exportCsv} className={`${controlClass} inline-flex cursor-pointer items-center gap-2 hover:border-brand hover:text-brand`}><Download className="h-4 w-4" /> Export CSV</button>
-            <button type="button" onClick={() => setShowAddForm(true)} className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-control bg-brand px-4 text-sm font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"><Plus className="h-4 w-4" /> Add candidate</button>
+            <button type="button" onClick={() => setShowAddForm(true)} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"><Plus className="h-4 w-4" /> Add candidate</button>
           </div>
         </header>
 
@@ -309,7 +309,7 @@ export default function HRManagementPage() {
             </label>
             <div className="flex justify-end gap-2 border-t border-border-subtle pt-4">
               <button type="button" onClick={() => setShowAddForm(false)} className={`${controlClass} cursor-pointer`}>Cancel</button>
-              <button type="submit" className="inline-flex cursor-pointer items-center gap-2 rounded-control bg-brand px-4 py-2 text-sm font-semibold text-text-inverse shadow-subtle hover:bg-brand-hover">
+              <button type="submit" className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle hover:bg-brand-hover">
                 <Plus className="h-4 w-4" /> Add candidate
               </button>
             </div>
@@ -387,13 +387,13 @@ export default function HRManagementPage() {
                 </div>
               </div>
               <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-border-subtle pt-4">
-                <a href={`mailto:${activeCandidate.email}`} className="inline-flex cursor-pointer items-center gap-2 rounded-control border border-border-default px-3 py-2 text-sm font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary">
+                <a href={`mailto:${activeCandidate.email}`} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control border border-border-default px-3 text-xs font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary">
                   <Mail className="h-4 w-4" /> Email candidate
                 </a>
                 <button
                   type="button"
                   onClick={() => setActiveCandidate(null)}
-                  className="cursor-pointer rounded-control bg-brand px-4 py-2 text-sm font-semibold text-text-inverse shadow-subtle hover:bg-brand-hover"
+                  className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle hover:bg-brand-hover"
                 >
                   Done
                 </button>

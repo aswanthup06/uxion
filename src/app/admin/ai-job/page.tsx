@@ -150,7 +150,7 @@ export default function AIJobPage() {
               <button
                 onClick={generateJob}
                 disabled={loading || !rawJob.trim()}
-                className="w-full mt-5 bg-brand hover:bg-brand-hover text-text-inverse font-semibold py-3.5 rounded-control shadow-subtle hover:shadow-card-hover transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full mt-5 h-9 bg-brand hover:bg-brand-hover text-text-inverse text-xs font-semibold rounded-control shadow-subtle hover:shadow-card-hover transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
@@ -334,7 +334,7 @@ export default function AIJobPage() {
                   />
                 </Field>
 
-                <button className="w-full cursor-pointer bg-brand hover:bg-brand-hover text-text-inverse font-semibold py-3.5 rounded-control shadow-subtle hover:shadow-card-hover transition-all duration-200 flex items-center justify-center gap-2">
+                <button className="w-full h-9 cursor-pointer bg-brand hover:bg-brand-hover text-text-inverse text-xs font-semibold rounded-control shadow-subtle hover:shadow-card-hover transition-all duration-200 flex items-center justify-center gap-2">
                   <Save className="w-5 h-5" />
                   Save Job Post
                 </button>
