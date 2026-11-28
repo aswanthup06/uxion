@@ -308,15 +308,6 @@ export default function Navbar() {
                 Community
               </Link>
 
-              <Link
-                href="/referral"
-                onMouseEnter={() => setDropdown(null)}
-                onClick={closeMenus}
-                className={linkClass("/referral")}
-              >
-                Refer &amp; Earn
-              </Link>
-
               {/* Job seekers */}
               <div className="relative flex h-full items-center">
                 <button
@@ -429,24 +420,6 @@ export default function Navbar() {
                                     </span>
                                     <span className="mt-0.5 block text-xs text-text-muted leading-snug">
                                       Connect with design & tech peers
-                                    </span>
-                                  </span>
-                                </Link>
-
-                                <Link
-                                  href="/referral"
-                                  onClick={closeMenus}
-                                  className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-all duration-150 hover:bg-surface-subtle"
-                                >
-                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
-                                    <Wallet size={16} strokeWidth={1.8} />
-                                  </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span className="flex items-center gap-1.5 text-xs-compact font-medium text-text-primary transition-colors group-hover:text-brand">
-                                      Refer &amp; Earn
-                                    </span>
-                                    <span className="mt-0.5 block text-xs text-text-muted leading-snug">
-                                      Earn on verified contact unlocks
                                     </span>
                                   </span>
                                 </Link>
@@ -701,7 +674,7 @@ export default function Navbar() {
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
                               <Wallet size={14} strokeWidth={1.8} />
                             </span>
-                            <span>Referral Dashboard</span>
+                            <span>Refer &amp; Earn</span>
                           </Link>
 
                           <button
@@ -859,15 +832,6 @@ export default function Navbar() {
                       }`}
                   >
                     Community
-                  </Link>
-
-                  <Link
-                    href="/referral"
-                    onClick={closeMenus}
-                    className={`block cursor-pointer py-4 text-sm font-medium transition-colors hover:text-brand ${pathname === "/referral" ? "text-brand" : "text-text-primary"
-                      }`}
-                  >
-                    Refer &amp; Earn
                   </Link>
 
                   {/* Mobile job seeker accordion */}
@@ -1098,13 +1062,24 @@ export default function Navbar() {
                   </div>
 
                   {user && (
+                    <Link
+                      href="/referral-dashboard"
+                      onClick={closeMenus}
+                      className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+                    >
+                      <Wallet size={15} />
+                      Refer &amp; Earn
+                    </Link>
+                  )}
+
+                  {user && (
                     <button
                       type="button"
                       onClick={async () => {
                         closeMenus();
                         await signOut();
                       }}
-                      className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-status-error/20 bg-status-error-bg/30 text-xs font-semibold text-status-error transition-colors hover:bg-status-error-bg/50"
+                      className="mt-2.5 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-status-error/20 bg-status-error-bg/30 text-xs font-semibold text-status-error transition-colors hover:bg-status-error-bg/50"
                     >
                       <LogOut size={15} />
                       Sign out

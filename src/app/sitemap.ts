@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/contact", priority: 0.5, changeFrequency: "monthly" as const },
     { path: "/terms", priority: 0.3, changeFrequency: "monthly" as const },
     { path: "/privacy-policy", priority: 0.3, changeFrequency: "monthly" as const },
+    { path: "/cancellation-and-refund", priority: 0.3, changeFrequency: "monthly" as const },
   ];
 
   const jobs = await getAllJobs();
