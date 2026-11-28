@@ -854,10 +854,10 @@ export default function FullCandidateProfile() {
       {/* HERO: Concentric rings behind the avatar */}
       <div className="relative overflow-hidden">
         <div className="relative mx-auto max-w-5xl px-4 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
-          <header>
+          <header className="flex flex-col items-center text-center sm:items-start sm:text-left">
             {/* Avatar with concentric radial rings */}
             <div
-              className="hero-in relative h-24 w-24"
+              className="hero-in relative h-20 w-20 sm:h-24 sm:w-24"
               style={{ "--d": "0ms" } as React.CSSProperties}
             >
               <div
@@ -904,10 +904,10 @@ export default function FullCandidateProfile() {
                     priority
                     unoptimized
                     onError={() => setAvatarError(true)}
-                    className="relative h-24 w-24 rounded-full object-cover ring-4 ring-surface-base shadow-subtle transition duration-200 group-hover:brightness-90"
+                    className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover ring-4 ring-surface-base shadow-subtle transition duration-200 group-hover:brightness-90"
                   />
                 ) : (
-                  <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-brand text-2xl font-bold text-white ring-4 ring-surface-base shadow-subtle transition duration-200 group-hover:brightness-90">
+                  <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-brand text-xl sm:text-2xl font-bold text-white ring-4 ring-surface-base shadow-subtle transition duration-200 group-hover:brightness-90">
                     {initials}
                   </div>
                 )}
@@ -939,7 +939,7 @@ export default function FullCandidateProfile() {
                   }}
                   disabled={isUploadingAvatar}
                   title="Change profile photo"
-                  className="absolute -bottom-1 -right-1 z-20 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-md ring-2 ring-surface-base transition hover:bg-brand-hover hover:scale-105 active:scale-95 disabled:opacity-50"
+                  className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 sm:h-7 sm:w-7 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-md ring-2 ring-surface-base transition hover:bg-brand-hover hover:scale-105 active:scale-95 disabled:opacity-50"
                 >
                   {isUploadingAvatar ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -970,7 +970,7 @@ export default function FullCandidateProfile() {
 
             {/* Location & Links Bar */}
             <div
-              className="hero-in mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:mt-5 sm:gap-x-5 sm:text-sm"
+              className="hero-in mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2 text-xs sm:mt-5 sm:gap-x-5 sm:text-sm"
               style={{ "--d": "320ms" } as React.CSSProperties}
             >
               {location ? (
@@ -1016,7 +1016,7 @@ export default function FullCandidateProfile() {
 
             {/* Compact Action Buttons (h-9) */}
             <div
-              className="hero-in mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3"
+              className="hero-in mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:mt-7 sm:gap-3"
               style={{ "--d": "400ms" } as React.CSSProperties}
             >
               <button
