@@ -98,7 +98,7 @@ export default function ApplyModal({
   isInitialUnlocked = false,
   onUnlocked,
 }: ApplyModalProps) {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   // Paid mode (₹5 original payment) by default. Free mode only if explicitly enabled with NEXT_PUBLIC_FREE_EMAIL_UNLOCK="true"
@@ -119,6 +119,7 @@ export default function ApplyModal({
   const [emailCopied, setEmailCopied] = useState(false);
   const [subjectCopied, setSubjectCopied] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
+  const [isRazorpayOpen, setIsRazorpayOpen] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [referralBalance, setReferralBalance] = useState<number | null>(null);
   const [isUnlockingWithBalance, setIsUnlockingWithBalance] = useState(false);
@@ -266,8 +267,9 @@ export default function ApplyModal({
         order_id: orderData.orderId,
         config_id: "config_U5ThtrH6NYHFaL",
         prefill: {
-          name: user?.user_metadata?.full_name || user?.user_metadata?.name || "",
+          name: profile?.full_name || user?.user_metadata?.full_name || user?.user_metadata?.name || "",
           email: user?.email || "",
+          contact: profile?.phone || "",
           method: "upi",
         },
         theme: {
@@ -310,11 +312,13 @@ export default function ApplyModal({
             toast.error(msg);
           } finally {
             setIsPaying(false);
+            setIsRazorpayOpen(false);
           }
         },
         modal: {
           ondismiss: () => {
             setIsPaying(false);
+            setIsRazorpayOpen(false);
           },
         },
       };
@@ -332,14 +336,17 @@ export default function ApplyModal({
       razorpayInstance.on("payment.failed", (response) => {
         setPayError(response.error?.description || "Payment was declined or cancelled.");
         setIsPaying(false);
+        setIsRazorpayOpen(false);
       });
 
+      setIsRazorpayOpen(true);
       razorpayInstance.open();
     } catch (err: unknown) {
       console.error("Payment initiation error:", err);
       const msg = err instanceof Error ? err.message : "An error occurred starting payment.";
       setPayError(msg);
       setIsPaying(false);
+      setIsRazorpayOpen(false);
     }
   };
 
@@ -353,7 +360,7 @@ export default function ApplyModal({
 
   return (
     <Modal
-      isOpen={open}
+      isOpen={open && !isRazorpayOpen}
       onClose={onClose}
       maxWidth="md"
       showCloseButton={false}
