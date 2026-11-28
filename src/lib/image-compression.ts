@@ -17,10 +17,17 @@ export interface CompressionResult {
   height: number;
 }
 
+export interface CropRegion {
+  x: number;
+  y: number;
+  size: number;
+}
+
 export interface CompressionOptions {
   maxDimension?: number;
   quality?: number; // 0.1 to 1.0
   mimeType?: "image/webp" | "image/jpeg";
+  crop?: CropRegion;
 }
 
 /**
@@ -83,13 +90,23 @@ export async function compressAvatarImage(
           throw new Error("Could not read image dimensions.");
         }
 
-        // Center square crop coordinates
-        const minSide = Math.min(width, height);
-        const sx = (width - minSide) / 2;
-        const sy = (height - minSide) / 2;
+        // Use custom crop region if provided, otherwise center square-crop
+        let sx: number;
+        let sy: number;
+        let cropSide: number;
 
-        // Target canvas size (maxDimension or minSide, whichever is smaller)
-        const targetSize = Math.min(minSide, maxDimension);
+        if (options.crop && options.crop.size > 0) {
+          cropSide = Math.min(options.crop.size, width, height);
+          sx = Math.max(0, Math.min(width - cropSide, options.crop.x));
+          sy = Math.max(0, Math.min(height - cropSide, options.crop.y));
+        } else {
+          cropSide = Math.min(width, height);
+          sx = (width - cropSide) / 2;
+          sy = (height - cropSide) / 2;
+        }
+
+        // Target canvas size (maxDimension or cropSide, whichever is smaller)
+        const targetSize = Math.min(cropSide, maxDimension);
 
         const canvas = document.createElement("canvas");
         canvas.width = targetSize;
@@ -109,7 +126,7 @@ export async function compressAvatarImage(
         ctx.fillRect(0, 0, targetSize, targetSize);
 
         // Draw cropped & scaled square
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+        ctx.drawImage(img, sx, sy, cropSide, cropSide, 0, 0, targetSize, targetSize);
 
         // Determine output MIME type
         const outputMime = mimeType === "image/webp" ? "image/webp" : "image/jpeg";

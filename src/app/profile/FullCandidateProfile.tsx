@@ -35,7 +35,8 @@ import { createClient } from "@/lib/supabase/client";
 import Modal from "@/app/components/Modal";
 import CandidateDetailSkeleton from "@/app/components/CandidateDetailSkeleton";
 import LocationInput from "./LocationInput";
-import { compressAvatarImage, formatBytes } from "@/lib/image-compression";
+import AvatarCropModal from "./AvatarCropModal";
+import { isSupportedImageFile, formatBytes } from "@/lib/image-compression";
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
   Portfolio: <Globe size={13} strokeWidth={1.8} />,
@@ -74,6 +75,7 @@ export default function FullCandidateProfile() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Resume upload states & refs (strict 1MB limit)
@@ -301,29 +303,32 @@ export default function FullCandidateProfile() {
     }
   };
 
-  // Profile photo upload with automatic client-side compression
-  const handleAvatarFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Open crop modal when user selects a photo
+  const handleAvatarFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
 
+    if (!isSupportedImageFile(file)) {
+      toast.error("Unsupported image format. Please select a JPG, PNG, or WebP photo.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    setPendingAvatarFile(file);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  // Upload cropped photo via API
+  const handleCroppedAvatarUpload = async (croppedFile: File) => {
+    if (!user) return;
+
     setIsUploadingAvatar(true);
-    const toastId = toast.loading("Optimizing photo in browser...");
+    const toastId = toast.loading("Updating profile photo...");
     try {
-      // 1. In-browser compress & center square-crop
-      const compressed = await compressAvatarImage(file, {
-        maxDimension: 384,
-        quality: 0.82,
-        mimeType: "image/webp",
-      });
-
-      toast.loading(
-        `Uploading (${formatBytes(compressed.compressedSize)} · ${compressed.reductionPercentage}% smaller)...`,
-        { id: toastId }
-      );
-
-      // 2. Upload via API
       const formData = new FormData();
-      formData.append("avatar", compressed.file);
+      formData.append("avatar", croppedFile);
 
       const res = await fetch("/api/profile/avatar", {
         method: "POST",
@@ -338,6 +343,7 @@ export default function FullCandidateProfile() {
 
       toast.success("Profile photo updated!", { id: toastId });
       setAvatarError(false);
+      setPendingAvatarFile(null);
       await refreshProfile();
     } catch (err: unknown) {
       console.error("Avatar upload error:", err);
@@ -345,9 +351,6 @@ export default function FullCandidateProfile() {
       toast.error(msg, { id: toastId, duration: 6000 });
     } finally {
       setIsUploadingAvatar(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
   };
 
@@ -1621,55 +1624,6 @@ export default function FullCandidateProfile() {
       >
         <form onSubmit={handleSaveProfile} className="flex flex-col">
           <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 max-h-[70vh] pb-6">
-            {/* Profile Photo Row */}
-            <div className="flex items-center gap-4 rounded-card border border-border-default bg-surface-subtle/40 p-3">
-              <div className="relative h-12 w-12 shrink-0">
-                {avatarUrl && !avatarError ? (
-                  <Image
-                    src={avatarUrl}
-                    alt={name}
-                    width={48}
-                    height={48}
-                    unoptimized
-                    onError={() => setAvatarError(true)}
-                    className="h-12 w-12 rounded-full object-cover ring-2 ring-border-default"
-                  />
-                ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-sm font-bold text-white ring-2 ring-border-default">
-                    {initials}
-                  </div>
-                )}
-                {isUploadingAvatar && (
-                  <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 text-white">
-                    <Loader2 size={16} className="animate-spin" />
-                  </div>
-                )}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <span className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                  Profile Photo
-                </span>
-                <p className="mt-0.5 text-2xs text-text-muted truncate">
-                  Auto-optimized to ~30KB WebP for instant loading.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                disabled={isUploadingAvatar}
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 py-1.5 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand disabled:opacity-50"
-              >
-                {isUploadingAvatar ? (
-                  <Loader2 size={12} className="animate-spin" />
-                ) : (
-                  <Camera size={13} />
-                )}
-                <span>Change</span>
-              </button>
-            </div>
-
             <div>
               <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                 Full Name <span className="text-status-error">*</span>
@@ -2728,6 +2682,14 @@ export default function FullCandidateProfile() {
           </div>
         </div>
       </Modal>
+
+      <AvatarCropModal
+        isOpen={Boolean(pendingAvatarFile)}
+        file={pendingAvatarFile}
+        isUploading={isUploadingAvatar}
+        onClose={() => setPendingAvatarFile(null)}
+        onConfirm={handleCroppedAvatarUpload}
+      />
     </div>
   );
 }
