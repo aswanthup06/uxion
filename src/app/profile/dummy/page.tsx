@@ -1,14 +1,37 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   ArrowUpRight,
+  Bell,
+  Building2,
+  Check,
+  CheckCircle2,
   ChevronDown,
+  Clock,
+  Coins,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
   Github,
   Globe,
+  Info,
   Linkedin,
+  Lock,
+  Mail,
   MapPin,
+  Phone,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
   Twitter,
+  Unlock,
+  User,
+  Wallet,
+  X,
+  XCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import Modal from "@/app/components/Modal";
@@ -20,11 +43,14 @@ const CANDIDATE = {
     "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
   initials: "AS",
   headline: "Lead Product Designer & Design Engineer",
-  tagline:
-    "Blending high-craft UI/UX design with scalable React & Next.js frontend architecture. 6+ years shipping category-defining SaaS products across India and global markets.",
+  summary:
+    "Lead Product Designer and Design Engineer with 6+ years of experience building scalable design systems and shipping category-defining B2B SaaS products across global markets. Focused on blending rigorous UX research, accessible high-craft visual design, and production-ready React & Next.js frontend architecture.",
   location: "Bengaluru, India",
   email: "aarav.sharma.design@gmail.com",
   phone: "+91 98765 43210",
+  currentRole: "Lead Product Designer & Design Engineer @ KiteScale",
+  expectedSalary: "₹34,00,000 – ₹42,00,000 / yr",
+  noticePeriod: "15 days (immediate)",
   links: [
     { label: "Portfolio", href: "https://aaravsharma.design" },
     { label: "LinkedIn", href: "https://linkedin.com/in/aarav-sharma-ux" },
@@ -34,36 +60,7 @@ const CANDIDATE = {
   ],
   resumeName: "Aarav_Sharma_Lead_Product_Designer_2026.pdf",
   resumeUrl: "/resume.pdf",
-  resumeMeta: "2.4 MB · ATS-optimized, 2 pages · Updated 2 days ago",
-  snapshot: [
-    ["Status", "Available for new roles"],
-    ["Target role", "Staff / Lead Product Designer or Design Technologist"],
-    ["Current role", "Lead Product Designer & Design Engineer @ KiteScale"],
-    ["Experience", "6.5+ years"],
-    ["Work mode", "Remote / Hybrid (Bengaluru)"],
-    ["Notice period", "15 days (immediate)"],
-    ["Expected CTC", "₹34,00,000 – ₹42,00,000 / yr"],
-    ["Relocation", "Yes (Pune, Mumbai, Singapore)"],
-    ["Preferred cities", "Bengaluru, Pune, Mumbai, Remote"],
-    ["Languages", "English (native), Hindi (fluent), Kannada (conversational)"],
-  ] as [string, string][],
-  stats: [
-    { label: "Experience", value: "6.5+ yrs" },
-    { label: "Products shipped", value: "24+" },
-    { label: "Avg. UX impact", value: "+38%" },
-    { label: "Zenoway score", value: "99.4%" },
-  ],
-  bio: [
-    "I'm a hybrid Product Designer and Design Engineer based in Bengaluru with 6+ years of experience turning complex, data-heavy workflows into intuitive, beautiful software.",
-    "My focus is at the intersection of UX research, high-fidelity visual craft, and production-ready frontend code. Previously, I established and scaled the 'Chroma' design system across 60+ engineers at KiteScale and redesigned merchant checkout flows at ZetaFlow, lifting conversion by 34%.",
-    "I care deeply about micro-interactions, responsive typography, WCAG AAA accessibility, and bridging design tokens cleanly between Figma variables and Tailwind CSS.",
-  ],
-  superpowers: [
-    "Design Systems Architecture in Figma & React",
-    "Complex B2B & Fintech Workflow Simplification",
-    "Pixel-perfect Next.js & Tailwind Implementation",
-    "Data-Driven UX & Conversion Funnel Optimization",
-  ],
+
   projects: [
     {
       title: "Chroma Design System 2.0",
@@ -175,13 +172,6 @@ const CANDIDATE = {
   ],
 };
 
-const OFFER_TYPES = [
-  "Full-time Role",
-  "Design Leadership / Staff Role",
-  "High-Impact Contract",
-  "Advisory / Freelance",
-];
-
 const LINK_ICONS: Record<string, React.ReactNode> = {
   Portfolio: <Globe size={13} strokeWidth={1.8} />,
   LinkedIn: <Linkedin size={13} strokeWidth={1.8} />,
@@ -189,6 +179,27 @@ const LINK_ICONS: Record<string, React.ReactNode> = {
   Dribbble: <ArrowUpRight size={13} strokeWidth={1.8} />,
   "X / Twitter": <Twitter size={13} strokeWidth={1.8} />,
 };
+
+// HR Profile (HR is also an employee on the platform!)
+const CURRENT_HR = {
+  name: "Sarah Jenkins",
+  title: "Talent Acquisition Lead",
+  company: "Stripe",
+  email: "sarah.jenkins@stripe.com",
+};
+
+type RequestStatus = "locked" | "pending" | "approved" | "declined";
+
+interface NotificationItem {
+  id: string;
+  type: "tier1" | "tier2" | "system";
+  sender: string;
+  title: string;
+  message: string;
+  time: string;
+  read: boolean;
+  actionRequired?: boolean;
+}
 
 function Heading({ children }: { children: React.ReactNode }) {
   return (
@@ -200,38 +211,187 @@ function Heading({ children }: { children: React.ReactNode }) {
 
 export default function ProfileDesignPage() {
   const [avatarError, setAvatarError] = useState(false);
-  const [isContactOpen, setIsContactOpen] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
-  const [form, setForm] = useState({
-    senderName: "",
-    senderEmail: "",
-    company: "",
-    offerType: OFFER_TYPES[0],
-    message:
-      "Hi Aarav, we were impressed by your work on Chroma and enterprise SaaS design. We'd love to chat about a Lead Product Designer role on our team!",
-  });
 
-  const copy = async (text: string, msg: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(msg);
-    } catch {
-      toast.error("Couldn't copy");
+  // --- TWO TIER STATUSES ---
+  // Tier 1: Salary & Notice Period (FREE)
+  const [tier1Status, setTier1Status] = useState<RequestStatus>("locked");
+
+  // Tier 2: Direct Phone, Email, Official Resume PDF (₹5 Instant Pay or 1 Saved Credit)
+  const [tier2Status, setTier2Status] = useState<RequestStatus>("locked");
+
+  // Rollover Credits: (If a candidate didn't reply or declined, recruiter gets 1 free credit for their next candidate search)
+  const [availableCredits, setAvailableCredits] = useState(0);
+
+  // Main Access Modal: Shows the two requests and their details
+  const [isAccessModalOpen, setIsAccessModalOpen] = useState(false);
+
+  // Notification Drawer State
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [activeNotificationTab, setActiveNotificationTab] = useState<"candidate" | "hr">("candidate");
+
+  // Candidate Notifications (Aarav)
+  const [candidateNotifications, setCandidateNotifications] = useState<NotificationItem[]>([
+    {
+      id: "c-1",
+      type: "tier1",
+      sender: "Sarah Jenkins (HR @ Stripe)",
+      title: "Salary & Notice Period Request",
+      message: "Requested to view your expected salary and notice period.",
+      time: "Just now",
+      read: false,
+      actionRequired: true,
+    },
+  ]);
+
+  // HR Notifications (Sarah)
+  const [hrNotifications, setHrNotifications] = useState<NotificationItem[]>([
+    {
+      id: "h-1",
+      type: "system",
+      sender: "Zenoway Payments",
+      title: "Pay-as-you-go Active",
+      message: "No prepaid wallet needed. Pay-as-you-go per candidate (₹5 via UPI). If candidate doesn't reply in 7 days, you get a rollover credit for your next search.",
+      time: "1h ago",
+      read: true,
+    },
+  ]);
+
+  const unreadCount =
+    candidateNotifications.filter((n) => !n.read).length +
+    hrNotifications.filter((n) => !n.read).length;
+
+  // --- HANDLERS ---
+
+  // Request Tier 1
+  const handleRequestTier1 = () => {
+    setTier1Status("pending");
+    const newNotif: NotificationItem = {
+      id: Date.now().toString(),
+      type: "tier1",
+      sender: `${CURRENT_HR.name} (HR @ ${CURRENT_HR.company})`,
+      title: "Salary & Notice Period Request",
+      message: "Requested to view your expected salary and notice period.",
+      time: "Just now",
+      read: false,
+      actionRequired: true,
+    };
+    setCandidateNotifications((prev) => [newNotif, ...prev]);
+    toast.success("Requested salary & notice period from Aarav!");
+  };
+
+  // Candidate approves Tier 1
+  const handleApproveTier1 = () => {
+    setTier1Status("approved");
+    setCandidateNotifications((prev) =>
+      prev.map((n) => (n.type === "tier1" ? { ...n, actionRequired: false, read: true } : n))
+    );
+    const hrNotif: NotificationItem = {
+      id: Date.now().toString(),
+      type: "tier1",
+      sender: "Aarav Sharma",
+      title: "Hiring Expectations Shared",
+      message: `Aarav approved! Expected: ${CANDIDATE.expectedSalary} · Notice: ${CANDIDATE.noticePeriod}.`,
+      time: "Just now",
+      read: false,
+    };
+    setHrNotifications((prev) => [hrNotif, ...prev]);
+    toast.success("Shared hiring expectations with Sarah (HR @ Stripe)!");
+  };
+
+  // Candidate declines Tier 1
+  const handleDeclineTier1 = () => {
+    setTier1Status("declined");
+    setCandidateNotifications((prev) =>
+      prev.map((n) => (n.type === "tier1" ? { ...n, actionRequired: false, read: true } : n))
+    );
+    toast("Declined sharing basic details.", { icon: "👋" });
+  };
+
+  // Request Tier 2 (Instant Pay ₹5 via UPI or Use 1 Saved Rollover Credit)
+  const handleRequestTier2 = () => {
+    const isUsingCredit = availableCredits > 0;
+    if (isUsingCredit) {
+      setAvailableCredits((prev) => prev - 1);
+    }
+    setTier2Status("pending");
+
+    const newNotif: NotificationItem = {
+      id: Date.now().toString(),
+      type: "tier2",
+      sender: `${CURRENT_HR.name} (HR @ ${CURRENT_HR.company})`,
+      title: "Direct Contact Request",
+      message: "Requested to connect and view your direct phone, email, ATS resume PDF, and hiring expectations.",
+      time: "Just now",
+      read: false,
+      actionRequired: true,
+    };
+    setCandidateNotifications((prev) => [newNotif, ...prev]);
+
+    if (isUsingCredit) {
+      toast.success("Used 1 saved credit! Request sent to Aarav.");
+    } else {
+      toast.success("₹5 Instant UPI Payment successful! Request sent to Aarav.");
     }
   };
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.senderName || !form.senderEmail) {
-      toast.error("Please fill in your name and email.");
-      return;
-    }
-    toast.success(`Message sent to ${CANDIDATE.name}!`);
-    setIsContactOpen(false);
+  // Candidate approves Tier 2 (Directly unlocks basic details as well!)
+  const handleApproveTier2 = () => {
+    setTier2Status("approved");
+    setTier1Status("approved"); // Unlocks basic details (Expected CTC & Notice Period) too
+    setCandidateNotifications((prev) =>
+      prev.map((n) =>
+        n.type === "tier2" || n.type === "tier1"
+          ? { ...n, actionRequired: false, read: true }
+          : n
+      )
+    );
+    const hrNotif: NotificationItem = {
+      id: Date.now().toString(),
+      type: "tier2",
+      sender: "Aarav Sharma",
+      title: "Direct Contact & Basic Details Unlocked!",
+      message: `Aarav approved! Expected: ${CANDIDATE.expectedSalary} · Notice: ${CANDIDATE.noticePeriod} · Phone: ${CANDIDATE.phone} · Email: ${CANDIDATE.email}. Resume download active.`,
+      time: "Just now",
+      read: false,
+    };
+    setHrNotifications((prev) => [hrNotif, ...prev]);
+    toast.success("Direct contact info, salary details, and resume shared with Sarah (HR)!");
   };
 
-  const input =
-    "mt-1 w-full rounded-control border border-border-default bg-surface-card px-3 py-2 text-xs text-text-primary outline-none focus:border-brand";
+  // Candidate declines Tier 2 (Auto-adds 1 Rollover Credit for next use!)
+  const handleDeclineTier2 = () => {
+    setTier2Status("declined");
+    setAvailableCredits((prev) => prev + 1); // 1 credit saved for next search!
+    setCandidateNotifications((prev) =>
+      prev.map((n) => (n.type === "tier2" ? { ...n, actionRequired: false, read: true } : n))
+    );
+    const hrNotif: NotificationItem = {
+      id: Date.now().toString(),
+      type: "system",
+      sender: "Zenoway Rollover",
+      title: "1 Rollover Credit Added",
+      message: "Aarav was unavailable. Your ₹5 was saved as 1 Rollover Credit for your next search.",
+      time: "Just now",
+      read: false,
+    };
+    setHrNotifications((prev) => [hrNotif, ...prev]);
+    toast("Aarav declined. 1 Rollover Credit saved for your next candidate search!", {
+      icon: "✨",
+    });
+  };
+
+  const handleReset = () => {
+    setTier1Status("locked");
+    setTier2Status("locked");
+    setAvailableCredits(0);
+    toast("Demo reset: 0 credits, locked state.");
+  };
+
+  const handleToggleCredit = () => {
+    setAvailableCredits((prev) => (prev > 0 ? 0 : 1));
+    toast(availableCredits > 0 ? "Credits set to 0 (shows Instant Pay ₹5)" : "Added 1 Rollover Credit (shows ₹0 Free)");
+  };
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
@@ -250,17 +410,68 @@ export default function ProfileDesignPage() {
         }
       `}</style>
 
-      {/* HERO: light, static concentric rings behind the avatar */}
+      {/* TOP UTILITY BAR: Available Rollover Credits + Notification Bell */}
+      <div className="border-b border-border-subtle/70 bg-surface-base/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2 sm:px-8">
+          <div className="flex items-center gap-2 text-xs text-text-muted">
+            <span className="font-semibold text-text-primary">Zenoway Talent</span>
+            <span>·</span>
+            <span>Candidate Profile</span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* Rollover Credit Indicator (Shows if candidate previously didn't reply) */}
+            {availableCredits > 0 && (
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <Sparkles size={12} />
+                <span>{availableCredits} Rollover Credit Available</span>
+              </div>
+            )}
+
+            {/* Notification Bell Button (Links to Notifications Page) */}
+            <Link
+              href="/notifications/dummy"
+              className="relative inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-2.5 text-xs font-semibold text-text-secondary transition hover:border-brand hover:text-brand"
+              title="Open Notifications Page"
+            >
+              <Bell size={14} />
+              <span className="hidden sm:inline">Notifications</span>
+              {unreadCount > 0 && (
+                <span className="text-3xs font-bold text-brand">
+                  ({unreadCount})
+                </span>
+              )}
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleToggleCredit}
+              className="cursor-pointer text-2xs text-text-muted hover:text-brand hover:underline"
+              title="Toggle credit for demo testing"
+            >
+              {availableCredits > 0 ? "Credit: 1" : "Credit: 0"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="cursor-pointer text-2xs text-text-muted hover:text-brand hover:underline"
+              title="Reset Demo"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* HERO: Concentric rings behind avatar */}
       <div className="relative overflow-hidden">
         <div className="relative mx-auto max-w-5xl px-4 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
-
-          {/* Profile */}
           <header>
             <div
               className="hero-in relative h-24 w-24"
               style={{ "--d": "0ms" } as React.CSSProperties}
             >
-              {/* rings, centred on the avatar, fading out toward the edges */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute left-1/2 top-1/2 h-[min(56rem,90vw)] w-[min(56rem,90vw)] -translate-x-1/2 -translate-y-1/2 text-brand"
@@ -301,20 +512,9 @@ export default function ProfileDesignPage() {
               )}
             </div>
 
-            <div
-              className="hero-in mt-4 inline-flex items-center gap-2 rounded-pill border border-border-subtle bg-surface-base px-3 py-1 text-xs font-medium text-text-secondary sm:mt-5"
-              style={{ "--d": "80ms" } as React.CSSProperties}
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              Available for new roles
-            </div>
-
             <h1
-              className="hero-in mt-3.5 text-3xl font-bold tracking-tight sm:mt-4 sm:text-5xl lg:text-6xl break-words"
-              style={{ "--d": "160ms" } as React.CSSProperties}
+              className="hero-in mt-5 text-3xl font-bold tracking-tight sm:mt-6 sm:text-5xl lg:text-6xl break-words"
+              style={{ "--d": "120ms" } as React.CSSProperties}
             >
               {CANDIDATE.name}
             </h1>
@@ -347,115 +547,159 @@ export default function ProfileDesignPage() {
               ))}
             </div>
 
+            {/* HERO CTAS */}
             <div
-              className="hero-in mt-6 flex flex-wrap items-center gap-3 sm:mt-7"
+              className="hero-in mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7"
               style={{ "--d": "400ms" } as React.CSSProperties}
             >
+              {/* MAIN BUTTON: OPENS MODAL SHOWING THE TWO REQUEST OPTIONS */}
+              {tier2Status === "locked" && (
+                <button
+                  type="button"
+                  onClick={() => setIsAccessModalOpen(true)}
+                  className="group inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover active:scale-[0.98] sm:flex-initial"
+                >
+                  Get in touch
+                </button>
+              )}
+
+              {tier2Status === "pending" && (
+                <button
+                  type="button"
+                  onClick={() => setIsAccessModalOpen(true)}
+                  className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-amber-500/30 bg-amber-500/10 px-4 text-xs font-semibold text-amber-700 dark:text-amber-400 sm:flex-initial"
+                >
+                  <Clock size={13} />
+                  <span>Request Pending</span>
+                </button>
+              )}
+
+              {tier2Status === "approved" && (
+                <a
+                  href={CANDIDATE.resumeUrl}
+                  download={CANDIDATE.resumeName}
+                  className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover sm:flex-initial"
+                >
+                  <Download size={13} />
+                  <span>Download Resume PDF</span>
+                </a>
+              )}
+
+              {/* Secondary button: Preview summary */}
               <button
                 type="button"
-                onClick={() => setIsContactOpen(true)}
-                className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-control bg-brand px-6 text-sm font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98] sm:flex-initial"
+                onClick={() => setIsResumeOpen(true)}
+                className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-base px-4 text-xs font-semibold text-text-primary transition hover:border-brand hover:text-brand sm:flex-initial"
               >
-                Get in touch
+                Preview Summary
               </button>
-              <a
-                href={CANDIDATE.resumeUrl}
-                download={CANDIDATE.resumeName}
-                className="inline-flex h-11 flex-1 items-center justify-center rounded-control border border-border-default bg-surface-base px-6 text-sm font-semibold text-text-primary transition hover:border-brand hover:text-brand sm:flex-initial"
-              >
-                Resume PDF
-              </a>
             </div>
           </header>
         </div>
       </div>
 
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-8 sm:pb-20">
-
-        {/* BODY: sticky facts (left) + story (right) */}
         <div className="grid gap-6 pt-4 sm:gap-10 sm:pt-6 lg:grid-cols-[17rem_1fr] lg:gap-14">
-          {/* ---------- LEFT: recruiter facts ---------- */}
-          <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-8 lg:self-start lg:space-y-8">
-            <section className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0">
+
+          {/* ---------- LEFT: at-a-glance facts ---------- */}
+          <aside className="space-y-6 lg:sticky lg:top-14 lg:self-start lg:space-y-8">
+            <section className="space-y-3.5">
               <Heading>At a glance</Heading>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3.5 text-xs sm:text-sm lg:block lg:space-y-3.5">
-                {CANDIDATE.snapshot.map(([k, v]) => (
-                  <div key={k} className="min-w-0">
-                    <dt className="text-2xs text-text-muted">{k}</dt>
-                    <dd
-                      className={`mt-0.5 truncate sm:whitespace-normal ${
-                        k === "Expected CTC" || k === "Notice period"
-                          ? "font-semibold text-text-primary"
-                          : "text-text-secondary"
-                      }`}
-                    >
-                      {v}
-                    </dd>
-                  </div>
-                ))}
+
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs sm:text-sm lg:block lg:space-y-3.5">
+                <div className="min-w-0">
+                  <dt className="text-2xs text-text-muted">Target role</dt>
+                  <dd className="mt-0.5 text-text-secondary">
+                    Staff / Lead Product Designer
+                  </dd>
+                </div>
+
+                {/* CURRENT COMPANY & ROLE: ALWAYS VISIBLE AS REQUESTED */}
+                <div className="min-w-0">
+                  <dt className="text-2xs text-text-muted">Current role</dt>
+                  <dd className="mt-0.5 text-text-secondary">
+                    {CANDIDATE.currentRole}
+                  </dd>
+                </div>
+
+                <div className="min-w-0">
+                  <dt className="text-2xs text-text-muted">Experience</dt>
+                  <dd className="mt-0.5 text-text-secondary">6.5+ years</dd>
+                </div>
+
+                <div className="min-w-0">
+                  <dt className="text-2xs text-text-muted">Work mode</dt>
+                  <dd className="mt-0.5 text-text-secondary">Remote / Hybrid</dd>
+                </div>
+
+                {/* UNLOCKED HIRING DETAILS: ONLY SHOWN ONCE APPROVED (CLEAN OUTSIDE PAGE) */}
+                {(tier1Status === "approved" || tier2Status === "approved") && (
+                  <>
+                    <div className="min-w-0">
+                      <dt className="text-2xs text-text-muted">Expected CTC</dt>
+                      <dd className="mt-0.5 font-semibold text-brand">
+                        {CANDIDATE.expectedSalary}
+                      </dd>
+                    </div>
+
+                    <div className="min-w-0">
+                      <dt className="text-2xs text-text-muted">Notice period</dt>
+                      <dd className="mt-0.5 font-semibold text-text-primary">
+                        {CANDIDATE.noticePeriod}
+                      </dd>
+                    </div>
+                  </>
+                )}
               </dl>
             </section>
 
-            <section className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0">
-              <Heading>Contact</Heading>
-              <div className="space-y-1.5 text-xs sm:text-sm">
-                <a
-                  href={`mailto:${CANDIDATE.email}`}
-                  className="block break-all text-text-secondary transition hover:text-brand"
-                >
-                  {CANDIDATE.email}
-                </a>
-                <a
-                  href={`tel:${CANDIDATE.phone.replace(/\s/g, "")}`}
-                  className="block text-text-secondary transition hover:text-brand"
-                >
-                  {CANDIDATE.phone}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => copy(CANDIDATE.email, "Email copied")}
-                  className="cursor-pointer text-xs font-medium text-brand transition hover:underline"
-                >
-                  Copy email
-                </button>
+            {/* ---------- UNLOCKED CONTACT INFO: ONLY SHOWN ONCE UNLOCKED ---------- */}
+            {tier2Status === "approved" && (
+              <section className="space-y-2.5">
+                <Heading>Contact Info</Heading>
+                <div className="space-y-2 text-xs">
+                  <div className="inline-flex items-center gap-1 text-2xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 size={13} />
+                    <span>Unlocked for Sarah (HR @ Stripe)</span>
+                  </div>
+                  <div className="space-y-1 font-medium">
+                    <a
+                      href={`mailto:${CANDIDATE.email}`}
+                      className="block text-brand hover:underline"
+                    >
+                      {CANDIDATE.email}
+                    </a>
+                    <a
+                      href={`tel:${CANDIDATE.phone.replace(/\s/g, "")}`}
+                      className="block text-text-secondary hover:text-brand"
+                    >
+                      {CANDIDATE.phone}
+                    </a>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {tier2Status === "pending" && (
+              <div className="rounded-control border border-amber-500/20 bg-amber-500/5 p-3 text-xs">
+                <p className="font-semibold text-amber-800 dark:text-amber-300">
+                  Contact Request Pending
+                </p>
+                <p className="mt-1 text-2xs text-text-muted">
+                  Waiting for Aarav to approve your contact request.
+                </p>
               </div>
-            </section>
+            )}
           </aside>
 
-          {/* ---------- RIGHT: story ---------- */}
+          {/* ---------- RIGHT: candidate story & work ---------- */}
           <main className="min-w-0 divide-y divide-border-subtle">
-            {/* Stats */}
-            <section className="grid grid-cols-2 gap-3 pb-6 sm:gap-6 sm:grid-cols-4 sm:pb-8">
-              {CANDIDATE.stats.map((s) => (
-                <div
-                  key={s.label}
-                  className="rounded-card border border-border-subtle/70 bg-surface-card/30 p-3 sm:border-0 sm:bg-transparent sm:p-0"
-                >
-                  <p className="text-xl font-bold tracking-tight sm:text-2xl">{s.value}</p>
-                  <p className="text-2xs text-text-muted sm:text-xs">{s.label}</p>
-                </div>
-              ))}
-            </section>
-
             {/* About */}
-            <section className="space-y-3.5 py-6 sm:py-8">
+            <section className="space-y-2.5 pb-6 sm:pb-8">
               <Heading>About</Heading>
-              <p className="font-medium leading-relaxed text-text-primary">
-                {CANDIDATE.tagline}
+              <p className="text-sm leading-relaxed text-text-secondary sm:text-base">
+                {CANDIDATE.summary}
               </p>
-              <div className="space-y-3 text-sm leading-relaxed text-text-secondary">
-                {CANDIDATE.bio.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
-              <ul className="grid gap-x-6 gap-y-1.5 pt-2 text-sm text-text-secondary sm:grid-cols-2">
-                {CANDIDATE.superpowers.map((s) => (
-                  <li key={s} className="flex gap-2">
-                    <span className="text-brand">—</span>
-                    {s}
-                  </li>
-                ))}
-              </ul>
             </section>
 
             {/* Experience */}
@@ -464,7 +708,7 @@ export default function ProfileDesignPage() {
               {CANDIDATE.experience.map((e) => (
                 <article key={e.role + e.company} className="space-y-2">
                   <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
-                    <h3 className="font-semibold">{e.role}</h3>
+                    <h3 className="font-semibold text-text-primary">{e.role}</h3>
                     <span className="text-xs text-text-muted">{e.period}</span>
                   </div>
                   <p className="text-sm text-brand">
@@ -484,13 +728,13 @@ export default function ProfileDesignPage() {
               ))}
             </section>
 
-            {/* Projects */}
+            {/* Selected Work */}
             <section className="space-y-6 py-6 sm:py-8">
               <Heading>Selected work</Heading>
               {CANDIDATE.projects.map((p) => (
                 <article key={p.title} className="space-y-1.5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-semibold">{p.title}</h3>
+                    <h3 className="font-semibold text-text-primary">{p.title}</h3>
                     <a
                       href={p.demoUrl}
                       target="_blank"
@@ -515,7 +759,7 @@ export default function ProfileDesignPage() {
               <Heading>Skills</Heading>
               {CANDIDATE.skills.map((g) => (
                 <div key={g.category} className="space-y-1">
-                  <p className="text-sm font-semibold">{g.category}</p>
+                  <p className="text-sm font-semibold text-text-primary">{g.category}</p>
                   <p className="text-sm leading-relaxed text-text-secondary">
                     {g.items}
                   </p>
@@ -523,13 +767,13 @@ export default function ProfileDesignPage() {
               ))}
             </section>
 
-            {/* Education + Certifications */}
-            <section className="grid gap-6 py-6 sm:grid-cols-2 sm:gap-10 sm:py-8">
+            {/* Education & Certifications */}
+            <section className="grid gap-6 py-6 sm:grid-cols-2 sm:gap-10 sm:pt-8">
               <div className="space-y-3">
                 <Heading>Education</Heading>
                 {CANDIDATE.education.map((e) => (
                   <div key={e.degree} className="text-sm">
-                    <p className="font-semibold">{e.degree}</p>
+                    <p className="font-semibold text-text-primary">{e.degree}</p>
                     <p className="text-brand">{e.institution}</p>
                     <p className="text-xs text-text-muted">{e.period}</p>
                   </div>
@@ -539,7 +783,7 @@ export default function ProfileDesignPage() {
                 <Heading>Certifications</Heading>
                 {CANDIDATE.certifications.map((c) => (
                   <div key={c.name} className="text-sm">
-                    <p className="font-semibold">{c.name}</p>
+                    <p className="font-semibold text-text-primary">{c.name}</p>
                     <p className="text-xs text-text-muted">
                       {c.issuer} · {c.year}
                     </p>
@@ -547,127 +791,317 @@ export default function ProfileDesignPage() {
                 ))}
               </div>
             </section>
-
-            {/* Resume */}
-            <section className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between sm:pt-8">
-              <div>
-                <h3 className="text-sm font-semibold">{CANDIDATE.resumeName}</h3>
-                <p className="text-xs text-text-muted">{CANDIDATE.resumeMeta}</p>
-              </div>
-              <div className="flex items-center gap-4 text-sm">
-                <button
-                  type="button"
-                  onClick={() => setIsResumeOpen(true)}
-                  className="cursor-pointer text-text-secondary transition hover:text-brand"
-                >
-                  Preview
-                </button>
-                <a
-                  href={CANDIDATE.resumeUrl}
-                  download={CANDIDATE.resumeName}
-                  className="font-semibold text-brand underline-offset-4 hover:underline"
-                >
-                  Download PDF ↓
-                </a>
-              </div>
-            </section>
           </main>
         </div>
       </div>
 
-      {/* CONTACT MODAL */}
+      {/* =========================================================================
+          MAIN MODAL: OPENS FROM "Unlock Direct Contact (₹5)" & SHOWS THE TWO REQUESTS
+         ========================================================================= */}
       <Modal
-        isOpen={isContactOpen}
-        onClose={() => setIsContactOpen(false)}
+        isOpen={isAccessModalOpen}
+        onClose={() => setIsAccessModalOpen(false)}
+        maxWidth="2xl"
+        variant="auto"
+        bodyClassName="p-5 sm:p-6"
+        title="Connect with Aarav"
+        description="Choose how you would like to reach out to this candidate."
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          {/* OPTION 1: Basic Hiring Details (FREE) */}
+          <div className="flex flex-col justify-between rounded-card border border-border-default bg-surface-card p-5 text-xs transition hover:border-brand/40">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-text-primary">
+                  Basic Details
+                </h3>
+                <span className="text-3xs font-semibold text-text-muted">
+                  Free
+                </span>
+              </div>
+
+              <p className="mt-2 text-2xs leading-relaxed text-text-muted">
+                Ask Aarav to privately share his hiring expectations before deciding to reach out:
+              </p>
+
+              <ul className="mt-4 space-y-2.5 text-xs text-text-primary">
+                <li className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+                  <span>Expected CTC &amp; Salary</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+                  <span>Notice Period &amp; Availability</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="mt-6 border-t border-border-subtle pt-4">
+              {tier2Status === "approved" ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 size={13} /> Unlocked with Contact
+                </span>
+              ) : tier1Status === "locked" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleRequestTier1();
+                    setIsAccessModalOpen(false);
+                  }}
+                  className="w-full cursor-pointer rounded-control border border-border-default bg-surface-base py-2 text-xs font-semibold text-text-primary transition hover:border-brand hover:text-brand"
+                >
+                  Request Details (Free)
+                </button>
+              ) : tier1Status === "pending" ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  <Clock size={13} /> Request Sent (Waiting for Aarav)
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 size={13} /> Unlocked on Profile
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* OPTION 2: Direct Contact & Resume */}
+          <div className="flex flex-col justify-between rounded-card border-2 border-brand/40 bg-brand-soft/10 p-5 text-xs shadow-xs">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-text-primary">
+                  Direct Contact
+                </h3>
+                {availableCredits > 0 ? (
+                  <span className="text-3xs font-bold text-emerald-600 dark:text-emerald-400">
+                    1 Credit Available
+                  </span>
+                ) : (
+                  <span className="text-3xs font-bold text-brand">
+                    ₹5 via UPI
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-2 text-2xs leading-relaxed text-text-muted">
+                Get full direct access to connect with Aarav immediately:
+              </p>
+
+              <ul className="mt-4 space-y-2.5 text-xs text-text-primary">
+                <li className="flex items-center gap-2">
+                  <Check size={13} strokeWidth={2.5} className="text-brand shrink-0" />
+                  <span>Verified Phone &amp; Personal Email</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check size={13} strokeWidth={2.5} className="text-brand shrink-0" />
+                  <span>Full ATS Resume PDF Download</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check size={13} strokeWidth={2.5} className="text-brand shrink-0" />
+                  <span>Includes Expected CTC &amp; Notice Period</span>
+                </li>
+              </ul>
+
+              <p className="mt-3.5 text-3xs text-text-muted leading-relaxed">
+                ⚡ If Aarav doesn&apos;t reply in 7 days or declines, your ₹5 is automatically saved as 1 credit for your next candidate search.
+              </p>
+            </div>
+
+            <div className="mt-6 border-t border-border-subtle pt-4">
+              {tier2Status === "locked" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleRequestTier2();
+                    setIsAccessModalOpen(false);
+                  }}
+                  className="w-full inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand py-2 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
+                >
+                  {availableCredits > 0 ? (
+                    <>
+                      <Sparkles size={13} />
+                      Unlock Contact (1 Credit)
+                    </>
+                  ) : (
+                    <span>Unlock Contact (₹5)</span>
+                  )}
+                </button>
+              )}
+
+              {tier2Status === "pending" && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  <Clock size={13} /> Request Sent (Waiting for Aarav)
+                </span>
+              )}
+
+              {tier2Status === "approved" && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 size={13} /> Unlocked on Profile
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* DUMMY NOTIFICATION DRAWER / MODAL (FOR BOTH CANDIDATE & HR) */}
+      <Modal
+        isOpen={isNotificationOpen}
+        onClose={() => setIsNotificationOpen(false)}
         maxWidth="lg"
         variant="auto"
         bodyClassName="p-5 sm:p-6"
-        title={`Contact ${CANDIDATE.name}`}
-        description={`Send a direct message or role offer to ${CANDIDATE.name}.`}
+        title="Notification Center"
+        description="HR is also an employee on Zenoway. Test alerts for both roles below."
       >
-        <form onSubmit={handleSend} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-xs font-medium text-text-secondary">
-              Your name <span className="text-status-error">*</span>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Rahul Varma"
-                value={form.senderName}
-                onChange={(e) => setForm({ ...form, senderName: e.target.value })}
-                className={input}
-              />
-            </label>
-            <label className="text-xs font-medium text-text-secondary">
-              Work email <span className="text-status-error">*</span>
-              <input
-                type="email"
-                required
-                placeholder="rahul@company.com"
-                value={form.senderEmail}
-                onChange={(e) => setForm({ ...form, senderEmail: e.target.value })}
-                className={input}
-              />
-            </label>
-          </div>
+        {/* Role Tabs */}
+        <div className="flex border-b border-border-default">
+          <button
+            type="button"
+            onClick={() => setActiveNotificationTab("candidate")}
+            className={`flex-1 pb-2.5 text-xs font-semibold transition ${
+              activeNotificationTab === "candidate"
+                ? "border-b-2 border-brand text-brand"
+                : "text-text-muted hover:text-text-primary"
+            }`}
+          >
+            Candidate View (Aarav)
+            {candidateNotifications.filter((n) => !n.read).length > 0 && (
+              <span className="ml-1.5 rounded-pill bg-brand/10 px-1.5 py-0.5 text-3xs font-bold text-brand">
+                {candidateNotifications.filter((n) => !n.read).length}
+              </span>
+            )}
+          </button>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-xs font-medium text-text-secondary">
-              Company
-              <input
-                type="text"
-                placeholder="e.g. Acme Tech"
-                value={form.company}
-                onChange={(e) => setForm({ ...form, company: e.target.value })}
-                className={input}
-              />
-            </label>
-            <label className="text-xs font-medium text-text-secondary">
-              Opportunity type
-              <div className="relative mt-1">
-                <select
-                  value={form.offerType}
-                  onChange={(e) => setForm({ ...form, offerType: e.target.value })}
-                  className={`${input} cursor-pointer appearance-none pr-9`}
+          <button
+            type="button"
+            onClick={() => setActiveNotificationTab("hr")}
+            className={`flex-1 pb-2.5 text-xs font-semibold transition ${
+              activeNotificationTab === "hr"
+                ? "border-b-2 border-brand text-brand"
+                : "text-text-muted hover:text-text-primary"
+            }`}
+          >
+            HR Employee View (Sarah @ Stripe)
+            {hrNotifications.filter((n) => !n.read).length > 0 && (
+              <span className="ml-1.5 rounded-pill bg-emerald-500/10 px-1.5 py-0.5 text-3xs font-bold text-emerald-600">
+                {hrNotifications.filter((n) => !n.read).length}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Tab 1: Candidate Notifications (Aarav receives requests) */}
+        {activeNotificationTab === "candidate" && (
+          <div className="mt-4 space-y-3">
+            {candidateNotifications.length === 0 ? (
+              <p className="py-6 text-center text-xs text-text-muted">No notifications yet.</p>
+            ) : (
+              candidateNotifications.map((notif) => (
+                <div
+                  key={notif.id}
+                  className="rounded-card border border-border-default bg-surface-card p-3.5 text-xs"
                 >
-                  {OFFER_TYPES.map((o) => (
-                    <option key={o}>{o}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <span className="text-3xs font-semibold text-text-muted">{notif.sender}</span>
+                      <h4 className="font-bold text-text-primary">{notif.title}</h4>
+                    </div>
+                    <span className="text-3xs text-text-muted">{notif.time}</span>
+                  </div>
+
+                  <p className="mt-1 text-2xs text-text-secondary leading-relaxed">
+                    {notif.message}
+                  </p>
+
+                  {/* Actions for Tier 1 request */}
+                  {notif.actionRequired && notif.type === "tier1" && (
+                    <div className="mt-3 flex items-center justify-end gap-2 border-t border-border-subtle pt-2.5">
+                      <button
+                        type="button"
+                        onClick={handleDeclineTier1}
+                        className="rounded-control border border-border-default px-3 py-1.5 text-2xs font-semibold text-text-secondary hover:bg-surface-subtle"
+                      >
+                        Decline
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleApproveTier1}
+                        className="rounded-control bg-brand px-3 py-1.5 text-2xs font-semibold text-text-inverse hover:bg-brand-hover"
+                      >
+                        Share Details
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Actions for Tier 2 request */}
+                  {notif.actionRequired && notif.type === "tier2" && (
+                    <div className="mt-3 flex items-center justify-end gap-2 border-t border-border-subtle pt-2.5">
+                      <button
+                        type="button"
+                        onClick={handleDeclineTier2}
+                        className="rounded-control border border-border-default px-3 py-1.5 text-2xs font-semibold text-text-secondary hover:bg-surface-subtle"
+                      >
+                        Decline (Adds Credit for Sarah)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleApproveTier2}
+                        className="rounded-control bg-emerald-600 px-3 py-1.5 text-2xs font-semibold text-white hover:bg-emerald-700"
+                      >
+                        Accept &amp; Reveal All
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Tab 2: HR Notifications (Sarah receives unlocked alerts & credit rollover notices) */}
+        {activeNotificationTab === "hr" && (
+          <div className="mt-4 space-y-3">
+            <div className="rounded-control border border-border-subtle bg-surface-subtle/50 p-2.5 text-2xs text-text-muted">
+              <strong>Employee Account:</strong> Sarah Jenkins · HR Lead @ Stripe · Rollover Credits:{" "}
+              <strong className="text-text-primary">{availableCredits} credit{availableCredits === 1 ? "" : "s"}</strong>
+            </div>
+
+            {hrNotifications.map((notif) => (
+              <div
+                key={notif.id}
+                className="rounded-card border border-border-default bg-surface-card p-3.5 text-xs"
+              >
+                <div className="flex items-start justify-between">
+                  <h4 className="font-bold text-text-primary">{notif.title}</h4>
+                  <span className="text-3xs text-text-muted">{notif.time}</span>
+                </div>
+                <p className="mt-1 text-2xs text-text-secondary leading-relaxed">
+                  {notif.message}
+                </p>
               </div>
-            </label>
+            ))}
           </div>
+        )}
 
-          <label className="block text-xs font-medium text-text-secondary">
-            Message
-            <textarea
-              rows={4}
-              value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
-              className={`${input} resize-none`}
-            />
-          </label>
-
-          <div className="flex items-center justify-end gap-2.5 pt-2">
-            <button
-              type="button"
-              onClick={() => setIsContactOpen(false)}
-              className="rounded-control border border-border-default px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-subtle"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="rounded-control bg-brand px-4 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
-            >
-              Send message
-            </button>
-          </div>
-        </form>
+        <div className="mt-5 flex items-center justify-between border-t border-border-subtle pt-3">
+          <button
+            type="button"
+            onClick={handleReset}
+            className="cursor-pointer text-2xs text-text-muted hover:text-brand hover:underline"
+          >
+            Reset Demo State
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsNotificationOpen(false)}
+            className="rounded-control border border-border-default px-4 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-subtle"
+          >
+            Close
+          </button>
+        </div>
       </Modal>
 
-      {/* RESUME PREVIEW MODAL */}
+      {/* RESUME SUMMARY PREVIEW MODAL */}
       <Modal
         isOpen={isResumeOpen}
         onClose={() => setIsResumeOpen(false)}
@@ -675,14 +1109,14 @@ export default function ProfileDesignPage() {
         variant="auto"
         bodyClassName="p-5 sm:p-6"
         title={CANDIDATE.resumeName}
-        description="ATS-optimized resume preview."
+        description="Public summary preview. Official PDF & phone/email unlock via Tier 2 (₹5)."
       >
         <div className="max-h-[60vh] space-y-4 overflow-y-auto rounded-card border border-border-default bg-white p-5 sm:p-6 text-xs text-text-primary">
           <div className="border-b border-border-default pb-4">
             <h2 className="text-lg font-bold">{CANDIDATE.name}</h2>
             <p className="font-semibold text-brand">{CANDIDATE.headline}</p>
             <p className="mt-1 text-2xs text-text-muted">
-              Bengaluru · {CANDIDATE.email} · {CANDIDATE.phone}
+              Bengaluru, India · Public Verified Profile
             </p>
           </div>
           <div>
@@ -690,7 +1124,7 @@ export default function ProfileDesignPage() {
               Summary
             </h3>
             <p className="mt-1.5 leading-relaxed text-text-secondary">
-              {CANDIDATE.bio.join(" ")}
+              {CANDIDATE.summary}
             </p>
           </div>
           <div>
@@ -716,21 +1150,20 @@ export default function ProfileDesignPage() {
             </div>
           </div>
         </div>
-        <div className="flex items-center justify-end gap-2 pt-4">
+        <div className="flex items-center justify-between pt-4">
+          <span className="text-2xs text-text-muted">
+            Direct phone, email, and full ATS PDF are unlocked with Tier 2 (₹5).
+          </span>
           <button
             type="button"
-            onClick={() => setIsResumeOpen(false)}
-            className="rounded-control border border-border-default px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-subtle"
+            onClick={() => {
+              setIsResumeOpen(false);
+              setIsAccessModalOpen(true);
+            }}
+            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
           >
-            Close
+            Get in touch
           </button>
-          <a
-            href={CANDIDATE.resumeUrl}
-            download={CANDIDATE.resumeName}
-            className="rounded-control bg-brand px-4 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
-          >
-            Download PDF
-          </a>
         </div>
       </Modal>
     </div>

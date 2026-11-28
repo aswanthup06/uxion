@@ -99,3 +99,40 @@ export type DbJobInsert = Partial<Omit<DbJob, "created_at" | "updated_at">> & {
 };
 
 export type DbJobUpdate = Partial<Omit<DbJob, "id" | "created_at" | "updated_at">>;
+
+export interface DbReferralPartner {
+  id: string;
+  referral_code: string;
+  upi_id: string | null;
+  status: "active" | "suspended" | "banned";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbReferralConversion {
+  id: string;
+  partner_id: string;
+  applicant_user_id: string;
+  job_id: string;
+  razorpay_payment_id: string;
+  unlock_amount_paise: number;
+  commission_amount_paise: number;
+  status: "eligible" | "under_review" | "refunded" | "rejected" | "paid";
+  rejection_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbReferralPayout {
+  id: string;
+  partner_id: string;
+  amount_paise: number;
+  upi_id: string;
+  status: "pending" | "processing" | "paid" | "rejected";
+  payout_month: string;
+  transaction_ref: string | null;
+  admin_notes: string | null;
+  created_at: string;
+  processed_at: string | null;
+}
+

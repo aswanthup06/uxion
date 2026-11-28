@@ -1,7 +1,13 @@
-import { CANONICAL_CITIES } from "@/lib/supabase/locations-data";
+import {
+  CANONICAL_CITIES,
+  INDIAN_STATES,
+  GLOBAL_REGIONS,
+  COUNTRIES,
+} from "@/lib/supabase/locations-data";
 import type { Job } from "@/app/types/job";
 import type { OfficeLocation, SalaryPeriod, SalaryType } from "./types";
 import { isDisclosedSalary } from "@/app/components/jobs/jobs-utils";
+export { isDisclosedSalary };
 
 let globalCscCities: Array<{ name: string; state: string; countryCode: string }> | null = null;
 let cscCitiesPromise: Promise<Array<{ name: string; state: string; countryCode: string }>> | null = null;
@@ -29,33 +35,302 @@ export function fetchCscCities(): Promise<Array<{ name: string; state: string; c
   return cscCitiesPromise;
 }
 
-export function resolveOfficeState(cityName: string): string {
+/**
+ * Strips work-mode prefixes, parenthetical notes/eligibility constraints,
+ * comma-separated state/country suffixes, and extra whitespace to return
+ * a clean canonical or capitalized city name.
+ */
+export function cleanCityName(cityName?: string | null): string {
   if (!cityName) return "";
-  const cityLower = cityName.trim().toLowerCase();
+  let s = cityName.trim();
+  if (!s) return "";
+
+  // 1. Strip work mode prefixes (e.g. "On-site · ", "Hybrid - ", "Remote · ")
+  s = s.replace(/^(on-?site|hybrid|remote)\s*[·•\-\|/:]\s*/i, "").trim();
+
+  // 2. Strip parenthetical content (e.g. "(Telangana only)", "(Local only)", "(Worldwide)", "(Telangana)", "(TS)")
+  s = s.replace(/\s*[\(\[].*?[\)\]]/g, "").trim();
+
+  // 3. If there are commas (e.g. "Hyderabad, Telangana" or "Hyderabad, Telangana, India" or "Bengaluru, Karnataka"):
+  if (s.includes(",")) {
+    const parts = s.split(",").map((p) => p.trim()).filter(Boolean);
+    if (parts.length > 0) {
+      const p1Lower = (parts[1] || "").toLowerCase();
+      const isStateOrCountry =
+        INDIAN_STATES.some(
+          (st) => st.name.toLowerCase() === p1Lower || st.code.toLowerCase() === p1Lower
+        ) ||
+        GLOBAL_REGIONS.some(
+          (st) => st.name.toLowerCase() === p1Lower || st.code.toLowerCase() === p1Lower
+        ) ||
+        COUNTRIES.some(
+          (co) => co.name.toLowerCase() === p1Lower || co.code.toLowerCase() === p1Lower
+        ) ||
+        /^(india|ind|in|usa|us|uk)$/i.test(p1Lower);
+
+      const p1IsCanonicalCity = CANONICAL_CITIES.some(
+        (c) => c.name.toLowerCase() === p1Lower || c.aliases.some((a) => a.toLowerCase() === p1Lower)
+      );
+
+      if (isStateOrCountry || !p1IsCanonicalCity) {
+        s = parts[0];
+      }
+    }
+  }
+
+  // 4. Strip hyphens or dashes at the end or delimiters: "Hyderabad - Telangana"
+  const hyphenParts = s.split(/\s+[-–—]\s+/);
+  if (hyphenParts.length > 1) {
+    const h1Lower = hyphenParts[1].toLowerCase();
+    const isState = INDIAN_STATES.some((st) => st.name.toLowerCase() === h1Lower || st.code.toLowerCase() === h1Lower);
+    if (isState) {
+      s = hyphenParts[0];
+    }
+  }
+
+  // 5. Strip any trailing "only", "preferred", etc.
+  s = s.replace(/\b(only|preferred|talent only|residents only)\b/gi, "").trim();
+
+  // 6. Check canonical city match to return standard casing/canonical name
+  const sLower = s.toLowerCase();
   const canonical = CANONICAL_CITIES.find(
-    (c) => c.name.toLowerCase() === cityLower || c.aliases?.some((a) => a.toLowerCase() === cityLower)
+    (c) => c.name.toLowerCase() === sLower || c.aliases?.some((a) => a.toLowerCase() === sLower)
+  );
+  if (canonical) {
+    return canonical.name;
+  }
+
+  return s.trim();
+}
+
+/**
+ * Resolves the Indian state or global region for a given city or location string.
+ * Handles messy inputs like "Hyderabad (Telangana only)", "Hyderabad, Telangana",
+ * "Hyderabad (TS)", "Bangalore", or raw state names like "Telangana".
+ */
+export function resolveOfficeState(cityName?: string | null): string {
+  if (!cityName) return "";
+  const raw = cityName.trim();
+  if (!raw) return "";
+
+  // 1. Direct state name or code match (e.g. "Telangana", "TS", "Karnataka", "KA")
+  const rawLower = raw.toLowerCase();
+  const directState =
+    INDIAN_STATES.find(
+      (s) => s.name.toLowerCase() === rawLower || s.code.toLowerCase() === rawLower
+    ) ||
+    GLOBAL_REGIONS.find(
+      (s) => s.name.toLowerCase() === rawLower || s.code.toLowerCase() === rawLower
+    );
+  if (directState) return directState.name;
+
+  // 2. Check if a known state name or code is contained in parenthetical or after delimiter
+  // e.g. "Hyderabad (Telangana only)" -> contains "Telangana"
+  // e.g. "Hyderabad, Telangana" -> contains "Telangana"
+  for (const s of INDIAN_STATES) {
+    const stateRegex = new RegExp(`\\b${s.name}\\b`, "i");
+    if (stateRegex.test(raw)) {
+      return s.name;
+    }
+  }
+
+  // Also check state codes in parentheses, e.g. "(TS)", "(KA)", "(MH)", "(KL)"
+  const codeInParen = raw.match(
+    /\b(AN|AP|AR|AS|BR|CH|CT|DH|DL|GA|GJ|HR|HP|JK|JH|KA|KL|LA|LD|MP|MH|MN|ML|MZ|NL|OR|PY|PB|RJ|SK|TN|TS|TR|UP|UK|WB)\b/i
+  );
+  if (codeInParen && (raw.includes("(") || raw.includes(","))) {
+    const found = INDIAN_STATES.find((s) => s.code.toUpperCase() === codeInParen[1].toUpperCase());
+    if (found) return found.name;
+  }
+
+  // 3. Clean the city name and match canonical cities
+  const clean = cleanCityName(raw);
+  const cleanLower = clean.toLowerCase();
+
+  const canonical = CANONICAL_CITIES.find(
+    (c) => c.name.toLowerCase() === cleanLower || c.aliases?.some((a) => a.toLowerCase() === cleanLower)
   );
   if (canonical?.state) return canonical.state;
 
-  if (globalCscCities) {
-    const csc = globalCscCities.find((c) => c.name.toLowerCase() === cityLower);
+  // 4. Check cached CSC cities
+  const cscList = globalCscCities || getCachedCscCities();
+  if (cscList && cscList.length > 0) {
+    const csc = cscList.find((c) => c.name.toLowerCase() === cleanLower);
     if (csc?.state) return csc.state;
   }
+
   return "";
 }
 
+/**
+ * Returns distinct state names for the given offices, resolving missing or messy states.
+ */
 export function getOfficeStates(offices: OfficeLocation[]): string[] {
   const states: string[] = [];
   for (const o of offices) {
     let st = (o.state || "").trim();
-    if (!st && o.city) {
-      st = resolveOfficeState(o.city);
+    // Clean any trailing "only" e.g. "Telangana only" -> "Telangana"
+    st = st.replace(/\s+only$/i, "").trim();
+    if (!st || !INDIAN_STATES.some((s) => s.name.toLowerCase() === st.toLowerCase())) {
+      const resolved = resolveOfficeState(st) || (o.city ? resolveOfficeState(o.city) : "");
+      if (resolved) st = resolved;
     }
     if (st && !states.some((existing) => existing.toLowerCase() === st.toLowerCase())) {
       states.push(st);
     }
   }
   return states;
+}
+
+/**
+ * Parses office locations from a raw location string (e.g. "Hyderabad (Telangana only)",
+ * "Bengaluru, Mumbai (Karnataka, Maharashtra only)", "On-site · Kochi", "Hybrid · Bengaluru, Mumbai").
+ */
+export function parseOfficesFromLocation(locationStr?: string | null): OfficeLocation[] {
+  if (!locationStr) return [];
+  let s = locationStr.trim();
+  if (!s) return [];
+
+  // Strip work mode prefixes
+  s = s.replace(/^(on-?site|hybrid|remote)\s*[·•\-\|/:]\s*/i, "").trim();
+
+  // Extract parenthetical notes (e.g. "(Telangana only)", "(Local only)")
+  let parenNote = "";
+  const parenMatch = s.match(/^(.*?)\s*[\(\[](.*?)[\)\]]$/);
+  if (parenMatch) {
+    s = parenMatch[1].trim();
+    parenNote = parenMatch[2].trim();
+  }
+
+  if (!s) return [];
+
+  // Split multiple cities if comma-separated
+  const rawParts = s.split(",").map((p) => p.trim()).filter(Boolean);
+  const offices: OfficeLocation[] = [];
+  const seen = new Set<string>();
+
+  // Check if comma parts are City, State, Country (e.g. "Hyderabad, Telangana, India")
+  // vs multiple cities (e.g. "Bengaluru, Mumbai")
+  let isCityStateCountry = false;
+  if (rawParts.length >= 2) {
+    const p1Lower = rawParts[1].toLowerCase();
+    const p1IsState =
+      INDIAN_STATES.some(
+        (st) => st.name.toLowerCase() === p1Lower || st.code.toLowerCase() === p1Lower
+      ) ||
+      GLOBAL_REGIONS.some(
+        (st) => st.name.toLowerCase() === p1Lower || st.code.toLowerCase() === p1Lower
+      );
+    const p1IsCountry = /^(india|ind|in|usa|us|uk)$/i.test(p1Lower);
+    const p1IsCanonicalCity = CANONICAL_CITIES.some(
+      (c) => c.name.toLowerCase() === p1Lower || c.aliases.some((a) => a.toLowerCase() === p1Lower)
+    );
+
+    if ((p1IsState || p1IsCountry) && !p1IsCanonicalCity) {
+      isCityStateCountry = true;
+    }
+  }
+
+  if (isCityStateCountry) {
+    const cityClean = cleanCityName(rawParts[0]);
+    if (cityClean && !/^(remote|worldwide|pan-india|anywhere|india)$/i.test(cityClean)) {
+      const stateResolved =
+        resolveOfficeState(rawParts[1]) ||
+        resolveOfficeState(cityClean) ||
+        (parenNote ? resolveOfficeState(parenNote) : "");
+      offices.push({
+        city: cityClean,
+        state: stateResolved,
+        country: "India",
+        countryCode: "IN",
+      });
+    }
+    return offices;
+  }
+
+  // Multiple cities or single city
+  for (const part of rawParts) {
+    const clean = cleanCityName(part);
+    if (!clean || /^(remote|worldwide|pan-india|anywhere|india)$/i.test(clean)) {
+      continue;
+    }
+
+    const cleanLower = clean.toLowerCase();
+    if (seen.has(cleanLower)) continue;
+    seen.add(cleanLower);
+
+    const resolvedState =
+      resolveOfficeState(clean) ||
+      resolveOfficeState(part) ||
+      (parenNote ? resolveOfficeState(parenNote) : "");
+
+    offices.push({
+      city: clean,
+      state: resolvedState,
+      country: "India",
+      countryCode: "IN",
+    });
+  }
+
+  return offices;
+}
+
+/**
+ * Safely extracts clean office locations from a Job object, handling
+ * physicalLocations, primaryCity, and legacy location strings.
+ */
+export function parseOfficesFromJob(job: Partial<Job>): OfficeLocation[] {
+  let offices: OfficeLocation[] = [];
+
+  // 1. If physicalLocations array exists and has entries
+  if (Array.isArray(job.physicalLocations) && job.physicalLocations.length > 0) {
+    const valid = job.physicalLocations.filter((pl) => Boolean(pl.city?.trim()));
+    if (valid.length > 0) {
+      offices = valid.map((pl) => {
+        const clean = cleanCityName(pl.city!);
+        const state = (pl.state || "").trim().replace(/\s+only$/i, "") || resolveOfficeState(clean || pl.city!);
+        return {
+          city: clean || pl.city!,
+          state,
+          country: pl.country || "India",
+          countryCode: pl.countryCode || "IN",
+        };
+      });
+    }
+  }
+
+  // 2. If primaryCity is present
+  if (offices.length === 0 && job.primaryCity?.trim()) {
+    const rawPrimary = job.primaryCity.trim();
+    const parsedFromPrimary = parseOfficesFromLocation(rawPrimary);
+    if (parsedFromPrimary.length > 0) {
+      offices = parsedFromPrimary.map((o) => ({
+        ...o,
+        state: o.state || (job.primaryState || "").trim().replace(/\s+only$/i, "") || resolveOfficeState(o.city),
+        country: job.primaryCountry || o.country || "India",
+        countryCode: job.primaryCountryCode || o.countryCode || "IN",
+      }));
+    } else {
+      const clean = cleanCityName(rawPrimary);
+      if (clean && !/^(remote|worldwide|pan-india|anywhere|india)$/i.test(clean)) {
+        offices = [
+          {
+            city: clean,
+            state: (job.primaryState || "").trim().replace(/\s+only$/i, "") || resolveOfficeState(clean),
+            country: job.primaryCountry || "India",
+            countryCode: job.primaryCountryCode || "IN",
+          },
+        ];
+      }
+    }
+  }
+
+  // 3. Fallback to location string
+  if (offices.length === 0 && job.location?.trim()) {
+    offices = parseOfficesFromLocation(job.location);
+  }
+
+  return offices;
 }
 
 export function formatExperienceLabel(minVal: string, maxVal: string): string {
@@ -373,8 +648,18 @@ export function parseSalaryFromJob(job: Partial<Job>): {
   type: SalaryType;
   formatted: string;
 } {
-  const hasStructured = (job.salaryMin !== undefined || job.salaryMax !== undefined) && job.salaryIsDisclosed !== false;
-  const isDisclosed = job.salaryIsDisclosed === true || hasStructured || (job.salaryIsDisclosed !== false && isDisclosedSalary(job.salary));
+  const raw = (job.salary || "").trim();
+  const hasStructured =
+    (job.salaryMin !== undefined && job.salaryMin !== null) ||
+    (job.salaryMax !== undefined && job.salaryMax !== null);
+  const hasTextSalary = isDisclosedSalary(raw);
+
+  // If structured numeric salary or non-empty text salary is present, treat as disclosed
+  const isDisclosed =
+    job.salaryIsDisclosed === true ||
+    hasStructured ||
+    hasTextSalary;
+
   if (!isDisclosed) {
     return {
       isDisclosed: false,
@@ -387,8 +672,22 @@ export function parseSalaryFromJob(job: Partial<Job>): {
     };
   }
 
-  const currency = job.salaryCurrency || "INR";
-  const period = (job.salaryPeriod as SalaryPeriod) || "YEAR";
+  // Detect currency from raw text or job
+  let currency = job.salaryCurrency || "INR";
+  if (/[$]/i.test(raw) || /\busd\b/i.test(raw)) currency = "USD";
+  else if (/[€]/i.test(raw) || /\beur\b/i.test(raw)) currency = "EUR";
+  else if (/[£]/i.test(raw) || /\bgbp\b/i.test(raw)) currency = "GBP";
+  else if (/[₹]/i.test(raw) || /\b(inr|rs|rupees?|lpa|lakhs?|lacs?)\b/i.test(raw)) currency = "INR";
+
+  // Detect period from raw text or job
+  let period: SalaryPeriod = (job.salaryPeriod as SalaryPeriod) || "YEAR";
+  if (/(?:\/hour|\/hr|per\s*hour|hourly|\/h\b|\bph\b)/i.test(raw)) {
+    period = "HOUR";
+  } else if (/(?:\/month|\/m\b|per\s*month|monthly|\/mo\b|\bpm\b|\/pm\b)/i.test(raw)) {
+    period = "MONTH";
+  } else if (/(?:\/year|\/yr|per\s*annum|annually|p\.a\.|\/pa\b|\blpa\b|\blakhs?\b|\blacs?\b)/i.test(raw)) {
+    period = "YEAR";
+  }
 
   // If structured numeric values are already present on the job object
   if (job.salaryMin !== undefined || job.salaryMax !== undefined) {
@@ -414,15 +713,18 @@ export function parseSalaryFromJob(job: Partial<Job>): {
       currency,
       period,
       type,
-      formatted: job.salary || formatSalaryBadge({ isDisclosed: true, min: minVal, max: maxVal, currency, period, type }),
+      formatted: raw || formatSalaryBadge({ isDisclosed: true, min: minVal, max: maxVal, currency, period, type }),
     };
   }
 
   // Parse legacy string
-  const raw = (job.salary || "").trim();
-  const isUpTo = /up to/i.test(raw);
+  const isUpTo = /\b(?:up\s*to|upto|max(?:imum)?)\b/i.test(raw);
 
-  const lpaMatch = raw.match(/(\d+(?:\.\d+)?)\s*(?:[-–to]\s*(\d+(?:\.\d+)?))?\s*lpa/i);
+  // Strip commas inside numbers (e.g. "20,000" -> "20000", "12,00,000" -> "1200000")
+  const cleanNumeric = raw.replace(/(\d+),(?=\d)/g, "$1").replace(/(\d+),(?=\d)/g, "$1");
+
+  // 1. LPA / Lakhs match
+  const lpaMatch = cleanNumeric.match(/(\d+(?:\.\d+)?)\s*(?:[-–—to~]\s*(\d+(?:\.\d+)?))?\s*(?:lpa|lakhs?|lacs?)/i);
   if (lpaMatch) {
     const min = isUpTo ? "" : lpaMatch[1];
     const max = isUpTo ? lpaMatch[1] : (lpaMatch[2] || lpaMatch[1]);
@@ -438,21 +740,133 @@ export function parseSalaryFromJob(job: Partial<Job>): {
     };
   }
 
-  const monthMatch = raw.match(/(\d+(?:\.\d+)?)\s*k?\s*(?:[-–to]\s*(\d+(?:\.\d+)?)\s*k?)?\s*(?:\/month|\/m|per month)/i);
-  if (monthMatch) {
-    let min = monthMatch[1];
-    let max = monthMatch[2] || "";
-    if (raw.toLowerCase().includes("k") && !min.includes("000")) {
-      min = String(parseFloat(min) * 1000);
-      if (max) max = String(parseFloat(max) * 1000);
+  // 2. Monthly format (handles "₹20,000 – ₹35,000 / month", "20k - 35k / m", "₹25000 / month")
+  if (period === "MONTH") {
+    const monthMatch = cleanNumeric.match(/(\d+(?:\.\d+)?)\s*(k\b)?\s*(?:[-–—to~]\s*[₹$€£]?\s*(\d+(?:\.\d+)?)\s*(k\b)?)?/i);
+    if (monthMatch && monthMatch[1]) {
+      let minRaw = monthMatch[1];
+      if (monthMatch[2]) minRaw = String(parseFloat(minRaw) * 1000);
+
+      let maxRaw = monthMatch[3] ? monthMatch[3] : "";
+      if (monthMatch[4]) maxRaw = String(parseFloat(maxRaw) * 1000);
+
+      const type: SalaryType = isUpTo ? "UP_TO" : (!maxRaw || maxRaw === minRaw ? "FIXED" : "RANGE");
+      const min = isUpTo ? "" : minRaw;
+      const max = isUpTo ? minRaw : (maxRaw || minRaw);
+
+      return {
+        isDisclosed: true,
+        min,
+        max,
+        currency,
+        period: "MONTH",
+        type,
+        formatted: raw,
+      };
     }
-    const type: SalaryType = isUpTo ? "UP_TO" : !max ? "FIXED" : "RANGE";
+  }
+
+  // 3. Hourly format (handles "₹500 - ₹1,000 / hour", "50 / hr")
+  if (period === "HOUR") {
+    const hourMatch = cleanNumeric.match(/(\d+(?:\.\d+)?)\s*(?:[-–—to~]\s*[₹$€£]?\s*(\d+(?:\.\d+)?))?/i);
+    if (hourMatch && hourMatch[1]) {
+      const minRaw = hourMatch[1];
+      const maxRaw = hourMatch[2] || "";
+      const type: SalaryType = isUpTo ? "UP_TO" : (!maxRaw || maxRaw === minRaw ? "FIXED" : "RANGE");
+      const min = isUpTo ? "" : minRaw;
+      const max = isUpTo ? minRaw : (maxRaw || minRaw);
+
+      return {
+        isDisclosed: true,
+        min,
+        max,
+        currency,
+        period: "HOUR",
+        type,
+        formatted: raw,
+      };
+    }
+  }
+
+  // 4. Large annual rupee figures e.g. "₹12,00,000 - ₹18,00,000" or "1200000 - 1800000"
+  const largeNumberMatch = cleanNumeric.match(/[₹$€£]?\s*(\d{5,9})\s*(?:[-–—to~]\s*[₹$€£]?\s*(\d{5,9}))?/i);
+  if (largeNumberMatch && largeNumberMatch[1]) {
+    const num1 = Number(largeNumberMatch[1]);
+    const num2 = largeNumberMatch[2] ? Number(largeNumberMatch[2]) : null;
+
+    if (currency === "INR" && num1 >= 100000) {
+      // Annual LPA in India
+      const minLpa = String(num1 / 100000);
+      const maxLpa = num2 ? String(num2 / 100000) : minLpa;
+      const type: SalaryType = isUpTo ? "UP_TO" : (!num2 || num2 === num1 ? "FIXED" : "RANGE");
+      return {
+        isDisclosed: true,
+        min: isUpTo ? "" : minLpa,
+        max: isUpTo ? minLpa : maxLpa,
+        currency: "INR",
+        period: "YEAR",
+        type,
+        formatted: raw,
+      };
+    } else if (currency === "INR" && num1 < 100000 && num1 >= 3000) {
+      // Typical monthly range in India without explicit "/month" keyword
+      const minMonthly = String(num1);
+      const maxMonthly = num2 ? String(num2) : minMonthly;
+      const type: SalaryType = isUpTo ? "UP_TO" : (!num2 || num2 === num1 ? "FIXED" : "RANGE");
+      return {
+        isDisclosed: true,
+        min: isUpTo ? "" : minMonthly,
+        max: isUpTo ? minMonthly : maxMonthly,
+        currency: "INR",
+        period: "MONTH",
+        type,
+        formatted: raw,
+      };
+    }
+  }
+
+  // 5. USD / EUR / GBP format e.g. "$80k - $120k", "$80,000 - $120,000"
+  if (currency !== "INR") {
+    const usdMatch = cleanNumeric.match(/(\d+(?:\.\d+)?)\s*(k\b)?\s*(?:[-–—to~]\s*[₹$€£]?\s*(\d+(?:\.\d+)?)\s*(k\b)?)?/i);
+    if (usdMatch && usdMatch[1]) {
+      let num1 = parseFloat(usdMatch[1]);
+      if (usdMatch[2]) num1 = num1 * 1000;
+      let num2 = usdMatch[3] ? parseFloat(usdMatch[3]) : null;
+      if (num2 && usdMatch[4]) num2 = num2 * 1000;
+
+      // In USD, annual salaries are typically expressed in k (e.g. 80-120k)
+      let minStr = String(num1);
+      let maxStr = num2 ? String(num2) : minStr;
+      if (num1 >= 1000 && period === "YEAR") {
+        minStr = String(num1 / 1000);
+        maxStr = num2 ? String(num2 / 1000) : minStr;
+      }
+
+      const type: SalaryType = isUpTo ? "UP_TO" : (!num2 || num2 === num1 ? "FIXED" : "RANGE");
+      return {
+        isDisclosed: true,
+        min: isUpTo ? "" : minStr,
+        max: isUpTo ? minStr : maxStr,
+        currency,
+        period,
+        type,
+        formatted: raw,
+      };
+    }
+  }
+
+  // 6. Generic number extraction
+  const genericMatch = cleanNumeric.match(/(\d+(?:\.\d+)?)\s*(?:[-–—to~]\s*(\d+(?:\.\d+)?))?/);
+  if (genericMatch && genericMatch[1]) {
+    const num1 = genericMatch[1];
+    const num2 = genericMatch[2] || "";
+    const type: SalaryType = isUpTo ? "UP_TO" : (!num2 || num2 === num1 ? "FIXED" : "RANGE");
     return {
       isDisclosed: true,
-      min: isUpTo ? "" : min,
-      max: isUpTo ? min : (max || min),
-      currency: "INR",
-      period: "MONTH",
+      min: isUpTo ? "" : num1,
+      max: isUpTo ? num1 : (num2 || num1),
+      currency,
+      period,
       type,
       formatted: raw,
     };

@@ -2,15 +2,15 @@
 
 import React from "react";
 import Link from "next/link";
-import { LoaderCircle, AlertCircle, CheckCircle2, ArrowLeft, ArrowUpRight } from "lucide-react";
+import { AlertCircle, CheckCircle2, ArrowLeft, ArrowUpRight } from "lucide-react";
+import Spinner from "@/app/components/Spinner";
 import type { Job } from "@/app/types/job";
 import type { JobFormState } from "./types";
 
 export function WizardLoadingScreen({ message = "Loading job details..." }: { message?: string }) {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-      <LoaderCircle size={24} className="animate-spin text-brand" />
-      <p className="text-xs font-medium text-text-muted">{message}</p>
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <Spinner size="lg" label={message} />
     </div>
   );
 }

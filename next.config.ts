@@ -51,6 +51,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        protocol: "https",
+        hostname: "*.googleusercontent.com",
+      },
     ],
   },
   async headers() {
@@ -61,13 +65,16 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  async redirects() {
+  async rewrites() {
     return [
       {
         source: "/home",
         destination: "/",
-        permanent: true,
       },
+    ];
+  },
+  async redirects() {
+    return [
       {
         source: "/new",
         destination: "/post-job",

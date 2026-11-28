@@ -2,17 +2,18 @@
 
 import { useState } from "react";
 import { Check, Lock } from "lucide-react";
+import { MIN_PAYOUT_PAISE, COMMISSION_PAISE } from "@/lib/referral/constants";
 
-const RATE = 2;
-const MIN_PAYOUT = 200;
+const RATE = COMMISSION_PAISE / 100; // ₹2
+const MIN_PAYOUT = MIN_PAYOUT_PAISE / 100; // ₹200
 const MAX = 1000;
-const PRESETS = [50, 100, 250, 500, 1000];
+const PRESETS = [50, 100, 250, 500];
 
 export default function EarningsSlider() {
     const [apps, setApps] = useState(100);
     const earned = apps * RATE;
     const unlocked = earned >= MIN_PAYOUT;
-    const remaining = Math.ceil((MIN_PAYOUT - earned) / RATE);
+    const remaining = Math.max(Math.ceil((MIN_PAYOUT - earned) / RATE), 0);
 
     const R = 62;
     const C = 2 * Math.PI * R;
@@ -59,7 +60,7 @@ export default function EarningsSlider() {
             {/* Controls */}
             <div>
                 <label htmlFor="apps" className="flex items-baseline justify-between gap-3">
-                    <span className="text-sm font-bold">Applications through your link</span>
+                    <span className="text-sm font-bold">Verified contact unlocks through your link</span>
                     <span className="text-2xl font-extrabold tracking-tight text-brand">
                         {apps.toLocaleString("en-IN")}
                     </span>
@@ -100,17 +101,17 @@ export default function EarningsSlider() {
                         <>
                             {apps.toLocaleString("en-IN")} × ₹{RATE} ={" "}
                             <strong className="text-text-primary">₹{earned.toLocaleString("en-IN")}</strong>.
-                            You have crossed the ₹{MIN_PAYOUT} minimum payout.
+                            You have reached the ₹{MIN_PAYOUT} minimum payout threshold.
                         </>
                     ) : (
                         <>
-                            <strong className="text-text-primary">{remaining} more applications</strong> to
+                            <strong className="text-text-primary">{remaining} more unlocks</strong> to
                             reach the ₹{MIN_PAYOUT} minimum payout.
                         </>
                     )}
                 </p>
                 <p className="mt-2 text-xs text-text-muted">
-                    Illustration only. Rewards apply to eligible applications. Terms apply.
+                    Permanent rate: ₹2 per eligible unlock. Monthly reconciliation via UPI.
                 </p>
             </div>
         </div>

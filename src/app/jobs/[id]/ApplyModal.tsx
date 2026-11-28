@@ -22,6 +22,7 @@ import toast from "react-hot-toast";
 import Modal from "@/app/components/Modal";
 import { Button } from "@/app/components/Button";
 import { useAuth } from "@/context/AuthContext";
+import { getStoredReferralCode } from "@/components/referral/ReferralTracker";
 
 type ApplyModalProps = {
   open: boolean;
@@ -100,7 +101,8 @@ export default function ApplyModal({
   const { user } = useAuth();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const isFreeMode = process.env.NEXT_PUBLIC_FREE_EMAIL_UNLOCK !== "false";
+  // Paid mode (₹5 original payment) by default. Free mode only if explicitly enabled with NEXT_PUBLIC_FREE_EMAIL_UNLOCK="true"
+  const isFreeMode = process.env.NEXT_PUBLIC_FREE_EMAIL_UNLOCK === "true";
 
   const [unlockedState, setUnlockedState] = useState<boolean | null>(null);
   const [unlockedEmailState, setUnlockedEmailState] = useState<string | null>(null);
@@ -118,6 +120,56 @@ export default function ApplyModal({
   const [subjectCopied, setSubjectCopied] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [referralBalance, setReferralBalance] = useState<number | null>(null);
+  const [isUnlockingWithBalance, setIsUnlockingWithBalance] = useState(false);
+
+  // Fetch candidate's available referral balance when modal opens
+  useEffect(() => {
+    if (open && user && !isUnlocked && !isFreeMode) {
+      fetch("/api/referral/balance")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (json?.available !== undefined) {
+            setReferralBalance(json.available);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [open, user, isUnlocked, isFreeMode]);
+
+  const handleUnlockWithBalance = async () => {
+    if (!jobId) return;
+    setPayError(null);
+    setIsUnlockingWithBalance(true);
+
+    try {
+      const res = await fetch("/api/payments/unlock-with-balance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jobId }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to unlock using referral balance.");
+      }
+
+      setUnlockedEmailState(data.email);
+      setUnlockedState(true);
+      onUnlocked?.(data.email);
+      toast.success("Unlocked using ₹5 of your referral balance!");
+      if (typeof data.remainingBalance === "number") {
+        setReferralBalance(data.remainingBalance);
+      }
+    } catch (err: unknown) {
+      console.error("Balance unlock error:", err);
+      const msg = err instanceof Error ? err.message : "Failed to unlock with balance.";
+      setPayError(msg);
+      toast.error(msg);
+    } finally {
+      setIsUnlockingWithBalance(false);
+    }
+  };
 
   const subjectText = `Application for ${jobTitle} at ${company}`;
 
@@ -204,17 +256,19 @@ export default function ApplyModal({
         throw new Error("Unable to load payment gateway. Please check your internet connection.");
       }
 
-      // 3. Launch Razorpay Checkout Modal
+      // 3. Launch Razorpay Checkout Modal (uses your custom logo & branding from Razorpay Dashboard)
       const options = {
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: "Zenoway",
+        name: "zenoway",
         description: `Unlock Recruiter Email for ${company}`,
         order_id: orderData.orderId,
+        config_id: "config_U5ThtrH6NYHFaL",
         prefill: {
           name: user?.user_metadata?.full_name || user?.user_metadata?.name || "",
           email: user?.email || "",
+          method: "upi",
         },
         theme: {
           color: "#087f50", // Zenoway brand green
@@ -234,6 +288,7 @@ export default function ApplyModal({
                 orderId: response.razorpay_order_id,
                 paymentId: response.razorpay_payment_id,
                 signature: response.razorpay_signature,
+                referralCode: getStoredReferralCode(),
               }),
             });
 
@@ -437,7 +492,7 @@ export default function ApplyModal({
                 <ShieldCheck size={13} className="text-brand" /> Verified Email
               </span>
               <span>·</span>
-              <span>{isFreeMode ? "Instant 1-click unlock" : "UPI / GPay / PhonePe / QR / Cards"}</span>
+              <span>{isFreeMode ? "Instant 1-click unlock" : "Instant UPI / QR payment"}</span>
               <span>·</span>
               <span>Lifetime access on this opening</span>
             </div>
@@ -451,27 +506,61 @@ export default function ApplyModal({
                 <LogIn size={15} />
                 Sign in to Unlock for ₹5
               </Link>
+            ) : referralBalance !== null && referralBalance >= 5 && !isFreeMode ? (
+              <div className="space-y-2">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  onClick={handleUnlockWithBalance}
+                  disabled={isUnlockingWithBalance || isPaying}
+                  className="w-full font-semibold"
+                  leftIcon={
+                    isUnlockingWithBalance ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : undefined
+                  }
+                >
+                  {isUnlockingWithBalance ? "Unlocking..." : "Unlock with Balance"}
+                </Button>
+                <div className="flex items-center justify-between text-2xs text-text-muted px-1">
+                  <span>Balance: ₹{referralBalance} (uses ₹5)</span>
+                  <button
+                    type="button"
+                    onClick={handleInitiateUnlock}
+                    disabled={isPaying || isUnlockingWithBalance}
+                    className="hover:text-text-primary hover:underline transition-colors cursor-pointer"
+                  >
+                    {isPaying ? "Opening UPI..." : "Pay ₹5 via UPI"}
+                  </button>
+                </div>
+              </div>
             ) : (
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={handleInitiateUnlock}
-                disabled={isPaying}
-                className="w-full font-semibold"
-                leftIcon={
-                  isPaying ? (
-                    <Loader2 size={16} className="animate-spin" />
-                  ) : (
-                    <Unlock size={16} />
-                  )
-                }
-              >
-                {isPaying
-                  ? "Unlocking..."
-                  : isFreeMode
-                  ? "Unlock Employer Email (Free)"
-                  : "Unlock with UPI / Pay ₹5"}
-              </Button>
+              <div className="space-y-2">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  onClick={handleInitiateUnlock}
+                  disabled={isPaying || isUnlockingWithBalance}
+                  className="w-full font-semibold"
+                  leftIcon={
+                    isPaying ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : undefined
+                  }
+                >
+                  {isPaying
+                    ? "Unlocking..."
+                    : isFreeMode
+                    ? "Unlock Employer Email"
+                    : "Unlock for ₹5"}
+                </Button>
+
+                {user && !isFreeMode && referralBalance !== null && referralBalance > 0 && referralBalance < 5 && (
+                  <p className="text-center text-2xs text-text-muted">
+                    Referral balance: <span className="font-semibold text-brand">₹{referralBalance}</span>. Earn ₹{5 - referralBalance} more to unlock for free.
+                  </p>
+                )}
+              </div>
             )}
           </div>
         )}

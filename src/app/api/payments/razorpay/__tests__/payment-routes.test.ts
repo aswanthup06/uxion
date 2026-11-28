@@ -65,6 +65,20 @@ describe("Payment API Routes", () => {
       const data = await res.json();
       expect(data.error).toContain("Please log in");
     });
+
+    it("defaults to paid mode when NEXT_PUBLIC_FREE_EMAIL_UNLOCK is not set", async () => {
+      delete process.env.NEXT_PUBLIC_FREE_EMAIL_UNLOCK;
+      const req = new Request("http://localhost:3000/api/payments/razorpay/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jobId: "job-123" }),
+      });
+
+      const res = await createOrderPost(req);
+      expect(res.status).toBe(401);
+      const data = await res.json();
+      expect(data.error).toContain("Please log in");
+    });
   });
 
   describe("verify route", () => {

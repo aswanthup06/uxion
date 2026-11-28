@@ -41,6 +41,7 @@ export interface PosterCanvasProps {
   qrWithLogo?: boolean;
   qrDotStyle?: QrDotStyle;
   qrCornerStyle?: QrCornerStyle;
+  referralCode?: string | null;
 }
 
 interface TemplateRenderProps {
@@ -56,6 +57,7 @@ interface TemplateRenderProps {
   qrWithLogo?: boolean;
   qrDotStyle?: QrDotStyle;
   qrCornerStyle?: QrCornerStyle;
+  referralCode?: string | null;
 }
 
 const DEFAULT_FONT = 'var(--font-manrope), "Manrope", Arial, sans-serif';
@@ -2705,11 +2707,12 @@ export const PosterCanvas = forwardRef<HTMLDivElement, PosterCanvasProps>(
       qrWithLogo = false,
       qrDotStyle = "rounded",
       qrCornerStyle = "extra-rounded",
+      referralCode = null,
     },
     ref
   ) {
     const spec = POSTER_FORMATS[format];
-    const data = normalizePosterJobData(job, format);
+    const data = normalizePosterJobData(job, format, referralCode);
 
     const commonQrProps = {
       qrWithLogo,

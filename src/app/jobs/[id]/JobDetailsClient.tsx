@@ -25,6 +25,7 @@ import FormattedDescription from "@/app/components/jobs/FormattedDescription";
 import { isDisclosedSalary, formatLocationPreference } from "@/app/components/jobs/jobs-utils";
 import { parseSalaryFromJob, calculateNumericSalary } from "@/app/admin/comp/job-wizard/wizard-utils";
 import type { Job } from "@/app/types/job";
+import { useUserReferralCode } from "@/lib/referral/use-referral-code";
 import {
   normalizeWorkMode,
   formatLocationLabel,
@@ -163,6 +164,7 @@ export default function JobDetailsClient({
 }: JobDetailsClientProps) {
   const reduceMotion = useReducedMotion();
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userReferralCode = useUserReferralCode();
 
   const [toast, setToast] = useState<string | null>(null);
   const [applyOpen, setApplyOpen] = useState(false);
@@ -308,7 +310,10 @@ export default function JobDetailsClient({
   }, []);
 
   const shareJob = async () => {
-    const url = window.location.href;
+    const baseUrl = `${window.location.origin}/jobs/${job.id}`;
+    const url = userReferralCode
+      ? `${baseUrl}?ref=${encodeURIComponent(userReferralCode)}`
+      : baseUrl;
 
     const shareText = [
       job.title,
@@ -336,7 +341,9 @@ export default function JobDetailsClient({
 
     showToast(
       copied
-        ? "Job details copied to clipboard"
+        ? userReferralCode
+          ? "Referral link copied to clipboard!"
+          : "Job details copied to clipboard"
         : "Couldn't copy the job details",
     );
   };
@@ -735,7 +742,7 @@ export default function JobDetailsClient({
               {/* Secondary Actions: Download Poster & Share (Row 2 on mobile: 50/50 equal width, Desktop: compact inline) */}
               <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:w-auto">
                 <ActionButton
-                  href={`/job-posters?jobId=${encodeURIComponent(job.id)}`}
+                  href={`/job-posters?jobId=${encodeURIComponent(job.id)}${userReferralCode ? `&ref=${encodeURIComponent(userReferralCode)}` : ""}`}
                   className="w-full sm:w-auto h-11 sm:h-9 text-xs font-semibold"
                 >
                   <ImageDown size={15} strokeWidth={1.75} />

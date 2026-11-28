@@ -5,6 +5,8 @@ import {
   verifyRazorpaySignature,
   UNLOCK_PRICE_PAISE,
 } from "@/lib/payments/razorpay";
+import { recordReferralConversion } from "@/lib/referral/referral-service";
+import { REFERRAL_COOKIE_NAME } from "@/lib/referral/constants";
 
 export async function POST(req: Request) {
   try {
@@ -72,6 +74,41 @@ export async function POST(req: Request) {
       );
     } catch (dbErr) {
       console.error("Failed to persist unlock record in DB:", dbErr);
+    }
+
+    // Process Referral Program attribution if referral code is present
+    try {
+      // 1. Check body for referralCode
+      let refCode = typeof body?.referralCode === "string" ? body.referralCode.trim() : null;
+
+      // 2. Fallback to cookie
+      if (!refCode) {
+        const cookieHeader = req.headers.get("cookie") || "";
+        const match = cookieHeader.match(
+          new RegExp(`(?:^|; )${REFERRAL_COOKIE_NAME}=([^;]*)`)
+        );
+        if (match && match[1]) {
+          refCode = decodeURIComponent(match[1]).trim();
+        }
+      }
+
+      if (refCode) {
+        const refResult = await recordReferralConversion({
+          referralCode: refCode,
+          applicantUserId: user.id,
+          jobId: job.id,
+          razorpayPaymentId: paymentId,
+          unlockAmountPaise: UNLOCK_PRICE_PAISE,
+        });
+
+        if (!refResult.success) {
+          console.info(`[Referral] Unlock not credited: ${refResult.reason}`);
+        } else {
+          console.info(`[Referral] Credited unlock to partner via code: ${refCode}`);
+        }
+      }
+    } catch (refErr) {
+      console.warn("Non-blocking referral attribution error:", refErr);
     }
 
     // Return the unmasked email securely

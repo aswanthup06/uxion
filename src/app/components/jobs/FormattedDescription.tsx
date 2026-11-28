@@ -86,7 +86,7 @@ export default function FormattedDescription({
     }
 
     // Check if it's a bullet point line (starts with standard bullets or checkmark/emoji markers)
-    const bulletMatch = line.match(/^([•\-\*›\>✓✔✅🔹👉]|\d+[\.\)])\s*(.*)/u);
+    const bulletMatch = line.match(/^([•\-*›>✓✔✅🔹👉]|\d+[.)])\s*(.*)/u);
     if (bulletMatch) {
       currentList.push(bulletMatch[2]);
       return;

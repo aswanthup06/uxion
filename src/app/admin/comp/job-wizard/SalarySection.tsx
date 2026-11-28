@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useId, useCallback } from "react";
-import { Banknote, EyeOff, Sparkles } from "lucide-react";
+import React, { useId, useCallback, useEffect } from "react";
+import { Banknote, Eye, EyeOff, Plus, Sparkles } from "lucide-react";
 import type { JobFormState, SalaryPeriod, SalaryType } from "./types";
 import {
   formatSalaryBadge,
   calculateNumericSalary,
+  parseSalaryFromJob,
+  isDisclosedSalary,
   getCurrencySymbol,
   inputClass,
   labelClass,
@@ -41,6 +43,29 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
   const currency = form.salaryCurrency || "INR";
   const sym = getCurrencySymbol(currency);
   const isLpa = period === "YEAR" && currency.toUpperCase() === "INR";
+
+  // Self-heal: If form.salary has a formatted salary string (e.g. from an existing job listing
+  // like "₹20,000 – ₹35,000 / month") but min/max are empty, parse and populate them immediately.
+  useEffect(() => {
+    if (isDisclosed && !form.salaryMin && !form.salaryMax && form.salary && isDisclosedSalary(form.salary)) {
+      const parsed = parseSalaryFromJob({
+        salary: form.salary,
+        salaryPeriod: form.salaryPeriod,
+        salaryCurrency: form.salaryCurrency,
+        salaryIsDisclosed: true,
+      });
+      if (parsed.min || parsed.max) {
+        setForm((prev) => ({
+          ...prev,
+          salaryMin: prev.salaryMin || parsed.min,
+          salaryMax: prev.salaryMax || parsed.max,
+          salaryPeriod: prev.salaryPeriod || parsed.period,
+          salaryType: prev.salaryType || parsed.type,
+          salaryCurrency: prev.salaryCurrency || parsed.currency,
+        }));
+      }
+    }
+  }, [isDisclosed, form.salary, form.salaryMin, form.salaryMax, form.salaryPeriod, form.salaryCurrency, setForm]);
 
   const updateSalaryState = useCallback(
     (updates: Partial<JobFormState>) => {
@@ -161,11 +186,21 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
 
       {/* When Hidden / Undisclosed */}
       {!isDisclosed ? (
-        <div className="mt-4 flex items-center gap-3 rounded-control border border-dashed border-border-default bg-surface-subtle/50 px-4 py-3 text-xs text-text-muted">
-          <EyeOff size={16} className="shrink-0 text-text-muted/80" />
-          <span>
-            Salary will appear as <strong className="text-text-primary font-semibold">Not Disclosed</strong> on candidate job cards.
-          </span>
+        <div className="mt-4 flex flex-col gap-3 rounded-control border border-dashed border-border-default bg-surface-subtle/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3 text-xs text-text-muted">
+            <EyeOff size={16} className="shrink-0 text-text-muted/80" />
+            <span>
+              Salary is currently set to <strong className="font-semibold text-text-primary">Not Disclosed</strong> on candidate job cards.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleToggleDisclosed(true)}
+            className="inline-flex items-center justify-center gap-1.5 rounded-control bg-brand px-3.5 py-1.5 text-xs font-semibold text-white shadow-subtle hover:bg-brand-hover transition shrink-0"
+          >
+            <Plus size={14} />
+            <span>Add / Disclose Salary</span>
+          </button>
         </div>
       ) : (
         <div className="mt-5 space-y-4 pt-1">

@@ -39,6 +39,8 @@ import { JobDetailModal } from "./comp/JobDetailModal";
 import { JobCardItem } from "./comp/JobCardItem";
 import { JobFilterSidebar } from "./comp/JobFilterSidebar";
 import { JobLocationBar } from "./comp/JobLocationBar";
+import { useUserReferralCode } from "@/lib/referral/use-referral-code";
+import { toast } from "react-hot-toast";
 
 
 function JobsViewContent({
@@ -48,6 +50,7 @@ function JobsViewContent({
   initialJobs?: Job[];
   initialCategory?: string;
 }) {
+  const userReferralCode = useUserReferralCode();
   const searchParams = useSearchParams();
   const urlCategory = searchParams ? searchParams.get("category") : null;
   const effectiveInitialCategory = initialCategory || urlCategory || undefined;
@@ -359,22 +362,61 @@ function JobsViewContent({
 
   const [shareCopied, setShareCopied] = useState(false);
 
-  const shareJob = (job: Job) => {
-    const url = `${window.location.origin}/jobs/${job.id}`;
+  const shareJob = async (job: Job) => {
+    const baseUrl = `${window.location.origin}/jobs/${job.id}`;
+    const url = userReferralCode
+      ? `${baseUrl}?ref=${encodeURIComponent(userReferralCode)}`
+      : baseUrl;
+
+    const shareTitle = `${job.title} at ${job.company}`;
+    const shareText = [
+      job.title,
+      `Company: ${job.company}`,
+      job.location ? `Location: ${job.location}` : null,
+      job.experience ? `Experience: ${job.experience}` : null,
+      job.salary ? `Salary: ${job.salary}` : null,
+      "",
+      "Apply directly on Zenoway:",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
     if (navigator.share) {
-      navigator
-        .share({
-          title: job.title,
-          text: `${job.title} at ${job.company} on Zenoway`,
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
           url,
-        })
-        .catch(() => {});
-      return;
+        });
+        return;
+      } catch {
+        // User cancelled share or dismissed
+      }
     }
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url);
+
+    try {
+      const fullText = `${shareText}\n\n${url}`;
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(fullText);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = fullText;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
       setShareCopied(true);
+      toast.success(
+        userReferralCode
+          ? "Referral link copied to clipboard!"
+          : "Job link copied to clipboard!"
+      );
       setTimeout(() => setShareCopied(false), 2000);
+    } catch {
+      toast.error("Failed to copy link.");
     }
   };
 
@@ -609,6 +651,7 @@ function JobsViewContent({
         isUnlocked={Boolean(activeJob && unlockedJobIds.includes(activeJob.id))}
         onShare={shareJob}
         shareCopied={shareCopied}
+        userReferralCode={userReferralCode}
       />
     </div>
   );

@@ -8,9 +8,9 @@ import {
   Eye,
   ImageDown,
   MapPin,
-  MousePointerClick,
   Pencil,
   Trash2,
+  Unlock,
 } from "lucide-react";
 
 type Props = {
@@ -18,6 +18,7 @@ type Props = {
   onDelete: (id: string) => void;
   onViewPoster?: (job: Job) => void;
   isLatest?: boolean;
+  unlockCount?: number;
 };
 
 function parseDate(value?: string): Date | null {
@@ -79,7 +80,7 @@ function formatDate(value?: string) {
   });
 }
 
-export default function JobRow({ job, onDelete, onViewPoster, isLatest }: Props) {
+export default function JobRow({ job, onDelete, onViewPoster, isLatest, unlockCount = 0 }: Props) {
   return (
     <tr className="group transition-colors hover:bg-surface-subtle/70">
       {/* Role & Company */}
@@ -131,11 +132,11 @@ export default function JobRow({ job, onDelete, onViewPoster, isLatest }: Props)
             {(job.views || 0).toLocaleString()}
           </span>
           <span
-            title="Copy email / apply clicks"
+            title="Paid / verified unlocks"
             className="inline-flex items-center gap-1 rounded-control bg-amber-50/70 text-amber-800 border border-amber-200/60 px-2 py-1 font-medium"
           >
-            <MousePointerClick size={12} className="text-amber-600" />
-            {(job.emailCopyCount || 0).toLocaleString()}
+            <Unlock size={12} className="text-amber-600" />
+            {unlockCount.toLocaleString()}
           </span>
         </div>
       </td>

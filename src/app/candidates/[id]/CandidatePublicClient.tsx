@@ -208,6 +208,7 @@ export default function CandidatePublicClient({
                   height={96}
                   priority
                   unoptimized
+                  referrerPolicy="no-referrer"
                   onError={() => setAvatarError(true)}
                   className="relative h-24 w-24 rounded-full object-cover ring-4 ring-surface-base shadow-subtle"
                 />
@@ -275,30 +276,22 @@ export default function CandidatePublicClient({
             )}
 
             {/* Hero Action Buttons */}
-            <div
-              className="hero-in mt-6 flex flex-wrap items-center gap-3 sm:mt-7"
-              style={{ "--d": "400ms" } as React.CSSProperties}
-            >
-              <button
-                type="button"
-                onClick={() => setIsContactOpen(true)}
-                className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-control bg-brand px-6 text-sm font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98] sm:flex-initial"
+            {resumeUrl && (
+              <div
+                className="hero-in mt-6 flex flex-wrap items-center gap-3 sm:mt-7"
+                style={{ "--d": "400ms" } as React.CSSProperties}
               >
-                Get in touch
-              </button>
-
-              {resumeUrl && (
                 <a
                   href={resumeUrl}
                   download={resumeName}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 flex-1 items-center justify-center rounded-control border border-border-default bg-surface-base px-6 text-sm font-semibold text-text-primary transition hover:border-brand hover:text-brand sm:flex-initial"
+                  className="inline-flex h-9 items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition hover:border-brand hover:text-brand shadow-subtle"
                 >
-                  Resume PDF
+                  Download Resume PDF
                 </a>
-              )}
-            </div>
+              </div>
+            )}
           </header>
         </div>
       </div>
@@ -388,38 +381,6 @@ export default function CandidatePublicClient({
 
           {/* ---------- RIGHT: Story ---------- */}
           <main className="min-w-0 divide-y divide-border-subtle">
-            
-            {/* Stats */}
-            <section className="grid grid-cols-2 gap-3 pb-6 sm:gap-6 sm:grid-cols-4 sm:pb-8">
-              <div className="rounded-card border border-border-subtle/70 bg-surface-card/30 p-3 sm:border-0 sm:bg-transparent sm:p-0">
-                <p className="text-xl font-bold tracking-tight sm:text-2xl">
-                  {skills.length ? `${skills.length}+` : "Verified"}
-                </p>
-                <p className="text-2xs text-text-muted sm:text-xs">Skills listed</p>
-              </div>
-
-              <div className="rounded-card border border-border-subtle/70 bg-surface-card/30 p-3 sm:border-0 sm:bg-transparent sm:p-0">
-                <p className="text-xl font-bold tracking-tight sm:text-2xl">
-                  {resumeUrl ? "1 File" : "None"}
-                </p>
-                <p className="text-2xs text-text-muted sm:text-xs">Resume status</p>
-              </div>
-
-              <div className="rounded-card border border-border-subtle/70 bg-surface-card/30 p-3 sm:border-0 sm:bg-transparent sm:p-0">
-                <p className="text-xl font-bold tracking-tight sm:text-2xl">
-                  Active
-                </p>
-                <p className="text-2xs text-text-muted sm:text-xs">Candidate status</p>
-              </div>
-
-              <div className="rounded-card border border-border-subtle/70 bg-surface-card/30 p-3 sm:border-0 sm:bg-transparent sm:p-0">
-                <p className="text-xl font-bold tracking-tight text-brand sm:text-2xl">
-                  100%
-                </p>
-                <p className="text-2xs text-text-muted sm:text-xs">Verified profile</p>
-              </div>
-            </section>
-
             {/* About */}
             {summary && (
               <section className="space-y-3.5 py-6 sm:py-8">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import JobTable from "../comp/JobTable";
-import LoadingSpinner from "../comp/LoadingSpinner";
+import TableSkeleton from "@/app/components/TableSkeleton";
 import JobPosterModal from "../comp/JobPosterModal";
 import { Job } from "../../types/job";
 import toast from "react-hot-toast";
@@ -17,6 +17,7 @@ import {
 
 export default function JobListPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
+  const [unlocksByJob, setUnlocksByJob] = useState<Record<string, { count: number; earningsInr: number }>>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [posterJob, setPosterJob] = useState<Job | null>(null);
@@ -25,11 +26,18 @@ export default function JobListPage() {
     if (isRefresh) setRefreshing(true);
 
     try {
-      const res = await fetch("/api/jobs", { cache: "no-store" });
+      const [res, unlocksRes] = await Promise.all([
+        fetch("/api/jobs", { cache: "no-store" }),
+        fetch("/api/admin/unlocks", { cache: "no-store" }).catch(() => null),
+      ]);
       if (!res.ok) throw new Error("Failed to fetch jobs");
 
       const data: Job[] = await res.json();
       setJobs(data);
+      if (unlocksRes && unlocksRes.ok) {
+        const uData = await unlocksRes.json().catch(() => ({}));
+        if (uData?.unlocksByJob) setUnlocksByJob(uData.unlocksByJob);
+      }
     } catch (error) {
       console.error(error);
       toast.error("Failed to load jobs.");
@@ -43,11 +51,18 @@ export default function JobListPage() {
     let ignore = false;
     async function fetchJobs() {
       try {
-        const res = await fetch("/api/jobs", { cache: "no-store" });
+        const [res, unlocksRes] = await Promise.all([
+          fetch("/api/jobs", { cache: "no-store" }),
+          fetch("/api/admin/unlocks", { cache: "no-store" }).catch(() => null),
+        ]);
         if (!res.ok) throw new Error("Failed to fetch jobs");
 
         const data: Job[] = await res.json();
         if (!ignore) setJobs(data);
+        if (!ignore && unlocksRes && unlocksRes.ok) {
+          const uData = await unlocksRes.json().catch(() => ({}));
+          if (uData?.unlocksByJob) setUnlocksByJob(uData.unlocksByJob);
+        }
       } catch (error) {
         console.error(error);
         if (!ignore) toast.error("Failed to load jobs.");
@@ -146,14 +161,15 @@ export default function JobListPage() {
         {/* Existing job table */}
         <section>
           {loading ? (
-            <div className="rounded-card border border-border-subtle bg-surface-card p-8">
-              <LoadingSpinner label="Loading published jobs..." className="py-12" />
+            <div className="rounded-card border border-border-subtle bg-surface-card overflow-hidden">
+              <TableSkeleton rows={6} showHeader />
             </div>
           ) : jobs.length > 0 ? (
             <JobTable
               jobs={jobs}
               onDelete={handleDelete}
               onViewPoster={(job) => setPosterJob(job)}
+              unlocksByJob={unlocksByJob}
             />
           ) : (
             <div className="rounded-card border border-border-subtle bg-surface-card py-16 text-center">

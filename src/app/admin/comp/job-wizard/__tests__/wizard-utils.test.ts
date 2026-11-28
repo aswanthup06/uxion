@@ -7,6 +7,11 @@ import {
   formatSalaryBadge,
   calculateNumericSalary,
   parseSalaryFromJob,
+  cleanCityName,
+  resolveOfficeState,
+  getOfficeStates,
+  parseOfficesFromLocation,
+  parseOfficesFromJob,
 } from "../wizard-utils";
 import type { Job } from "@/app/types/job";
 
@@ -219,12 +224,203 @@ We are looking for an experienced developer.`;
       expect(res.period).toBe("YEAR");
     });
 
-    it("parses legacy monthly string format", () => {
-      const res = parseSalaryFromJob({ salary: "Up to ₹25k/month" });
+    it("parses legacy monthly string format with commas (JOB1080 monthly case)", () => {
+      const res = parseSalaryFromJob({ salary: "₹20,000 – ₹35,000 / month" });
       expect(res.isDisclosed).toBe(true);
-      expect(res.type).toBe("UP_TO");
-      expect(res.max).toBe("25000");
+      expect(res.min).toBe("20000");
+      expect(res.max).toBe("35000");
       expect(res.period).toBe("MONTH");
+      expect(res.type).toBe("RANGE");
+      expect(res.currency).toBe("INR");
+
+      const hyphenRes = parseSalaryFromJob({ salary: "₹20,000 - ₹35,000 / month" });
+      expect(hyphenRes.isDisclosed).toBe(true);
+      expect(hyphenRes.min).toBe("20000");
+      expect(hyphenRes.max).toBe("35000");
+      expect(hyphenRes.period).toBe("MONTH");
+
+      const singleMonthRes = parseSalaryFromJob({ salary: "₹25,000 / month" });
+      expect(singleMonthRes.isDisclosed).toBe(true);
+      expect(singleMonthRes.min).toBe("25000");
+      expect(singleMonthRes.max).toBe("25000");
+      expect(singleMonthRes.period).toBe("MONTH");
+      expect(singleMonthRes.type).toBe("FIXED");
+    });
+
+    it("recovers genuine salary even if salaryIsDisclosed was false from DB default", () => {
+      const res = parseSalaryFromJob({ salary: "₹15 LPA", salaryIsDisclosed: false });
+      expect(res.isDisclosed).toBe(true);
+      expect(res.min).toBe("15");
+      expect(res.max).toBe("15");
+      expect(res.type).toBe("FIXED");
+    });
+
+    it("parses Lakhs and raw rupee formats", () => {
+      const lakhRes = parseSalaryFromJob({ salary: "12 - 18 Lakhs" });
+      expect(lakhRes.isDisclosed).toBe(true);
+      expect(lakhRes.min).toBe("12");
+      expect(lakhRes.max).toBe("18");
+
+      const numRes = parseSalaryFromJob({ salary: "₹12,00,000 - ₹18,00,000" });
+      expect(numRes.isDisclosed).toBe(true);
+      expect(numRes.min).toBe("12");
+      expect(numRes.max).toBe("18");
+    });
+  });
+
+  describe("cleanCityName", () => {
+    it("strips work-mode prefixes", () => {
+      expect(cleanCityName("On-site · Hyderabad")).toBe("Hyderabad");
+      expect(cleanCityName("Hybrid · Bengaluru")).toBe("Bengaluru");
+      expect(cleanCityName("Remote · Kochi")).toBe("Kochi");
+    });
+
+    it("strips parenthetical notes and eligibility constraints", () => {
+      expect(cleanCityName("Hyderabad (Telangana only)")).toBe("Hyderabad");
+      expect(cleanCityName("Hyderabad (Local only)")).toBe("Hyderabad");
+      expect(cleanCityName("Hyderabad (Worldwide)")).toBe("Hyderabad");
+      expect(cleanCityName("Bengaluru (Karnataka only)")).toBe("Bengaluru");
+      expect(cleanCityName("Surat (Local talent only)")).toBe("Surat");
+    });
+
+    it("handles city-state compound formats", () => {
+      expect(cleanCityName("Hyderabad, Telangana")).toBe("Hyderabad");
+      expect(cleanCityName("Hyderabad, Telangana, India")).toBe("Hyderabad");
+      expect(cleanCityName("Hyderabad - Telangana")).toBe("Hyderabad");
+      expect(cleanCityName("Kochi, Kerala")).toBe("Kochi");
+    });
+
+    it("resolves canonical aliases to standard city name", () => {
+      expect(cleanCityName("Bangalore")).toBe("Bengaluru");
+      expect(cleanCityName("Cochin")).toBe("Kochi");
+      expect(cleanCityName("Bombay")).toBe("Mumbai");
+      expect(cleanCityName("Trivandrum")).toBe("Thiruvananthapuram");
+    });
+  });
+
+  describe("resolveOfficeState", () => {
+    it("resolves state from direct canonical city names", () => {
+      expect(resolveOfficeState("Hyderabad")).toBe("Telangana");
+      expect(resolveOfficeState("Bengaluru")).toBe("Karnataka");
+      expect(resolveOfficeState("Kochi")).toBe("Kerala");
+      expect(resolveOfficeState("Mumbai")).toBe("Maharashtra");
+      expect(resolveOfficeState("Chennai")).toBe("Tamil Nadu");
+    });
+
+    it("resolves state from messy city strings with notes (JOB1080 case)", () => {
+      expect(resolveOfficeState("Hyderabad (Telangana only)")).toBe("Telangana");
+      expect(resolveOfficeState("Hybrid · Hyderabad (Telangana only)")).toBe("Telangana");
+      expect(resolveOfficeState("On-site · Hyderabad (Telangana only)")).toBe("Telangana");
+      expect(resolveOfficeState("Bengaluru (Karnataka only)")).toBe("Karnataka");
+      expect(resolveOfficeState("Hyderabad (TS)")).toBe("Telangana");
+      expect(resolveOfficeState("Hyderabad, Telangana")).toBe("Telangana");
+    });
+
+    it("resolves direct state names and codes", () => {
+      expect(resolveOfficeState("Telangana")).toBe("Telangana");
+      expect(resolveOfficeState("TS")).toBe("Telangana");
+      expect(resolveOfficeState("Karnataka")).toBe("Karnataka");
+      expect(resolveOfficeState("KA")).toBe("Karnataka");
+    });
+  });
+
+  describe("getOfficeStates", () => {
+    it("resolves state for offices with empty or messy states", () => {
+      const offices = [
+        { city: "Hyderabad (Telangana only)", state: "", country: "India", countryCode: "IN" },
+      ];
+      expect(getOfficeStates(offices)).toEqual(["Telangana"]);
+    });
+
+    it("cleans trailing 'only' from state field", () => {
+      const offices = [
+        { city: "Hyderabad", state: "Telangana only", country: "India", countryCode: "IN" },
+      ];
+      expect(getOfficeStates(offices)).toEqual(["Telangana"]);
+    });
+
+    it("deduplicates states across multiple offices", () => {
+      const offices = [
+        { city: "Bengaluru", state: "Karnataka", country: "India", countryCode: "IN" },
+        { city: "Mysuru", state: "Karnataka", country: "India", countryCode: "IN" },
+        { city: "Hyderabad", state: "", country: "India", countryCode: "IN" },
+      ];
+      expect(getOfficeStates(offices)).toEqual(["Karnataka", "Telangana"]);
+    });
+  });
+
+  describe("parseOfficesFromLocation", () => {
+    it("parses single office with parenthetical constraint (JOB1080 case)", () => {
+      const offices = parseOfficesFromLocation("Hyderabad (Telangana only)");
+      expect(offices).toEqual([
+        { city: "Hyderabad", state: "Telangana", country: "India", countryCode: "IN" },
+      ]);
+    });
+
+    it("parses hybrid single office", () => {
+      const offices = parseOfficesFromLocation("Hybrid · Hyderabad (Telangana only)");
+      expect(offices).toEqual([
+        { city: "Hyderabad", state: "Telangana", country: "India", countryCode: "IN" },
+      ]);
+    });
+
+    it("parses multiple offices with collective notes", () => {
+      const offices = parseOfficesFromLocation("Bengaluru, Mumbai (Karnataka, Maharashtra only)");
+      expect(offices).toEqual([
+        { city: "Bengaluru", state: "Karnataka", country: "India", countryCode: "IN" },
+        { city: "Mumbai", state: "Maharashtra", country: "India", countryCode: "IN" },
+      ]);
+    });
+
+    it("parses city-state-country strings as one office", () => {
+      const offices = parseOfficesFromLocation("Hyderabad, Telangana, India");
+      expect(offices).toEqual([
+        { city: "Hyderabad", state: "Telangana", country: "India", countryCode: "IN" },
+      ]);
+    });
+  });
+
+  describe("parseOfficesFromJob", () => {
+    it("safely extracts clean office for JOB1080 with dirty location and no primaryCity", () => {
+      const job: Partial<Job> = {
+        id: "JOB1080",
+        location: "Hyderabad (Telangana only)",
+        workMode: "Onsite",
+      };
+      const offices = parseOfficesFromJob(job);
+      expect(offices).toEqual([
+        { city: "Hyderabad", state: "Telangana", country: "India", countryCode: "IN" },
+      ]);
+      expect(getOfficeStates(offices)).toEqual(["Telangana"]);
+    });
+
+    it("safely extracts clean office for JOB1080 when primaryCity is dirty", () => {
+      const job: Partial<Job> = {
+        id: "JOB1080",
+        location: "Hybrid · Hyderabad (Telangana only)",
+        primaryCity: "Hyderabad (Telangana only)",
+        workMode: "Hybrid",
+      };
+      const offices = parseOfficesFromJob(job);
+      expect(offices).toEqual([
+        { city: "Hyderabad", state: "Telangana", country: "India", countryCode: "IN" },
+      ]);
+      expect(getOfficeStates(offices)).toEqual(["Telangana"]);
+    });
+
+    it("safely extracts clean office when primaryCity is clean but primaryState is missing", () => {
+      const job: Partial<Job> = {
+        id: "JOB1080",
+        location: "Hyderabad",
+        primaryCity: "Hyderabad",
+        primaryState: "",
+        workMode: "Onsite",
+      };
+      const offices = parseOfficesFromJob(job);
+      expect(offices).toEqual([
+        { city: "Hyderabad", state: "Telangana", country: "India", countryCode: "IN" },
+      ]);
+      expect(getOfficeStates(offices)).toEqual(["Telangana"]);
     });
   });
 });

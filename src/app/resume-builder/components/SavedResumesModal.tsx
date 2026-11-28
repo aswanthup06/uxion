@@ -11,6 +11,7 @@ import {
   Upload,
 } from "lucide-react";
 import Modal from "@/app/components/Modal";
+import Spinner from "@/app/components/Spinner";
 import type { SavedResumeRecord } from "@/lib/resume/types";
 
 interface SavedResumesModalProps {
@@ -152,10 +153,7 @@ export default function SavedResumesModal({
           )}
 
           {isLoading ? (
-            <div className="flex items-center justify-center py-10 text-xs text-text-muted">
-              <Loader2 size={18} className="mr-2 animate-spin text-brand" />
-              Loading saved resumes...
-            </div>
+            <Spinner size="md" label="Loading saved resumes..." className="py-10" />
           ) : resumes.length === 0 ? (
             <div className="rounded-card border border-dashed border-border-default bg-surface-subtle p-8 text-center">
               <FileText size={20} className="mx-auto text-text-muted" />

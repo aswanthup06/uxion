@@ -10,18 +10,21 @@ import {
   ArrowUpRight,
   BriefcaseBusiness,
   Check,
+  Copy,
   ImageDown,
   Layers,
   Loader2,
   RectangleVertical,
   RefreshCw,
   RotateCcw,
+  Share2,
   SlidersHorizontal,
   Smartphone,
   Square,
 } from "lucide-react";
 
 import type { Job } from "@/app/types/job";
+import { useUserReferralCode } from "@/lib/referral/use-referral-code";
 import {
   getCompanyLogoUrl,
   getPosterFilename,
@@ -48,6 +51,7 @@ interface JobPosterCreatorProps {
   initialSelectedJob: Job | null;
   missingRequestedJobId?: string | null;
   initialLoadError?: boolean;
+  initialReferralCode?: string | null;
 }
 
 async function blobToDataUrl(blob: Blob): Promise<string> {
@@ -94,7 +98,12 @@ export function JobPosterCreator({
   initialSelectedJob,
   missingRequestedJobId = null,
   initialLoadError = false,
+  initialReferralCode = null,
 }: JobPosterCreatorProps) {
+  const loggedInReferralCode = useUserReferralCode();
+  const activeReferralCode = initialReferralCode || loggedInReferralCode;
+  const [linkCopied, setLinkCopied] = useState<boolean>(false);
+
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [selectedJob, setSelectedJob] = useState<Job | null>(initialSelectedJob);
   const [missingJobNotice, setMissingJobNotice] = useState<string | null>(
@@ -393,6 +402,43 @@ export function JobPosterCreator({
     }
   };
 
+  const handleCopyJobLink = async () => {
+    if (!selectedJob) return;
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://www.zenoway.online";
+    const baseUrl = `${origin}/jobs/${selectedJob.id}`;
+    const url = activeReferralCode
+      ? `${baseUrl}?ref=${encodeURIComponent(activeReferralCode)}`
+      : baseUrl;
+
+    const shareText = `${selectedJob.title} at ${selectedJob.company}\nApply on Zenoway: ${url}`;
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareText);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = shareText;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      setLinkCopied(true);
+      toast.success(
+        activeReferralCode
+          ? "Referral link copied with job details!"
+          : "Job link copied to clipboard!"
+      );
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      toast.error("Failed to copy link.");
+    }
+  };
+
   // Compute responsive preview scale to fit the viewport stage cleanly
   const paddingX = stageWidth > 0 && stageWidth < 640 ? 20 : 40;
   const paddingY = stageWidth > 0 && stageWidth < 640 ? 20 : 40;
@@ -450,19 +496,30 @@ export function JobPosterCreator({
           {/* Quick Action Button in Mobile Header */}
           <div className="flex items-center gap-1.5">
             {mobileTab === "preview" ? (
-              <button
-                type="button"
-                onClick={handleDownloadPng}
-                disabled={!selectedJob || exporting}
-                className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {exporting ? (
-                  <Loader2 size={13} className="animate-spin" />
-                ) : (
-                  <ImageDown size={13} strokeWidth={2} />
-                )}
-                <span>Download PNG</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleCopyJobLink}
+                  disabled={!selectedJob}
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-card text-text-secondary hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
+                  title="Copy job link"
+                >
+                  {linkCopied ? <Check size={13} className="text-brand stroke-[2.5]" /> : <Copy size={13} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadPng}
+                  disabled={!selectedJob || exporting}
+                  className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {exporting ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <ImageDown size={14} strokeWidth={2} />
+                  )}
+                  <span>Download PNG</span>
+                </button>
+              </>
             ) : (
               <button
                 type="button"
@@ -544,9 +601,9 @@ export function JobPosterCreator({
               className="mt-4 inline-flex h-8 cursor-pointer items-center gap-2 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover disabled:opacity-60"
             >
               {retryingJobs ? (
-                <Loader2 size={13} className="animate-spin" />
+                <Loader2 size={14} className="animate-spin" />
               ) : (
-                <RotateCcw size={13} />
+                <RotateCcw size={14} />
               )}
               <span>{retryingJobs ? "Retrying..." : "Try again"}</span>
             </button>
@@ -981,6 +1038,26 @@ export function JobPosterCreator({
           <div className="hidden lg:flex items-center gap-2">
             <button
               type="button"
+              onClick={handleCopyJobLink}
+              disabled={!selectedJob}
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
+              title="Copy job referral link to paste alongside your poster"
+            >
+              {linkCopied ? (
+                <>
+                  <Check size={14} className="text-brand stroke-[2.5]" />
+                  <span>Link Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={14} />
+                  <span>Copy Job Link</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={handleDownloadPng}
               disabled={!selectedJob || exporting}
               className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -1159,6 +1236,7 @@ export function JobPosterCreator({
                   qrWithLogo={qrWithLogo}
                   qrDotStyle={qrDotStyle}
                   qrCornerStyle={qrCornerStyle}
+                  referralCode={activeReferralCode}
                 />
               </div>
             </div>
@@ -1212,6 +1290,7 @@ export function JobPosterCreator({
             qrWithLogo={qrWithLogo}
             qrDotStyle={qrDotStyle}
             qrCornerStyle={qrCornerStyle}
+            referralCode={activeReferralCode}
           />
         </div>
       )}

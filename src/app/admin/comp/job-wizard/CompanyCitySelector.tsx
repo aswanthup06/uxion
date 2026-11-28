@@ -12,7 +12,7 @@ import {
 import { Building2, Plus } from "lucide-react";
 import { CANONICAL_CITIES } from "@/lib/supabase/locations-data";
 import type { OfficeLocation } from "./types";
-import { fetchCscCities, resolveOfficeState, inputClass } from "./wizard-utils";
+import { fetchCscCities, resolveOfficeState, cleanCityName, inputClass } from "./wizard-utils";
 
 export interface CompanyCitySelectorHandle {
   commit: () => OfficeLocation | null;
@@ -47,6 +47,7 @@ export const CompanyCitySelector = forwardRef<
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const qClean = cleanCityName(q).toLowerCase();
     if (!q) {
       return [
         { city: "Bengaluru", state: "Karnataka", country: "India", countryCode: "IN" },
@@ -68,8 +69,9 @@ export const CompanyCitySelector = forwardRef<
     for (const c of CANONICAL_CITIES) {
       if (
         c.name.toLowerCase().includes(q) ||
+        (qClean && c.name.toLowerCase().includes(qClean)) ||
         c.state.toLowerCase().includes(q) ||
-        c.aliases.some((a) => a.toLowerCase().includes(q))
+        c.aliases.some((a) => a.toLowerCase().includes(q) || (qClean && a.toLowerCase().includes(qClean)))
       ) {
         seen.add(c.name.toLowerCase());
         results.push({ city: c.name, state: c.state, country: "India", countryCode: "IN" });
@@ -78,8 +80,9 @@ export const CompanyCitySelector = forwardRef<
 
     for (const c of cscCities) {
       if (results.length >= 15) break;
-      if (!seen.has(c.name.toLowerCase()) && c.name.toLowerCase().includes(q)) {
-        seen.add(c.name.toLowerCase());
+      const cLower = c.name.toLowerCase();
+      if (!seen.has(cLower) && (cLower.includes(q) || (qClean && cLower.includes(qClean)))) {
+        seen.add(cLower);
         results.push({ city: c.name, state: c.state, country: "India", countryCode: "IN" });
       }
     }
@@ -103,15 +106,28 @@ export const CompanyCitySelector = forwardRef<
     if (!trimmed) return null;
 
     const qLower = trimmed.toLowerCase();
+    const clean = cleanCityName(trimmed);
+    const cleanLower = clean.toLowerCase();
+
     const matchedCanonical = CANONICAL_CITIES.find(
-      (c) => c.name.toLowerCase() === qLower || c.aliases?.some((a) => a.toLowerCase() === qLower)
+      (c) =>
+        c.name.toLowerCase() === qLower ||
+        c.name.toLowerCase() === cleanLower ||
+        c.aliases?.some((a) => a.toLowerCase() === qLower || a.toLowerCase() === cleanLower)
     );
-    const matchedCsc = cscCities.find((c) => c.name.toLowerCase() === qLower);
-    const matchedSuggestion = suggestions.find((s) => s.city.toLowerCase() === qLower);
+    const matchedCsc = cscCities.find(
+      (c) => c.name.toLowerCase() === qLower || c.name.toLowerCase() === cleanLower
+    );
+    const matchedSuggestion = suggestions.find(
+      (s) => s.city.toLowerCase() === qLower || s.city.toLowerCase() === cleanLower
+    );
 
     let office: OfficeLocation;
     if (matchedSuggestion) {
-      office = matchedSuggestion;
+      office = {
+        ...matchedSuggestion,
+        city: cleanCityName(matchedSuggestion.city) || matchedSuggestion.city,
+      };
     } else if (matchedCanonical) {
       office = {
         city: matchedCanonical.name,
@@ -127,9 +143,10 @@ export const CompanyCitySelector = forwardRef<
         countryCode: "IN",
       };
     } else {
+      const stateResolved = resolveOfficeState(trimmed) || resolveOfficeState(clean);
       office = {
-        city: trimmed,
-        state: resolveOfficeState(trimmed),
+        city: clean || trimmed,
+        state: stateResolved,
         country: "India",
         countryCode: "IN",
       };

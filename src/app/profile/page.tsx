@@ -10,18 +10,20 @@ import {
   LogOut,
   Trash2,
   User,
+  Wallet,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import Modal from "@/app/components/Modal";
+import ProfileSkeleton from "@/app/components/ProfileSkeleton";
 import FullCandidateProfile from "./FullCandidateProfile";
 
 /**
  * FEATURE FLAG: Set to `true` whenever you are ready to switch back
  * to the full editorial candidate profile with resume, portfolio, and skills.
  */
-const ENABLE_FULL_CANDIDATE_PROFILE = false;
+const ENABLE_FULL_CANDIDATE_PROFILE = true;
 
 export default function ProfilePage() {
   if (ENABLE_FULL_CANDIDATE_PROFILE) {
@@ -41,14 +43,7 @@ function MinimalAccountView() {
 
   // Loading state
   if (isLoading) {
-    return (
-      <div className="flex min-h-[60vh] w-full items-center justify-center bg-surface-base">
-        <div className="flex flex-col items-center gap-3 text-text-muted">
-          <Loader2 size={22} className="animate-spin text-brand" />
-          <p className="text-xs font-medium">Loading...</p>
-        </div>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   // Unauthenticated state
@@ -160,6 +155,7 @@ function MinimalAccountView() {
               height={80}
               priority
               unoptimized
+              referrerPolicy="no-referrer"
               onError={() => setAvatarError(true)}
               className="h-20 w-20 rounded-full object-cover ring-2 ring-border-default shadow-subtle"
             />
@@ -197,6 +193,14 @@ function MinimalAccountView() {
 
         {/* Actions */}
         <div className="mt-7 space-y-3">
+          <Link
+            href="/referral-dashboard"
+            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-soft px-4 text-xs font-semibold text-brand shadow-subtle transition hover:bg-brand-soft/80 active:scale-[0.99]"
+          >
+            <Wallet size={14} />
+            <span>Referral Partner Dashboard</span>
+          </Link>
+
           <button
             type="button"
             onClick={handleSignOut}

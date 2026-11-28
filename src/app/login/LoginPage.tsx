@@ -7,7 +7,7 @@ import Script from "next/script";
 import logoImg from "../../../public/logo.png";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FcGoogle } from "react-icons/fc";
-import { ArrowUpRight, AlertCircle, LoaderCircle } from "lucide-react";
+import { ArrowUpRight, AlertCircle, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "next-themes";
@@ -105,9 +105,13 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
         if (data?.user) {
           // Sync candidate profile with service role
           try {
+            const headers: Record<string, string> = { "Content-Type": "application/json" };
+            if (data.session?.access_token) {
+              headers["Authorization"] = `Bearer ${data.session.access_token}`;
+            }
             await fetch("/api/auth/sync-profile", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers,
               body: JSON.stringify({
                 id: data.user.id,
                 email: data.user.email,
@@ -370,7 +374,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
                   >
                     {isLoading ? (
                       <>
-                        <LoaderCircle size={18} className="animate-spin text-brand" />
+                        <Loader2 size={18} className="animate-spin text-brand" />
                         <span>Signing you in...</span>
                       </>
                     ) : (

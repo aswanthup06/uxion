@@ -26,10 +26,13 @@ import {
   Sparkles,
   Tag,
   Trash2,
+  Unlock,
+  User,
+  Loader2,
 } from "lucide-react";
 
 import { Job } from "@/app/types/job";
-import LoadingSpinner from "@/app/admin/comp/LoadingSpinner";
+import AdminJobDetailSkeleton from "@/app/components/AdminJobDetailSkeleton";
 import JobPosterModal from "@/app/admin/comp/JobPosterModal";
 import FormattedDescription from "@/app/components/jobs/FormattedDescription";
 import { formatLocationLabel } from "@/lib/supabase/locations-data";
@@ -46,12 +49,27 @@ function formatDate(dateString?: string) {
   }).format(date);
 }
 
+type JobUnlockItem = {
+  id: string;
+  userId: string;
+  userName: string | null;
+  userEmail: string | null;
+  amountInr: number;
+  unlockType: "paid" | "free" | "referral_balance";
+  createdAt: string;
+};
+
 export default function AdminJobDetailsPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const jobId = params?.id;
 
   const [job, setJob] = useState<Job | null>(null);
+  const [unlockStats, setUnlockStats] = useState<{ count: number; earningsInr: number }>({
+    count: 0,
+    earningsInr: 0,
+  });
+  const [jobUnlocks, setJobUnlocks] = useState<JobUnlockItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -63,9 +81,14 @@ export default function AdminJobDetailsPage() {
     setError(null);
 
     try {
-      const res = await fetch(`/api/jobs?id=${encodeURIComponent(jobId)}`, {
-        cache: "no-store",
-      });
+      const [res, unlocksRes] = await Promise.all([
+        fetch(`/api/jobs?id=${encodeURIComponent(jobId)}`, {
+          cache: "no-store",
+        }),
+        fetch(`/api/admin/unlocks?jobId=${encodeURIComponent(jobId)}`, {
+          cache: "no-store",
+        }).catch(() => null),
+      ]);
 
       if (!res.ok) {
         if (res.status === 404) {
@@ -76,6 +99,14 @@ export default function AdminJobDetailsPage() {
 
       const data: Job = await res.json();
       setJob(data);
+      if (unlocksRes && unlocksRes.ok) {
+        const uData = await unlocksRes.json().catch(() => ({}));
+        setUnlockStats({
+          count: Number(uData?.totalUnlocks) || 0,
+          earningsInr: Number(uData?.totalEarningsInr) || 0,
+        });
+        setJobUnlocks(Array.isArray(uData?.unlocks) ? uData.unlocks : []);
+      }
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Failed to load job details";
@@ -90,9 +121,14 @@ export default function AdminJobDetailsPage() {
     async function load() {
       if (!jobId) return;
       try {
-        const res = await fetch(`/api/jobs?id=${encodeURIComponent(jobId)}`, {
-          cache: "no-store",
-        });
+        const [res, unlocksRes] = await Promise.all([
+          fetch(`/api/jobs?id=${encodeURIComponent(jobId)}`, {
+            cache: "no-store",
+          }),
+          fetch(`/api/admin/unlocks?jobId=${encodeURIComponent(jobId)}`, {
+            cache: "no-store",
+          }).catch(() => null),
+        ]);
 
         if (!res.ok) {
           if (res.status === 404) {
@@ -102,7 +138,17 @@ export default function AdminJobDetailsPage() {
         }
 
         const data: Job = await res.json();
-        if (!ignore) setJob(data);
+        if (!ignore) {
+          setJob(data);
+          if (unlocksRes && unlocksRes.ok) {
+            const uData = await unlocksRes.json().catch(() => ({}));
+            setUnlockStats({
+              count: Number(uData?.totalUnlocks) || 0,
+              earningsInr: Number(uData?.totalEarningsInr) || 0,
+            });
+            setJobUnlocks(Array.isArray(uData?.unlocks) ? uData.unlocks : []);
+          }
+        }
       } catch (err: unknown) {
         if (!ignore) {
           const message =
@@ -175,13 +221,7 @@ export default function AdminJobDetailsPage() {
   };
 
   if (loading) {
-    return (
-      <main className="min-h-full bg-surface-page text-text-primary">
-        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
-          <LoadingSpinner label="Loading job details..." />
-        </div>
-      </main>
-    );
+    return <AdminJobDetailSkeleton />;
   }
 
   if (error || !job) {
@@ -354,7 +394,11 @@ export default function AdminJobDetailsPage() {
                 onClick={handleDelete}
                 className="inline-flex h-9 items-center gap-1.5 rounded-control border border-status-error-border bg-surface-card px-3.5 text-xs font-semibold text-status-error shadow-2xs transition hover:bg-status-error hover:text-white hover:border-status-error disabled:opacity-50 cursor-pointer"
               >
-                <Trash2 size={14} />
+                {deleting ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Trash2 size={14} />
+                )}
                 <span>{deleting ? "Deleting..." : "Delete Job"}</span>
               </button>
             </div>
@@ -377,14 +421,19 @@ export default function AdminJobDetailsPage() {
 
           <div className="rounded-card border border-border-default bg-surface-card p-4.5 shadow-subtle">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-text-muted">Email / Copy Clicks</span>
+              <span className="text-xs font-medium text-text-muted">Total Unlocks</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <Copy size={15} />
+                <Unlock size={15} />
               </span>
             </div>
-            <p className="mt-2 text-2xl font-bold tracking-tight text-text-primary">
-              {job.emailCopyCount ?? 0}
-            </p>
+            <div className="mt-2 flex items-baseline gap-2">
+              <p className="text-2xl font-bold tracking-tight text-text-primary">
+                {unlockStats.count}
+              </p>
+              <span className="text-xs font-medium text-text-muted">
+                ₹{unlockStats.earningsInr.toLocaleString("en-IN")} earned
+              </span>
+            </div>
           </div>
 
           <div className="rounded-card border border-border-default bg-surface-card p-4.5 shadow-subtle">
@@ -430,6 +479,60 @@ export default function AdminJobDetailsPage() {
               <div className="mt-6 prose prose-neutral max-w-none">
                 <FormattedDescription content={job.description} />
               </div>
+            </section>
+
+            {/* Unlocked By Candidates Card */}
+            <section className="rounded-card border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle">
+              <div className="flex items-center justify-between border-b border-border-subtle pb-4">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+                  <Unlock size={17} className="text-brand" />
+                  Unlocked By ({jobUnlocks.length})
+                </h2>
+                <span className="text-xs font-medium text-text-muted">
+                  ₹{unlockStats.earningsInr.toLocaleString("en-IN")} total earned
+                </span>
+              </div>
+
+              {jobUnlocks.length === 0 ? (
+                <p className="mt-4 text-xs text-text-muted">
+                  No candidate has unlocked this job&apos;s recruiter contact yet.
+                </p>
+              ) : (
+                <div className="mt-4 divide-y divide-border-subtle">
+                  {jobUnlocks.map((u) => (
+                    <div
+                      key={u.id}
+                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <Link
+                        href={`/admin/candidates/${u.userId}`}
+                        className="group flex items-center gap-2.5 min-w-0"
+                      >
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+                          <User size={13} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-text-primary group-hover:text-brand group-hover:underline truncate">
+                            {u.userName || u.userEmail || "Candidate"}
+                          </p>
+                          {u.userEmail && (
+                            <p className="text-2xs text-text-muted truncate">{u.userEmail}</p>
+                          )}
+                        </div>
+                      </Link>
+                      <div className="text-right shrink-0">
+                        <p className="text-xs font-semibold text-text-primary">
+                          ₹{u.amountInr}{" "}
+                          <span className="text-3xs font-medium uppercase text-text-muted">
+                            ({u.unlockType === "referral_balance" ? "referral" : u.unlockType})
+                          </span>
+                        </p>
+                        <p className="text-2xs text-text-muted">{formatDate(u.createdAt)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* Application Channels Card */}

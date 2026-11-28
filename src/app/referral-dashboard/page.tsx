@@ -1,78 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import {
+    ArrowRight,
     ArrowUpRight,
     BadgeCheck,
     Check,
+    CheckCircle2,
     Clock,
     Copy,
     FileText,
     IndianRupee,
     Link2,
+    Loader2,
+    LogIn,
     MessageCircle,
     TrendingUp,
     Users,
     Wallet,
 } from "lucide-react";
-
-/* ------------------------------------------------------------------ */
-/* Types + placeholder data. Replace with your API response.           */
-/* ------------------------------------------------------------------ */
-
-type JobRow = {
-    title: string;
-    company: string;
-    place: string;
-    applications: number; // eligible applications
-};
-
-type Payout = { id: string; date: string; amount: number; status: "Paid" | "Processing" };
-
-type DashboardData = {
-    partnerName: string;
-    referralLink: string;
-    eligibleApplications: number;
-    underReviewApplications: number;
-    totalPaidOut: number; // ₹
-    last14Days: number[]; // applications per day, oldest -> newest
-    jobs: JobRow[];
-    payouts: Payout[];
-};
-
-const MOCK: DashboardData = {
-    partnerName: "Partner",
-    referralLink: "https://www.zenoway.online/?ref=your-code", // placeholder format
-    eligibleApplications: 8640,
-    underReviewApplications: 480,
-    totalPaidOut: 6000,
-    last14Days: [220, 310, 180, 410, 550, 380, 270, 450, 620, 480, 340, 520, 670, 430],
-    jobs: [
-        { title: "UI/UX Designer", company: "Technologies", place: "Kochi", applications: 2640 },
-        { title: "Product Designer", company: "Product startup", place: "Remote", applications: 2180 },
-        { title: "Frontend Developer", company: "Technology team", place: "Bengaluru", applications: 1720 },
-        { title: "Customer Support Associate", company: "Retail company", place: "Kozhikode", applications: 1160 },
-        { title: "Sales Executive", company: "Services firm", place: "Chennai", applications: 940 },
-    ],
-    payouts: [
-        { id: "p2", date: "12 Oct 2026", amount: 3500, status: "Paid" },
-        { id: "p1", date: "28 Sep 2026", amount: 2500, status: "Paid" },
-    ],
-};
+import toast from "react-hot-toast";
+import { useAuth } from "@/context/AuthContext";
+import SharedModal from "@/app/components/Modal";
+import type { PartnerDashboardData } from "@/lib/referral/referral-service";
 
 const WHATSAPP_GROUP_URL =
     "https://chat.whatsapp.com/G3KSb5pZE01BHFmxKwA9oa?s=cl&p=a&mlu=4&ilr=4";
-const ZENOWAY_URL = "https://www.zenoway.online";
-const REWARD = 2;
-const MIN_PAYOUT = 200;
+const MIN_PAYOUT = 200; // ₹200 minimum payout threshold
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
-
-/* ------------------------------------------------------------------ */
-/* Small pieces                                                        */
-/* ------------------------------------------------------------------ */
 
 function LinkedInIcon({ size = 14 }: { size?: number }) {
     return (
@@ -124,51 +82,161 @@ function SectionTitle({ children, hint }: { children: React.ReactNode; hint?: st
     );
 }
 
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
-
-export default function ReferralDashboardPage({
-    data = MOCK,
-    onRequestPayout,
-}: {
-    data?: DashboardData;
-    onRequestPayout?: () => void;
-}) {
+export default function ReferralDashboardPage() {
+    const { user, isLoading: authLoading } = useAuth();
     const reduce = useReducedMotion();
+
+    const [data, setData] = useState<PartnerDashboardData | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
 
-    const totalEarned = data.eligibleApplications * REWARD;
-    const available = Math.max(totalEarned - data.totalPaidOut, 0);
-    const pending = data.underReviewApplications * REWARD;
-    const totalApplications = data.eligibleApplications + data.underReviewApplications;
-    const canPayout = available >= MIN_PAYOUT;
-    const payoutProgress = Math.min(available / MIN_PAYOUT, 1);
+    // Payout modal state
+    const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
+    const [upiInput, setUpiInput] = useState("");
+    const [isSubmittingPayout, setIsSubmittingPayout] = useState(false);
+    const [payoutError, setPayoutError] = useState<string | null>(null);
 
-    const maxDay = Math.max(...data.last14Days);
-    const last7 = data.last14Days.slice(-7).reduce((a, b) => a + b, 0);
-    const prev7 = data.last14Days.slice(0, 7).reduce((a, b) => a + b, 0);
-    const change = prev7 ? Math.round(((last7 - prev7) / prev7) * 100) : 0;
+    const fetchDashboard = useCallback(async () => {
+        if (!user) return;
+        try {
+            setIsLoading(true);
+            setError(null);
+            const res = await fetch("/api/referral/me");
+            const json = await res.json();
+            if (!res.ok) {
+                throw new Error(json.error || "Failed to load referral metrics.");
+            }
+            setData(json.data);
+        } catch (err: unknown) {
+            console.error("Referral fetch error:", err);
+            const msg = err instanceof Error ? err.message : "Failed to load dashboard.";
+            setError(msg);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [user]);
+
+    useEffect(() => {
+        if (!authLoading && user) {
+            fetchDashboard();
+        } else if (!authLoading && !user) {
+            setIsLoading(false);
+        }
+    }, [user, authLoading, fetchDashboard]);
 
     const copyLink = async () => {
+        const link = data?.referralLink || d?.referralLink;
+        if (!link) return;
         try {
-            await navigator.clipboard.writeText(data.referralLink);
+            await navigator.clipboard.writeText(link);
             setCopied(true);
-            setTimeout(() => setCopied(false), 1800);
+            toast.success("Referral link copied to clipboard!");
+            setTimeout(() => setCopied(false), 2000);
         } catch {
-            /* clipboard blocked: ignore */
+            toast.error("Could not copy link.");
         }
     };
 
-    const shareText = encodeURIComponent(`Apply for jobs on Zenoway: ${data.referralLink}`);
+    const handlePayoutSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!upiInput.trim()) return;
+
+        setIsSubmittingPayout(true);
+        setPayoutError(null);
+
+        try {
+            const res = await fetch("/api/referral/payout", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ upiId: upiInput.trim() }),
+            });
+
+            const json = await res.json();
+            if (!res.ok) {
+                throw new Error(json.error || "Failed to request payout.");
+            }
+
+            toast.success("Payout request submitted! Monthly settlements are processed via UPI.");
+            setIsPayoutModalOpen(false);
+            setUpiInput("");
+            fetchDashboard();
+        } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : "Payout request failed.";
+            setPayoutError(msg);
+        } finally {
+            setIsSubmittingPayout(false);
+        }
+    };
+
+    // 1. Unauthenticated state (only once auth finishes loading and user is definitely not signed in)
+    if (!authLoading && !user) {
+        return (
+            <main className="flex min-h-[60vh] w-full items-center justify-center bg-surface-base px-4">
+                <div className="w-full max-w-md rounded-panel border border-border-default bg-surface-card p-6 text-center shadow-card sm:p-8">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand">
+                        <Wallet size={24} />
+                    </div>
+                    <h1 className="mt-4 text-xl font-bold text-text-primary">
+                        Sign in to your Partner Dashboard
+                    </h1>
+                    <p className="mt-2 text-xs leading-relaxed text-text-secondary sm:text-sm">
+                        Get your unique referral link, share genuine jobs, and track your ₹2 contact unlock earnings.
+                    </p>
+                    <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                        <Link
+                            href="/login?redirect=/referral-dashboard"
+                            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-control bg-brand text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
+                        >
+                            <LogIn size={14} />
+                            Sign in to get started
+                        </Link>
+                        <Link
+                            href="/referral"
+                            className="inline-flex h-10 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-base px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle"
+                        >
+                            Program rules &amp; FAQs
+                        </Link>
+                    </div>
+                </div>
+            </main>
+        );
+    }
+
+    const defaultData: PartnerDashboardData = {
+        partnerName: user?.user_metadata?.full_name || "",
+        referralCode: "",
+        referralLink: "",
+        totalEarned: 0,
+        available: 0,
+        underReview: 0,
+        totalPaidOut: 0,
+        totalUnlocks: 0,
+        minPayout: MIN_PAYOUT,
+        last14Days: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        jobs: [],
+        payouts: [],
+    };
+
+    const d = data || defaultData;
+    const available = d.available;
+    const canPayout = available >= MIN_PAYOUT;
+    const payoutProgress = Math.min(available / MIN_PAYOUT, 1);
+
+    const maxDay = Math.max(...d.last14Days, 1);
+    const last7 = d.last14Days.slice(-7).reduce((a, b) => a + b, 0);
+    const prev7 = d.last14Days.slice(0, 7).reduce((a, b) => a + b, 0);
+    const change = prev7 ? Math.round(((last7 - prev7) / prev7) * 100) : 0;
+
+    const shareText = encodeURIComponent(`Find genuine jobs on Zenoway: ${d.referralLink}`);
     const whatsappShare = `https://wa.me/?text=${shareText}`;
-    const linkedinShare = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(data.referralLink)}`;
+    const linkedinShare = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(d.referralLink)}`;
 
     const stats = [
-        { label: "Total earned", value: totalEarned, prefix: "₹", icon: IndianRupee, tone: "brand" },
+        { label: "Total earned", value: d.totalEarned, prefix: "₹", icon: IndianRupee, tone: "brand" },
         { label: "Available to withdraw", value: available, prefix: "₹", icon: Wallet, tone: "default" },
-        { label: "Under review", value: pending, prefix: "₹", icon: Clock, tone: "muted" },
-        { label: "Total applications", value: totalApplications, prefix: "", icon: Users, tone: "default" },
+        { label: "Total withdrawn", value: d.totalPaidOut, prefix: "₹", icon: CheckCircle2, tone: "muted" },
+        { label: "Total verified unlocks", value: d.totalUnlocks, prefix: "", icon: Users, tone: "default" },
     ] as const;
 
     return (
@@ -187,24 +255,51 @@ export default function ReferralDashboardPage({
                             <span className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
                                 Referral partner
                             </span>
+                            {isLoading && !data && (
+                                <span className="inline-flex items-center gap-1 text-3xs font-medium text-text-muted">
+                                    <Loader2 size={12} className="animate-spin text-brand" />
+                                    Syncing
+                                </span>
+                            )}
                         </div>
                         <h1 className="mt-4 text-[28px] font-medium leading-[1.12] tracking-[-0.04em] min-[400px]:text-[32px] sm:text-[40px]">
                             Your referral earnings
                         </h1>
                         <p className="mt-2 max-w-md text-sm leading-6 text-text-secondary">
-                            Track applications, rewards and payouts from jobs you share, {data.partnerName}.
+                            Track verified unlocks, rewards and monthly payouts{d.partnerName ? `, ${d.partnerName}` : ""}.
                         </p>
                     </div>
-                    <Link
-                        href={ZENOWAY_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold transition-colors hover:bg-surface-subtle"
-                    >
-                        Browse jobs to share
-                        <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                            href="/referral"
+                            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-subtle hover:text-brand"
+                        >
+                            <span>Program rules &amp; FAQs</span>
+                            <ArrowRight size={13} />
+                        </Link>
+                        <Link
+                            href="/jobs"
+                            className="group inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
+                        >
+                            Browse jobs to share
+                            <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        </Link>
+                    </div>
                 </motion.div>
+
+                {/* ---------- Error banner if any ---------- */}
+                {error && (
+                    <div className="mt-6 flex items-center justify-between rounded-control border border-status-error/30 bg-status-error-bg p-3.5 text-xs text-status-error">
+                        <span>{error}</span>
+                        <button
+                            type="button"
+                            onClick={fetchDashboard}
+                            className="rounded-control bg-status-error px-3 py-1 font-semibold text-white hover:opacity-90"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                )}
 
                 {/* ---------- Stat cards ---------- */}
                 <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -235,10 +330,10 @@ export default function ReferralDashboardPage({
                     <div className="min-w-0 space-y-4">
                         {/* Activity chart */}
                         <Card delay={0.2} className="p-4 sm:p-6">
-                            <SectionTitle hint="Applications per day">Last 14 days</SectionTitle>
+                            <SectionTitle hint="Verified unlocks per day">Last 14 days</SectionTitle>
                             <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                                 <span className="text-2xl font-medium tracking-tight">{fmt(last7)}</span>
-                                <span className="text-xs text-text-muted">applications this week</span>
+                                <span className="text-xs text-text-muted">unlocks this week</span>
                                 <span
                                     className={`inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-2xs font-medium ${change >= 0 ? "bg-brand-soft text-brand" : "bg-status-error-bg text-status-error"
                                         }`}
@@ -249,8 +344,8 @@ export default function ReferralDashboardPage({
                                 </span>
                             </div>
 
-                            <div className="mt-6 flex h-36 items-end gap-1 sm:gap-2" role="img" aria-label="Applications per day, last 14 days">
-                                {data.last14Days.map((v, i) => (
+                            <div className="mt-6 flex h-36 items-end gap-1 sm:gap-2" role="img" aria-label="Unlocks per day, last 14 days">
+                                {d.last14Days.map((v, i) => (
                                     <div key={i} className="group relative flex h-full flex-1 min-w-0 items-end">
                                         <motion.div
                                             initial={reduce ? false : { scaleY: 0 }}
@@ -282,75 +377,105 @@ export default function ReferralDashboardPage({
 
                         {/* Jobs table */}
                         <Card delay={0.26} className="p-4 sm:p-6">
-                            <SectionTitle hint="Eligible applications × ₹2">Earnings by job</SectionTitle>
-                            <div className="mt-4 w-full overflow-x-auto">
-                                <table className="w-full min-w-[340px] text-left text-xs sm:min-w-[480px]">
-                                    <thead>
-                                        <tr className="border-b border-border-subtle text-2xs uppercase tracking-[0.1em] text-text-muted">
-                                            <th className="pb-3 pr-2 font-medium">Job</th>
-                                            <th className="pb-3 px-2 text-right font-medium">Applications</th>
-                                            <th className="pb-3 pl-2 text-right font-medium">Earned</th>
-                                            <th className="hidden w-32 pb-3 pl-5 font-medium sm:table-cell">Share</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-border-subtle">
-                                        {data.jobs.map((job) => {
-                                            const share = (job.applications / data.eligibleApplications) * 100;
-                                            return (
-                                                <tr key={job.title} className="transition-colors hover:bg-surface-subtle">
+                            <SectionTitle hint="Eligible unlocks × ₹2">Earnings by job</SectionTitle>
+                            {d.jobs.length === 0 ? (
+                                <div className="mt-6 rounded-card border border-dashed border-border-default p-6 text-center">
+                                    <p className="text-xs text-text-muted">No unlocks yet. Share your first job listing to start earning!</p>
+                                    <Link
+                                        href="/jobs"
+                                        className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
+                                    >
+                                        Explore jobs to share
+                                    </Link>
+                                </div>
+                            ) : (
+                                <div className="mt-4 w-full overflow-x-auto">
+                                    <table className="w-full min-w-[340px] text-left text-xs sm:min-w-[480px]">
+                                        <thead>
+                                            <tr className="border-b border-border-subtle text-2xs uppercase tracking-[0.1em] text-text-muted">
+                                                <th className="pb-3 pr-2 font-medium">Job</th>
+                                                <th className="pb-3 px-2 text-right font-medium">Unlocks</th>
+                                                <th className="pb-3 pl-2 text-right font-medium">Earned</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-border-subtle">
+                                            {d.jobs.map((job) => (
+                                                <tr key={job.id} className="transition-colors hover:bg-surface-subtle">
                                                     <td className="py-3.5 pr-2">
-                                                        <p className="text-xs-compact font-medium leading-snug">{job.title}</p>
-                                                        <p className="mt-0.5 text-2xs text-text-muted">
-                                                            {job.company} · {job.place}
-                                                        </p>
-                                                    </td>
-                                                    <td className="py-3.5 px-2 text-right tabular-nums text-text-secondary whitespace-nowrap">{fmt(job.applications)}</td>
-                                                    <td className="py-3.5 pl-2 text-right font-medium tabular-nums text-brand whitespace-nowrap">
-                                                        ₹{fmt(job.applications * REWARD)}
-                                                    </td>
-                                                    <td className="hidden py-3.5 pl-5 sm:table-cell">
-                                                        <div className="h-1.5 w-full overflow-hidden rounded-pill bg-surface-muted">
-                                                            <motion.div
-                                                                initial={reduce ? false : { width: 0 }}
-                                                                animate={{ width: `${share}%` }}
-                                                                transition={{ duration: 0.7, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                                                                className="h-full rounded-pill bg-brand-accent"
-                                                            />
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <div className="min-w-0">
+                                                                <p className="text-xs-compact font-medium leading-snug truncate">{job.title}</p>
+                                                                <p className="mt-0.5 text-2xs text-text-muted truncate">
+                                                                    {job.company} · {job.place}
+                                                                </p>
+                                                            </div>
+                                                            <button
+                                                                type="button"
+                                                                onClick={async () => {
+                                                                    const origin = typeof window !== "undefined" ? window.location.origin : "https://www.zenoway.online";
+                                                                    const link = `${origin}/jobs/${job.id}?ref=${d.referralCode}`;
+                                                                    try {
+                                                                        await navigator.clipboard.writeText(link);
+                                                                        toast.success(`Copied referral link for ${job.title}!`);
+                                                                    } catch {
+                                                                        toast.error("Could not copy link.");
+                                                                    }
+                                                                }}
+                                                                title="Copy direct referral link for this job"
+                                                                className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-card px-2 text-3xs font-semibold text-text-secondary transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand"
+                                                            >
+                                                                <Copy size={10} />
+                                                                <span>Copy</span>
+                                                            </button>
                                                         </div>
                                                     </td>
+                                                    <td className="py-3.5 px-2 text-right tabular-nums text-text-secondary whitespace-nowrap">
+                                                        {fmt(job.applications)}
+                                                    </td>
+                                                    <td className="py-3.5 pl-2 text-right font-medium tabular-nums text-brand whitespace-nowrap">
+                                                        ₹{fmt(job.earned)}
+                                                    </td>
                                                 </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                    <tfoot>
-                                        <tr className="border-t border-border-default text-xs-compact font-medium">
-                                            <td className="pt-3.5 pr-2">Total</td>
-                                            <td className="pt-3.5 px-2 text-right tabular-nums whitespace-nowrap">{fmt(data.eligibleApplications)}</td>
-                                            <td className="pt-3.5 pl-2 text-right tabular-nums text-brand whitespace-nowrap">₹{fmt(totalEarned)}</td>
-                                            <td className="hidden sm:table-cell" />
-                                        </tr>
-                                    </tfoot>
-                                </table>
-                            </div>
+                                            ))}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr className="border-t border-border-default text-xs-compact font-medium">
+                                                <td className="pt-3.5 pr-2">Total</td>
+                                                <td className="pt-3.5 px-2 text-right tabular-nums whitespace-nowrap">{fmt(d.totalUnlocks)}</td>
+                                                <td className="pt-3.5 pl-2 text-right tabular-nums text-brand whitespace-nowrap">₹{fmt(d.totalEarned)}</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            )}
                         </Card>
 
                         {/* Payout history */}
                         <Card delay={0.32} className="p-4 sm:p-6">
-                            <SectionTitle>Payout history</SectionTitle>
-                            {data.payouts.length === 0 ? (
-                                <p className="mt-4 text-xs text-text-muted">No payouts yet. Your first one unlocks at ₹{MIN_PAYOUT}.</p>
+                            <SectionTitle hint="Monthly settlements">Payout history</SectionTitle>
+                            {d.payouts.length === 0 ? (
+                                <p className="mt-4 text-xs text-text-muted">No payout requests yet. Minimum threshold is ₹{MIN_PAYOUT}.</p>
                             ) : (
                                 <ul className="mt-4 divide-y divide-border-subtle">
-                                    {data.payouts.map((p) => (
+                                    {d.payouts.map((p) => (
                                         <li key={p.id} className="flex items-center gap-3 py-3">
-                                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                                                <Check size={14} />
+                                            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${p.status === "Paid" ? "bg-brand-soft text-brand" : "bg-surface-subtle text-text-secondary"
+                                                }`}>
+                                                {p.status === "Paid" ? <Check size={14} /> : <Clock size={14} />}
                                             </span>
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-xs-compact font-medium">₹{fmt(p.amount)}</p>
-                                                <p className="text-2xs text-text-muted">{p.date}</p>
+                                                <p className="text-2xs text-text-muted">
+                                                    {p.date} · {p.upiId === "internal_job_unlock" ? "Job contact unlock" : `UPI: ${p.upiId}`}
+                                                    {p.transactionRef && ` · Ref: ${p.transactionRef}`}
+                                                </p>
                                             </div>
-                                            <span className="shrink-0 rounded-pill bg-brand-soft px-2.5 py-1 text-2xs font-medium text-brand">
+                                            <span className={`shrink-0 rounded-pill px-2.5 py-1 text-2xs font-medium ${p.status === "Paid"
+                                                ? "bg-brand-soft text-brand"
+                                                : p.status === "Rejected"
+                                                    ? "bg-status-error-bg text-status-error"
+                                                    : "bg-surface-subtle text-text-secondary"
+                                                }`}>
                                                 {p.status}
                                             </span>
                                         </li>
@@ -378,14 +503,14 @@ export default function ReferralDashboardPage({
                             </div>
                             <p className="mt-2 text-2xs text-text-muted">
                                 {canPayout
-                                    ? `You've reached the ₹${MIN_PAYOUT} minimum payout.`
-                                    : `₹${fmt(MIN_PAYOUT - available)} more to reach the ₹${MIN_PAYOUT} minimum payout.`}
+                                    ? `You've reached the ₹${MIN_PAYOUT} minimum payout threshold.`
+                                    : `₹${fmt(MIN_PAYOUT - available)} more to reach the ₹${MIN_PAYOUT} minimum payout threshold.`}
                             </p>
 
                             <button
                                 type="button"
                                 disabled={!canPayout}
-                                onClick={onRequestPayout}
+                                onClick={() => setIsPayoutModalOpen(true)}
                                 className="mt-5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:bg-border-default disabled:text-text-muted disabled:shadow-none"
                             >
                                 Request payout
@@ -395,16 +520,25 @@ export default function ReferralDashboardPage({
                         {/* Referral link */}
                         <Card delay={0.28} className="p-4 sm:p-6">
                             <SectionTitle>Your referral link</SectionTitle>
-                            <div className="mt-4 flex items-center gap-2 rounded-control border border-border-default bg-surface-subtle p-1.5 pl-3">
-                                <Link2 size={14} className="shrink-0 text-brand" />
-                                <span className="min-w-0 flex-1 truncate text-xs text-text-secondary">{data.referralLink}</span>
+
+                            {/* Clean Link Input with Single High-Contrast Copy Button */}
+                            <div className="mt-4 flex items-center gap-2 rounded-control border border-border-default bg-surface-subtle p-1.5 pl-3 transition-colors focus-within:border-brand">
+                                <Link2 size={15} className="shrink-0 text-brand" />
+                                <span className="min-w-0 flex-1 truncate font-mono text-xs text-text-primary select-all">
+                                    {d.referralLink || (isLoading ? "Generating your referral link..." : "Link unavailable")}
+                                </span>
                                 <button
                                     type="button"
                                     onClick={copyLink}
-                                    className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-surface-card px-3 text-xs font-semibold shadow-subtle ring-1 ring-border-default transition-colors hover:bg-brand-soft"
+                                    disabled={!d.referralLink}
+                                    className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-control px-3 text-xs font-semibold shadow-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+                                        copied
+                                            ? "bg-emerald-600 text-white"
+                                            : "bg-brand text-text-inverse hover:bg-brand-hover"
+                                    }`}
                                 >
-                                    {copied ? <Check size={13} className="text-brand" /> : <Copy size={13} />}
-                                    {copied ? "Copied" : "Copy"}
+                                    {copied ? <Check size={13} className="stroke-[2.5]" /> : <Copy size={13} />}
+                                    <span>{copied ? "Copied" : "Copy link"}</span>
                                 </button>
                             </div>
 
@@ -413,18 +547,18 @@ export default function ReferralDashboardPage({
                                     href={whatsappShare}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default px-2 text-xs font-semibold transition-colors hover:bg-surface-subtle"
+                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand"
                                 >
-                                    <MessageCircle size={14} className="shrink-0 text-brand" />
+                                    <MessageCircle size={14} className="shrink-0 text-[#25D366]" />
                                     <span className="truncate">WhatsApp</span>
                                 </a>
                                 <a
                                     href={linkedinShare}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default px-2 text-xs font-semibold transition-colors hover:bg-surface-subtle"
+                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand"
                                 >
-                                    <span className="shrink-0 text-brand">
+                                    <span className="shrink-0 text-[#0A66C2]">
                                         <LinkedInIcon />
                                     </span>
                                     <span className="truncate">LinkedIn</span>
@@ -437,10 +571,11 @@ export default function ReferralDashboardPage({
                             <SectionTitle>Program details</SectionTitle>
                             <dl className="mt-4 divide-y divide-border-subtle text-xs">
                                 {[
-                                    ["Reward", "₹2 per eligible application"],
-                                    ["Minimum payout", `₹${MIN_PAYOUT}`],
-                                    ["Launch offer", "First 3 months"],
-                                    ["Tracking", "Through your referral link"],
+                                    ["Commission", "₹2 per verified unlock (permanent)"],
+                                    ["Minimum payout", `₹${MIN_PAYOUT} via UPI`],
+                                    ["Job contact unlocks", "Use ₹5 balance anytime (no min.)"],
+                                    ["Settlement", "Monthly reconciliation via UPI"],
+                                    ["Attribution", "30-day cookie window"],
                                 ].map(([k, v]) => (
                                     <div key={k} className="flex items-center justify-between gap-3 py-2.5">
                                         <dt className="shrink-0 text-text-muted">{k}</dt>
@@ -451,8 +586,7 @@ export default function ReferralDashboardPage({
                             <p className="mt-3 flex items-start gap-2 text-2xs leading-5 text-text-muted">
                                 <BadgeCheck size={14} className="mt-0.5 shrink-0 text-brand" />
                                 <span>
-                                    Zenoway is a premium job platform, not a free job portal. Rewards apply to eligible
-                                    applications only. Terms and conditions apply.
+                                    Rewards apply strictly to verified ₹5 employer-contact unlocks. You can withdraw to UPI once you reach ₹{MIN_PAYOUT}, or use ₹5 of your balance anytime to unlock recruiter emails directly.
                                 </span>
                             </p>
                         </Card>
@@ -466,7 +600,7 @@ export default function ReferralDashboardPage({
                                 <div className="min-w-0 flex-1">
                                     <h2 className="text-xs-compact font-medium">Questions about earnings?</h2>
                                     <p className="mt-1 text-xs leading-5 text-text-secondary">
-                                        Ask in the referral WhatsApp group for updates and support.
+                                        Ask in the referral WhatsApp group for updates, settlement assistance, and support.
                                     </p>
                                     <Link
                                         href={WHATSAPP_GROUP_URL}
@@ -483,6 +617,67 @@ export default function ReferralDashboardPage({
                     </div>
                 </div>
             </div>
+
+            {/* Payout Request Modal */}
+            <SharedModal
+                isOpen={isPayoutModalOpen}
+                onClose={() => !isSubmittingPayout && setIsPayoutModalOpen(false)}
+                labelledBy="request-payout-title"
+                maxWidth="sm"
+            >
+                <div className="p-5 sm:p-6">
+                    <h3 id="request-payout-title" className="text-base font-bold text-text-primary">
+                        Request monthly payout
+                    </h3>
+                    <p className="mt-1 text-xs text-text-secondary">
+                        Available balance: <strong className="text-brand">₹{fmt(available)}</strong>. Payouts are reconciled and transferred monthly via UPI.
+                    </p>
+
+                    <form onSubmit={handlePayoutSubmit} className="mt-4 space-y-3.5">
+                        <div>
+                            <label htmlFor="upi-input" className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                                Your Indian UPI ID
+                            </label>
+                            <input
+                                id="upi-input"
+                                type="text"
+                                placeholder="e.g. yourname@oksbi or phone@paytm"
+                                value={upiInput}
+                                onChange={(e) => setUpiInput(e.target.value)}
+                                disabled={isSubmittingPayout}
+                                required
+                                className="mt-1.5 w-full rounded-control border border-border-default bg-surface-card px-3 py-2 text-xs text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                            />
+                            <p className="mt-1 text-3xs text-text-muted">
+                                Make sure your UPI ID is active and ready to receive payments.
+                            </p>
+                        </div>
+
+                        {payoutError && (
+                            <p className="text-xs text-status-error">{payoutError}</p>
+                        )}
+
+                        <div className="flex items-center justify-end gap-2 pt-2">
+                            <button
+                                type="button"
+                                disabled={isSubmittingPayout}
+                                onClick={() => setIsPayoutModalOpen(false)}
+                                className="inline-flex h-8 items-center justify-center rounded-control border border-border-default px-3 text-xs font-semibold text-text-secondary hover:bg-surface-subtle"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isSubmittingPayout || !upiInput.trim()}
+                                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse hover:bg-brand-hover disabled:opacity-50"
+                            >
+                                {isSubmittingPayout && <Loader2 size={14} className="animate-spin" />}
+                                Submit request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </SharedModal>
         </main>
     );
 }

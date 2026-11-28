@@ -23,7 +23,40 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ candidates: candidates || [] }, { status: 200 });
+    let enrichedCandidates = candidates || [];
+    try {
+      const missingAvatar = enrichedCandidates.some((c) => !c.avatar_url);
+      if (missingAvatar) {
+        const { data: authData } = await supabase.auth.admin.listUsers({ perPage: 1000 });
+        if (authData?.users?.length) {
+          const userMap = new Map(authData.users.map((u) => [u.id, u]));
+          enrichedCandidates = enrichedCandidates.map((candidate) => {
+            if (!candidate.avatar_url) {
+              const authUser = userMap.get(candidate.id);
+              const avatar =
+                authUser?.user_metadata?.avatar_url ||
+                authUser?.user_metadata?.picture ||
+                null;
+              if (avatar) {
+                // Background update so DB is kept in sync
+                Promise.resolve(
+                  supabase
+                    .from("profiles")
+                    .update({ avatar_url: avatar })
+                    .eq("id", candidate.id)
+                ).catch(() => {});
+                return { ...candidate, avatar_url: avatar };
+              }
+            }
+            return candidate;
+          });
+        }
+      }
+    } catch (enrichErr) {
+      console.warn("Could not enrich candidate avatars from auth:", enrichErr);
+    }
+
+    return NextResponse.json({ candidates: enrichedCandidates }, { status: 200 });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Internal Server Error";
     return NextResponse.json({ error: msg }, { status: 500 });

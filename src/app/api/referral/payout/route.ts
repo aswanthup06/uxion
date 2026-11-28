@@ -1,0 +1,56 @@
+// src/app/api/referral/payout/route.ts
+// Handles monthly payout requests (minimum ₹500 threshold, validated Indian UPI ID)
+
+import { NextRequest, NextResponse } from "next/server";
+import { createServerAuthClient } from "@/lib/supabase/server";
+import { requestPayout } from "@/lib/referral/referral-service";
+
+export async function POST(req: NextRequest) {
+  try {
+    const authClient = await createServerAuthClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await authClient.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: "Unauthorized. Please sign in to request a payout." },
+        { status: 401 }
+      );
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const upiId = body?.upiId;
+
+    if (!upiId || typeof upiId !== "string") {
+      return NextResponse.json(
+        { error: "A valid Indian UPI ID is required (e.g. name@oksbi, phone@paytm)." },
+        { status: 400 }
+      );
+    }
+
+    const origin = req.nextUrl.origin || "https://www.zenoway.online";
+    const result = await requestPayout(user.id, upiId, origin);
+
+    if (!result.success) {
+      return NextResponse.json(
+        { error: result.error || "Unable to request payout." },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Payout request submitted successfully. Payouts are reconciled and settled monthly via UPI.",
+        payoutId: result.payoutId,
+      },
+      { status: 200 }
+    );
+  } catch (error: unknown) {
+    console.error("Error requesting payout:", error);
+    const message = error instanceof Error ? error.message : "Internal server error";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

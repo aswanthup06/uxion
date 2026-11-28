@@ -11,6 +11,7 @@ import {
   EyeOff,
   ShieldCheck,
   LockKeyhole,
+  Loader2,
 } from "lucide-react";
 
 export default function AdminLoginPage() {
@@ -242,8 +243,8 @@ export default function AdminLoginPage() {
             >
               {loading ? (
                 <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  Signing you in...
+                  <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                  <span>Signing you in...</span>
                 </>
               ) : (
                 <>

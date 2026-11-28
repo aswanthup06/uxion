@@ -1,6 +1,17 @@
-export default function JobCardSkeleton() {
+import { cn } from "@/lib/utils";
+
+export interface JobCardSkeletonProps {
+  className?: string;
+}
+
+export function JobCardSkeleton({ className }: JobCardSkeletonProps = {}) {
   return (
-    <div className="flex animate-pulse flex-col justify-between rounded-card border border-border-default bg-surface-card p-5">
+    <div
+      className={cn(
+        "flex animate-pulse flex-col justify-between rounded-card border border-border-default bg-surface-card p-5",
+        className
+      )}
+    >
       <div>
         {/* Top: Title + Bookmark */}
         <div className="flex items-start justify-between gap-3">
@@ -35,3 +46,5 @@ export default function JobCardSkeleton() {
     </div>
   );
 }
+
+export default JobCardSkeleton;

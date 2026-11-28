@@ -112,15 +112,15 @@ export const GLOBAL_REGIONS: StateOption[] = [
 // ============================================================================
 export const CANONICAL_CITIES: CityOption[] = [
   // Karnataka
-  { name: "Bengaluru", state: "Karnataka", stateCode: "KA", countryCode: "IN", aliases: ["Bangalore", "BLR"] },
+  { name: "Bengaluru", state: "Karnataka", stateCode: "KA", countryCode: "IN", aliases: ["Bangalore", "BLR", "Banglore", "Bengalooru"] },
   { name: "Mysuru", state: "Karnataka", stateCode: "KA", countryCode: "IN", aliases: ["Mysore"] },
   { name: "Mangaluru", state: "Karnataka", stateCode: "KA", countryCode: "IN", aliases: ["Mangalore"] },
   { name: "Hubballi", state: "Karnataka", stateCode: "KA", countryCode: "IN", aliases: ["Hubli"] },
 
   // Kerala
-  { name: "Kochi", state: "Kerala", stateCode: "KL", countryCode: "IN", aliases: ["Cochin", "Ernakulam"] },
-  { name: "Thiruvananthapuram", state: "Kerala", stateCode: "KL", countryCode: "IN", aliases: ["Trivandrum", "TVM"] },
-  { name: "Kozhikode", state: "Kerala", stateCode: "KL", countryCode: "IN", aliases: ["Calicut"] },
+  { name: "Kochi", state: "Kerala", stateCode: "KL", countryCode: "IN", aliases: ["Cochin", "Ernakulam", "COK"] },
+  { name: "Thiruvananthapuram", state: "Kerala", stateCode: "KL", countryCode: "IN", aliases: ["Trivandrum", "TVM", "Trivandram"] },
+  { name: "Kozhikode", state: "Kerala", stateCode: "KL", countryCode: "IN", aliases: ["Calicut", "Kozhokode", "Kozhicode", "CLT"] },
   { name: "Thrissur", state: "Kerala", stateCode: "KL", countryCode: "IN", aliases: ["Trichur"] },
   { name: "Kollam", state: "Kerala", stateCode: "KL", countryCode: "IN", aliases: ["Quilon"] },
   { name: "Kannur", state: "Kerala", stateCode: "KL", countryCode: "IN", aliases: ["Cannanore"] },
@@ -211,6 +211,95 @@ export function getCitiesForState(countryCode: string, stateNameOrCode: string):
   );
 }
 
+// Fast Levenshtein distance for typo-tolerant location search
+export function getLevenshteinDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = i;
+    for (let j = 1; j <= b.length; j++) {
+      const val = a[i - 1] === b[j - 1] ? row[j - 1] : Math.min(row[j - 1], row[j], prev) + 1;
+      row[j - 1] = prev;
+      prev = val;
+    }
+    row[b.length] = prev;
+  }
+  return row[b.length];
+}
+
+/**
+ * Finds canonical cities matching a query string via exact name, alias prefix/substring, or Levenshtein typo tolerance.
+ */
+export function findMatchingCanonicalCities(query: string): Array<CityOption & { matchedAlias?: string }> {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  const commaIdx = q.indexOf(",");
+  const cityQuery = commaIdx !== -1 ? q.slice(0, commaIdx).trim() : q;
+  const results: Array<CityOption & { matchedAlias?: string }> = [];
+  const seen = new Set<string>();
+
+  const add = (city: CityOption, matchedAlias?: string) => {
+    const key = city.name.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      results.push({ ...city, matchedAlias });
+    }
+  };
+
+  // 1. Exact match on city name or alias
+  const exact = ALIAS_MAP.get(cityQuery);
+  if (exact) {
+    const isAlias = exact.name.toLowerCase() !== cityQuery;
+    add(exact, isAlias ? cityQuery : undefined);
+  }
+
+  // 2. Prefix or substring matching across city names and aliases
+  for (const city of CANONICAL_CITIES) {
+    const cLower = city.name.toLowerCase();
+    if (cLower === cityQuery) {
+      add(city);
+      continue;
+    }
+    if (cityQuery.length >= 2 && (cLower.startsWith(cityQuery) || cLower.includes(cityQuery))) {
+      add(city);
+      continue;
+    }
+    const matchingAlias = city.aliases.find((a) => {
+      const aLower = a.toLowerCase();
+      return aLower === cityQuery || (cityQuery.length >= 2 && (aLower.startsWith(cityQuery) || aLower.includes(cityQuery)));
+    });
+    if (matchingAlias) {
+      add(city, matchingAlias);
+    }
+  }
+
+  // 3. Typo-tolerant / Levenshtein matching (for queries >= 4 chars)
+  if (cityQuery.length >= 4) {
+    const maxDist = cityQuery.length >= 7 ? 2 : 1;
+    for (const city of CANONICAL_CITIES) {
+      const cLower = city.name.toLowerCase();
+      const dist = getLevenshteinDistance(cityQuery, cLower);
+      if (dist <= maxDist) {
+        add(city);
+        continue;
+      }
+      for (const a of city.aliases) {
+        const aDist = getLevenshteinDistance(cityQuery, a.toLowerCase());
+        if (aDist <= maxDist) {
+          add(city, a);
+          break;
+        }
+      }
+    }
+  }
+
+  return results;
+}
+
 /**
  * Resolves any search query (city, alias, state, or country) to canonical match terms.
  */
@@ -237,11 +326,13 @@ export function resolveLocationAliases(query: string): string[] {
   const commaIdx = q.indexOf(",");
   const cityQuery = commaIdx !== -1 ? q.slice(0, commaIdx).trim() : q;
 
-  // Check city & alias dictionary (Note: do not add matchedCity.state so searching a city does not match all other cities in the state)
-  const matchedCity = ALIAS_MAP.get(cityQuery);
-  if (matchedCity) {
-    terms.add(matchedCity.name.toLowerCase());
-    for (const a of matchedCity.aliases) terms.add(a.toLowerCase());
+  // Check city & alias matching (with prefix & typo tolerance)
+  const matchingCities = findMatchingCanonicalCities(cityQuery);
+  for (const city of matchingCities) {
+    terms.add(city.name.toLowerCase());
+    for (const a of city.aliases) {
+      terms.add(a.toLowerCase());
+    }
   }
 
   // Check state dictionary

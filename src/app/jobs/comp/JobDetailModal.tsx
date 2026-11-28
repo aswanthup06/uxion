@@ -32,6 +32,7 @@ interface JobDetailModalProps {
   isUnlocked?: boolean;
   onShare: (job: Job) => void;
   shareCopied: boolean;
+  userReferralCode?: string | null;
 }
 
 export function JobDetailModal({
@@ -40,6 +41,7 @@ export function JobDetailModal({
   isUnlocked = false,
   onShare,
   shareCopied,
+  userReferralCode,
 }: JobDetailModalProps) {
   const [cachedJob, setCachedJob] = useState<Job | null>(activeJob);
 
@@ -190,7 +192,7 @@ export function JobDetailModal({
               <Button
                 variant="secondary"
                 size="sm"
-                href={`/job-posters?jobId=${encodeURIComponent(currentJob.id)}`}
+                href={`/job-posters?jobId=${encodeURIComponent(currentJob.id)}${userReferralCode ? `&ref=${encodeURIComponent(userReferralCode)}` : ""}`}
                 className="w-full sm:w-auto h-11 sm:h-9 text-xs font-semibold"
               >
                 <ImageDown className="h-4 w-4" strokeWidth={1.75} />
@@ -217,7 +219,7 @@ export function JobDetailModal({
               <Button
                 variant="primary"
                 size="sm"
-                href={`/jobs/${currentJob.id}`}
+                href={`/jobs/${currentJob.id}${userReferralCode ? `?ref=${encodeURIComponent(userReferralCode)}` : ""}`}
                 className="w-full sm:w-auto h-11 sm:h-9 text-sm sm:text-xs font-semibold shadow-subtle"
               >
                 <span>Open Full Page & Apply</span>

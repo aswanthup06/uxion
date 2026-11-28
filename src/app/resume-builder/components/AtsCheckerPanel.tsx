@@ -286,9 +286,9 @@ export default function AtsCheckerPanel({
               className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {aiLoading ? (
-                <Loader2 size={13} className="animate-spin" />
+                <Loader2 size={14} className="animate-spin" />
               ) : (
-                <Sparkles size={13} />
+                <Sparkles size={14} />
               )}
               <span>Tailor bullets &amp; summary with Gemini AI</span>
             </button>

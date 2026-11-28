@@ -12,14 +12,15 @@ import {
   Eye,
   ImageDown,
   MapPin,
-  MousePointerClick,
   Pencil,
   Plus,
   Search,
   AlertCircle,
+  Unlock,
   Users,
   ExternalLink,
 } from "lucide-react";
+import TableSkeleton from "@/app/components/TableSkeleton";
 
 type Job = {
   id: string;
@@ -37,6 +38,15 @@ type Candidate = {
   full_name?: string | null;
   created_at?: string;
 };
+
+type AdminUnlockItem = {
+  jobId: string;
+  amountInr: number;
+  unlockType: "paid" | "free" | "referral_balance";
+  createdAt: string;
+};
+
+type UnlocksByJob = Record<string, { count: number; earningsInr: number }>;
 
 function parseDate(value?: string): Date | null {
   if (!value) return null;
@@ -243,6 +253,8 @@ function StatCard({
 export default function AdminDashboard() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [unlocks, setUnlocks] = useState<AdminUnlockItem[]>([]);
+  const [unlocksByJob, setUnlocksByJob] = useState<UnlocksByJob>({});
   const [pendingCount, setPendingCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -284,10 +296,11 @@ export default function AdminDashboard() {
     const controller = new AbortController();
     async function fetchDashboardData() {
       try {
-        const [response, pendingResponse, candidatesResponse] = await Promise.all([
+        const [response, pendingResponse, candidatesResponse, unlocksResponse] = await Promise.all([
           fetch("/api/jobs", { cache: "no-store", signal: controller.signal }),
           fetch("/api/jobs?status=pending", { cache: "no-store", signal: controller.signal }).catch(() => null),
           fetch("/api/admin/candidates", { cache: "no-store", signal: controller.signal }).catch(() => null),
+          fetch("/api/admin/unlocks", { cache: "no-store", signal: controller.signal }).catch(() => null),
         ]);
 
         if (!response.ok) {
@@ -309,6 +322,16 @@ export default function AdminDashboard() {
           const cData = await candidatesResponse.json().catch(() => ({}));
           if (Array.isArray(cData?.candidates)) {
             setCandidates(cData.candidates);
+          }
+        }
+
+        if (unlocksResponse && unlocksResponse.ok) {
+          const uData = await unlocksResponse.json().catch(() => ({}));
+          if (Array.isArray(uData?.unlocks)) {
+            setUnlocks(uData.unlocks);
+          }
+          if (uData?.unlocksByJob && typeof uData.unlocksByJob === "object") {
+            setUnlocksByJob(uData.unlocksByJob);
           }
         }
 
@@ -355,19 +378,21 @@ export default function AdminDashboard() {
       0
     );
 
-    const totalClicks = jobs.reduce(
-      (sum, j) => sum + (typeof j.emailCopyCount === "number" ? j.emailCopyCount : 0),
-      0
-    );
-    const periodClicks = (timeframe === "all" ? jobs : periodJobs).reduce(
-      (sum, j) => sum + (typeof j.emailCopyCount === "number" ? j.emailCopyCount : 0),
-      0
-    );
+    const periodUnlocks = (timeframe === "all"
+      ? unlocks
+      : unlocks.filter((u) => isDateInTimeframe(u.createdAt, timeframe)));
 
-    const totalCTR =
-      totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(1) : "0.0";
-    const periodCTR =
-      periodViews > 0 ? ((periodClicks / periodViews) * 100).toFixed(1) : "0.0";
+    const totalUnlocksCount = unlocks.length;
+    const periodUnlocksCount = periodUnlocks.length;
+
+    const totalEarningsInr = unlocks.reduce(
+      (sum, u) => sum + (typeof u.amountInr === "number" ? u.amountInr : 0),
+      0
+    );
+    const periodEarningsInr = periodUnlocks.reduce(
+      (sum, u) => sum + (typeof u.amountInr === "number" ? u.amountInr : 0),
+      0
+    );
 
     return {
       periodJobsCount: periodJobs.length,
@@ -376,12 +401,12 @@ export default function AdminDashboard() {
       totalCandidatesCount: candidates.length,
       periodViews,
       totalViews,
-      periodClicks,
-      totalClicks,
-      totalCTR,
-      periodCTR,
+      periodUnlocksCount,
+      totalUnlocksCount,
+      periodEarningsInr,
+      totalEarningsInr,
     };
-  }, [jobs, candidates, timeframe]);
+  }, [jobs, candidates, unlocks, timeframe]);
 
   const timeframeCounts = useMemo<Record<Timeframe, number>>(() => {
     const now = new Date();
@@ -680,18 +705,19 @@ export default function AdminDashboard() {
               loading={loading}
             />
 
-            {/* 4. Total Clicks */}
+            {/* 4. Total Unlocks & Earnings */}
             <StatCard
-              label="Total Clicks"
-              value={timeframe === "all" ? metrics.totalClicks : metrics.periodClicks}
+              label="Total Unlocks"
+              value={timeframe === "all" ? metrics.totalUnlocksCount : metrics.periodUnlocksCount}
               subtext={
                 <span>
-                  CTR: <strong className="font-semibold text-text-primary">{timeframe === "all" ? metrics.totalCTR : metrics.periodCTR}%</strong>
-                  {timeframe !== "all" && ` • All: ${metrics.totalClicks.toLocaleString("en-IN")}`}
+                  Net: <strong className="font-semibold text-text-primary">₹{(timeframe === "all" ? metrics.totalEarningsInr : metrics.periodEarningsInr).toLocaleString("en-IN")}</strong>
+                  {timeframe !== "all" && ` • All: ${metrics.totalUnlocksCount.toLocaleString("en-IN")}`}
                 </span>
               }
-              icon={MousePointerClick}
+              icon={Unlock}
               loading={loading}
+              href="/admin/unlocks"
             />
           </div>
         </section>
@@ -832,19 +858,7 @@ export default function AdminDashboard() {
           {/* Table / Content */}
           <div>
             {loading ? (
-              <div className="space-y-4 p-6">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="flex animate-pulse items-center gap-4"
-                  >
-                    <div className="flex-1 space-y-2">
-                      <div className="h-3.5 w-1/3 rounded-control bg-surface-subtle" />
-                      <div className="h-3 w-1/2 rounded-control bg-surface-muted" />
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <TableSkeleton rows={5} />
             ) : error ? (
               <div className="py-12 text-center text-sm text-text-muted">
                 Job listings are unavailable until the request succeeds.
@@ -957,11 +971,11 @@ export default function AdminDashboard() {
                                 {(job.views || 0).toLocaleString()}
                               </span>
                               <span
-                                title="Copy email / apply clicks"
+                                title={`Paid / verified unlocks (₹${(unlocksByJob[job.id]?.earningsInr || 0).toLocaleString("en-IN")})`}
                                 className="inline-flex items-center gap-1 rounded-control bg-amber-50/70 text-amber-800 border border-amber-200/60 px-2 py-1 font-medium"
                               >
-                                <MousePointerClick size={12} className="text-amber-600" />
-                                {(job.emailCopyCount || 0).toLocaleString()}
+                                <Unlock size={12} className="text-amber-600" />
+                                {(unlocksByJob[job.id]?.count || 0).toLocaleString()}
                               </span>
                             </div>
                           </td>
@@ -1040,7 +1054,7 @@ export default function AdminDashboard() {
                           </span>
                           <span>•</span>
                           <span className="inline-flex items-center gap-1 text-amber-700">
-                            <MousePointerClick size={12} /> {(job.emailCopyCount || 0).toLocaleString()}
+                            <Unlock size={12} /> {(unlocksByJob[job.id]?.count || 0).toLocaleString()}
                           </span>
                         </div>
 

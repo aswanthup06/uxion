@@ -11,7 +11,7 @@ import {
   Globe,
   CheckCircle2,
   AlertCircle,
-  LoaderCircle,
+  Loader2,
   X,
   Check,
   Sparkles,
@@ -48,8 +48,11 @@ import {
 import {
   fetchCscCities,
   getCachedCscCities,
+  cleanCityName,
   resolveOfficeState,
   getOfficeStates,
+  parseOfficesFromLocation,
+  parseOfficesFromJob,
   formatExperienceLabel,
   parseExperienceFromJob,
   calculateNumericSalary,
@@ -397,20 +400,29 @@ export default function JobFormWizard({
       const extractedCity = (parsed.city || parsed.location || "").trim();
       let resolvedOffices: OfficeLocation[] = [];
       if (extractedCity && !/^(remote|worldwide|pan-india|anywhere)$/i.test(extractedCity)) {
-        const list = getCachedCscCities();
-        const found = CANONICAL_CITIES.find(
-          (c) => c.name.toLowerCase() === extractedCity.toLowerCase()
-        ) || list.find(
-          (c: { name: string; state: string; countryCode: string }) => c.name.toLowerCase() === extractedCity.toLowerCase()
-        );
-        resolvedOffices = [
-          {
-            city: found ? found.name : extractedCity,
-            state: found?.state || parsed.state || "",
-            country: "India",
-            countryCode: "IN",
-          },
-        ];
+        resolvedOffices = parseOfficesFromLocation(extractedCity);
+        if (resolvedOffices.length === 0) {
+          const list = getCachedCscCities();
+          const cleanCity = cleanCityName(extractedCity) || extractedCity;
+          const found =
+            CANONICAL_CITIES.find(
+              (c) =>
+                c.name.toLowerCase() === cleanCity.toLowerCase() ||
+                c.aliases?.some((a) => a.toLowerCase() === cleanCity.toLowerCase())
+            ) ||
+            list.find(
+              (c: { name: string; state: string; countryCode: string }) =>
+                c.name.toLowerCase() === cleanCity.toLowerCase()
+            );
+          resolvedOffices = [
+            {
+              city: found ? found.name : cleanCity,
+              state: found?.state || parsed.state || resolveOfficeState(cleanCity) || "",
+              country: "India",
+              countryCode: "IN",
+            },
+          ];
+        }
       }
 
       const wm: JobFormState["workMode"] =
@@ -584,40 +596,8 @@ export default function JobFormWizard({
     const rawLoc = job.location || "";
     const wm = normalizeWorkMode(job.workMode, rawLoc);
 
-    // Parse offices
-    let offices: OfficeLocation[] = [];
-    if (job.physicalLocations && job.physicalLocations.length > 0) {
-      offices = job.physicalLocations
-        .filter((p) => Boolean(p.city))
-        .map((p) => ({
-          city: p.city!,
-          state: p.state || "",
-          country: "India",
-          countryCode: p.countryCode || "IN",
-        }));
-    } else if (job.primaryCity) {
-      offices = [
-        {
-          city: job.primaryCity,
-          state: job.primaryState || "",
-          country: job.primaryCountry || "India",
-          countryCode: job.primaryCountryCode || "IN",
-        },
-      ];
-    } else if (rawLoc && !rawLoc.toLowerCase().includes("remote")) {
-      const parts = rawLoc.split(",").map((s) => s.trim()).filter(Boolean);
-      offices = parts.map((p) => {
-        const matched = CANONICAL_CITIES.find(
-          (c) => c.name.toLowerCase() === p.toLowerCase()
-        );
-        return {
-          city: p,
-          state: matched ? matched.state : "",
-          country: "India",
-          countryCode: "IN",
-        };
-      });
-    }
+    // Parse offices safely
+    const offices = parseOfficesFromJob(job);
 
     // Parse preferred targets
     const targets: PreferredTarget[] = [];
@@ -660,6 +640,12 @@ export default function JobFormWizard({
     ) {
       candPref = "COMPANY_STATE";
       targets.length = 0;
+    } else if (
+      rawLocLower.includes("only") &&
+      officeStates.some((s) => rawLocLower.includes(s.toLowerCase()))
+    ) {
+      candPref = "COMPANY_STATE";
+      targets.length = 0;
     } else if (targets.length > 0 || remType === "REGIONS") {
       candPref = "SPECIFIC_LOCATION";
     } else if (
@@ -687,7 +673,7 @@ export default function JobFormWizard({
               ? "OTHER"
               : "FULL_TIME";
 
-    setForm({
+    const updatedFormState: JobFormState = {
       title: job.title || "",
       company: job.company || "",
       category: job.category || matchJobCategory(job.title || ""),
@@ -713,7 +699,10 @@ export default function JobFormWizard({
       mail: job.mail || "",
       companyLink: job.companyLink || "",
       description: job.description || "",
-    });
+    };
+
+    formRefState.current = updatedFormState;
+    setForm(updatedFormState);
   }, []);
 
   useEffect(() => {
@@ -1317,9 +1306,14 @@ export default function JobFormWizard({
 
   const handleAddOffice = (office: OfficeLocation) => {
     setFieldErrors((prev) => { const cp = { ...prev }; delete cp.selectedOffices; return cp; });
+    const cleanCity = cleanCityName(office.city);
+    const resolvedState =
+      (office.state || "").trim().replace(/\s+only$/i, "") ||
+      resolveOfficeState(cleanCity || office.city);
     const enrichedOffice: OfficeLocation = {
       ...office,
-      state: office.state || resolveOfficeState(office.city),
+      city: cleanCity || office.city,
+      state: resolvedState,
     };
     setForm((prev) => {
       const exists = prev.selectedOffices.some(
@@ -1445,11 +1439,11 @@ export default function JobFormWizard({
       const isHybrid = form.workMode === "Hybrid";
 
       const primaryOffice = form.selectedOffices[0];
-      const primaryCity = primaryOffice?.city || "";
+      const primaryCity = cleanCityName(primaryOffice?.city) || primaryOffice?.city || "";
       const primaryState = primaryOffice?.state || resolveOfficeState(primaryCity) || "";
       const primaryCountry = primaryOffice?.country || "India";
       const primaryCountryCode = primaryOffice?.countryCode || "IN";
-      const officeNames = form.selectedOffices.map((o) => o.city);
+      const officeNames = form.selectedOffices.map((o) => cleanCityName(o.city) || o.city);
       const officeSummary = officeNames.join(", ");
       const officeStates = getOfficeStates(form.selectedOffices);
       const officeStatesSummary = officeStates.join(", ");
@@ -1593,11 +1587,14 @@ export default function JobFormWizard({
         primaryCountry: primaryCountry,
         primaryCountryCode: primaryCountryCode,
         isMultiLocation: form.selectedOffices.length > 1,
-        physicalLocations: form.selectedOffices.map((o) => ({
-          city: o.city,
-          state: o.state,
-          countryCode: o.countryCode,
-        })),
+        physicalLocations: form.selectedOffices.map((o) => {
+          const cleanCity = cleanCityName(o.city) || o.city;
+          return {
+            city: cleanCity,
+            state: o.state || resolveOfficeState(cleanCity),
+            countryCode: o.countryCode || "IN",
+          };
+        }),
         experience,
         postedDate: computeSubmitPostedDate(form.postedDate, getToday(), mode, initialJob?.postedDate),
         salary: form.salary.trim() || "Not Disclosed",
@@ -2106,7 +2103,7 @@ export default function JobFormWizard({
                     >
                       {isParsingAi ? (
                         <>
-                          <LoaderCircle size={14} className="animate-spin" />
+                          <Loader2 size={14} className="animate-spin" />
                           <span>Extracting & Auto-Filling...</span>
                         </>
                       ) : (
@@ -2499,27 +2496,34 @@ export default function JobFormWizard({
                     {/* Selected office chips */}
                     {form.selectedOffices.length > 0 && (
                       <div className="flex flex-wrap items-center gap-2 pt-1">
-                        {form.selectedOffices.map((office) => (
-                          <span
-                            key={office.city}
-                            className="inline-flex items-center gap-1.5 rounded-control border border-border-default bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-primary"
-                          >
-                            <span className="font-semibold">{office.city}</span>
-                            {office.state && (
-                              <span className="text-2xs text-text-muted">
-                                ({office.state})
-                              </span>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveOffice(office.city)}
-                              className="ml-1 text-text-muted hover:text-status-error"
-                              aria-label={`Remove ${office.city}`}
+                        {form.selectedOffices.map((office) => {
+                          const displayCity = cleanCityName(office.city) || office.city;
+                          const displayState =
+                            (office.state || "").trim().replace(/\s+only$/i, "") ||
+                            resolveOfficeState(office.city) ||
+                            resolveOfficeState(displayCity);
+                          return (
+                            <span
+                              key={office.city}
+                              className="inline-flex items-center gap-1.5 rounded-control border border-border-default bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-primary"
                             >
-                              <X size={12} />
-                            </button>
-                          </span>
-                        ))}
+                              <span className="font-semibold">{displayCity}</span>
+                              {displayState && (
+                                <span className="text-2xs text-text-muted">
+                                  ({displayState})
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveOffice(office.city)}
+                                className="ml-1 text-text-muted hover:text-status-error"
+                                aria-label={`Remove ${displayCity}`}
+                              >
+                                <X size={12} />
+                              </button>
+                            </span>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -2832,7 +2836,7 @@ export default function JobFormWizard({
                       <div className="min-h-[22px]">
                         {isValidatingEmail && (
                           <p className="mt-1.5 flex items-center gap-1.5 text-2xs font-medium text-text-muted animate-in fade-in duration-150">
-                            <LoaderCircle size={12} className="animate-spin text-brand shrink-0" />
+                            <Loader2 size={12} className="animate-spin text-brand shrink-0" />
                             <span>Verifying mail server & MX records...</span>
                           </p>
                         )}
@@ -2883,7 +2887,7 @@ export default function JobFormWizard({
                     >
                       {isCheckingNext ? (
                         <>
-                          <LoaderCircle size={15} className="animate-spin" />
+                          <Loader2 size={14} className="animate-spin" />
                           <span>Verifying & Continuing...</span>
                         </>
                       ) : (
@@ -3014,7 +3018,7 @@ export default function JobFormWizard({
                             >
                               {isGeneratingDesc ? (
                                 <>
-                                  <LoaderCircle size={14} className="animate-spin" />
+                                  <Loader2 size={14} className="animate-spin" />
                                   <span>Generating...</span>
                                 </>
                               ) : (
@@ -3033,7 +3037,7 @@ export default function JobFormWizard({
                             >
                               {isEnhancingDesc ? (
                                 <>
-                                  <LoaderCircle size={14} className="animate-spin" />
+                                  <Loader2 size={14} className="animate-spin" />
                                   <span>Processing...</span>
                                 </>
                               ) : (
@@ -3306,7 +3310,7 @@ export default function JobFormWizard({
                       >
                         {isSubmitting ? (
                           <>
-                            <LoaderCircle size={15} className="animate-spin" />
+                            <Loader2 size={14} className="animate-spin" />
                             <span>
                               {mode === "edit"
                                 ? "Saving..."

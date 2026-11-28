@@ -7,6 +7,7 @@ import ZenowayToaster from "./components/ZenowayToaster";
 
 import MainLayout from "./MainLayout";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import ReferralTracker from "@/components/referral/ReferralTracker";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -146,6 +147,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <ReferralTracker />
           <MainLayout>{children}</MainLayout>
           <ZenowayToaster />
         </ThemeProvider>

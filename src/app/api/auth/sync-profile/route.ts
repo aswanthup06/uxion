@@ -68,6 +68,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const body = await request.json().catch(() => ({}));
+    if (!avatarUrl && typeof body?.avatar_url === "string") {
+      avatarUrl = body.avatar_url;
+    }
+    if ((!fullName || fullName === "Candidate") && typeof body?.full_name === "string" && body.full_name) {
+      fullName = body.full_name;
+    }
+
     const serviceSupabase = getServiceSupabase();
 
     const { error: upsertError } = await serviceSupabase.from("profiles").upsert(

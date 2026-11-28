@@ -2,7 +2,7 @@
 
 import { useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import Spinner from "@/app/components/Spinner";
 
 function RedirectHandler() {
   const router = useRouter();
@@ -19,7 +19,7 @@ function RedirectHandler() {
 
   return (
     <div className="flex min-h-[60vh] w-full items-center justify-center bg-surface-page">
-      <Loader2 size={24} className="animate-spin text-brand" />
+      <Spinner size="lg" />
     </div>
   );
 }

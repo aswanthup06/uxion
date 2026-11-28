@@ -1,0 +1,179 @@
+/**
+ * src/lib/image-compression.ts
+ * High-performance client-side image compression and square center-cropping.
+ *
+ * Compresses any user photo (even 20MB+ 4K photos) into an ultra-sharp,
+ * lightweight 384x384 WebP avatar (~25KB - 45KB), saving 99%+ bandwidth & storage.
+ */
+
+export interface CompressionResult {
+  file: File;
+  blob: Blob;
+  previewUrl: string;
+  originalSize: number;
+  compressedSize: number;
+  reductionPercentage: number;
+  width: number;
+  height: number;
+}
+
+export interface CompressionOptions {
+  maxDimension?: number;
+  quality?: number; // 0.1 to 1.0
+  mimeType?: "image/webp" | "image/jpeg";
+}
+
+/**
+ * Checks if a given file is a supported image.
+ */
+export function isSupportedImageFile(file: File): boolean {
+  if (!file) return false;
+  const validTypes = [
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+    "image/avif",
+    "image/heic",
+    "image/bmp",
+  ];
+  return (
+    validTypes.includes(file.type.toLowerCase()) ||
+    /\.(jpe?g|png|webp|avif|heic|bmp)$/i.test(file.name)
+  );
+}
+
+/**
+ * Format bytes into human-readable string (e.g. 34.2 KB)
+ */
+export function formatBytes(bytes: number, decimals = 1): string {
+  if (bytes === 0) return "0 B";
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ["B", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+}
+
+/**
+ * Compresses and square-crops a photo in-browser using HTML5 Canvas.
+ */
+export async function compressAvatarImage(
+  file: File,
+  options: CompressionOptions = {}
+): Promise<CompressionResult> {
+  const { maxDimension = 384, quality = 0.82, mimeType = "image/webp" } = options;
+
+  if (!isSupportedImageFile(file)) {
+    throw new Error("Unsupported image format. Please select a JPG, PNG, or WebP photo.");
+  }
+
+  // Load image into HTMLImageElement
+  const objectUrl = URL.createObjectURL(file);
+
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+
+      try {
+        const { naturalWidth: width, naturalHeight: height } = img;
+        if (!width || !height) {
+          throw new Error("Could not read image dimensions.");
+        }
+
+        // Center square crop coordinates
+        const minSide = Math.min(width, height);
+        const sx = (width - minSide) / 2;
+        const sy = (height - minSide) / 2;
+
+        // Target canvas size (maxDimension or minSide, whichever is smaller)
+        const targetSize = Math.min(minSide, maxDimension);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+
+        const ctx = canvas.getContext("2d", { alpha: false });
+        if (!ctx) {
+          throw new Error("Canvas context is not available in this browser.");
+        }
+
+        // High quality image scaling
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        // White background fallback for transparent PNGs
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, targetSize, targetSize);
+
+        // Draw cropped & scaled square
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
+        // Determine output MIME type
+        const outputMime = mimeType === "image/webp" ? "image/webp" : "image/jpeg";
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              // Fallback to jpeg if webp export failed in this browser
+              canvas.toBlob(
+                (fallbackBlob) => {
+                  if (!fallbackBlob) {
+                    reject(new Error("Image compression failed. Please try another image."));
+                    return;
+                  }
+                  finalize(fallbackBlob, "image/jpeg", ".jpg");
+                },
+                "image/jpeg",
+                quality
+              );
+              return;
+            }
+            finalize(blob, outputMime, outputMime === "image/webp" ? ".webp" : ".jpg");
+          },
+          outputMime,
+          quality
+        );
+
+        function finalize(blob: Blob, type: string, ext: string) {
+          const originalSize = file.size;
+          const compressedSize = blob.size;
+          const reduction = Math.max(
+            0,
+            Math.round(((originalSize - compressedSize) / originalSize) * 100)
+          );
+
+          const baseName = file.name.replace(/\.[^/.]+$/, "");
+          const compressedFile = new File([blob], `${baseName}${ext}`, {
+            type,
+            lastModified: Date.now(),
+          });
+
+          const previewUrl = URL.createObjectURL(blob);
+
+          resolve({
+            file: compressedFile,
+            blob,
+            previewUrl,
+            originalSize,
+            compressedSize,
+            reductionPercentage: reduction,
+            width: targetSize,
+            height: targetSize,
+          });
+        }
+      } catch (err) {
+        reject(err);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Failed to load image file. The file may be corrupted or unreadable."));
+    };
+
+    img.src = objectUrl;
+  });
+}

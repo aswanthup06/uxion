@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import Modal from "@/app/components/Modal";
+import Spinner from "@/app/components/Spinner";
 import type { Job } from "@/app/types/job";
 import {
   getCompanyLogoUrl,
@@ -445,8 +446,8 @@ export default function JobPosterModal({
               </div>
             </div>
           ) : (
-            <div className="flex h-64 items-center justify-center text-xs text-text-muted">
-              <Loader2 size={18} className="animate-spin text-brand" />
+            <div className="flex h-64 items-center justify-center">
+              <Spinner size="md" label="Rendering canvas preview..." />
             </div>
           )}
         </div>

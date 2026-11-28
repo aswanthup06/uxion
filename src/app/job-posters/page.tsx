@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 interface JobPostersPageProps {
-  searchParams: Promise<{ jobId?: string | string[] }>;
+  searchParams: Promise<{ jobId?: string | string[]; ref?: string | string[] }>;
 }
 
 export default async function JobPostersPage({
@@ -23,6 +23,11 @@ export default async function JobPostersPage({
     ? resolvedParams.jobId[0]
     : resolvedParams.jobId;
   const requestedJobId = rawJobId?.trim() || "";
+
+  const rawRef = Array.isArray(resolvedParams.ref)
+    ? resolvedParams.ref[0]
+    : resolvedParams.ref;
+  const initialReferralCode = rawRef?.trim() || null;
 
   let jobs: Job[] = [];
   let loadError = false;
@@ -72,6 +77,7 @@ export default async function JobPostersPage({
       initialSelectedJob={initialSelectedJob}
       missingRequestedJobId={missingRequestedJobId}
       initialLoadError={loadError}
+      initialReferralCode={initialReferralCode}
     />
   );
 }

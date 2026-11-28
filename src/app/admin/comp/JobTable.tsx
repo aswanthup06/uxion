@@ -20,6 +20,7 @@ type Props = {
   jobs: Job[];
   onDelete: (id: string) => void;
   onViewPoster?: (job: Job) => void;
+  unlocksByJob?: Record<string, { count: number; earningsInr: number }>;
 };
 
 type Timeframe =
@@ -128,7 +129,7 @@ function isDateInTimeframe(
 
 const PAGE_SIZE = 20;
 
-export default function JobTable({ jobs, onDelete, onViewPoster }: Props) {
+export default function JobTable({ jobs, onDelete, onViewPoster, unlocksByJob }: Props) {
   const [search, setSearch] = useState("");
   const [tableDateFilter, setTableDateFilter] = useState<"all" | Timeframe>("all");
   const [isDateDropdownOpen, setIsDateDropdownOpen] = useState(false);
@@ -460,6 +461,7 @@ export default function JobTable({ jobs, onDelete, onViewPoster }: Props) {
                     job={job}
                     onDelete={onDelete}
                     onViewPoster={onViewPoster}
+                    unlockCount={unlocksByJob?.[job.id]?.count ?? 0}
                     isLatest={page === 1 && idx === 0 && tableDateFilter === "all" && !search}
                   />
                 ))}

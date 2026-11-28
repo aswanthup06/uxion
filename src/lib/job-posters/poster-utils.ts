@@ -250,8 +250,12 @@ const UNAVAILABLE_SALARY_PATTERNS = new Set([
   "--",
 ]);
 
-export function getJobPublicUrl(jobId: string): string {
-  return `${PRODUCTION_SITE_URL}/jobs/${encodeURIComponent(jobId)}`;
+export function getJobPublicUrl(jobId: string, referralCode?: string | null): string {
+  const base = `${PRODUCTION_SITE_URL}/jobs/${encodeURIComponent(jobId)}`;
+  if (referralCode?.trim()) {
+    return `${base}?ref=${encodeURIComponent(referralCode.trim())}`;
+  }
+  return base;
 }
 
 export function getJobDisplayUrl(jobId: string): string {
@@ -657,7 +661,8 @@ export function extractDescriptionPreview(
 
 export function normalizePosterJobData(
   job: Job,
-  format: PosterFormatId
+  format: PosterFormatId,
+  referralCode?: string | null
 ): NormalizedPosterJob {
   const isStory = format === "story";
   const isSquare = format === "square";
@@ -709,7 +714,7 @@ export function normalizePosterJobData(
     summary,
     bullets,
     highlights,
-    jobUrl: getJobPublicUrl(job.id),
+    jobUrl: getJobPublicUrl(job.id, referralCode),
     displayUrl: getJobDisplayUrl(job.id),
   };
 }

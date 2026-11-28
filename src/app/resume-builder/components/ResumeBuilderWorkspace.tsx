@@ -926,9 +926,9 @@ export default function ResumeBuilderWorkspace() {
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong bg-surface-card px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSavingCloud ? (
-                  <Loader2 size={13} className="animate-spin" />
+                  <Loader2 size={14} className="animate-spin" />
                 ) : (
-                  <Save size={13} />
+                  <Save size={14} />
                 )}
                 <span>{activeResumeId ? "Save" : "Save to Account"}</span>
               </button>
@@ -972,7 +972,7 @@ export default function ResumeBuilderWorkspace() {
               title="Recheck resume for spelling, dates, impact and layout"
               className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 text-xs font-medium text-text-muted transition-colors hover:border-border-strong hover:text-text-primary"
             >
-              <RefreshCw size={13} className={isRecheckingAudit ? "animate-spin text-brand" : ""} />
+              <RefreshCw size={14} className={isRecheckingAudit ? "animate-spin text-brand" : ""} />
               <span className="hidden xl:inline">Recheck</span>
             </button>
 

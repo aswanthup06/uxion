@@ -12,6 +12,7 @@ export interface JobLocation {
   locationId?: string;
   city?: string;
   state?: string;
+  country?: string;
   countryCode?: string;
   locality?: string;
   postalCode?: string;

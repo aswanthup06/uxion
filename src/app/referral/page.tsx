@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 import {
     animate,
     motion,
@@ -37,22 +38,22 @@ const STEPS = [
     {
         icon: BriefcaseBusiness,
         title: "Choose a job",
-        text: "Pick a Zenoway listing that suits the people around you.",
+        text: "Pick a Zenoway listing that suits the people in your network.",
     },
     {
         icon: Share2,
         title: "Share your link",
-        text: "Post it in groups, stories or personal chats.",
+        text: "Post it in groups, LinkedIn, stories or personal chats with your referral tag.",
     },
     {
         icon: Users,
-        title: "People apply",
-        text: "Applicants open the job through your link and apply.",
+        title: "Candidates unlock",
+        text: "Job seekers view the job and make a verified ₹5 employer-contact unlock.",
     },
     {
         icon: Wallet,
         title: "Earn rewards",
-        text: "₹2 for every eligible application attributed to you.",
+        text: "₹2 per eligible unlock (permanent rate). Monthly UPI payout.",
     },
 ];
 
@@ -91,7 +92,8 @@ function SliderStyles() {
 }
 
 export default function ZenowayReferralPage() {
-    const [apps, setApps] = useState(100);
+    const { user } = useAuth();
+    const [apps, setApps] = useState(250);
     const [touched, setTouched] = useState(false);
     const countValue = useMotionValue(0);
     const countText = useTransform(countValue, (v) => `₹${fmt(Math.round(v))}`);
@@ -138,13 +140,13 @@ export default function ZenowayReferralPage() {
                                 <h1 className="max-w-[590px] text-[40px] font-medium leading-[1.12] tracking-[-0.045em] sm:text-[48px] lg:text-[54px]">
                                     Share jobs.
                                     <br />
-                                    <span className="text-brand">Earn on every apply.</span>
+                                    <span className="text-brand">Earn on every contact unlock.</span>
                                 </h1>
 
                                 <p className="mt-5 max-w-[460px] text-base-compact leading-7 text-text-secondary sm:text-base">
-                                    Help people discover job opportunities across India. Share Zenoway jobs on
-                                    WhatsApp, LinkedIn or anywhere your network is, and earn a reward when people
-                                    apply through your referral link.
+                                    Help people discover genuine job opportunities across India. Share Zenoway jobs on
+                                    WhatsApp, LinkedIn or anywhere your network is, and earn a commission whenever someone
+                                    unlocks an employer contact through your referral link.
                                 </p>
                             </motion.div>
 
@@ -154,31 +156,42 @@ export default function ZenowayReferralPage() {
                                 transition={{ duration: 0.3, delay: reduceMotion ? 0 : 0.12 }}
                                 className="mt-7 flex flex-wrap items-center gap-4"
                             >
+                                {user ? (
+                                    <Link
+                                        href="/referral-dashboard"
+                                        className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                                    >
+                                        Open referral dashboard
+                                        <ArrowRight
+                                            size={15}
+                                            className="transition-transform group-hover:translate-x-0.5"
+                                        />
+                                    </Link>
+                                ) : (
+                                    <Link
+                                        href="/login?redirect=/referral-dashboard"
+                                        className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                                    >
+                                        Get your referral link
+                                        <ArrowRight
+                                            size={15}
+                                            className="transition-transform group-hover:translate-x-0.5"
+                                        />
+                                    </Link>
+                                )}
                                 <Link
                                     href={WHATSAPP_GROUP_URL}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                                >
-                                    Join referral WhatsApp group
-                                    <ArrowUpRight
-                                        size={15}
-                                        className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                                    />
-                                </Link>
-                                <Link
-                                    href={ZENOWAY_URL}
-                                    target="_blank"
-                                    rel="noreferrer"
                                     className="group inline-flex h-9 items-center gap-2 text-xs font-semibold text-text-secondary transition-colors hover:text-brand"
                                 >
-                                    Explore jobs
-                                    <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+                                    Join WhatsApp group
+                                    <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                                 </Link>
                             </motion.div>
 
                             <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 border-t border-border-default pt-5">
-                                {["₹2 per eligible application", "100 a day ≈ ₹6,000 a month", "Minimum payout ₹200"].map(
+                                {["₹2 per verified unlock", "30-day attribution window", "Minimum payout ₹200 via UPI"].map(
                                     (item) => (
                                         <span key={item} className="flex items-center gap-1.5 text-xs text-text-secondary">
                                             <Check size={13} className="text-brand" />
@@ -457,20 +470,36 @@ export default function ZenowayReferralPage() {
                             Join the Zenoway referral community.
                         </h2>
                         <p className="mt-3 text-sm leading-6 text-text-secondary">
-                            Get your referral link, program updates and support in the WhatsApp group.
+                            Get your referral link, track live unlocks, and receive monthly payouts via UPI.
                         </p>
-                        <Link
-                            href={WHATSAPP_GROUP_URL}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="group mt-6 inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                        >
-                            Join WhatsApp group
-                            <ArrowUpRight
-                                size={15}
-                                className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                            />
-                        </Link>
+                        <div className="mt-6 flex flex-wrap items-center gap-3">
+                            {user ? (
+                                <Link
+                                    href="/referral-dashboard"
+                                    className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                                >
+                                    Open your referral dashboard
+                                    <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                                </Link>
+                            ) : (
+                                <Link
+                                    href="/login?redirect=/referral-dashboard"
+                                    className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                                >
+                                    Get your referral link
+                                    <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                                </Link>
+                            )}
+                            <Link
+                                href={WHATSAPP_GROUP_URL}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group inline-flex h-9 items-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-subtle"
+                            >
+                                WhatsApp group
+                                <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                            </Link>
+                        </div>
                     </div>
                 </motion.div>
 

@@ -154,8 +154,8 @@ export default function AIJobPage() {
               >
                 {loading ? (
                   <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Generating...
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Generating...</span>
                   </>
                 ) : (
                   <>

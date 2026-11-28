@@ -112,25 +112,6 @@ export async function POST(req: Request) {
       },
     });
 
-    // Record pending unlock in Supabase
-    try {
-      const serviceSupabase = getServiceSupabase();
-      await serviceSupabase.from("unlocked_job_emails").upsert(
-        {
-          user_id: currentUser.id,
-          job_id: job.id,
-          amount: UNLOCK_PRICE_PAISE,
-          currency: "INR",
-          razorpay_order_id: order.id,
-          status: "pending",
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id,job_id" }
-      );
-    } catch (dbErr) {
-      console.warn("Failed to record pending unlock in DB (migration may be pending):", dbErr);
-    }
-
     const keyId =
       process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
 

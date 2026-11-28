@@ -11,6 +11,17 @@ import {
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
+export type WorkExperience = {
+  id: string;
+  role: string;
+  company: string;
+  company_url?: string | null;
+  start_date: string; // YYYY-MM
+  end_date?: string | null; // YYYY-MM
+  is_current: boolean;
+  description?: string | null;
+};
+
 export type CandidateProfile = {
   id: string;
   email: string;
@@ -23,6 +34,10 @@ export type CandidateProfile = {
   resume_url: string | null;
   resume_name: string | null;
   skills: string[] | null;
+  experiences?: WorkExperience[] | null;
+  target_roles?: string[] | null;
+  target_locations?: string[] | null;
+  work_modes?: string[] | null;
   linkedin_url: string | null;
   github_url: string | null;
   portfolio_url: string | null;
@@ -63,9 +78,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .maybeSingle();
 
       if (data) {
-        setProfile(data as CandidateProfile);
+        const profileRecord = data as any;
+        const meta = currentUser?.user_metadata || {};
+        setProfile({
+          ...profileRecord,
+          resume_url: profileRecord.resume_url || meta.resume_url || null,
+          resume_name: profileRecord.resume_name || meta.resume_name || null,
+          target_roles:
+            profileRecord.target_roles && profileRecord.target_roles.length > 0
+              ? profileRecord.target_roles
+              : meta.target_roles || [],
+          target_locations:
+            profileRecord.target_locations && profileRecord.target_locations.length > 0
+              ? profileRecord.target_locations
+              : meta.target_locations || [],
+          work_modes:
+            profileRecord.work_modes && profileRecord.work_modes.length > 0
+              ? profileRecord.work_modes
+              : meta.work_modes || [],
+          experiences:
+            Array.isArray(profileRecord.experiences) && profileRecord.experiences.length > 0
+              ? profileRecord.experiences
+              : Array.isArray(meta.experiences)
+                ? meta.experiences
+                : [],
+        } as CandidateProfile);
       } else if (currentUser) {
         // Fallback profile generated from user metadata
+        const meta = currentUser.user_metadata || {};
         setProfile({
           id: currentUser.id,
           email: currentUser.email || "",
@@ -82,9 +122,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           phone: null,
           location: null,
           summary: null,
-          resume_url: null,
-          resume_name: null,
+          resume_url: meta.resume_url || null,
+          resume_name: meta.resume_name || null,
           skills: [],
+          experiences: Array.isArray(meta.experiences) ? meta.experiences : [],
+          target_roles: meta.target_roles || [],
+          target_locations: meta.target_locations || [],
+          work_modes: meta.work_modes || [],
           linkedin_url: null,
           github_url: null,
           portfolio_url: null,
@@ -153,8 +197,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    if (user?.id) {
-      await fetchProfile(user.id, user);
+    try {
+      const supabase = createClient();
+      const {
+        data: { user: freshUser },
+      } = await supabase.auth.getUser();
+      if (freshUser) {
+        setUser(freshUser);
+        await fetchProfile(freshUser.id, freshUser);
+      } else if (user?.id) {
+        await fetchProfile(user.id, user);
+      }
+    } catch {
+      if (user?.id) {
+        await fetchProfile(user.id, user);
+      }
     }
   }, [user, fetchProfile]);
 

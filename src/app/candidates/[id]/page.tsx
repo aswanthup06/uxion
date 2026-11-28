@@ -58,11 +58,58 @@ export default async function CandidatePublicProfilePage({
   const { id } = await params;
 
   const supabase = getServiceSupabase();
-  const { data: profile } = await supabase
+  let { data: profile } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", id)
     .maybeSingle();
+
+  if (!profile) {
+    try {
+      const { data: authUser } = await supabase.auth.admin.getUserById(id);
+      if (authUser?.user) {
+        const u = authUser.user;
+        profile = {
+          id: u.id,
+          email: u.email || "",
+          full_name:
+            u.user_metadata?.full_name ||
+            u.user_metadata?.name ||
+            u.email?.split("@")[0] ||
+            "Candidate",
+          avatar_url:
+            u.user_metadata?.avatar_url ||
+            u.user_metadata?.picture ||
+            null,
+          headline: null,
+          phone: null,
+          location: null,
+          summary: null,
+          resume_url: null,
+          resume_name: null,
+          skills: [],
+          linkedin_url: null,
+          github_url: null,
+          portfolio_url: null,
+          role: "candidate",
+        };
+      }
+    } catch {
+      // ignore
+    }
+  } else if (!profile.avatar_url) {
+    try {
+      const { data: authUser } = await supabase.auth.admin.getUserById(id);
+      if (authUser?.user) {
+        profile.avatar_url =
+          authUser.user.user_metadata?.avatar_url ||
+          authUser.user.user_metadata?.picture ||
+          null;
+      }
+    } catch {
+      // ignore
+    }
+  }
 
   if (!profile) {
     notFound();

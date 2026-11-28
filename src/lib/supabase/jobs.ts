@@ -13,19 +13,25 @@ import { isDisclosedSalary } from "@/app/components/jobs/jobs-utils";
  * Maps a database row (snake_case) to the application Job type (camelCase).
  */
 export function mapDbJobToJob(row: DbJob): Job {
-  const isDisclosed = row.salary_is_disclosed !== undefined && row.salary_is_disclosed !== null
-    ? Boolean(row.salary_is_disclosed)
-    : isDisclosedSalary(row.salary);
-
   const minNum = typeof row.salary_min === "number" ? row.salary_min : (row.salary_min ? Number(row.salary_min) : undefined);
   const maxNum = typeof row.salary_max === "number" ? row.salary_max : (row.salary_max ? Number(row.salary_max) : undefined);
   const curr = row.salary_currency || "INR";
   const period = (row.salary_period as Job["salaryPeriod"]) || "YEAR";
 
+  const hasStructuredSalary = minNum !== undefined || maxNum !== undefined;
+  const hasTextSalary = isDisclosedSalary(row.salary);
+
+  // If structured numeric salary or genuine salary text is present, preserve it as disclosed
+  const isDisclosed = row.salary_is_disclosed === true
+    ? true
+    : (hasStructuredSalary || hasTextSalary)
+      ? true
+      : Boolean(row.salary_is_disclosed);
+
   let displaySalary = row.salary || "Not Disclosed";
   if (!isDisclosed) {
     displaySalary = "Not Disclosed";
-  } else if (minNum !== undefined || maxNum !== undefined) {
+  } else if (hasStructuredSalary) {
     const isLpa = period === "YEAR" && curr.toUpperCase() === "INR";
     displaySalary = formatSalaryBadge({
       isDisclosed: true,
@@ -35,6 +41,8 @@ export function mapDbJobToJob(row: DbJob): Job {
       currency: curr,
       type: minNum !== undefined && maxNum !== undefined && minNum !== maxNum ? "RANGE" : minNum === undefined ? "UP_TO" : "FIXED",
     });
+  } else if (row.salary) {
+    displaySalary = row.salary;
   }
 
   return {

@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import type { Job } from "@/app/types/job";
 import { Button } from "@/app/components/Button";
-import LoadingSpinner from "../comp/LoadingSpinner";
+import TableSkeleton from "@/app/components/TableSkeleton";
 
 function formatDate(iso?: string) {
   if (!iso) return "Date unavailable";
@@ -188,8 +188,8 @@ export default function SubmissionsPage() {
         {/* Content Section */}
         <section>
           {loading ? (
-            <div className="rounded-card border border-border-subtle bg-surface-card p-8">
-              <LoadingSpinner label="Loading pending submissions..." className="py-12" />
+            <div className="rounded-card border border-border-subtle bg-surface-card overflow-hidden">
+              <TableSkeleton rows={5} showHeader />
             </div>
           ) : submissions.length === 0 ? (
             <div className="rounded-card border border-border-subtle bg-surface-card py-16 text-center">

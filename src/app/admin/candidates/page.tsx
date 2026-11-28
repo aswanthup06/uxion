@@ -15,7 +15,41 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { CandidateProfile } from "@/context/AuthContext";
-import LoadingSpinner from "../comp/LoadingSpinner";
+import TableSkeleton from "@/app/components/TableSkeleton";
+
+function CandidateAvatar({
+  avatarUrl,
+  name,
+  email,
+}: {
+  avatarUrl?: string | null;
+  name?: string | null;
+  email?: string | null;
+}) {
+  const [hasError, setHasError] = useState(false);
+  const initial = (name || email || "C").charAt(0).toUpperCase();
+
+  if (avatarUrl && !hasError) {
+    return (
+      <Image
+        src={avatarUrl}
+        alt={name || "Avatar"}
+        width={32}
+        height={32}
+        unoptimized
+        referrerPolicy="no-referrer"
+        onError={() => setHasError(true)}
+        className="h-8 w-8 rounded-full object-cover border border-border-default"
+      />
+    );
+  }
+
+  return (
+    <div className="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
+      {initial}
+    </div>
+  );
+}
 
 export default function AdminCandidatesPage() {
   const [candidates, setCandidates] = useState<CandidateProfile[]>([]);
@@ -143,8 +177,8 @@ export default function AdminCandidatesPage() {
 
         {/* Content */}
         {loading ? (
-          <div className="rounded-card border border-border-subtle bg-surface-card p-8">
-            <LoadingSpinner label="Loading candidate profiles..." className="py-20" />
+          <div className="rounded-card border border-border-subtle bg-surface-card overflow-hidden">
+            <TableSkeleton rows={6} showHeader />
           </div>
         ) : error ? (
           <div className="rounded-card border border-status-error/30 bg-status-error-bg/30 p-6 text-center text-status-error">
@@ -191,20 +225,11 @@ export default function AdminCandidatesPage() {
                     <tr key={candidate.id} className="transition hover:bg-surface-subtle/50">
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          {candidate.avatar_url ? (
-                            <Image
-                              src={candidate.avatar_url}
-                              alt={candidate.full_name || "Avatar"}
-                              width={32}
-                              height={32}
-                              unoptimized
-                              className="h-8 w-8 rounded-control object-cover border border-border-default"
-                            />
-                          ) : (
-                            <div className="grid h-8 w-8 place-items-center rounded-control bg-brand-soft text-xs font-semibold text-brand">
-                              {(candidate.full_name || candidate.email || "C").charAt(0).toUpperCase()}
-                            </div>
-                          )}
+                          <CandidateAvatar
+                            avatarUrl={candidate.avatar_url}
+                            name={candidate.full_name}
+                            email={candidate.email}
+                          />
                           <div>
                             <p className="font-semibold text-text-primary">
                               {candidate.full_name || "Unnamed Candidate"}
@@ -253,7 +278,7 @@ export default function AdminCandidatesPage() {
                       </td>
                       <td className="px-5 py-4 text-right">
                         <Link
-                          href={`/candidates/${candidate.id}`}
+                          href={`/admin/candidates/${candidate.id}`}
                           className="inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 py-1.5 text-2xs font-semibold text-text-primary shadow-2xs transition hover:border-brand hover:bg-brand-soft hover:text-brand"
                         >
                           View Profile <ExternalLink size={11} />

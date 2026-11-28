@@ -22,6 +22,7 @@ import {
   Inbox,
   Plus,
   Sparkles,
+  Wallet,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -104,7 +105,18 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [returnPath, setReturnPath] = useState("");
+  const [navAvatarError, setNavAvatarError] = useState(false);
   const { user, profile, signOut } = useAuth();
+
+  const navAvatarUrl =
+    profile?.avatar_url ||
+    user?.user_metadata?.avatar_url ||
+    user?.user_metadata?.picture ||
+    null;
+
+  useEffect(() => {
+    setNavAvatarError(false);
+  }, [user?.id, profile?.avatar_url]);
 
   const isAdminRoute = pathname.startsWith("/admin");
   const isAdminLogin = pathname === ADMIN_LOGIN;
@@ -296,6 +308,15 @@ export default function Navbar() {
                 Community
               </Link>
 
+              <Link
+                href="/referral"
+                onMouseEnter={() => setDropdown(null)}
+                onClick={closeMenus}
+                className={linkClass("/referral")}
+              >
+                Refer &amp; Earn
+              </Link>
+
               {/* Job seekers */}
               <div className="relative flex h-full items-center">
                 <button
@@ -408,6 +429,24 @@ export default function Navbar() {
                                     </span>
                                     <span className="mt-0.5 block text-xs text-text-muted leading-snug">
                                       Connect with design & tech peers
+                                    </span>
+                                  </span>
+                                </Link>
+
+                                <Link
+                                  href="/referral"
+                                  onClick={closeMenus}
+                                  className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-all duration-150 hover:bg-surface-subtle"
+                                >
+                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                                    <Wallet size={16} strokeWidth={1.8} />
+                                  </span>
+                                  <span className="min-w-0 flex-1">
+                                    <span className="flex items-center gap-1.5 text-xs-compact font-medium text-text-primary transition-colors group-hover:text-brand">
+                                      Refer &amp; Earn
+                                    </span>
+                                    <span className="mt-0.5 block text-xs text-text-muted leading-snug">
+                                      Earn on verified contact unlocks
                                     </span>
                                   </span>
                                 </Link>
@@ -572,6 +611,14 @@ export default function Navbar() {
               >
                 Candidates
               </Link>
+
+              <Link
+                href="/admin/referrals"
+                onClick={closeMenus}
+                className={adminLinkClass("/admin/referrals")}
+              >
+                Referrals
+              </Link>
             </>
           )}
         </nav>
@@ -600,19 +647,21 @@ export default function Navbar() {
                   aria-label="User account menu"
                   className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full overflow-hidden transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  {profile?.avatar_url || user.user_metadata?.avatar_url ? (
+                  {navAvatarUrl && !navAvatarError ? (
                     <Image
-                      src={profile?.avatar_url || user.user_metadata?.avatar_url}
-                      alt={profile?.full_name || "Candidate"}
+                      src={navAvatarUrl}
+                      alt={profile?.full_name || user.user_metadata?.full_name || "Candidate"}
                       width={36}
                       height={36}
                       priority
                       unoptimized
+                      referrerPolicy="no-referrer"
+                      onError={() => setNavAvatarError(true)}
                       className="h-full w-full rounded-full object-cover"
                     />
                   ) : (
                     <div className="grid h-full w-full place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
-                      {(profile?.full_name || user.email || "C").charAt(0).toUpperCase()}
+                      {(profile?.full_name || user.user_metadata?.full_name || user.email || "C").charAt(0).toUpperCase()}
                     </div>
                   )}
                 </button>
@@ -642,6 +691,17 @@ export default function Navbar() {
                               <UserRound size={14} strokeWidth={1.8} />
                             </span>
                             <span>My Profile</span>
+                          </Link>
+
+                          <Link
+                            href="/referral-dashboard"
+                            onClick={closeMenus}
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
+                          >
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                              <Wallet size={14} strokeWidth={1.8} />
+                            </span>
+                            <span>Referral Dashboard</span>
                           </Link>
 
                           <button
@@ -799,6 +859,15 @@ export default function Navbar() {
                       }`}
                   >
                     Community
+                  </Link>
+
+                  <Link
+                    href="/referral"
+                    onClick={closeMenus}
+                    className={`block cursor-pointer py-4 text-sm font-medium transition-colors hover:text-brand ${pathname === "/referral" ? "text-brand" : "text-text-primary"
+                      }`}
+                  >
+                    Refer &amp; Earn
                   </Link>
 
                   {/* Mobile job seeker accordion */}
@@ -993,7 +1062,19 @@ export default function Navbar() {
                         onClick={closeMenus}
                         className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-sm font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
                       >
-                        <UserRound size={16} />
+                        {navAvatarUrl && !navAvatarError ? (
+                          <Image
+                            src={navAvatarUrl}
+                            alt="Profile"
+                            width={20}
+                            height={20}
+                            unoptimized
+                            referrerPolicy="no-referrer"
+                            className="h-5 w-5 rounded-full object-cover"
+                          />
+                        ) : (
+                          <UserRound size={16} />
+                        )}
                         My Profile
                       </Link>
                     ) : (
