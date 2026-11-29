@@ -505,14 +505,19 @@ export default function ApplyModal({
             </div>
 
             {!user && !isFreeMode ? (
-              <Link
-                href={`/login?next=/jobs/${jobId || ""}`}
-                onClick={onClose}
-                className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover active:scale-[0.99]"
-              >
-                <LogIn size={15} />
-                Sign in to Unlock for ₹5
-              </Link>
+              <div className="space-y-2">
+                <Link
+                  href={`/login?next=/jobs/${jobId || ""}`}
+                  onClick={onClose}
+                  className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover active:scale-[0.99]"
+                >
+                  <LogIn size={15} />
+                  Sign in to Unlock for ₹5
+                </Link>
+                <p className="text-center text-3xs text-text-muted leading-tight">
+                  Nominal ₹5 anti-spam verification token to protect recruiter inboxes from automated bots.
+                </p>
+              </div>
             ) : referralBalance !== null && referralBalance >= 5 && !isFreeMode ? (
               <div className="space-y-2">
                 <Button
@@ -540,6 +545,9 @@ export default function ApplyModal({
                     {isPaying ? "Opening UPI..." : "Pay ₹5 via UPI"}
                   </button>
                 </div>
+                <p className="text-center text-3xs text-text-muted leading-tight">
+                  Nominal ₹5 anti-spam verification token to protect recruiter inboxes from automated bots.
+                </p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -561,6 +569,12 @@ export default function ApplyModal({
                     ? "Unlock Employer Email"
                     : "Unlock for ₹5"}
                 </Button>
+
+                {!isFreeMode && (
+                  <p className="text-center text-3xs text-text-muted leading-tight">
+                    Nominal ₹5 anti-spam verification token to protect recruiter inboxes from automated bots.
+                  </p>
+                )}
 
                 {user && !isFreeMode && referralBalance !== null && referralBalance > 0 && referralBalance < 5 && (
                   <p className="text-center text-2xs text-text-muted">
