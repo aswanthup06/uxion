@@ -21,13 +21,13 @@ import {
   Check,
   Eye,
   EyeOff,
-  LogOut,
   X,
   Briefcase,
   Laptop,
   Building2,
   Camera,
   Upload,
+  Settings,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth, type WorkExperience } from "@/context/AuthContext";
@@ -62,17 +62,15 @@ function formatExperienceMonth(ym?: string | null): string {
 }
 
 export default function FullCandidateProfile() {
-  const { user, profile, isLoading, refreshProfile, signOut } = useAuth();
+  const { user, profile, isLoading, refreshProfile } = useAuth();
 
   // Sectional Edit Modal State
   type ActiveModalType = "basics" | "preferences" | "bio" | "experience" | "skills" | "links" | "resume" | null;
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
   // Loading states
   const [isSaving, setIsSaving] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
@@ -84,22 +82,13 @@ export default function FullCandidateProfile() {
   const [isDraggingResume, setIsDraggingResume] = useState(false);
   const resumeFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Profile public/hidden visibility state (UI only)
-  const [isProfilePublic, setIsProfilePublic] = useState(true);
+  // Profile visibility: locked to Private/Off
+  const isProfilePublic = false;
 
   const toggleProfileVisibility = () => {
-    setIsProfilePublic((prev) => {
-      const next = !prev;
-      toast(
-        next
-          ? "Profile is now visible to the public and hiring teams."
-          : "Profile is now hidden from public search.",
-        {
-          icon: next ? "🌐" : "🔒",
-          duration: 3500,
-        }
-      );
-      return next;
+    toast("Currently not possible — public candidate discovery is coming soon! Profiles are kept strictly private.", {
+      icon: "ℹ️",
+      duration: 3500,
     });
   };
 
@@ -712,35 +701,6 @@ export default function FullCandidateProfile() {
     setTimeout(() => setCopiedLink(false), 2500);
   };
 
-  // Account deletion
-  const handleDeleteAccount = async () => {
-    setIsDeleting(true);
-    try {
-      const res = await fetch("/api/auth/delete-account", {
-        method: "DELETE",
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        throw new Error(data?.error || "Failed to delete account");
-      }
-
-      toast.success("Account deleted successfully.");
-      const supabase = createClient();
-      await supabase.auth.signOut().catch(() => { });
-
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 500);
-    } catch (err: unknown) {
-      console.error("Account deletion error:", err);
-      const msg =
-        err instanceof Error ? err.message : "Error deleting account";
-      toast.error(msg);
-      setIsDeleting(false);
-    }
-  };
-
   // Profile data
   const name =
     profile?.full_name ||
@@ -1257,53 +1217,38 @@ export default function FullCandidateProfile() {
                   <p className="font-medium text-text-primary break-all">{email}</p>
                 </div>
 
-                {/* Profile Visibility Switch Row */}
+                {/* Profile Visibility Switch Row (Locked to Private) */}
                 <div className="flex items-center justify-between pt-1">
                   <div className="min-w-0 pr-3">
                     <span className="text-xs font-semibold text-text-primary block">
-                      {isProfilePublic ? "Public Profile" : "Hidden from public"}
+                      Private Profile
                     </span>
                     <p className="text-2xs text-text-muted leading-snug">
-                      {isProfilePublic
-                        ? "Visible in searches & candidate directories"
-                        : "Hidden from public search & directories"}
+                      Candidate profiles are currently private by default
                     </p>
                   </div>
                   <button
                     type="button"
                     role="switch"
-                    aria-checked={isProfilePublic}
+                    aria-checked={false}
                     onClick={toggleProfileVisibility}
-                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      isProfilePublic ? "bg-brand" : "bg-border-strong"
-                    }`}
+                    className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-border-default bg-surface-subtle transition-colors duration-200 ease-in-out focus:outline-none"
+                    title="Click to check availability"
                   >
                     <span
-                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                        isProfilePublic ? "translate-x-4" : "translate-x-0"
-                      }`}
+                      className="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out translate-x-0"
                     />
                   </button>
                 </div>
 
-                <div className="pt-2 flex flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => signOut()}
-                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-base py-2 text-xs font-semibold text-text-secondary transition hover:border-brand hover:text-brand"
+                <div className="pt-2">
+                  <Link
+                    href="/settings"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-base py-2 text-xs font-semibold text-text-secondary transition hover:border-brand hover:text-brand"
                   >
-                    <LogOut size={13} />
-                    <span>Sign Out</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsDeleteModalOpen(true)}
-                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 py-1 text-2xs font-medium text-status-error hover:underline"
-                  >
-                    <Trash2 size={11} />
-                    <span>Delete account</span>
-                  </button>
+                    <Settings size={13} />
+                    <span>Account Settings</span>
+                  </Link>
                 </div>
               </div>
             </section>
@@ -2619,68 +2564,6 @@ export default function FullCandidateProfile() {
             </button>
           </div>
         </form>
-      </Modal>
-
-      {/* =========================================================================
-          MODAL 2: DELETE ACCOUNT CONFIRMATION MODAL
-         ========================================================================= */}
-      <Modal
-        isOpen={isDeleteModalOpen}
-        onClose={() => {
-          if (!isDeleting) setIsDeleteModalOpen(false);
-        }}
-        maxWidth="sm"
-        showCloseButton={false}
-        bodyClassName="p-6"
-        labelledBy="delete-modal-title"
-        describedBy="delete-modal-desc"
-      >
-        <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-status-error-bg text-status-error ring-8 ring-status-error-bg/60">
-            <Trash2 className="h-5 w-5" />
-          </div>
-
-          <h3
-            id="delete-modal-title"
-            className="mt-4 text-base font-bold text-text-primary"
-          >
-            Delete your account?
-          </h3>
-
-          <p
-            id="delete-modal-desc"
-            className="mt-2 text-xs leading-relaxed text-text-secondary"
-          >
-            Are you sure you want to permanently delete your account? All candidate profile information, resume records, and saved applications will be permanently removed.
-          </p>
-
-          <div className="mt-6 flex items-center gap-3">
-            <button
-              type="button"
-              disabled={isDeleting}
-              onClick={() => setIsDeleteModalOpen(false)}
-              className="flex-1 inline-flex h-9.5 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary shadow-subtle transition hover:bg-surface-subtle disabled:opacity-50"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="button"
-              disabled={isDeleting}
-              onClick={handleDeleteAccount}
-              className="flex-1 inline-flex h-9.5 cursor-pointer items-center justify-center gap-2 rounded-control bg-status-error px-4 text-xs font-semibold text-white shadow-subtle transition hover:bg-red-700 disabled:opacity-50 active:scale-[0.99]"
-            >
-              {isDeleting ? (
-                <>
-                  <Loader2 size={13} className="animate-spin" />
-                  <span>Deleting...</span>
-                </>
-              ) : (
-                <span>Delete Account</span>
-              )}
-            </button>
-          </div>
-        </div>
       </Modal>
 
       <AvatarCropModal
