@@ -263,6 +263,12 @@ body {
 }
 
 /* Razorpay & Payment Gateway Modal Scrollbar Fix */
+body.razorpay-active,
+html:has(body.razorpay-active) {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
 .razorpay-container,
 .razorpay-checkout-frame {
   overflow: hidden !important;

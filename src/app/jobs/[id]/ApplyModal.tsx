@@ -138,6 +138,30 @@ export default function ApplyModal({
     }
   }, [open, user, isUnlocked, isFreeMode]);
 
+  // Lock body & document scroll while Razorpay checkout is active
+  useEffect(() => {
+    if (!isRazorpayOpen || typeof document === "undefined") return;
+
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    const originalPaddingRight = document.body.style.paddingRight;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+    document.body.classList.add("razorpay-active");
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.body.style.paddingRight = originalPaddingRight;
+      document.body.classList.remove("razorpay-active");
+    };
+  }, [isRazorpayOpen]);
+
   const handleUnlockWithBalance = async () => {
     if (!jobId) return;
     setPayError(null);
