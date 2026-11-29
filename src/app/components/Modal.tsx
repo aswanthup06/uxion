@@ -170,7 +170,7 @@ export default function Modal({
         <motion.div
           key="modal-portal-wrapper"
           role="presentation"
-          className={`fixed inset-0 z-50 flex overflow-y-auto overscroll-contain ${isSheet
+          className={`fixed inset-0 z-50 flex overflow-y-auto overscroll-contain no-scrollbar ${isSheet
             ? "items-end justify-center p-0"
             : isAuto
               ? "items-end justify-center p-0 sm:items-center sm:p-4"
@@ -255,7 +255,7 @@ export default function Modal({
 
             {/* Modal Body */}
             <div
-              className={`min-h-0 flex-1 overscroll-contain ${
+              className={`min-h-0 flex-1 overscroll-contain no-scrollbar ${
                 bodyClassName.includes("overflow-") ? "" : "overflow-y-auto"
               } ${bodyClassName || "p-5 sm:p-6"}`}
             >

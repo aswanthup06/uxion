@@ -262,6 +262,21 @@ body {
   scrollbar-width: none;
 }
 
+/* Razorpay & Payment Gateway Modal Scrollbar Fix */
+.razorpay-container,
+.razorpay-checkout-frame {
+  overflow: hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.razorpay-container::-webkit-scrollbar,
+.razorpay-checkout-frame::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 /* Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
 

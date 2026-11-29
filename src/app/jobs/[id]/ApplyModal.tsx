@@ -364,7 +364,7 @@ export default function ApplyModal({
       onClose={onClose}
       maxWidth="md"
       showCloseButton={false}
-      bodyClassName="p-5 sm:p-6"
+      bodyClassName="p-4 sm:p-5 no-scrollbar"
       labelledBy="apply-modal-title"
     >
       {/* Header */}
@@ -419,9 +419,9 @@ export default function ApplyModal({
         </div>
       )}
 
-      <div className="mt-5 space-y-4">
+      <div className="mt-4 space-y-3">
         {/* Email Card */}
-        <div className="rounded-card border border-border-default bg-surface-subtle p-3.5">
+        <div className="rounded-card border border-border-default bg-surface-subtle p-3">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-text-muted">
               Employer recruitment email
@@ -464,7 +464,7 @@ export default function ApplyModal({
 
         {/* LOCKED STATE PROMO & UNLOCK BUTTON */}
         {!isUnlocked && (
-          <div className="rounded-panel border border-brand/20 bg-brand-soft/40 p-4 space-y-3.5">
+          <div className="rounded-panel border border-brand/20 bg-brand-soft/40 p-3.5 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-text-primary flex items-center gap-1.5">
