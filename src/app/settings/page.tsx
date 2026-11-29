@@ -15,7 +15,7 @@ import {
   AlertTriangle,
   Trash2,
   Loader2,
-  ArrowLeft,
+  ChevronDown,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -41,6 +41,7 @@ export default function SettingsPage() {
   const [isSavingUpi, setIsSavingUpi] = useState(false);
 
   // Account deletion modal state
+  const [isDangerZoneExpanded, setIsDangerZoneExpanded] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -198,15 +199,7 @@ export default function SettingsPage() {
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         {/* Top Header */}
         <div className="mb-8">
-          <Link
-            href="/profile"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted transition hover:text-brand"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Profile</span>
-          </Link>
-
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
             Account Settings
           </h1>
           <p className="mt-1.5 text-xs text-text-secondary sm:text-sm">
@@ -369,36 +362,65 @@ export default function SettingsPage() {
             </p>
           </section>
 
-          {/* SECTION 4: DANGER ZONE / ACCOUNT DELETION */}
+          {/* SECTION 4: DANGER ZONE / ACCOUNT DELETION (COLLAPSIBLE) */}
           <section
             aria-labelledby="danger-zone-heading"
-            className="rounded-panel border border-status-error/30 bg-status-error-bg/10 p-5 shadow-subtle sm:p-6"
+            className="rounded-panel border border-border-default bg-surface-card shadow-subtle overflow-hidden transition-colors"
           >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 id="danger-zone-heading" className="text-sm font-semibold text-status-error flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsDangerZoneExpanded(!isDangerZoneExpanded)}
+              aria-expanded={isDangerZoneExpanded}
+              className="w-full flex items-center justify-between p-5 sm:p-6 text-left cursor-pointer transition hover:bg-surface-subtle"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-control bg-status-error-bg text-status-error shrink-0">
                   <AlertTriangle size={16} />
-                  Danger Zone
-                </h2>
-                <p className="mt-1 text-xs text-text-muted leading-relaxed">
-                  Permanently delete your account, uploaded resumes, and candidate profile data. This action is irreversible.
-                </p>
+                </div>
+                <div>
+                  <h2 id="danger-zone-heading" className="text-sm font-semibold text-text-primary">
+                    Danger Zone
+                  </h2>
+                  <p className="mt-0.5 text-xs text-text-muted">
+                    Irreversible actions including permanent account deletion
+                  </p>
+                </div>
               </div>
 
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setDeleteConfirmationInput("");
-                  setIsDeleteModalOpen(true);
-                }}
-                className="border-status-error/30 text-status-error hover:bg-status-error-bg/30 hover:border-status-error"
-                leftIcon={<Trash2 size={14} />}
-              >
-                Delete Account
-              </Button>
-            </div>
+              <ChevronDown
+                size={16}
+                className={`text-text-muted transition-transform duration-200 shrink-0 ${
+                  isDangerZoneExpanded ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {isDangerZoneExpanded && (
+              <div className="border-t border-status-error/20 bg-status-error-bg/10 p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-status-error">
+                    Delete Account
+                  </h3>
+                  <p className="mt-1 text-xs text-text-muted leading-relaxed max-w-md">
+                    Permanently delete your candidate profile, uploaded resumes, and login credentials. This action cannot be reversed.
+                  </p>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setDeleteConfirmationInput("");
+                    setIsDeleteModalOpen(true);
+                  }}
+                  className="border-status-error/40 text-status-error hover:bg-status-error hover:text-white shrink-0 font-semibold"
+                  leftIcon={<Trash2 size={14} />}
+                >
+                  Delete Account
+                </Button>
+              </div>
+            )}
           </section>
         </div>
       </div>
