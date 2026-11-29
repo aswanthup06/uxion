@@ -578,7 +578,7 @@ export default function ApplyModal({
 
                 {user && !isFreeMode && referralBalance !== null && referralBalance > 0 && referralBalance < 5 && (
                   <p className="text-center text-2xs text-text-muted">
-                    Referral balance: <span className="font-semibold text-brand">₹{referralBalance}</span>. Earn ₹{5 - referralBalance} more to unlock for free.
+                    Partner balance: <span className="font-semibold text-brand">₹{referralBalance}</span>. Earn ₹{5 - referralBalance} more to unlock for free.
                   </p>
                 )}
               </div>

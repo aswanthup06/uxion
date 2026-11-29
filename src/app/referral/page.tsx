@@ -128,7 +128,7 @@ export default function ZenowayReferralPage() {
                             >
                                 <span className="h-2 w-2 rounded-pill bg-brand" />
                                 <span className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
-                                    Referral partner program
+                                    Zenoway Partner Program
                                 </span>
                             </motion.div>
 
@@ -161,7 +161,7 @@ export default function ZenowayReferralPage() {
                                         href="/referral-dashboard"
                                         className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                                     >
-                                        Open referral dashboard
+                                        Open Partner Dashboard
                                         <ArrowRight
                                             size={15}
                                             className="transition-transform group-hover:translate-x-0.5"
@@ -172,7 +172,7 @@ export default function ZenowayReferralPage() {
                                         href="/login?redirect=/referral-dashboard"
                                         className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                                     >
-                                        Get your referral link
+                                        Get your partner link
                                         <ArrowRight
                                             size={15}
                                             className="transition-transform group-hover:translate-x-0.5"
@@ -253,7 +253,7 @@ export default function ZenowayReferralPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-2xs font-medium uppercase tracking-[0.12em] text-brand">
-                                            Your referral earnings
+                                            Partner revenue calculator
                                         </p>
                                         <h2 className="mt-2 text-xl font-medium tracking-tight">See your monthly income.</h2>
                                     </div>
@@ -467,10 +467,10 @@ export default function ZenowayReferralPage() {
 
                     <div className="relative max-w-lg">
                         <h2 className="text-[28px] font-medium leading-[1.15] tracking-[-0.04em] sm:text-[36px]">
-                            Join the Zenoway referral community.
+                            Join the Zenoway Partner Program.
                         </h2>
                         <p className="mt-3 text-sm leading-6 text-text-secondary">
-                            Get your referral link, track live unlocks, and receive monthly payouts via UPI.
+                            Get your partner link, track live unlocks, and receive monthly settlements via UPI.
                         </p>
                         <div className="mt-6 flex flex-wrap items-center gap-3">
                             {user ? (
@@ -478,7 +478,7 @@ export default function ZenowayReferralPage() {
                                     href="/referral-dashboard"
                                     className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                                 >
-                                    Open your referral dashboard
+                                    Open your Partner Dashboard
                                     <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                                 </Link>
                             ) : (
@@ -486,7 +486,7 @@ export default function ZenowayReferralPage() {
                                     href="/login?redirect=/referral-dashboard"
                                     className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                                 >
-                                    Get your referral link
+                                    Get your partner link
                                     <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                                 </Link>
                             )}

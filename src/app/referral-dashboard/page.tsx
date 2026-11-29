@@ -181,7 +181,7 @@ export default function ReferralDashboardPage() {
                         Sign in to your Partner Dashboard
                     </h1>
                     <p className="mt-2 text-xs leading-relaxed text-text-secondary sm:text-sm">
-                        Get your unique referral link, share genuine jobs, and track your ₹2 contact unlock earnings.
+                        Get your unique partner link, share verified jobs, and track your unlock revenue.
                     </p>
                     <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                         <Link
@@ -253,7 +253,7 @@ export default function ReferralDashboardPage() {
                         <div className="flex items-center gap-2.5">
                             <span className="h-2 w-2 shrink-0 rounded-pill bg-brand" />
                             <span className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
-                                Referral partner
+                                Partner Program
                             </span>
                             {isLoading && !data && (
                                 <span className="inline-flex items-center gap-1 text-3xs font-medium text-text-muted">
@@ -263,7 +263,7 @@ export default function ReferralDashboardPage() {
                             )}
                         </div>
                         <h1 className="mt-4 text-[28px] font-medium leading-[1.12] tracking-[-0.04em] min-[400px]:text-[32px] sm:text-[40px]">
-                            Your referral earnings
+                            Partner Analytics &amp; Revenue
                         </h1>
                         <p className="mt-2 max-w-md text-sm leading-6 text-text-secondary">
                             Track verified unlocks, rewards and monthly payouts{d.partnerName ? `, ${d.partnerName}` : ""}.

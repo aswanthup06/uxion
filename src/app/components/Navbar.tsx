@@ -674,7 +674,7 @@ export default function Navbar() {
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
                               <Wallet size={14} strokeWidth={1.8} />
                             </span>
-                            <span>Refer &amp; Earn</span>
+                            <span>Partner Program</span>
                           </Link>
 
                           <button
@@ -1068,7 +1068,7 @@ export default function Navbar() {
                       className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
                     >
                       <Wallet size={15} />
-                      Refer &amp; Earn
+                      Partner Program
                     </Link>
                   )}
 

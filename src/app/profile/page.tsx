@@ -198,7 +198,7 @@ function MinimalAccountView() {
             className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-soft px-4 text-xs font-semibold text-brand shadow-subtle transition hover:bg-brand-soft/80 active:scale-[0.99]"
           >
             <Wallet size={14} />
-            <span>Referral Partner Dashboard</span>
+            <span>Partner Program Dashboard</span>
           </Link>
 
           <button
