@@ -16,7 +16,7 @@ import {
   Loader2,
   ChevronDown,
   ShieldCheck,
-  Sparkles,
+  Palette,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
@@ -189,7 +189,7 @@ export default function SettingsPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="theme-heading" className="text-sm font-semibold text-text-primary flex items-center gap-2">
-                  <Sparkles size={16} className="text-brand" />
+                  <Palette size={16} className="text-brand" />
                   Theme &amp; Appearance
                 </h2>
                 <p className="mt-1 text-xs text-text-muted">
