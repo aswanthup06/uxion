@@ -16,6 +16,8 @@ export default function robots(): MetadataRoute.Robots {
           "/candidate-profile/*",
           "/profile",
           "/profile/*",
+          "/settings",
+          "/settings/*",
           "/referral-dashboard",
           "/referral-dashboard/*",
           "/dummy-profile",

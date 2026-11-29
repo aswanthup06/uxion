@@ -11,6 +11,7 @@ import {
   Trash2,
   User,
   Wallet,
+  Settings,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
@@ -199,6 +200,14 @@ function MinimalAccountView() {
           >
             <Wallet size={14} />
             <span>Partner Program Dashboard</span>
+          </Link>
+
+          <Link
+            href="/settings"
+            className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand active:scale-[0.99]"
+          >
+            <Settings size={14} />
+            <span>Account Settings</span>
           </Link>
 
           <button

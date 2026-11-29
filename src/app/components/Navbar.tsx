@@ -23,6 +23,7 @@ import {
   Plus,
   Sparkles,
   Wallet,
+  Settings,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -677,6 +678,17 @@ export default function Navbar() {
                             <span>Partner Program</span>
                           </Link>
 
+                          <Link
+                            href="/settings"
+                            onClick={closeMenus}
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
+                          >
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                              <Settings size={14} strokeWidth={1.8} />
+                            </span>
+                            <span>Settings</span>
+                          </Link>
+
                           <button
                             type="button"
                             onClick={async () => {
@@ -1062,14 +1074,25 @@ export default function Navbar() {
                   </div>
 
                   {user && (
-                    <Link
-                      href="/referral-dashboard"
-                      onClick={closeMenus}
-                      className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
-                    >
-                      <Wallet size={15} />
-                      Partner Program
-                    </Link>
+                    <>
+                      <Link
+                        href="/referral-dashboard"
+                        onClick={closeMenus}
+                        className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+                      >
+                        <Wallet size={15} />
+                        Partner Program
+                      </Link>
+
+                      <Link
+                        href="/settings"
+                        onClick={closeMenus}
+                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+                      >
+                        <Settings size={15} />
+                        Settings
+                      </Link>
+                    </>
                   )}
 
                   {user && (
