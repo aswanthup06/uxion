@@ -8,7 +8,6 @@ import {
   Sun,
   Moon,
   Monitor,
-  Eye,
   EyeOff,
   Wallet,
   Check,
@@ -33,11 +32,10 @@ export default function SettingsPage() {
 
   // Settings states
   const [mounted, setMounted] = useState(false);
-  const [isPublic, setIsPublic] = useState(true);
+  const [isPublic, setIsPublic] = useState(false);
   const [upiId, setUpiId] = useState("");
   const [savedUpiId, setSavedUpiId] = useState("");
   const [isFetchingSettings, setIsFetchingSettings] = useState(true);
-  const [isSavingVisibility, setIsSavingVisibility] = useState(false);
   const [isSavingUpi, setIsSavingUpi] = useState(false);
 
   // Account deletion modal state
@@ -65,7 +63,7 @@ export default function SettingsPage() {
         if (res.ok) {
           const data = await res.json();
           if (data?.settings) {
-            setIsPublic(Boolean(data.settings.isPublic));
+            setIsPublic(false); // Locked to private
             setUpiId(data.settings.upiId || "");
             setSavedUpiId(data.settings.upiId || "");
           }
@@ -80,37 +78,12 @@ export default function SettingsPage() {
     fetchSettings();
   }, [user, authLoading, router]);
 
-  // Toggle profile public visibility
-  const handleToggleVisibility = async () => {
-    const nextVal = !isPublic;
-    setIsPublic(nextVal);
-    setIsSavingVisibility(true);
-
-    try {
-      const res = await fetch("/api/user/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isPublic: nextVal }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to update profile visibility.");
-      }
-
-      toast.success(
-        nextVal
-          ? "Profile is now Public to recruiters!"
-          : "Profile is now Private and hidden from search."
-      );
-    } catch (err: unknown) {
-      // Revert on error
-      setIsPublic(!nextVal);
-      const msg = err instanceof Error ? err.message : "Error saving visibility.";
-      toast.error(msg);
-    } finally {
-      setIsSavingVisibility(false);
-    }
+  // Toggle profile public visibility: currently locked to Private/Off
+  const handleToggleVisibility = () => {
+    toast("Currently not possible — public candidate discovery is coming soon! Profiles are kept strictly private.", {
+      icon: "ℹ️",
+      duration: 3500,
+    });
   };
 
   // Save UPI ID for Partner settlements
@@ -262,45 +235,27 @@ export default function SettingsPage() {
                   <h2 id="visibility-heading" className="text-sm font-semibold text-text-primary">
                     Public Profile Visibility
                   </h2>
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-3xs font-semibold ${
-                      isPublic
-                        ? "bg-brand-soft text-brand"
-                        : "bg-surface-subtle text-text-muted border border-border-default"
-                    }`}
-                  >
-                    {isPublic ? (
-                      <>
-                        <Eye size={11} /> Public
-                      </>
-                    ) : (
-                      <>
-                        <EyeOff size={11} /> Private
-                      </>
-                    )}
+                  <span className="inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-3xs font-semibold bg-surface-subtle text-text-muted border border-border-default">
+                    <EyeOff size={11} /> Private (Default)
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-text-muted leading-relaxed">
-                  When enabled, verified recruiters and tech hiring managers can discover your candidate profile and resume on Zenoway. Turn off to keep your job search completely private.
+                  Candidate profiles are currently kept private by default to protect job seeker confidentiality. Public recruiter discovery is currently not available.
                 </p>
               </div>
 
-              {/* Toggle Switch */}
+              {/* Toggle Switch (Locked to Off) */}
               <button
                 type="button"
                 role="switch"
-                aria-checked={isPublic}
-                disabled={isSavingVisibility}
+                aria-checked={false}
                 onClick={handleToggleVisibility}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 ${
-                  isPublic ? "bg-brand" : "bg-surface-subtle border-border-default"
-                }`}
+                className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-border-default bg-surface-subtle transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                title="Click to check availability"
               >
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                    isPublic ? "translate-x-5" : "translate-x-0"
-                  }`}
+                  className="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"
                 />
               </button>
             </div>
