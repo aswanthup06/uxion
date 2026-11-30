@@ -678,6 +678,17 @@ export default function Navbar() {
                           </Link>
 
                           <Link
+                            href="/my-jobs"
+                            onClick={closeMenus}
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
+                          >
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                              <BriefcaseBusiness size={14} strokeWidth={1.8} />
+                            </span>
+                            <span>My Posted Jobs</span>
+                          </Link>
+
+                          <Link
                             href="/referral-dashboard"
                             onClick={closeMenus}
                             className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
@@ -685,7 +696,10 @@ export default function Navbar() {
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
                               <Wallet size={14} strokeWidth={1.8} />
                             </span>
-                            <span>Partner Program</span>
+                            <span className="flex-1">Partner Program</span>
+                            <span className="rounded-pill bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                              Soon
+                            </span>
                           </Link>
 
                           <Link
@@ -1096,9 +1110,18 @@ export default function Navbar() {
                   {user && (
                     <>
                       <Link
-                        href="/referral-dashboard"
+                        href="/my-jobs"
                         onClick={closeMenus}
                         className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+                      >
+                        <BriefcaseBusiness size={15} />
+                        My Posted Jobs
+                      </Link>
+
+                      <Link
+                        href="/referral-dashboard"
+                        onClick={closeMenus}
+                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
                       >
                         <Wallet size={15} />
                         Partner Program

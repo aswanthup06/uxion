@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
+import { serverErrorResponse } from "@/lib/api/error-response";
 
 export const dynamic = "force-dynamic";
 
@@ -38,10 +39,10 @@ export async function DELETE() {
     );
 
     if (authDeleteError) {
-      console.error("Error deleting user from auth.users:", authDeleteError);
-      return NextResponse.json(
-        { error: authDeleteError.message || "Failed to delete account authentication record." },
-        { status: 500 }
+      return serverErrorResponse(
+        "DELETE /api/auth/delete-account (auth.admin.deleteUser)",
+        authDeleteError,
+        "Unable to delete your account right now. Please try again."
       );
     }
 
@@ -59,9 +60,11 @@ export async function DELETE() {
 
     return response;
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Internal server error";
-    console.error("Failed to delete account:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverErrorResponse(
+      "DELETE /api/auth/delete-account",
+      error,
+      "Unable to delete your account right now. Please try again."
+    );
   }
 }
 

@@ -287,6 +287,16 @@ export default function ReferralDashboardPage() {
                     </div>
                 </motion.div>
 
+                {/* ---------- Coming Soon Banner ---------- */}
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
+                    <div className="flex items-center gap-2.5">
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+                        <span>
+                            <strong>Coming Soon · Under Development:</strong> You can preview the Partner Dashboard UI here. Referral link generation and payouts are currently disabled.
+                        </span>
+                    </div>
+                </div>
+
                 {/* ---------- Error banner if any ---------- */}
                 {error && (
                     <div className="mt-6 flex items-center justify-between rounded-control border border-status-error/30 bg-status-error-bg p-3.5 text-xs text-status-error">
@@ -411,21 +421,12 @@ export default function ReferralDashboardPage() {
                                                             </div>
                                                             <button
                                                                 type="button"
-                                                                onClick={async () => {
-                                                                    const origin = typeof window !== "undefined" ? window.location.origin : "https://www.zenoway.online";
-                                                                    const link = `${origin}/jobs/${job.id}?ref=${d.referralCode}`;
-                                                                    try {
-                                                                        await navigator.clipboard.writeText(link);
-                                                                        toast.success(`Copied referral link for ${job.title}!`);
-                                                                    } catch {
-                                                                        toast.error("Could not copy link.");
-                                                                    }
-                                                                }}
-                                                                title="Copy direct referral link for this job"
-                                                                className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-card px-2 text-3xs font-semibold text-text-secondary transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand"
+                                                                disabled
+                                                                title="Referral links are coming soon"
+                                                                className="inline-flex h-6 shrink-0 cursor-not-allowed items-center gap-1 rounded-control border border-border-default bg-surface-subtle px-2 text-3xs font-semibold text-text-muted opacity-70"
                                                             >
                                                                 <Copy size={10} />
-                                                                <span>Copy</span>
+                                                                <span>Soon</span>
                                                             </button>
                                                         </div>
                                                     </td>
@@ -509,11 +510,10 @@ export default function ReferralDashboardPage() {
 
                             <button
                                 type="button"
-                                disabled={!canPayout}
-                                onClick={() => setIsPayoutModalOpen(true)}
-                                className="mt-5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:bg-border-default disabled:text-text-muted disabled:shadow-none"
+                                disabled
+                                className="mt-5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-border-default px-5 text-xs font-semibold text-text-muted cursor-not-allowed"
                             >
-                                Request payout
+                                Payouts coming soon
                             </button>
                         </Card>
 
@@ -521,48 +521,41 @@ export default function ReferralDashboardPage() {
                         <Card delay={0.28} className="p-4 sm:p-6">
                             <SectionTitle>Your referral link</SectionTitle>
 
-                            {/* Clean Link Input with Single High-Contrast Copy Button */}
-                            <div className="mt-4 flex items-center gap-2 rounded-control border border-border-default bg-surface-subtle p-1.5 pl-3 transition-colors focus-within:border-brand">
-                                <Link2 size={15} className="shrink-0 text-brand" />
-                                <span className="min-w-0 flex-1 truncate font-mono text-xs text-text-primary select-all">
-                                    {d.referralLink || (isLoading ? "Generating your referral link..." : "Link unavailable")}
+                            {/* Clean Link Input with Coming Soon state */}
+                            <div className="mt-4 flex items-center gap-2 rounded-control border border-border-default bg-surface-subtle p-1.5 pl-3 opacity-80">
+                                <Link2 size={15} className="shrink-0 text-text-muted" />
+                                <span className="min-w-0 flex-1 truncate font-mono text-xs text-text-muted">
+                                    Coming soon — referral links are paused
                                 </span>
                                 <button
                                     type="button"
-                                    onClick={copyLink}
-                                    disabled={!d.referralLink}
-                                    className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-control px-3 text-xs font-semibold shadow-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${
-                                        copied
-                                            ? "bg-emerald-600 text-white"
-                                            : "bg-brand text-text-inverse hover:bg-brand-hover"
-                                    }`}
+                                    disabled
+                                    className="inline-flex h-8 shrink-0 cursor-not-allowed items-center gap-1.5 rounded-control bg-border-default px-3 text-xs font-semibold text-text-muted opacity-70"
                                 >
-                                    {copied ? <Check size={13} className="stroke-[2.5]" /> : <Copy size={13} />}
-                                    <span>{copied ? "Copied" : "Copy link"}</span>
+                                    <Copy size={13} />
+                                    <span>Coming soon</span>
                                 </button>
                             </div>
 
                             <div className="mt-3 grid grid-cols-2 gap-2">
-                                <a
-                                    href={whatsappShare}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand"
+                                <button
+                                    type="button"
+                                    disabled
+                                    className="inline-flex h-9 cursor-not-allowed items-center justify-center gap-2 rounded-control border border-border-default bg-surface-subtle px-3 text-xs font-semibold text-text-muted opacity-70"
                                 >
-                                    <MessageCircle size={14} className="shrink-0 text-[#25D366]" />
+                                    <MessageCircle size={14} className="shrink-0" />
                                     <span className="truncate">WhatsApp</span>
-                                </a>
-                                <a
-                                    href={linkedinShare}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand"
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled
+                                    className="inline-flex h-9 cursor-not-allowed items-center justify-center gap-2 rounded-control border border-border-default bg-surface-subtle px-3 text-xs font-semibold text-text-muted opacity-70"
                                 >
-                                    <span className="shrink-0 text-[#0A66C2]">
+                                    <span className="shrink-0">
                                         <LinkedInIcon />
                                     </span>
                                     <span className="truncate">LinkedIn</span>
-                                </a>
+                                </button>
                             </div>
                         </Card>
 

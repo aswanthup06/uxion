@@ -11,6 +11,7 @@ const PUBLIC_ROUTES = [
   "/resume-builder",
   "/referral",
   "/profile",
+  "/my-jobs",
 ];
 
 test.describe("Application Smoke & Navigation", () => {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
+import { serverErrorResponse } from "@/lib/api/error-response";
 
 export const dynamic = "force-dynamic";
 
@@ -112,10 +113,10 @@ export async function POST(req: NextRequest) {
       });
 
     if (uploadError) {
-      console.error("Resume storage upload error:", uploadError);
-      return NextResponse.json(
-        { error: uploadError.message || "Failed to store resume in cloud storage." },
-        { status: 500 }
+      return serverErrorResponse(
+        "POST /api/profile/resume (upload)",
+        uploadError,
+        "Unable to upload your resume right now. Please try again."
       );
     }
 
@@ -158,9 +159,11 @@ export async function POST(req: NextRequest) {
       resumeName: cleanFileName,
     });
   } catch (err: unknown) {
-    console.error("Resume upload error:", err);
-    const message = err instanceof Error ? err.message : "Internal error uploading resume";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverErrorResponse(
+      "POST /api/profile/resume",
+      err,
+      "Unable to upload your resume right now. Please try again."
+    );
   }
 }
 
@@ -220,8 +223,10 @@ export async function DELETE(req: NextRequest) {
       message: "Resume removed successfully.",
     });
   } catch (err: unknown) {
-    console.error("Resume removal error:", err);
-    const message = err instanceof Error ? err.message : "Internal error removing resume";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverErrorResponse(
+      "DELETE /api/profile/resume",
+      err,
+      "Unable to remove your resume right now. Please try again."
+    );
   }
 }

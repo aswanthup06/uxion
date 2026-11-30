@@ -542,8 +542,14 @@ export function formatSalaryBadge({
   if (!isDisclosed) return "Not Disclosed";
 
   const sym = getCurrencySymbol(currency);
-  const minClean = (min || "").trim();
-  const maxClean = (max || "").trim();
+  const normPositive = (val?: string) => {
+    const cleaned = (val || "").trim();
+    if (!cleaned) return "";
+    const parsed = parseFloat(cleaned.replace(/,/g, ""));
+    return Number.isFinite(parsed) && parsed > 0 ? cleaned : "";
+  };
+  const minClean = normPositive(min);
+  const maxClean = normPositive(max);
 
   if (!minClean && !maxClean) return "Not Disclosed";
 

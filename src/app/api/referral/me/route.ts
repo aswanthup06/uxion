@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient } from "@/lib/supabase/server";
 import { getPartnerDashboardData } from "@/lib/referral/referral-service";
+import { serverErrorResponse } from "@/lib/api/error-response";
 
 export async function GET(req: NextRequest) {
   try {
@@ -25,8 +26,10 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, data }, { status: 200 });
   } catch (error: unknown) {
-    console.error("Error fetching partner dashboard data:", error);
-    const message = error instanceof Error ? error.message : "Internal server error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverErrorResponse(
+      "GET /api/referral/me",
+      error,
+      "Unable to load referral details right now. Please try again."
+    );
   }
 }

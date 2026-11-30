@@ -138,8 +138,20 @@ export default function AdminCandidateDetailPage() {
   const [authMeta, setAuthMeta] = useState<AuthMeta | null>(null);
   const [referralData, setReferralData] = useState<CandidateReferralData | null>(null);
   const [unlockActivity, setUnlockActivity] = useState<UnlockActivity | null>(null);
+  const [postedJobs, setPostedJobs] = useState<
+    Array<{
+      id: string;
+      title: string;
+      company: string;
+      location: string;
+      status: string;
+      requiresReview: boolean;
+      postedDate: string;
+      views: number;
+    }>
+  >([]);
 
-  const [activeTab, setActiveTab] = useState<"overview" | "activity" | "referral">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "activity" | "posted_jobs" | "referral">("overview");
   const [activityFilter, setActivityFilter] = useState<"all" | "paid" | "free" | "referral_balance">("all");
   const [activitySearch, setActivitySearch] = useState("");
 
@@ -175,6 +187,7 @@ export default function AdminCandidateDetailPage() {
       setAuthMeta(data.authMeta || null);
       setReferralData(data.referralData || null);
       setUnlockActivity(data.unlockActivity || null);
+      setPostedJobs(Array.isArray(data.postedJobs) ? data.postedJobs : []);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "An error occurred";
       setError(msg);
@@ -473,6 +486,28 @@ export default function AdminCandidateDetailPage() {
                 {unlockActivity.total}
               </span>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("posted_jobs")}
+            className={`inline-flex items-center gap-2 pb-3 pt-1 text-xs sm:text-sm font-semibold transition border-b-2 cursor-pointer ${
+              activeTab === "posted_jobs"
+                ? "border-brand text-brand"
+                : "border-transparent text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            <BriefcaseBusiness size={15} />
+            <span>Posted Jobs</span>
+            <span
+              className={`rounded-pill px-2 py-0.2 text-3xs font-bold ${
+                activeTab === "posted_jobs"
+                  ? "bg-brand text-white"
+                  : "bg-surface-subtle text-text-muted"
+              }`}
+            >
+              {postedJobs.length}
+            </span>
           </button>
 
           <button
@@ -1135,6 +1170,86 @@ export default function AdminCandidateDetailPage() {
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {/* TAB 2B: POSTED JOBS */}
+        {activeTab === "posted_jobs" && (
+          <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
+              <div>
+                <h2 className="text-base font-bold text-text-primary">
+                  Jobs Posted by User
+                </h2>
+                <p className="text-xs text-text-muted">
+                  All job listings submitted by this user across published, pending, and archived states
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-text-secondary">
+                {postedJobs.length} {postedJobs.length === 1 ? "job" : "jobs"}
+              </span>
+            </div>
+
+            {postedJobs.length === 0 ? (
+              <div className="py-10 text-center">
+                <BriefcaseBusiness size={24} className="mx-auto text-text-muted mb-2" />
+                <p className="text-xs font-semibold text-text-primary">No posted jobs yet</p>
+                <p className="text-2xs text-text-muted mt-0.5">
+                  This user has not submitted any job postings.
+                </p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-border-subtle bg-surface-subtle text-3xs font-bold uppercase tracking-wider text-text-muted">
+                    <tr>
+                      <th className="px-4 py-3">Role &amp; Company</th>
+                      <th className="px-4 py-3">Location</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">Views</th>
+                      <th className="px-4 py-3 text-right">Posted Date</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-subtle">
+                    {postedJobs.map((job) => (
+                      <tr key={job.id} className="transition hover:bg-surface-subtle/40">
+                        <td className="px-4 py-3.5">
+                          <Link
+                            href={`/admin/jobs/${job.id}`}
+                            className="font-semibold text-text-primary hover:text-brand hover:underline inline-flex items-center gap-1"
+                          >
+                            {job.title}
+                          </Link>
+                          <p className="text-2xs text-text-muted">{job.company}</p>
+                        </td>
+                        <td className="px-4 py-3.5 text-text-secondary">{job.location}</td>
+                        <td className="px-4 py-3.5">
+                          {job.status === "published" && !job.requiresReview ? (
+                            <span className="inline-flex items-center rounded-pill bg-status-success/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-status-success">
+                              Published
+                            </span>
+                          ) : job.status === "draft" || job.requiresReview ? (
+                            <span className="inline-flex items-center rounded-pill bg-amber-500/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-amber-600">
+                              Pending Review
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-pill bg-surface-subtle px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-text-muted">
+                              {job.status}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 tabular-nums text-text-secondary">
+                          {job.views.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3.5 text-right text-2xs text-text-muted whitespace-nowrap">
+                          {formatDate(job.postedDate)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 

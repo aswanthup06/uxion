@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient } from "@/lib/supabase/server";
 import { redeemReferralBalanceForJobUnlock } from "@/lib/referral/referral-service";
+import { serverErrorResponse } from "@/lib/api/error-response";
 
 export async function POST(req: NextRequest) {
   try {
@@ -57,8 +58,10 @@ export async function POST(req: NextRequest) {
       { status: 200 }
     );
   } catch (error: unknown) {
-    console.error("Error unlocking with referral balance:", error);
-    const message = error instanceof Error ? error.message : "Internal server error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverErrorResponse(
+      "POST /api/payments/unlock-with-balance",
+      error,
+      "Unable to unlock job details right now. Please try again."
+    );
   }
 }

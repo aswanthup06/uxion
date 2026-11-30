@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
+import { serverErrorResponse } from "@/lib/api/error-response";
 
 export async function POST(request: NextRequest) {
   try {
@@ -91,13 +92,19 @@ export async function POST(request: NextRequest) {
     );
 
     if (upsertError) {
-      console.warn("Could not upsert profile in /api/auth/sync-profile:", upsertError.message);
-      return NextResponse.json({ error: upsertError.message }, { status: 500 });
+      return serverErrorResponse(
+        "POST /api/auth/sync-profile (upsert)",
+        upsertError,
+        "Unable to sync your profile right now. Please try again."
+      );
     }
 
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Internal server error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return serverErrorResponse(
+      "POST /api/auth/sync-profile",
+      err,
+      "Unable to sync your profile right now. Please try again."
+    );
   }
 }

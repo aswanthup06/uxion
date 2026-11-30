@@ -11,6 +11,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "seed": "node scripts/seed.mjs",
+    "seed:test": "node scripts/seedTestData.mjs",
+    "seed:test:clean": "node scripts/seedTestData.mjs --clean",
     "test:db": "node scripts/testSupabase.mjs"
   },
   "dependencies": {

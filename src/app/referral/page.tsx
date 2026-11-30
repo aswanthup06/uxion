@@ -137,6 +137,10 @@ export default function ZenowayReferralPage() {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.35, ease: "easeOut" }}
                             >
+                                <div className="mb-4 inline-flex items-center gap-2 rounded-pill border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                    <span>Coming Soon · Under Development — Referral links are paused</span>
+                                </div>
                                 <h1 className="max-w-[590px] text-[40px] font-medium leading-[1.12] tracking-[-0.045em] sm:text-[48px] lg:text-[54px]">
                                     Share jobs.
                                     <br />
@@ -156,29 +160,16 @@ export default function ZenowayReferralPage() {
                                 transition={{ duration: 0.3, delay: reduceMotion ? 0 : 0.12 }}
                                 className="mt-7 flex flex-wrap items-center gap-4"
                             >
-                                {user ? (
-                                    <Link
-                                        href="/referral-dashboard"
-                                        className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                                    >
-                                        Open Partner Dashboard
-                                        <ArrowRight
-                                            size={15}
-                                            className="transition-transform group-hover:translate-x-0.5"
-                                        />
-                                    </Link>
-                                ) : (
-                                    <Link
-                                        href="/login?redirect=/referral-dashboard"
-                                        className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                                    >
-                                        Get your partner link
-                                        <ArrowRight
-                                            size={15}
-                                            className="transition-transform group-hover:translate-x-0.5"
-                                        />
-                                    </Link>
-                                )}
+                                <Link
+                                    href="/referral-dashboard"
+                                    className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                                >
+                                    Preview Partner Dashboard
+                                    <ArrowRight
+                                        size={15}
+                                        className="transition-transform group-hover:translate-x-0.5"
+                                    />
+                                </Link>
                                 <Link
                                     href={WHATSAPP_GROUP_URL}
                                     target="_blank"
@@ -473,23 +464,13 @@ export default function ZenowayReferralPage() {
                             Get your partner link, track live unlocks, and receive monthly settlements via UPI.
                         </p>
                         <div className="mt-6 flex flex-wrap items-center gap-3">
-                            {user ? (
-                                <Link
-                                    href="/referral-dashboard"
-                                    className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                                >
-                                    Open your Partner Dashboard
-                                    <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-                                </Link>
-                            ) : (
-                                <Link
-                                    href="/login?redirect=/referral-dashboard"
-                                    className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                                >
-                                    Get your partner link
-                                    <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-                                </Link>
-                            )}
+                            <Link
+                                href="/referral-dashboard"
+                                className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                            >
+                                Preview Partner Dashboard
+                                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                            </Link>
                             <Link
                                 href={WHATSAPP_GROUP_URL}
                                 target="_blank"

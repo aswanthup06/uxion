@@ -23,6 +23,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { isAuthorizedAdminRequest } from "@/lib/auth/admin";
+import { serverErrorResponse } from "@/lib/api/error-response";
 
 function purgeJobsCache() {
   try {
@@ -132,7 +133,75 @@ export async function GET(req: NextRequest) {
         );
       }
       const allJobs = await getAllJobs({ status: "all" });
-      return NextResponse.json(allJobs, {
+
+      // Enrich jobs with exact uploader name/email from profiles, falling back to auth.users
+      const userIds = Array.from(
+        new Set(allJobs.map((j) => j.userId).filter((uid): uid is string => Boolean(uid)))
+      );
+      const uploaderMap = new Map<string, { name: string; email?: string; avatarUrl?: string }>();
+      if (userIds.length > 0) {
+        try {
+          const serviceSupabase = getServiceSupabase();
+          const { data: profiles, error: profilesError } = await serviceSupabase
+            .from("profiles")
+            .select("id, full_name, email, avatar_url")
+            .in("id", userIds);
+          if (profilesError) {
+            console.warn("Could not query profiles for admin jobs:", profilesError.message);
+          }
+          for (const p of profiles || []) {
+            const name = p.full_name?.trim();
+            const email = p.email?.trim();
+            const avatarUrl = p.avatar_url?.trim();
+            if (p.id && (name || email || avatarUrl)) {
+              uploaderMap.set(p.id, { name: name || email || "User", email, avatarUrl });
+            }
+          }
+
+          // Fallback to auth.users for any userId missing from profiles
+          const missingIds = userIds.filter((uid) => !uploaderMap.has(uid));
+          if (missingIds.length > 0) {
+            const authResults = await Promise.allSettled(
+              missingIds.map((uid) => serviceSupabase.auth.admin.getUserById(uid))
+            );
+            authResults.forEach((result, idx) => {
+              if (result.status === "fulfilled" && result.value.data?.user) {
+                const u = result.value.data.user;
+                const metaName =
+                  (u.user_metadata?.full_name as string | undefined)?.trim() ||
+                  (u.user_metadata?.name as string | undefined)?.trim();
+                const email = u.email?.trim();
+                const avatarUrl =
+                  (u.user_metadata?.avatar_url as string | undefined)?.trim() ||
+                  (u.user_metadata?.picture as string | undefined)?.trim();
+                if (metaName || email || avatarUrl) {
+                  uploaderMap.set(missingIds[idx], {
+                    name: metaName || email || "User",
+                    email,
+                    avatarUrl,
+                  });
+                }
+              }
+            });
+          }
+        } catch (err) {
+          console.warn("Could not load uploader profiles for admin jobs:", err);
+        }
+      }
+
+      const enrichedJobs = allJobs.map((j) => {
+        const uploader = j.userId ? uploaderMap.get(j.userId) : undefined;
+        return {
+          ...j,
+          uploadedBy: j.userId
+            ? uploader?.name || `User (${j.userId.slice(0, 8)})`
+            : "Admin",
+          uploadedByEmail: uploader?.email,
+          uploadedByAvatar: uploader?.avatarUrl,
+        };
+      });
+
+      return NextResponse.json(enrichedJobs, {
         status: 200,
         headers: { "Cache-Control": "no-store, max-age=0" },
       });
@@ -158,10 +227,10 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error fetching jobs from Supabase:", error);
-    return NextResponse.json(
-      { error: "Server error retrieving jobs" },
-      { status: 500 }
+    return serverErrorResponse(
+      "GET /api/jobs",
+      error,
+      "Unable to load jobs right now. Please try again."
     );
   }
 }
@@ -420,11 +489,10 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("Error adding job to Supabase:", message);
-    return NextResponse.json(
-      { error: `Server error: ${message}` },
-      { status: 500 }
+    return serverErrorResponse(
+      "POST /api/jobs",
+      error,
+      "We couldn't submit your job right now. Please try again."
     );
   }
 }
@@ -500,11 +568,10 @@ export async function PUT(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("Error updating job in Supabase:", message);
-    return NextResponse.json(
-      { error: `Server error: ${message}` },
-      { status: 500 }
+    return serverErrorResponse(
+      "PUT /api/jobs",
+      error,
+      "Unable to update the job right now. Please try again."
     );
   }
 }
@@ -556,11 +623,10 @@ export async function PATCH(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("Error in PATCH /api/jobs:", message);
-    return NextResponse.json(
-      { error: `Server error: ${message}` },
-      { status: 500 }
+    return serverErrorResponse(
+      "PATCH /api/jobs",
+      error,
+      "Unable to process the job action right now. Please try again."
     );
   }
 }
@@ -592,11 +658,10 @@ export async function DELETE(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("Error deleting job from Supabase:", message);
-    return NextResponse.json(
-      { message: `Server error: ${message}` },
-      { status: 500 }
+    return serverErrorResponse(
+      "DELETE /api/jobs",
+      error,
+      "Unable to delete the job right now. Please try again."
     );
   }
 }

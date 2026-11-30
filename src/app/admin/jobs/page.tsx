@@ -27,7 +27,7 @@ export default function JobListPage() {
 
     try {
       const [res, unlocksRes] = await Promise.all([
-        fetch("/api/jobs", { cache: "no-store" }),
+        fetch("/api/jobs?status=all", { cache: "no-store" }),
         fetch("/api/admin/unlocks", { cache: "no-store" }).catch(() => null),
       ]);
       if (!res.ok) throw new Error("Failed to fetch jobs");
@@ -52,7 +52,7 @@ export default function JobListPage() {
     async function fetchJobs() {
       try {
         const [res, unlocksRes] = await Promise.all([
-          fetch("/api/jobs", { cache: "no-store" }),
+          fetch("/api/jobs?status=all", { cache: "no-store" }),
           fetch("/api/admin/unlocks", { cache: "no-store" }).catch(() => null),
         ]);
         if (!res.ok) throw new Error("Failed to fetch jobs");

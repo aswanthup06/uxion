@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
 import { isValidUpiId } from "@/lib/referral/constants";
+import { serverErrorResponse } from "@/lib/api/error-response";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +42,11 @@ export async function GET() {
       },
     });
   } catch (error: unknown) {
-    console.error("Error fetching user settings:", error);
-    const message = error instanceof Error ? error.message : "Internal server error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverErrorResponse(
+      "GET /api/user/settings",
+      error,
+      "Unable to load your settings right now. Please try again."
+    );
   }
 }
 
@@ -129,8 +132,10 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error: unknown) {
-    console.error("Error updating user settings:", error);
-    const message = error instanceof Error ? error.message : "Internal server error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverErrorResponse(
+      "POST /api/user/settings",
+      error,
+      "Unable to save your settings right now. Please try again."
+    );
   }
 }

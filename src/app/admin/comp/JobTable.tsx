@@ -448,6 +448,7 @@ export default function JobTable({ jobs, onDelete, onViewPoster, unlocksByJob }:
                 <tr>
                   <th className="py-3.5 pl-6 pr-4">Role & Company</th>
                   <th className="px-4 py-3.5">Location</th>
+                  <th className="px-4 py-3.5">Uploaded By</th>
                   <th className="px-4 py-3.5">Date Posted</th>
                   <th className="px-4 py-3.5">Telemetry</th>
                   <th className="py-3.5 pl-4 pr-6 text-right">Actions</th>

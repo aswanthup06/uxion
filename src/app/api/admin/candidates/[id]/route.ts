@@ -316,8 +316,41 @@ export async function GET(
       console.warn("Could not fetch unlock activity for candidate:", unlockEx);
     }
 
+    // 5. Fetch jobs posted by this user
+    let postedJobs: Array<{
+      id: string;
+      title: string;
+      company: string;
+      location: string;
+      status: string;
+      requiresReview: boolean;
+      postedDate: string;
+      views: number;
+    }> = [];
+
+    try {
+      const { data: userJobs } = await supabase
+        .from("jobs")
+        .select("id, title, company, location, status, requires_review, posted_date, views")
+        .eq("user_id", id)
+        .order("posted_date", { ascending: false });
+
+      postedJobs = (userJobs || []).map((j) => ({
+        id: j.id,
+        title: j.title,
+        company: j.company,
+        location: j.location || "—",
+        status: j.status || "published",
+        requiresReview: Boolean(j.requires_review),
+        postedDate: j.posted_date,
+        views: Number(j.views) || 0,
+      }));
+    } catch (postedErr) {
+      console.warn("Could not fetch posted jobs for candidate:", postedErr);
+    }
+
     return NextResponse.json(
-      { candidate, authMeta, referralData, unlockActivity },
+      { candidate, authMeta, referralData, unlockActivity, postedJobs },
       { status: 200 }
     );
   } catch (err: unknown) {

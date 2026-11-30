@@ -148,6 +148,8 @@ We are looking for an experienced developer.`;
     it("returns Not Disclosed when undisclosed", () => {
       expect(formatSalaryBadge({ isDisclosed: false })).toBe("Not Disclosed");
       expect(formatSalaryBadge({ isDisclosed: true, min: "", max: "" })).toBe("Not Disclosed");
+      expect(formatSalaryBadge({ isDisclosed: true, min: "0", max: "0" })).toBe("Not Disclosed");
+      expect(formatSalaryBadge({ isDisclosed: true, min: "0", max: "" })).toBe("Not Disclosed");
     });
 
     it("formats Indian LPA ranges correctly", () => {

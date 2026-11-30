@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
 import { moderateAvatarImage } from "@/lib/safety/image-moderation";
+import { serverErrorResponse } from "@/lib/api/error-response";
 
 export const dynamic = "force-dynamic";
 
@@ -115,10 +116,10 @@ export async function POST(req: NextRequest) {
       });
 
     if (uploadError) {
-      console.error("Storage upload error:", uploadError);
-      return NextResponse.json(
-        { error: uploadError.message || "Failed to store avatar image in cloud storage." },
-        { status: 500 }
+      return serverErrorResponse(
+        "POST /api/profile/avatar (upload)",
+        uploadError,
+        "Unable to upload your profile photo right now. Please try again."
       );
     }
 
@@ -159,8 +160,10 @@ export async function POST(req: NextRequest) {
       avatarUrl: publicUrl,
     });
   } catch (err: unknown) {
-    console.error("Avatar upload handler error:", err);
-    const message = err instanceof Error ? err.message : "Internal error uploading avatar";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return serverErrorResponse(
+      "POST /api/profile/avatar",
+      err,
+      "Unable to upload your profile photo right now. Please try again."
+    );
   }
 }

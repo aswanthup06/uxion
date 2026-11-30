@@ -70,5 +70,8 @@ export type Job = {
   workModeNotes?: string;
   requiresReview?: boolean;
   userId?: string;
+  uploadedBy?: string;
+  uploadedByEmail?: string;
+  uploadedByAvatar?: string;
   status?: "published" | "draft" | "archived";
 };

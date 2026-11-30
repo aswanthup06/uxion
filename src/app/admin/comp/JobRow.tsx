@@ -11,6 +11,7 @@ import {
   Pencil,
   Trash2,
   Unlock,
+  User,
 } from "lucide-react";
 
 type Props = {
@@ -98,6 +99,11 @@ export default function JobRow({ job, onDelete, onViewPoster, isLatest, unlockCo
                 Latest
               </span>
             )}
+            {(job.status === "draft" || job.requiresReview) && (
+              <span className="rounded-[4px] bg-amber-50 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-amber-700 border border-amber-200/60">
+                Pending
+              </span>
+            )}
           </div>
           <p className="mt-0.5 text-xs text-text-muted truncate">
             {job.company}
@@ -111,6 +117,43 @@ export default function JobRow({ job, onDelete, onViewPoster, isLatest, unlockCo
           <MapPin size={13} className="shrink-0 text-text-muted" />
           {job.location || "—"}
         </span>
+      </td>
+
+      {/* Uploaded By */}
+      <td className="px-4 py-4 text-xs text-text-secondary whitespace-nowrap">
+        {job.userId ? (
+          <Link
+            href={`/admin/candidates/${encodeURIComponent(job.userId)}`}
+            title={
+              job.uploadedByEmail
+                ? `${job.uploadedBy || "User"} (${job.uploadedByEmail}) — View profile`
+                : `View user profile (${job.userId})`
+            }
+            className="inline-flex items-center gap-2 text-xs font-medium text-text-primary hover:text-brand transition"
+          >
+            {job.uploadedByAvatar ? (
+              <img
+                src={job.uploadedByAvatar}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="h-5 w-5 rounded-full object-cover shrink-0"
+              />
+            ) : (
+              <User size={13} className="shrink-0 text-text-muted" />
+            )}
+            <span className="max-w-[180px] truncate">
+              {job.uploadedBy || `User (${job.userId.slice(0, 8)})`}
+            </span>
+          </Link>
+        ) : (
+          <span
+            className="inline-flex items-center gap-1.5 text-xs text-text-muted"
+            title="Posted by Admin"
+          >
+            <User size={13} className="shrink-0 text-text-muted" />
+            <span>Admin</span>
+          </span>
+        )}
       </td>
 
       {/* Date Posted */}
