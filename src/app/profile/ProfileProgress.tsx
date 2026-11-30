@@ -142,11 +142,11 @@ export default function ProfileProgress({
   // All complete — show a small celebration banner
   if (pct === 100) {
     return (
-      <section className="rounded-panel border border-brand/30 bg-brand-soft/20 p-4 sm:p-5">
+      <section className="rounded-lg border border-brand/30 bg-brand-soft/20 p-4 sm:p-5">
         <div className="flex items-center gap-2.5">
           <CheckCircle2 size={18} className="shrink-0 text-brand" />
           <div>
-            <p className="text-xs font-semibold text-text-primary">Profile complete 🎉</p>
+            <p className="text-xs font-semibold text-text-primary">Profile complete</p>
             <p className="text-2xs text-text-muted mt-0.5">
               All {total} steps done — you&apos;re fully visible to recruiters.
             </p>
