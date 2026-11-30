@@ -851,7 +851,7 @@ export default function FullCandidateProfile() {
     return list;
   }, [portfolio, linkedin, github]);
 
-  if (isLoading || !user) {
+  if (isLoading || !user || !profile) {
     return <CandidateDetailSkeleton />;
   }
 
