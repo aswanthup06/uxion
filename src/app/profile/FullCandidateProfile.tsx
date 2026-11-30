@@ -41,6 +41,7 @@ import LocationInput from "./LocationInput";
 import RoleInput from "./RoleInput";
 import CategorySelect from "./CategorySelect";
 import AvatarCropModal from "./AvatarCropModal";
+import ProfileProgress from "./ProfileProgress";
 import { isSupportedImageFile, formatBytes } from "@/lib/image-compression";
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
@@ -1083,6 +1084,13 @@ export default function FullCandidateProfile() {
 
           {/* ---------- LEFT: Recruiter Facts & Account Details ---------- */}
           <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-8 lg:self-start lg:space-y-8">
+
+            {/* Profile completion progress */}
+            <ProfileProgress
+              profile={profile}
+              user={user}
+              onOpenModal={openModal}
+            />
 
             {/* At a glance (Mobile responsive 2-column or desktop stack) */}
             <section className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0">
