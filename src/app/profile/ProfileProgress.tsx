@@ -131,8 +131,6 @@ export default function ProfileProgress({
     };
   }, [profile, user]);
 
-  if (pct === 100) return null; // hide when profile is complete
-
   // Color of bar based on completion
   const barColor =
     pct < 40
@@ -140,6 +138,23 @@ export default function ProfileProgress({
       : pct < 70
         ? "bg-amber-500"
         : "bg-brand";
+
+  // All complete — show a small celebration banner
+  if (pct === 100) {
+    return (
+      <section className="rounded-panel border border-brand/30 bg-brand-soft/20 p-4 sm:p-5">
+        <div className="flex items-center gap-2.5">
+          <CheckCircle2 size={18} className="shrink-0 text-brand" />
+          <div>
+            <p className="text-xs font-semibold text-text-primary">Profile complete 🎉</p>
+            <p className="text-2xs text-text-muted mt-0.5">
+              All {total} steps done — you&apos;re fully visible to recruiters.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border lg:bg-surface-card/60">
@@ -189,7 +204,7 @@ export default function ProfileProgress({
         ))}
       </ul>
 
-      {/* Completed peek — collapsed list */}
+      {/* Completed steps — collapsible */}
       {completed > 0 && (
         <details className="mt-3 group">
           <summary className="cursor-pointer select-none text-2xs font-semibold text-text-muted hover:text-text-primary flex items-center gap-1.5 list-none">
