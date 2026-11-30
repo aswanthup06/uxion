@@ -22,7 +22,7 @@ export default function BottomNavbar() {
   const isHome = pathname === "/";
   const isJobs = pathname.startsWith("/jobs");
   const isPostJob = pathname === "/post-job";
-  const isCommunity = pathname === "/join";
+  const isCommunity = pathname === "/communities";
   const isProfile = pathname.startsWith("/profile") || pathname === "/login";
 
   return (
@@ -97,7 +97,7 @@ export default function BottomNavbar() {
 
         {/* 4. Community Tab */}
         <Link
-          href="/join"
+          href="/communities"
           aria-current={isCommunity ? "page" : undefined}
           className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
             isCommunity

@@ -31,7 +31,7 @@ const ITEMS = [
   {
     q: "How do I hear about new jobs?",
     a: "Join the WhatsApp community: pick your field, then your state. There is also an updates channel that covers every category.",
-    link: { href: "/join", label: "Join the community" },
+    link: { href: "/communities", label: "Join the community" },
   },
   {
     q: "Is Zenoway only for India?",

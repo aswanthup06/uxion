@@ -56,4 +56,5 @@ export interface JobFormWizardProps {
   mode: "create" | "edit" | "public";
   jobId?: string;
   initialJob?: Job | null;
+  skipHero?: boolean;
 }

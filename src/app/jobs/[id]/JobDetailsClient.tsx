@@ -854,7 +854,7 @@ export default function JobDetailsClient({
                 </a>
 
                 <Link
-                  href="/join"
+                  href="/communities"
                   className="text-[11.5px] font-medium text-text-muted hover:text-brand transition-colors text-center sm:text-right"
                 >
                   Explore all 100+ state & domain groups →

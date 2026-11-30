@@ -148,7 +148,7 @@ export default function ContactPage() {
             </div>
 
             <Link
-              href="/join"
+              href="/communities"
               className="inline-flex h-9 w-fit items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               Join the community

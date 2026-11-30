@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useMemo, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
@@ -25,6 +26,7 @@ import {
   LogIn,
   UserRound,
   Eraser,
+  ArrowDown,
   ArrowUpRight,
 } from "lucide-react";
 import FormattedDescription from "@/app/components/jobs/FormattedDescription";
@@ -101,6 +103,7 @@ export default function JobFormWizard({
   mode,
   jobId,
   initialJob,
+  skipHero = false,
 }: JobFormWizardProps) {
   const router = useRouter();
 
@@ -1814,7 +1817,7 @@ export default function JobFormWizard({
       <div ref={wizardContainerRef} className="mx-auto max-w-7xl px-6 pb-16 pt-4 sm:px-10 sm:pt-6 lg:px-12">
         {/* Public Hero vs Admin Header */}
         {mode === "public" ? (
-          currentStep === 1 && !hasStartedWizard ? (
+          !skipHero && currentStep === 1 && !hasStartedWizard ? (
             <div className="mb-10 overflow-hidden border-b border-border-default/40 pb-12">
               <div className="grid items-center gap-8 lg:min-h-[510px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
                 <div className="relative z-10 py-5 lg:py-8">
@@ -1839,22 +1842,34 @@ export default function JobFormWizard({
                     apply straight to your official HR email. No agency fees, no delays.
                   </p>
 
-                  {/* How it works button & CTA */}
-                  <div className="mt-7 flex flex-wrap items-center gap-4">
+                  {/* Start Posting & How it works CTAs */}
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        document
+                          .getElementById("post-job-form")
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                      className="group inline-flex h-9 items-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                    >
+                      <span>Start Posting</span>
+                      <ArrowDown
+                        size={15}
+                        className="transition-transform group-hover:translate-y-0.5"
+                      />
+                    </button>
                     <button
                       type="button"
                       onClick={() => setShowHowItWorksModal(true)}
-                      className="group inline-flex h-9 items-center gap-2.5 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                      className="group inline-flex h-9 items-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary cursor-pointer"
                     >
                       <span>How it works</span>
                       <ArrowUpRight
-                        size={15}
+                        size={14}
                         className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                       />
                     </button>
-                    <span className="text-xs text-text-muted">
-                      Meet your next great hire · 100% free
-                    </span>
                   </div>
 
                   {/* Trust points */}
@@ -1880,7 +1895,7 @@ export default function JobFormWizard({
                   { icon: Mail, title: "Direct applications", body: "Resumes land directly in your official HR email." },
                   { icon: Sparkles, title: "AI auto-fill", body: "Paste a draft JD and Gemini fills every step." },
                   { icon: MapPin, title: "Pan-India & remote", body: "Target Bengaluru, NCR, Kochi, or go remote." },
-                  { icon: Zap, title: "Live in 2 minutes", body: "Four-step wizard with live markdown preview." },
+                  { icon: Zap, title: "Approved within 24 hours", body: "Every submission is reviewed and published within 24 hours." },
                 ].map(({ icon: Icon, title, body }) => (
                   <div
                     key={title}
@@ -1934,6 +1949,7 @@ export default function JobFormWizard({
           </header>
         )}
 
+        <div id="post-job-form" className="scroll-mt-20" />
         {/* Guest Reminder Banner for Public Mode */}
         {mode === "public" && !user && (
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-control border border-border-default bg-surface-card p-3.5 sm:px-4 shadow-subtle">
@@ -3295,10 +3311,10 @@ export default function JobFormWizard({
                         type="submit"
                         disabled={isSubmitting || (mode === "public" && Boolean(userLimitInfo && userLimitInfo.remaining <= 0))}
                         className={`inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-all duration-200 hover:bg-brand-hover active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${mode === "public" && userLimitInfo && userLimitInfo.remaining <= 0
-                            ? "cursor-not-allowed opacity-50 bg-border-strong text-text-muted shadow-none"
-                            : isSubmitting
-                              ? "cursor-wait opacity-70"
-                              : ""
+                          ? "cursor-not-allowed opacity-50 bg-border-strong text-text-muted shadow-none"
+                          : isSubmitting
+                            ? "cursor-wait opacity-70"
+                            : ""
                           }`}
                         title={
                           mode === "public" && userLimitInfo && userLimitInfo.remaining <= 0

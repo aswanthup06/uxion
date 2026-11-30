@@ -684,7 +684,7 @@ export default function ApplyModal({
       {/* Community link */}
       <div className="mt-4 border-t border-border-subtle pt-4">
         <Link
-          href="/join"
+          href="/communities"
           onClick={onClose}
           className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default px-4 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
         >

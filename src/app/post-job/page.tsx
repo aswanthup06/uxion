@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function PostJobPage() {
   return (
     <div className="flex min-h-full flex-col justify-between">
-      <JobFormWizard mode="public" />
+      <JobFormWizard mode="public" skipHero />
       <SiteFooter />
     </div>
   );

@@ -24,12 +24,14 @@ import {
   Sparkles,
   Wallet,
   Settings,
+  ImageDown,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const JOBS = "/jobs";
 const POST_JOB = "/post-job";
+const LEARN_POSTING = "/posting-guide";
 const POSTER_STUDIO = "/job-posters";
 const LOGIN = "/login";
 const ADMIN_LOGIN = "/admin/login";
@@ -311,10 +313,10 @@ export default function Navbar() {
               </Link>
 
               <Link
-                href="/join"
+                href="/communities"
                 onMouseEnter={() => setDropdown(null)}
                 onClick={closeMenus}
-                className={linkClass("/join")}
+                className={linkClass("/communities")}
               >
                 Community
               </Link>
@@ -361,9 +363,9 @@ export default function Navbar() {
                                   key={label}
                                   href={href}
                                   onClick={closeMenus}
-                                  className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 transition-all duration-150 hover:bg-surface-subtle"
+                                  className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 transition-colors duration-150"
                                 >
-                                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                                     <Icon size={16} strokeWidth={1.8} />
                                   </span>
                                   <span className="text-xs-compact font-medium text-text-primary transition-colors group-hover:text-brand">
@@ -384,9 +386,9 @@ export default function Navbar() {
                                 <Link
                                   href="/profile"
                                   onClick={closeMenus}
-                                  className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-all duration-150 hover:bg-surface-subtle"
+                                  className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-colors duration-150"
                                 >
-                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                                     <UserRound size={16} strokeWidth={1.8} />
                                   </span>
                                   <span className="min-w-0 flex-1">
@@ -402,9 +404,9 @@ export default function Navbar() {
                                 <Link
                                   href="/email"
                                   onClick={closeMenus}
-                                  className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-all duration-150 hover:bg-surface-subtle"
+                                  className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-colors duration-150"
                                 >
-                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                                     <Mail size={16} strokeWidth={1.8} />
                                   </span>
                                   <span className="min-w-0 flex-1">
@@ -418,11 +420,11 @@ export default function Navbar() {
                                 </Link>
 
                                 <Link
-                                  href="/join"
+                                  href="/communities"
                                   onClick={closeMenus}
-                                  className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-all duration-150 hover:bg-surface-subtle"
+                                  className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-colors duration-150"
                                 >
-                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                                     <Users size={16} strokeWidth={1.8} />
                                   </span>
                                   <span className="min-w-0 flex-1">
@@ -503,19 +505,19 @@ export default function Navbar() {
                     >
                       <div className="rounded-panel border border-border-default bg-surface-card p-2 shadow-modal overflow-hidden">
                         <Link
-                          href={POST_JOB}
+                          href={LEARN_POSTING}
                           onClick={closeMenus}
-                          className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2.5 transition-all duration-150 hover:bg-surface-subtle"
+                          className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2.5 transition-colors duration-150"
                         >
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                             <BriefcaseBusiness size={17} strokeWidth={1.8} />
                           </span>
                           <span>
                             <span className="block text-xs-compact font-semibold text-text-primary transition-colors group-hover:text-brand">
-                              Post a job
+                              Learn about posting
                             </span>
                             <span className="mt-0.5 block text-xs text-text-muted">
-                              Find IT &amp; design talent
+                              How Zenoway hiring works
                             </span>
                           </span>
                         </Link>
@@ -523,10 +525,10 @@ export default function Navbar() {
                         <Link
                           href={POSTER_STUDIO}
                           onClick={closeMenus}
-                          className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2.5 transition-all duration-150 hover:bg-surface-subtle"
+                          className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2.5 transition-colors duration-150"
                         >
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
-                            <Sparkles size={17} strokeWidth={1.8} />
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
+                            <ImageDown size={17} strokeWidth={1.8} />
                           </span>
                           <span>
                             <span className="block text-xs-compact font-semibold text-text-primary transition-colors group-hover:text-brand">
@@ -542,7 +544,7 @@ export default function Navbar() {
                         <Link
                           href={MY_JOBS}
                           onClick={closeMenus}
-                          className="group flex cursor-pointer items-center gap-3 rounded-control px-2.5 py-2.5 transition-colors hover:bg-surface-subtle"
+                          className="group flex cursor-pointer items-center gap-3 rounded-control px-2.5 py-2.5 text-text-secondary transition-colors hover:text-brand"
                         >
                           <BriefcaseBusiness size={18} strokeWidth={1.8} className="shrink-0 text-text-secondary transition-colors group-hover:text-brand" />
                           <span>
@@ -669,9 +671,9 @@ export default function Navbar() {
                           <Link
                             href="/profile"
                             onClick={closeMenus}
-                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
                           >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                               <UserRound size={14} strokeWidth={1.8} />
                             </span>
                             <span>My Profile</span>
@@ -680,9 +682,9 @@ export default function Navbar() {
                           <Link
                             href="/my-jobs"
                             onClick={closeMenus}
-                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
                           >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                               <BriefcaseBusiness size={14} strokeWidth={1.8} />
                             </span>
                             <span>My Posted Jobs</span>
@@ -691,9 +693,9 @@ export default function Navbar() {
                           <Link
                             href="/referral-dashboard"
                             onClick={closeMenus}
-                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
                           >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                               <Wallet size={14} strokeWidth={1.8} />
                             </span>
                             <span className="flex-1">Partner Program</span>
@@ -705,9 +707,9 @@ export default function Navbar() {
                           <Link
                             href="/settings"
                             onClick={closeMenus}
-                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
                           >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                               <Settings size={14} strokeWidth={1.8} />
                             </span>
                             <span>Settings</span>
@@ -872,9 +874,9 @@ export default function Navbar() {
                   </Link>
 
                   <Link
-                    href="/join"
+                    href="/communities"
                     onClick={closeMenus}
-                    className={`block cursor-pointer py-4 text-sm font-medium transition-colors hover:text-brand ${pathname === "/join" ? "text-brand" : "text-text-primary"
+                    className={`block cursor-pointer py-4 text-sm font-medium transition-colors hover:text-brand ${pathname === "/communities" ? "text-brand" : "text-text-primary"
                       }`}
                   >
                     Community
@@ -967,7 +969,7 @@ export default function Navbar() {
                           </Link>
 
                           <Link
-                            href="/join"
+                            href="/communities"
                             onClick={closeMenus}
                             className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-surface-subtle"
                           >
@@ -1025,14 +1027,14 @@ export default function Navbar() {
                       >
                         <div className="space-y-1 py-2 pl-1">
                           <Link
-                            href={POST_JOB}
+                            href={LEARN_POSTING}
                             onClick={closeMenus}
                             className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
                           >
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
                               <BriefcaseBusiness size={16} strokeWidth={1.8} />
                             </span>
-                            <span className="font-medium text-text-primary group-hover:text-brand">Post a job</span>
+                            <span className="font-medium text-text-primary group-hover:text-brand">Learn about posting</span>
                           </Link>
 
                           <Link
@@ -1041,7 +1043,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
                           >
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
-                              <Sparkles size={16} strokeWidth={1.8} />
+                              <ImageDown size={16} strokeWidth={1.8} />
                             </span>
                             <span className="font-medium text-text-primary group-hover:text-brand">Poster Studio</span>
                           </Link>

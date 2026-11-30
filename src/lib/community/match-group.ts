@@ -1,5 +1,5 @@
 // src/lib/community/match-group.ts
-import { CATEGORIES, REGIONS } from "@/app/join/job-communities";
+import { CATEGORIES, REGIONS } from "@/app/communities/job-communities";
 import { matchJobCategory } from "@/data/categories";
 import type { Job } from "@/app/types/job";
 import { normalizeWorkMode } from "@/lib/supabase/locations-data";

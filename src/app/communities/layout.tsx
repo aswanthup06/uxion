@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description:
     "Join verified WhatsApp job communities and get alerts for UI/UX, frontend, and tech opportunities across India.",
   alternates: {
-    canonical: "https://www.zenoway.online/join",
+    canonical: "https://www.zenoway.online/communities",
   },
 };
 
