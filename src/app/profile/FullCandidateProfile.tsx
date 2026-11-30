@@ -28,13 +28,18 @@ import {
   Camera,
   Upload,
   Settings,
+  Layers,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth, type WorkExperience } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
+import { type JobCategory } from "@/data/categories";
+import { getCategoryForRole } from "@/data/roles";
 import Modal from "@/app/components/Modal";
 import CandidateDetailSkeleton from "@/app/components/CandidateDetailSkeleton";
 import LocationInput from "./LocationInput";
+import RoleInput from "./RoleInput";
+import CategorySelect from "./CategorySelect";
 import AvatarCropModal from "./AvatarCropModal";
 import { isSupportedImageFile, formatBytes } from "@/lib/image-compression";
 
@@ -137,10 +142,15 @@ export default function FullCandidateProfile() {
   const [initialSkills, setInitialSkills] = useState<string[]>([]);
   const [newSkillInput, setNewSkillInput] = useState("");
 
-  // Job Preferences state (Target Roles, Target Locations including Remote, Work Modes)
+  // Job Preferences state (Categories, Target Roles, Target Locations including Remote, Work Modes)
+  const MAX_CANDIDATE_CATEGORIES = 3;
+  const MAX_TARGET_ROLES = 5;
+  const MAX_TARGET_LOCATIONS = 5;
+  const [categoriesList, setCategoriesList] = useState<string[]>([]);
+  const [initialCategories, setInitialCategories] = useState<string[]>([]);
+
   const [targetRolesList, setTargetRolesList] = useState<string[]>([]);
   const [initialTargetRoles, setInitialTargetRoles] = useState<string[]>([]);
-  const [newRoleInput, setNewRoleInput] = useState("");
 
   const [targetLocationsList, setTargetLocationsList] = useState<string[]>([]);
   const [initialTargetLocations, setInitialTargetLocations] = useState<string[]>([]);
@@ -148,6 +158,7 @@ export default function FullCandidateProfile() {
 
   const [workModesList, setWorkModesList] = useState<string[]>([]);
   const [initialWorkModes, setInitialWorkModes] = useState<string[]>([]);
+  const [preferencesTab, setPreferencesTab] = useState<"roles" | "location">("roles");
 
   const SUGGESTED_SKILLS = [
     "Figma",
@@ -162,17 +173,6 @@ export default function FullCandidateProfile() {
     "Wireframing",
     "Interaction Design",
     "Design Tokens",
-  ];
-
-  const SUGGESTED_TARGET_ROLES = [
-    "Product Designer",
-    "UI/UX Designer",
-    "UI Developer",
-    "Frontend Developer",
-    "Design Engineer",
-    "UX Researcher",
-    "Design System Specialist",
-    "Interaction Designer",
   ];
 
   const QUICK_TARGET_LOCATIONS = [
@@ -207,6 +207,10 @@ export default function FullCandidateProfile() {
       githubUrl: profile?.github_url || "",
     };
     const baseSkills = profile?.skills || [];
+    const baseCategories =
+      profile?.categories && profile.categories.length > 0
+        ? profile.categories
+        : (user?.user_metadata?.categories as string[]) || [];
     const baseRoles =
       profile?.target_roles && profile.target_roles.length > 0
         ? profile.target_roles
@@ -226,9 +230,11 @@ export default function FullCandidateProfile() {
     setInitialSkills(baseSkills);
     setNewSkillInput("");
 
+    setCategoriesList(baseCategories);
+    setInitialCategories(baseCategories);
+
     setTargetRolesList(baseRoles);
     setInitialTargetRoles(baseRoles);
-    setNewRoleInput("");
 
     setTargetLocationsList(baseLocations);
     setInitialTargetLocations(baseLocations);
@@ -236,6 +242,7 @@ export default function FullCandidateProfile() {
 
     setWorkModesList(baseModes);
     setInitialWorkModes(baseModes);
+    setPreferencesTab("roles");
 
     setActiveModal(type);
   };
@@ -256,13 +263,25 @@ export default function FullCandidateProfile() {
   };
 
   // Target Roles handlers
-  const addTargetRole = (val: string) => {
+  const addTargetRole = (val: string, explicitCategory?: JobCategory) => {
     const trimmed = val.replace(/,/g, "").trim();
     if (!trimmed) return;
     if (!targetRolesList.some((r) => r.toLowerCase() === trimmed.toLowerCase())) {
+      if (targetRolesList.length >= MAX_TARGET_ROLES) {
+        toast.error(`You can select up to ${MAX_TARGET_ROLES} target roles`);
+        return;
+      }
       setTargetRolesList((prev) => [...prev, trimmed]);
+
+      // Automatically match and add the corresponding category (up to max limit)
+      const matchedCategory = explicitCategory || getCategoryForRole(trimmed);
+      setCategoriesList((prev) => {
+        if (prev.includes(matchedCategory) || prev.length >= MAX_CANDIDATE_CATEGORIES) {
+          return prev;
+        }
+        return [...prev, matchedCategory];
+      });
     }
-    setNewRoleInput("");
   };
 
   const removeTargetRole = (roleToRemove: string) => {
@@ -274,6 +293,10 @@ export default function FullCandidateProfile() {
     const trimmed = val.trim();
     if (!trimmed) return;
     if (!targetLocationsList.some((l) => l.toLowerCase() === trimmed.toLowerCase())) {
+      if (targetLocationsList.length >= MAX_TARGET_LOCATIONS) {
+        toast.error(`You can select up to ${MAX_TARGET_LOCATIONS} target locations`);
+        return;
+      }
       setTargetLocationsList((prev) => [...prev, trimmed]);
     }
     setNewLocationInput("");
@@ -466,6 +489,7 @@ export default function FullCandidateProfile() {
         resume_url: form.resumeUrl.trim() || null,
         resume_name: form.resumeName.trim() || null,
         skills: skillsList.filter(Boolean),
+        categories: categoriesList.filter(Boolean),
         target_roles: targetRolesList.filter(Boolean),
         target_locations: targetLocationsList.filter(Boolean),
         work_modes: workModesList.filter(Boolean),
@@ -478,6 +502,7 @@ export default function FullCandidateProfile() {
       const { error } = await supabase.from("profiles").upsert(payload, { onConflict: "id" });
 
       if (error && error.message.includes("column")) {
+        delete payload.categories;
         delete payload.target_roles;
         delete payload.target_locations;
         delete payload.work_modes;
@@ -490,6 +515,7 @@ export default function FullCandidateProfile() {
       // Always sync target preferences to user_metadata
       await supabase.auth.updateUser({
         data: {
+          categories: categoriesList.filter(Boolean),
           target_roles: targetRolesList.filter(Boolean),
           target_locations: targetLocationsList.filter(Boolean),
           work_modes: workModesList.filter(Boolean),
@@ -626,10 +652,27 @@ export default function FullCandidateProfile() {
     await saveExperiencesList(updatedList, "Experience removed");
   };
 
+  const toggleCategory = (cat: string) => {
+    setCategoriesList((prev) => {
+      if (prev.includes(cat)) {
+        return prev.filter((c) => c !== cat);
+      }
+      if (prev.length >= MAX_CANDIDATE_CATEGORIES) {
+        toast.error(`You can select up to ${MAX_CANDIDATE_CATEGORIES} categories`);
+        return prev;
+      }
+      return [...prev, cat];
+    });
+  };
+
   const hasPreferencesChanged = useMemo(() => {
+    if (categoriesList.length !== initialCategories.length) return true;
     if (targetRolesList.length !== initialTargetRoles.length) return true;
     if (targetLocationsList.length !== initialTargetLocations.length) return true;
     if (workModesList.length !== initialWorkModes.length) return true;
+    const currentCats = categoriesList.map((c) => c.trim().toLowerCase());
+    const initCats = initialCategories.map((c) => c.trim().toLowerCase());
+    if (currentCats.some((c, idx) => c !== initCats[idx])) return true;
     const currentRoles = targetRolesList.map((r) => r.trim().toLowerCase());
     const initRoles = initialTargetRoles.map((r) => r.trim().toLowerCase());
     if (currentRoles.some((r, idx) => r !== initRoles[idx])) return true;
@@ -640,7 +683,16 @@ export default function FullCandidateProfile() {
     const initModes = initialWorkModes.map((m) => m.trim().toLowerCase());
     if (currentModes.some((m, idx) => m !== initModes[idx])) return true;
     return false;
-  }, [targetRolesList, initialTargetRoles, targetLocationsList, initialTargetLocations, workModesList, initialWorkModes]);
+  }, [
+    categoriesList,
+    initialCategories,
+    targetRolesList,
+    initialTargetRoles,
+    targetLocationsList,
+    initialTargetLocations,
+    workModesList,
+    initialWorkModes,
+  ]);
 
   const canSavePreferences = hasPreferencesChanged && !isSaving;
 
@@ -742,6 +794,17 @@ export default function FullCandidateProfile() {
     }
     return [];
   }, [profile?.experiences, user?.user_metadata?.experiences]);
+  const categories = useMemo(() => {
+    if (profile?.categories && profile.categories.length > 0) {
+      return profile.categories;
+    }
+    const meta = user?.user_metadata?.categories;
+    if (Array.isArray(meta) && meta.length > 0) {
+      return meta;
+    }
+    return [];
+  }, [profile?.categories, user?.user_metadata?.categories]);
+
   const targetRoles = useMemo(() => {
     if (profile?.target_roles && profile.target_roles.length > 0) {
       return profile.target_roles;
@@ -1083,11 +1146,11 @@ export default function FullCandidateProfile() {
                   onClick={() => openModal("preferences")}
                   className="text-2xs font-semibold text-brand hover:underline cursor-pointer"
                 >
-                  {targetRoles.length > 0 || targetLocations.length > 0 ? "Edit" : "+ Add"}
+                  {categories.length > 0 || targetRoles.length > 0 || targetLocations.length > 0 ? "Edit" : "+ Add"}
                 </button>
               </div>
 
-              {targetRoles.length > 0 || targetLocations.length > 0 || workModes.length > 0 ? (
+              {categories.length > 0 || targetRoles.length > 0 || targetLocations.length > 0 || workModes.length > 0 ? (
                 <div className="space-y-3.5 text-xs">
                   {/* Target Roles */}
                   {targetRoles.length > 0 && (
@@ -1103,6 +1166,29 @@ export default function FullCandidateProfile() {
                             className="inline-flex items-center rounded-pill border border-brand/20 bg-brand-soft/30 px-2.5 py-0.5 text-2xs font-medium text-brand"
                           >
                             {role}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Categories */}
+                  {categories.length > 0 && (
+                    <div>
+                      <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
+                        <Layers size={12} className="text-brand" />
+                        Categories
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {categories.map((cat, idx) => (
+                          <span
+                            key={cat}
+                            className="inline-flex items-center gap-1 rounded-pill border border-border-default bg-surface-base px-2.5 py-0.5 text-2xs font-medium text-text-primary"
+                          >
+                            <span>{cat}</span>
+                            {idx === 0 && categories.length > 1 && (
+                              <span className="text-[10px] font-semibold text-brand">Primary</span>
+                            )}
                           </span>
                         ))}
                       </div>
@@ -1662,255 +1748,315 @@ export default function FullCandidateProfile() {
         onClose={() => {
           if (!isSaving) setActiveModal(null);
         }}
-        maxWidth="3xl"
-        className="md:max-w-3xl lg:max-w-4xl"
+        maxWidth="xl"
+        className="md:max-w-xl"
         variant="auto"
         headerClassName="px-5 py-4 border-b border-border-subtle"
         bodyClassName="p-0 overflow-hidden"
         title="Job & Target Preferences"
-        description="Specify multiple target roles and locations (including Remote) to match with ideal job openings."
+        description="Set your target roles, categories, locations, and work modes."
       >
         <form onSubmit={handleSaveProfile} className="flex flex-col">
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 max-h-[75vh] pb-6">
-            {/* Horizontal 2-Column Split on md+ screens */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
-              {/* 1. Target Roles (Multiple) */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                      Target Roles (Multiple)
-                    </label>
-                    <p className="text-2xs text-text-muted">
-                      Roles you are seeking or qualified for.
-                    </p>
-                  </div>
-                  {targetRolesList.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setTargetRolesList([])}
-                      className="text-2xs text-text-muted hover:text-status-error transition cursor-pointer"
-                    >
-                      Clear all
-                    </button>
-                  )}
-                </div>
-
-                {/* Tag box */}
-                <div className="flex flex-wrap gap-2 min-h-[46px] p-2.5 rounded-control border border-border-default bg-surface-subtle/30">
-                  {targetRolesList.map((role) => (
-                    <span
-                      key={role}
-                      className="inline-flex items-center gap-1.5 rounded-pill border border-brand/20 bg-brand-soft/40 px-3 py-1 text-xs font-medium text-brand shadow-subtle"
-                    >
-                      <span>{role}</span>
-                      <button
-                        type="button"
-                        onClick={() => removeTargetRole(role)}
-                        className="text-brand/60 hover:text-status-error transition cursor-pointer"
-                      >
-                        <X size={12} />
-                      </button>
-                    </span>
-                  ))}
-                  {targetRolesList.length === 0 && (
-                    <p className="text-xs text-text-muted italic py-1 px-1">
-                      No target roles added yet. Type below or pick from suggestions.
-                    </p>
-                  )}
-                </div>
-
-                {/* Role input */}
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Type role & press Enter"
-                    value={newRoleInput}
-                    onChange={(e) => setNewRoleInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === ",") {
-                        e.preventDefault();
-                        addTargetRole(newRoleInput);
-                      }
-                    }}
-                    className="flex-1 rounded-control border border-border-default bg-surface-base px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
-                  />
-                  <button
-                    type="button"
-                    disabled={!newRoleInput.trim()}
-                    onClick={() => addTargetRole(newRoleInput)}
-                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border-default disabled:hover:text-text-primary"
+          {/* Segmented 2-Tab Navigation */}
+          <div className="border-b border-border-subtle bg-surface-subtle/30 px-5 py-2.5">
+            <div className="grid grid-cols-2 gap-1.5 rounded-control bg-surface-base p-1 border border-border-subtle">
+              <button
+                type="button"
+                onClick={() => setPreferencesTab("roles")}
+                className={`flex items-center justify-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  preferencesTab === "roles"
+                    ? "bg-brand text-text-inverse shadow-subtle"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <Briefcase size={13} />
+                <span>Roles &amp; Categories</span>
+                {(targetRolesList.length > 0 || categoriesList.length > 0) && (
+                  <span
+                    className={`rounded-pill px-1.5 py-0.2 text-[10px] font-bold ${
+                      preferencesTab === "roles"
+                        ? "bg-white/20 text-white"
+                        : "bg-surface-subtle text-text-muted"
+                    }`}
                   >
-                    <Plus size={13} className="mr-1" />
-                    Add
-                  </button>
-                </div>
-
-                {/* Suggestions */}
-                <div className="space-y-1.5 pt-1">
-                  <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                    Suggested Roles (Click to add)
+                    {targetRolesList.length + categoriesList.length}
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {SUGGESTED_TARGET_ROLES.filter(
-                      (r) => !targetRolesList.some((x) => x.toLowerCase() === r.toLowerCase())
-                    ).map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        onClick={() => addTargetRole(r)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-pill border border-dashed border-border-default bg-surface-base px-2.5 py-1 text-2xs text-text-secondary transition hover:border-brand hover:bg-brand-soft/20 hover:text-brand"
-                      >
-                        <Plus size={10} />
-                        <span>{r}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreferencesTab("location")}
+                className={`flex items-center justify-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  preferencesTab === "location"
+                    ? "bg-brand text-text-inverse shadow-subtle"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <MapPin size={13} />
+                <span>Location &amp; Work Mode</span>
+                {(targetLocationsList.length > 0 || workModesList.length > 0) && (
+                  <span
+                    className={`rounded-pill px-1.5 py-0.2 text-[10px] font-bold ${
+                      preferencesTab === "location"
+                        ? "bg-white/20 text-white"
+                        : "bg-surface-subtle text-text-muted"
+                    }`}
+                  >
+                    {targetLocationsList.length + workModesList.length}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
 
-              {/* 2. Target Locations (Multiple + Remote) */}
-              <div className="space-y-3 border-t border-border-subtle pt-5 md:border-t-0 md:pt-0 md:border-l md:border-border-subtle md:pl-8">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                      Target Locations (Multiple)
-                    </label>
-                    <p className="text-2xs text-text-muted">
-                      Cities or Remote options.
-                    </p>
-                  </div>
-                  {targetLocationsList.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setTargetLocationsList([])}
-                      className="text-2xs text-text-muted hover:text-status-error transition cursor-pointer"
-                    >
-                      Clear all
-                    </button>
-                  )}
-                </div>
-
-                {/* Tag box */}
-                <div className="flex flex-wrap gap-2 min-h-[46px] p-2.5 rounded-control border border-border-default bg-surface-subtle/30">
-                  {targetLocationsList.map((loc) => {
-                    const isRemote = loc.toLowerCase().includes("remote");
-                    return (
-                      <span
-                        key={loc}
-                        className={`inline-flex items-center gap-1.5 rounded-pill border px-3 py-1 text-xs font-medium shadow-subtle ${isRemote
-                          ? "border-emerald-500/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-300"
-                          : "border-border-default bg-surface-card text-text-primary"
-                          }`}
-                      >
-                        {isRemote && <Laptop size={11} />}
-                        <span>{loc}</span>
+          <div className="flex-1 overflow-y-auto p-5 space-y-6 max-h-[65vh]">
+            {preferencesTab === "roles" ? (
+              <>
+                {/* 1. Target Roles */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        Target Roles (Up to {MAX_TARGET_ROLES})
+                      </label>
+                      <p className="text-2xs text-text-muted">
+                        Search or type any role — matching categories are added automatically.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="text-2xs font-medium text-text-muted">
+                        {targetRolesList.length}/{MAX_TARGET_ROLES}
+                      </span>
+                      {targetRolesList.length > 0 && (
                         <button
                           type="button"
-                          onClick={() => removeTargetLocation(loc)}
-                          className="text-text-muted hover:text-status-error transition cursor-pointer"
+                          onClick={() => setTargetRolesList([])}
+                          className="text-2xs text-text-muted hover:text-status-error transition cursor-pointer"
                         >
-                          <X size={12} />
+                          Clear
                         </button>
-                      </span>
-                    );
-                  })}
-                  {targetLocationsList.length === 0 && (
-                    <p className="text-xs text-text-muted italic py-1 px-1">
-                      No target locations added. Select Remote or pick target cities.
-                    </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {targetRolesList.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {targetRolesList.map((role) => (
+                        <span
+                          key={role}
+                          className="inline-flex items-center gap-1.5 rounded-pill border border-brand/20 bg-brand-soft/40 px-2.5 py-1 text-xs font-medium text-brand"
+                        >
+                          <span>{role}</span>
+                          <button
+                            type="button"
+                            onClick={() => removeTargetRole(role)}
+                            className="text-brand/60 hover:text-status-error transition cursor-pointer"
+                          >
+                            <X size={12} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
                   )}
+
+                  <RoleInput
+                    selectedRoles={targetRolesList}
+                    onSelectRole={(title, category) => addTargetRole(title, category)}
+                  />
                 </div>
 
-                {/* City Input & Add Button */}
-                <div>
-                  <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
-                    Search & Add Target City
-                  </label>
+                {/* 2. Categories */}
+                <div className="space-y-2.5 border-t border-border-subtle pt-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        Categories (Up to {MAX_CANDIDATE_CATEGORIES})
+                      </label>
+                      <p className="text-2xs text-text-muted">
+                        Auto-selected from your roles — or add/remove manually.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="text-2xs font-medium text-text-muted">
+                        {categoriesList.length}/{MAX_CANDIDATE_CATEGORIES}
+                      </span>
+                      {categoriesList.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setCategoriesList([])}
+                          className="text-2xs text-text-muted hover:text-status-error transition cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {categoriesList.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {categoriesList.map((cat, idx) => (
+                        <span
+                          key={cat}
+                          className="inline-flex items-center gap-1.5 rounded-pill border border-brand/20 bg-brand-soft/40 px-2.5 py-1 text-xs font-medium text-brand"
+                        >
+                          <span>{cat}</span>
+                          {idx === 0 && categoriesList.length > 1 && (
+                            <span className="rounded-pill bg-brand/15 px-1.5 py-0.2 text-[10px] font-semibold text-brand">
+                              Primary
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => toggleCategory(cat)}
+                            className="text-brand/60 hover:text-status-error transition cursor-pointer"
+                            aria-label={`Remove ${cat}`}
+                          >
+                            <X size={12} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <CategorySelect
+                    selectedCategories={categoriesList}
+                    maxCategories={MAX_CANDIDATE_CATEGORIES}
+                    onToggleCategory={toggleCategory}
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                {/* 3. Target Locations */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        Target Locations (Up to {MAX_TARGET_LOCATIONS})
+                      </label>
+                      <p className="text-2xs text-text-muted">
+                        Search cities or add Remote options.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="text-2xs font-medium text-text-muted">
+                        {targetLocationsList.length}/{MAX_TARGET_LOCATIONS}
+                      </span>
+                      {targetLocationsList.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setTargetLocationsList([])}
+                          className="text-2xs text-text-muted hover:text-status-error transition cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {targetLocationsList.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {targetLocationsList.map((loc) => {
+                        const isRemote = loc.toLowerCase().includes("remote");
+                        return (
+                          <span
+                            key={loc}
+                            className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-medium ${
+                              isRemote
+                                ? "border-emerald-500/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-300"
+                                : "border-border-default bg-surface-card text-text-primary"
+                            }`}
+                          >
+                            {isRemote && <Laptop size={11} />}
+                            <span>{loc}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeTargetLocation(loc)}
+                              className="text-text-muted hover:text-status-error transition cursor-pointer"
+                            >
+                              <X size={12} />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   <div className="flex gap-2 items-center">
                     <div className="flex-1">
                       <LocationInput
                         value={newLocationInput}
-                        onChange={(val) => {
-                          setNewLocationInput(val);
-                        }}
-                        placeholder="Search city (e.g. Kozhikode, Kochi, Bengaluru...)"
+                        onChange={(val) => setNewLocationInput(val)}
+                        placeholder="Search city (e.g. Bengaluru, Kochi, Mumbai...)"
                       />
                     </div>
                     <button
                       type="button"
                       disabled={!newLocationInput.trim()}
                       onClick={() => addTargetLocation(newLocationInput)}
-                      className="inline-flex h-9 shrink-0 items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border-default disabled:hover:text-text-primary"
+                      className="inline-flex h-9 shrink-0 items-center justify-center rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Plus size={13} className="mr-1" />
-                      Add City
+                      Add
                     </button>
                   </div>
-                </div>
 
-                {/* Quick suggestions: Remote and popular tech cities */}
-                <div className="space-y-1.5 pt-1">
-                  <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                    Quick Target Options (Click to add)
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {QUICK_TARGET_LOCATIONS.filter(
-                      (loc) => !targetLocationsList.some((x) => x.toLowerCase() === loc.toLowerCase())
-                    ).map((loc) => {
-                      const isRemote = loc.toLowerCase().includes("remote");
-                      return (
+                  {/* Quick Remote toggles */}
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {["Remote · Pan-India", "Remote · Worldwide"]
+                      .filter(
+                        (loc) =>
+                          !targetLocationsList.some((x) => x.toLowerCase() === loc.toLowerCase())
+                      )
+                      .map((loc) => (
                         <button
                           key={loc}
                           type="button"
                           onClick={() => addTargetLocation(loc)}
-                          className={`inline-flex cursor-pointer items-center gap-1 rounded-pill border border-dashed px-2.5 py-1 text-2xs transition ${isRemote
-                            ? "border-emerald-500/40 bg-emerald-50/50 text-emerald-700 hover:border-emerald-600 hover:bg-emerald-100/60 dark:border-emerald-500/30 dark:bg-emerald-950/20 dark:text-emerald-300"
-                            : "border-border-default bg-surface-base text-text-secondary hover:border-brand hover:bg-brand-soft/20 hover:text-brand"
-                            }`}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-pill border border-dashed border-emerald-500/40 bg-emerald-50/50 px-2.5 py-1 text-2xs text-emerald-700 transition hover:border-emerald-600 hover:bg-emerald-100/60 dark:border-emerald-500/30 dark:bg-emerald-950/20 dark:text-emerald-300"
                         >
                           <Plus size={10} />
-                          {isRemote && <Laptop size={10} className="mr-0.5" />}
+                          <Laptop size={10} />
                           <span>{loc}</span>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+
+                {/* 4. Work Mode Availability */}
+                <div className="space-y-2.5 border-t border-border-subtle pt-5">
+                  <div>
+                    <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                      Work Mode Availability
+                    </label>
+                    <p className="text-2xs text-text-muted">
+                      Select all work styles you are open to.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5">
+                    {(["Remote", "Hybrid", "On-site"] as const).map((mode) => {
+                      const isSelected = workModesList.includes(mode);
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => toggleWorkMode(mode)}
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-control px-4 py-2 text-xs font-semibold transition ${
+                            isSelected
+                              ? "bg-brand text-text-inverse shadow-subtle ring-1 ring-brand"
+                              : "border border-border-default bg-surface-base text-text-secondary hover:border-border-hover hover:text-text-primary"
+                          }`}
+                        >
+                          {isSelected ? <Check size={13} /> : <Plus size={13} />}
+                          <span>{mode}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
-              </div>
-            </div>
-
-            {/* 3. Work Mode Availability */}
-            <div className="space-y-3 border-t border-border-subtle pt-5">
-              <div>
-                <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                  Work Mode Availability
-                </label>
-                <p className="text-2xs text-text-muted">
-                  Select all work styles you are open to.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2.5">
-                {(["Remote", "Hybrid", "On-site"] as const).map((mode) => {
-                  const isSelected = workModesList.includes(mode);
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => toggleWorkMode(mode)}
-                      className={`inline-flex cursor-pointer items-center gap-2 rounded-control px-4 py-2 text-xs font-semibold transition ${isSelected
-                        ? "bg-brand text-text-inverse shadow-subtle ring-1 ring-brand"
-                        : "border border-border-default bg-surface-base text-text-secondary hover:border-border-hover hover:text-text-primary"
-                        }`}
-                    >
-                      {isSelected ? <Check size={13} /> : <Plus size={13} />}
-                      <span>{mode}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+              </>
+            )}
           </div>
 
           <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">

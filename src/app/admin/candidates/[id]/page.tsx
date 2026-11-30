@@ -726,10 +726,30 @@ export default function AdminCandidateDetailPage() {
                   Job Preferences
                 </h2>
 
-                {(candidate.target_roles && candidate.target_roles.length > 0) ||
+                {(candidate.categories && candidate.categories.length > 0) ||
+                (candidate.target_roles && candidate.target_roles.length > 0) ||
                 (candidate.target_locations && candidate.target_locations.length > 0) ||
                 (candidate.work_modes && candidate.work_modes.length > 0) ? (
                   <div className="space-y-4 text-xs">
+                    {candidate.categories && candidate.categories.length > 0 && (
+                      <div>
+                        <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
+                          <BriefcaseBusiness size={12} className="text-brand" />
+                          Categories
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {candidate.categories.map((cat) => (
+                            <span
+                              key={cat}
+                              className="inline-flex items-center rounded-pill border border-border-default bg-surface-base px-2.5 py-0.5 text-2xs font-medium text-text-primary"
+                            >
+                              {cat}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     {candidate.target_roles && candidate.target_roles.length > 0 && (
                       <div>
                         <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">

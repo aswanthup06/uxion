@@ -35,6 +35,7 @@ export type CandidateProfile = {
   resume_name: string | null;
   skills: string[] | null;
   experiences?: WorkExperience[] | null;
+  categories?: string[] | null;
   target_roles?: string[] | null;
   target_locations?: string[] | null;
   work_modes?: string[] | null;
@@ -84,6 +85,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ...profileRecord,
           resume_url: profileRecord.resume_url || meta.resume_url || null,
           resume_name: profileRecord.resume_name || meta.resume_name || null,
+          categories:
+            Array.isArray(profileRecord.categories) && profileRecord.categories.length > 0
+              ? profileRecord.categories
+              : Array.isArray(meta.categories)
+                ? meta.categories
+                : [],
           target_roles:
             profileRecord.target_roles && profileRecord.target_roles.length > 0
               ? profileRecord.target_roles
@@ -126,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           resume_name: meta.resume_name || null,
           skills: [],
           experiences: Array.isArray(meta.experiences) ? meta.experiences : [],
+          categories: Array.isArray(meta.categories) ? meta.categories : [],
           target_roles: meta.target_roles || [],
           target_locations: meta.target_locations || [],
           work_modes: meta.work_modes || [],

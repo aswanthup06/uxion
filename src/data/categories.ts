@@ -22,6 +22,122 @@ export const JOB_CATEGORIES = [
 export type JobCategory = (typeof JOB_CATEGORIES)[number];
 
 /**
+ * Comprehensive list of Tech, Design, Engineering, Data, Cloud, Product & Growth role titles
+ * used for candidate Target Role autocomplete and suggestions.
+ */
+export const SUGGESTED_TECH_ROLES: readonly string[] = [
+  // UI/UX & Product Design
+  "Product Designer",
+  "UI/UX Designer",
+  "UX Designer",
+  "UI Designer",
+  "UI/UX Engineer",
+  "UI Engineer",
+  "UX Engineer",
+  "UX Researcher",
+  "Interaction Designer",
+  "Design System Specialist",
+  "UX Writer",
+  // Graphic, Brand & Motion Design
+  "Graphic Designer",
+  "Visual Designer",
+  "Brand Designer",
+  "Illustrator",
+  "Motion Designer",
+  "3D Artist",
+  "Video Editor",
+  // Frontend & Web Engineering
+  "Frontend Developer",
+  "React Developer",
+  "Next.js Developer",
+  "Vue.js Developer",
+  "Angular Developer",
+  "TypeScript Developer",
+  "JavaScript Developer",
+  "UI Developer",
+  "Design Engineer",
+  "Web Developer",
+  "Webflow Developer",
+  "WordPress Developer",
+  "Shopify Developer",
+  // Mobile Engineering
+  "Mobile App Developer",
+  "React Native Developer",
+  "Flutter Developer",
+  "iOS Developer",
+  "Android Developer",
+  // Full Stack & Software Engineering
+  "Full Stack Developer",
+  "MERN Stack Developer",
+  "Software Engineer",
+  "Software Developer",
+  "Senior Software Engineer",
+  "Tech Lead",
+  "Solutions Architect",
+  // Backend & Systems Engineering
+  "Backend Developer",
+  "Node.js Developer",
+  "Python Developer",
+  "Django / FastAPI Developer",
+  "Java Developer",
+  "Spring Boot Developer",
+  "Go (Golang) Developer",
+  "Rust Developer",
+  "PHP / Laravel Developer",
+  ".NET / C# Developer",
+  "Ruby on Rails Developer",
+  "C++ Developer",
+  "Database Administrator (DBA)",
+  "API Engineer",
+  // DevOps, Cloud & Security
+  "DevOps Engineer",
+  "Cloud Engineer",
+  "Cloud Architect",
+  "Site Reliability Engineer (SRE)",
+  "Platform Engineer",
+  "Kubernetes / Docker Engineer",
+  "Cybersecurity Engineer",
+  "Security Analyst",
+  "System Administrator",
+  // QA & Testing
+  "QA Engineer",
+  "Automation Test Engineer",
+  "SDET",
+  "Manual QA Tester",
+  "Performance Test Engineer",
+  // Data, AI & ML
+  "Data Scientist",
+  "Data Analyst",
+  "Data Engineer",
+  "Business Intelligence (BI) Analyst",
+  "Machine Learning Engineer",
+  "AI Engineer",
+  "GenAI / LLM Engineer",
+  "MLOps Engineer",
+  // Product & Project Management
+  "Product Manager",
+  "Technical Product Manager",
+  "Product Owner",
+  "Project Manager",
+  "Scrum Master",
+  "Engineering Manager",
+  // Marketing, Growth & Content
+  "Digital Marketer",
+  "SEO Specialist",
+  "Performance Marketer",
+  "Growth Marketer",
+  "Content Writer",
+  "Technical Writer",
+  // HR, Sales & Support
+  "HR / Talent Acquisition",
+  "Technical Recruiter",
+  "Business Development Executive",
+  "Sales Engineer",
+  "Customer Success Manager",
+  "Technical Support Engineer",
+] as const;
+
+/**
  * Intelligent helper to match a job title (and optional description) to the closest canonical category.
  * Primary focus is always on the job title.
  */
@@ -57,7 +173,7 @@ export function matchJobCategory(input: string): JobCategory {
 
   // 4. Frontend & UI Engineering
   if (
-    /\b(frontend|front-end|front end|ui developer|ui engineer|react|reactjs|next\.js|nextjs|vue|angular|web developer|javascript developer|typescript developer|css|html|tailwind)\b/i.test(
+    /\b(frontend|front-end|front end|ui developer|ui engineer|react|reactjs|react native|next\.js|nextjs|vue|angular|flutter|ios|android|mobile app|webflow|wordpress|shopify|web developer|javascript developer|typescript developer|css|html|tailwind)\b/i.test(
       text
     )
   ) {
@@ -84,7 +200,7 @@ export function matchJobCategory(input: string): JobCategory {
 
   // 7. DevOps & Cloud
   if (
-    /\b(devops|cloud engineer|aws|azure|gcp|docker|kubernetes|k8s|sre|site reliability|infrastructure|sysadmin|linux admin)\b/i.test(
+    /\b(devops|cloud engineer|cloud architect|platform engineer|cybersecurity|security engineer|security analyst|aws|azure|gcp|docker|kubernetes|k8s|sre|site reliability|infrastructure|sysadmin|system administrator|linux admin)\b/i.test(
       text
     )
   ) {
@@ -102,7 +218,7 @@ export function matchJobCategory(input: string): JobCategory {
 
   // 9. Data Science, AI & ML
   if (
-    /\b(data science|data scientist|data analyst|machine learning|deep learning|ai engineer|mlops|nlp|big data|business intelligence|power bi|tableau|sql developer)\b/i.test(
+    /\b(data science|data scientist|data analyst|data engineer|machine learning|deep learning|ai engineer|genai|llm|mlops|nlp|big data|business intelligence|bi analyst|power bi|tableau|sql developer)\b/i.test(
       text
     )
   ) {
