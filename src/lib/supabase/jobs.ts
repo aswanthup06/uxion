@@ -470,8 +470,19 @@ export const getJobById = cache(async (id: string): Promise<Job | null> => {
 });
 
 /**
+ * Extract the missing column name from PostgREST schema-cache or PostgreSQL undefined-column errors.
+ */
+function extractMissingColumn(errorMessage: string): string | null {
+  const schemaCacheMatch = errorMessage.match(/Could not find the '([^']+)' column/);
+  if (schemaCacheMatch) return schemaCacheMatch[1];
+  const pgMatch = errorMessage.match(/column "([^"]+)"(?: of relation "[^"]+")? does not exist/);
+  if (pgMatch) return pgMatch[1];
+  return null;
+}
+
+/**
  * Insert a new job record using privileged server credentials.
- * Gracefully falls back to core columns if newer structured columns haven't been migrated yet in Supabase.
+ * Gracefully falls back by stripping unmigrated columns if Supabase's schema cache is behind.
  */
 export async function createJob(jobData: Partial<Job>): Promise<Job> {
   const supabase = getServiceSupabase();
@@ -511,44 +522,61 @@ export async function createJob(jobData: Partial<Job>): Promise<Job> {
     dbPayload.status = "published";
   }
 
+  let insertPayload: Record<string, unknown> = { ...dbPayload };
   let { data, error } = await supabase
     .from("jobs")
-    .insert(dbPayload)
+    .insert(insertPayload)
     .select("*")
     .single();
 
-  // If a column is missing from Supabase schema cache (migration not run yet), retry with core legacy columns
-  if (error && (error.message.includes("schema cache") || error.message.includes("does not exist"))) {
-    console.warn(`createJob: database schema cache warning (${error.message}). Retrying with core columns...`);
-
-    const corePayload: Record<string, unknown> = {
-      title: dbPayload.title,
-      company: dbPayload.company,
-      location: dbPayload.location,
-      description: dbPayload.description,
-      salary: dbPayload.salary || "Not Disclosed",
-      mail: dbPayload.mail || "",
-      company_link: dbPayload.company_link || "",
-      apply: "",
-      posted_date: dbPayload.posted_date,
-      experience: dbPayload.experience || "Fresher",
-      work_mode: dbPayload.work_mode,
-      employment_type: dbPayload.employment_type,
-    };
-    if (dbPayload.id) corePayload.id = dbPayload.id;
-    if (dbPayload.is_test_data !== undefined) corePayload.is_test_data = dbPayload.is_test_data;
-    if (dbPayload.status) corePayload.status = dbPayload.status;
-    if (dbPayload.requires_review !== undefined) corePayload.requires_review = dbPayload.requires_review;
-    if (dbPayload.user_id !== undefined) corePayload.user_id = dbPayload.user_id;
+  // If columns are missing from Supabase schema cache (migration not run yet), strip them and retry
+  let retries = 0;
+  while (
+    error &&
+    retries < 10 &&
+    (error.message.includes("schema cache") || error.message.includes("does not exist"))
+  ) {
+    const missingCol = extractMissingColumn(error.message);
+    if (missingCol && missingCol in insertPayload) {
+      console.warn(
+        `createJob: column '${missingCol}' missing from schema cache (${error.message}). Retrying without it...`
+      );
+      const nextPayload = { ...insertPayload };
+      delete nextPayload[missingCol];
+      insertPayload = nextPayload;
+    } else {
+      console.warn(
+        `createJob: database schema cache warning (${error.message}). Retrying with core columns...`
+      );
+      const corePayload: Record<string, unknown> = {
+        title: dbPayload.title,
+        company: dbPayload.company,
+        location: dbPayload.location,
+        description: dbPayload.description,
+        salary: dbPayload.salary || "Not Disclosed",
+        mail: dbPayload.mail || "",
+        company_link: dbPayload.company_link || "",
+        apply: "",
+        posted_date: dbPayload.posted_date,
+        experience: dbPayload.experience || "Fresher",
+        work_mode: dbPayload.work_mode,
+        employment_type: dbPayload.employment_type,
+      };
+      if (dbPayload.id) corePayload.id = dbPayload.id;
+      if (dbPayload.is_test_data !== undefined) corePayload.is_test_data = dbPayload.is_test_data;
+      if (dbPayload.status) corePayload.status = dbPayload.status;
+      insertPayload = corePayload;
+    }
 
     const retry = await supabase
       .from("jobs")
-      .insert(corePayload)
+      .insert(insertPayload)
       .select("*")
       .single();
 
     data = retry.data;
     error = retry.error;
+    retries++;
   }
 
   if (error) {

@@ -301,6 +301,16 @@ export default function Navbar() {
               </Link>
 
               <Link
+                href="/candidates"
+                prefetch={true}
+                onMouseEnter={() => setDropdown(null)}
+                onClick={closeMenus}
+                className={linkClass("/candidates")}
+              >
+                Talents
+              </Link>
+
+              <Link
                 href="/join"
                 onMouseEnter={() => setDropdown(null)}
                 onClick={closeMenus}
@@ -835,6 +845,16 @@ export default function Navbar() {
                       }`}
                   >
                     Explore Jobs
+                  </Link>
+
+                  <Link
+                    href="/candidates"
+                    prefetch={true}
+                    onClick={closeMenus}
+                    className={`block cursor-pointer py-4 text-sm font-medium transition-colors hover:text-brand ${pathname.startsWith("/candidates") ? "text-brand" : "text-text-primary"
+                      }`}
+                  >
+                    Talents
                   </Link>
 
                   <Link

@@ -100,12 +100,12 @@
   --zw-brand-soft: #edf7f1;
   --zw-brand-soft-hover: #e3f2e8;
 
-  /* Surfaces & Backgrounds (Light - crisp card elevation against soft canvas) */
-  --zw-surface-base: #fbfcfb;
-  --zw-surface-subtle: #f3f6f4;
-  --zw-surface-muted: #eaf0eb;
+  /* Surfaces & Backgrounds (Light - tonal separation for borderless elevation) */
+  --zw-surface-base: #f3f5f4;
+  --zw-surface-subtle: #eaf0ec;
+  --zw-surface-muted: #e1e8e3;
   --zw-surface-card: #ffffff;
-  --zw-surface-page: #fbfcfb;
+  --zw-surface-page: #f3f5f4;
   --zw-surface-dark: #111a15;
 
   /* Typography / Text Colors (Light - sharp, high contrast hierarchy) */
@@ -114,10 +114,10 @@
   --zw-text-muted: #607366;
   --zw-text-inverse: #ffffff;
 
-  /* Borders & Focus Rings (Light - defined, visible borders) */
-  --zw-border-subtle: #e5ebe6;
-  --zw-border-default: #d1ded4;
-  --zw-border-strong: #9eb8a5;
+  /* Borders & Focus Rings (Light - borderless preview) */
+  --zw-border-subtle: transparent;
+  --zw-border-default: transparent;
+  --zw-border-strong: transparent;
   --zw-focus-ring: rgba(8, 127, 80, 0.2);
 
   /* Status States (Light) */
@@ -134,12 +134,12 @@
   --zw-status-info-bg: #f0f9ff;
   --zw-status-info-border: #bae6fd;
 
-  /* Shadows (Light - clean card definition) */
-  --zw-shadow-subtle: 0 1px 2px 0 rgba(16, 30, 22, 0.05);
-  --zw-shadow-card: 0 1px 3px 0 rgba(16, 30, 22, 0.08), 0 1px 2px -1px rgba(16, 30, 22, 0.06);
-  --zw-shadow-card-hover: 0 10px 25px -4px rgba(16, 30, 22, 0.10), 0 2px 6px -1px rgba(16, 30, 22, 0.05);
-  --zw-shadow-dropdown: 0 8px 24px -4px rgba(16, 30, 22, 0.12);
-  --zw-shadow-modal: 0 20px 40px -12px rgba(16, 37, 27, 0.22);
+  /* Shadows (Light - flat tonal surfaces; shadows reserved for floating overlays) */
+  --zw-shadow-subtle: none;
+  --zw-shadow-card: none;
+  --zw-shadow-card-hover: none;
+  --zw-shadow-dropdown: 0 10px 28px -4px rgba(16, 30, 22, 0.14);
+  --zw-shadow-modal: 0 24px 48px -12px rgba(16, 37, 27, 0.24);
 
   /* Layout & Spacing Tokens */
   --container-max: 1200px;
@@ -173,11 +173,11 @@
   --zw-brand-soft: rgba(16, 185, 129, 0.16);
   --zw-brand-soft-hover: rgba(16, 185, 129, 0.26);
 
-  /* Surfaces & Backgrounds (Dark - seamless obsidian blending: card blends directly with canvas with minimal difference) */
+  /* Surfaces & Backgrounds (Dark - tonal separation for borderless elevation) */
   --zw-surface-base: #09090b;
-  --zw-surface-subtle: #121215;
-  --zw-surface-muted: #17181c;
-  --zw-surface-card: #0d0d10;
+  --zw-surface-subtle: #181a20;
+  --zw-surface-muted: #20232b;
+  --zw-surface-card: #111216;
   --zw-surface-page: #09090b;
   --zw-surface-dark: #050507;
 
@@ -187,10 +187,10 @@
   --zw-text-muted: #71717a;
   --zw-text-inverse: #052e16;
 
-  /* Borders & Focus Rings (Dark - soft, delicate hairlines that blend cards naturally) */
-  --zw-border-subtle: rgba(255, 255, 255, 0.04);
-  --zw-border-default: rgba(255, 255, 255, 0.075);
-  --zw-border-strong: rgba(255, 255, 255, 0.13);
+  /* Borders & Focus Rings (Dark - borderless preview) */
+  --zw-border-subtle: transparent;
+  --zw-border-default: transparent;
+  --zw-border-strong: transparent;
   --zw-focus-ring: rgba(16, 185, 129, 0.35);
 
   /* Status States (Dark) */
@@ -207,10 +207,10 @@
   --zw-status-info-bg: rgba(14, 165, 233, 0.14);
   --zw-status-info-border: rgba(14, 165, 233, 0.28);
 
-  /* Shadows (Dark - natural, soft ambient shadows without bright edge insets) */
-  --zw-shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --zw-shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
-  --zw-shadow-card-hover: 0 8px 20px -3px rgba(0, 0, 0, 0.55);
+  /* Shadows (Dark - flat tonal surfaces; shadows reserved for floating overlays) */
+  --zw-shadow-subtle: none;
+  --zw-shadow-card: none;
+  --zw-shadow-card-hover: none;
   --zw-shadow-dropdown: 0 12px 30px -4px rgba(0, 0, 0, 0.7);
   --zw-shadow-modal: 0 20px 45px -10px rgba(0, 0, 0, 0.8);
 }
