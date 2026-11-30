@@ -6,8 +6,11 @@ export const UNLOCK_PRICE_INR = 5;
 export const UNLOCK_PRICE_PAISE = UNLOCK_PRICE_INR * 100; // 500 paise = ₹5
 
 export function isFreeEmailUnlockEnabled(): boolean {
-  // Paid by default (original ₹5 payment). Free mode only if explicitly enabled with NEXT_PUBLIC_FREE_EMAIL_UNLOCK="true"
-  return process.env.NEXT_PUBLIC_FREE_EMAIL_UNLOCK === "true";
+  // Free unlock with login active for launch. Can be explicitly turned off with NEXT_PUBLIC_FREE_EMAIL_UNLOCK="false"
+  if (process.env.NEXT_PUBLIC_FREE_EMAIL_UNLOCK === "false") {
+    return false;
+  }
+  return true;
 }
 
 let razorpayInstance: Razorpay | null = null;

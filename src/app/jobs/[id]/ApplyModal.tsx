@@ -101,8 +101,8 @@ export default function ApplyModal({
   const { user, profile } = useAuth();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Paid mode (₹5 original payment) by default. Free mode only if explicitly enabled with NEXT_PUBLIC_FREE_EMAIL_UNLOCK="true"
-  const isFreeMode = process.env.NEXT_PUBLIC_FREE_EMAIL_UNLOCK === "true";
+  // Free mode with login active for launch by default. Set NEXT_PUBLIC_FREE_EMAIL_UNLOCK="false" to disable.
+  const isFreeMode = process.env.NEXT_PUBLIC_FREE_EMAIL_UNLOCK !== "false";
 
   const [unlockedState, setUnlockedState] = useState<boolean | null>(null);
   const [unlockedEmailState, setUnlockedEmailState] = useState<string | null>(null);
@@ -404,7 +404,7 @@ export default function ApplyModal({
               </span>
             ) : isFreeMode ? (
               <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-2xs font-semibold text-brand">
-                <Unlock size={11} /> Free Access
+                <Unlock size={11} /> {user ? "Free Access" : "Free for Members"}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-pill bg-amber-500/10 px-2 py-0.5 text-2xs font-medium text-amber-600 dark:text-amber-400">
@@ -528,7 +528,7 @@ export default function ApplyModal({
               <span>Lifetime access on this opening</span>
             </div>
 
-            {!user && !isFreeMode ? (
+            {!user ? (
               <div className="space-y-2">
                 <Link
                   href={`/login?next=/jobs/${jobId || ""}`}
@@ -536,10 +536,12 @@ export default function ApplyModal({
                   className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover active:scale-[0.99]"
                 >
                   <LogIn size={15} />
-                  Sign in to Unlock for ₹5
+                  {isFreeMode ? "Sign in to Unlock Contact (Free)" : "Sign in to Unlock for ₹5"}
                 </Link>
                 <p className="text-center text-3xs text-text-muted leading-tight">
-                  Nominal ₹5 anti-spam verification token to protect recruiter inboxes from automated bots.
+                  {isFreeMode
+                    ? "Free direct recruiter access for registered members during launch."
+                    : "Nominal ₹5 anti-spam verification token to protect recruiter inboxes from automated bots."}
                 </p>
               </div>
             ) : referralBalance !== null && referralBalance >= 5 && !isFreeMode ? (
@@ -590,15 +592,15 @@ export default function ApplyModal({
                   {isPaying
                     ? "Unlocking..."
                     : isFreeMode
-                    ? "Unlock Employer Email"
+                    ? "Unlock Recruiter Contact (Free)"
                     : "Unlock for ₹5"}
                 </Button>
 
-                {!isFreeMode && (
-                  <p className="text-center text-3xs text-text-muted leading-tight">
-                    Nominal ₹5 anti-spam verification token to protect recruiter inboxes from automated bots.
-                  </p>
-                )}
+                <p className="text-center text-3xs text-text-muted leading-tight">
+                  {isFreeMode
+                    ? "Free direct recruiter access for registered members during launch."
+                    : "Nominal ₹5 anti-spam verification token to protect recruiter inboxes from automated bots."}
+                </p>
 
                 {user && !isFreeMode && referralBalance !== null && referralBalance > 0 && referralBalance < 5 && (
                   <p className="text-center text-2xs text-text-muted">

@@ -37,7 +37,7 @@ import { POST as verifyPost } from "../verify/route";
 
 describe("Payment API Routes", () => {
   describe("create-order route", () => {
-    it("handles free unlock gracefully when unauthenticated in free mode", async () => {
+    it("returns 401 when unauthenticated even in free mode (login required)", async () => {
       process.env.NEXT_PUBLIC_FREE_EMAIL_UNLOCK = "true";
       const req = new Request("http://localhost:3000/api/payments/razorpay/create-order", {
         method: "POST",
@@ -46,10 +46,10 @@ describe("Payment API Routes", () => {
       });
 
       const res = await createOrderPost(req);
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(401);
       const data = await res.json();
-      expect(data.isFree).toBe(true);
-      expect(data.email).toBe("hr@company.com");
+      expect(data.requiresLogin).toBe(true);
+      expect(data.error).toContain("Please sign in");
     });
 
     it("returns 401 when user is not authenticated in paid mode", async () => {
@@ -66,7 +66,7 @@ describe("Payment API Routes", () => {
       expect(data.error).toContain("Please log in");
     });
 
-    it("defaults to paid mode when NEXT_PUBLIC_FREE_EMAIL_UNLOCK is not set", async () => {
+    it("defaults to free mode when NEXT_PUBLIC_FREE_EMAIL_UNLOCK is not set", async () => {
       delete process.env.NEXT_PUBLIC_FREE_EMAIL_UNLOCK;
       const req = new Request("http://localhost:3000/api/payments/razorpay/create-order", {
         method: "POST",
@@ -77,7 +77,7 @@ describe("Payment API Routes", () => {
       const res = await createOrderPost(req);
       expect(res.status).toBe(401);
       const data = await res.json();
-      expect(data.error).toContain("Please log in");
+      expect(data.requiresLogin).toBe(true);
     });
   });
 

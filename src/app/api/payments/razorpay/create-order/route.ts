@@ -45,27 +45,32 @@ export async function POST(req: Request) {
       currentUser = null;
     }
 
-    // 1. FREE LAUNCH MODE: 100% free unlock for everyone
+    // 1. FREE LAUNCH MODE: Free unlock, but strictly requires login!
     if (isFreeEmailUnlockEnabled()) {
-      if (currentUser) {
-        try {
-          const serviceSupabase = getServiceSupabase();
-          await serviceSupabase.from("unlocked_job_emails").upsert(
-            {
-              user_id: currentUser.id,
-              job_id: job.id,
-              amount: 0,
-              currency: "INR",
-              razorpay_order_id: "free_launch_offer",
-              razorpay_payment_id: "free_launch_offer",
-              status: "paid",
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "user_id,job_id" }
-          );
-        } catch (dbErr) {
-          console.warn("Failed to record free unlock in DB:", dbErr);
-        }
+      if (!currentUser) {
+        return NextResponse.json(
+          { error: "Please sign in to unlock verified recruiter contact details.", requiresLogin: true },
+          { status: 401 }
+        );
+      }
+
+      try {
+        const serviceSupabase = getServiceSupabase();
+        await serviceSupabase.from("unlocked_job_emails").upsert(
+          {
+            user_id: currentUser.id,
+            job_id: job.id,
+            amount: 0,
+            currency: "INR",
+            razorpay_order_id: "free_launch_offer",
+            razorpay_payment_id: "free_launch_offer",
+            status: "paid",
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id,job_id" }
+        );
+      } catch (dbErr) {
+        console.warn("Failed to record free unlock in DB:", dbErr);
       }
 
       return NextResponse.json({
