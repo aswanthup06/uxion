@@ -62,12 +62,27 @@ export async function GET(request: Request) {
             user.user_metadata?.picture ||
             "";
 
+          const { data: existingProfile } = await serviceSupabase
+            .from("profiles")
+            .select("full_name, avatar_url")
+            .eq("id", user.id)
+            .maybeSingle();
+
+          const preservedName =
+            existingProfile?.full_name?.trim() && existingProfile.full_name.trim() !== "Candidate"
+              ? existingProfile.full_name.trim()
+              : fullName;
+
+          const preservedAvatar = existingProfile?.avatar_url?.trim()
+            ? existingProfile.avatar_url.trim()
+            : avatarUrl;
+
           await serviceSupabase.from("profiles").upsert(
             {
               id: user.id,
               email: user.email,
-              full_name: fullName,
-              avatar_url: avatarUrl,
+              full_name: preservedName,
+              avatar_url: preservedAvatar,
               role: "candidate",
               updated_at: new Date().toISOString(),
             },

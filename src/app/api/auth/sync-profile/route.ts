@@ -79,12 +79,28 @@ export async function POST(request: NextRequest) {
 
     const serviceSupabase = getServiceSupabase();
 
+    // Preserve user's custom-edited name and uploaded avatar if already set in profiles
+    const { data: existingProfile } = await serviceSupabase
+      .from("profiles")
+      .select("full_name, avatar_url")
+      .eq("id", userId)
+      .maybeSingle();
+
+    const preservedName =
+      existingProfile?.full_name?.trim() && existingProfile.full_name.trim() !== "Candidate"
+        ? existingProfile.full_name.trim()
+        : fullName;
+
+    const preservedAvatar = existingProfile?.avatar_url?.trim()
+      ? existingProfile.avatar_url.trim()
+      : avatarUrl;
+
     const { error: upsertError } = await serviceSupabase.from("profiles").upsert(
       {
         id: userId,
         email: email,
-        full_name: fullName.slice(0, 100),
-        avatar_url: avatarUrl.slice(0, 500),
+        full_name: preservedName.slice(0, 100),
+        avatar_url: preservedAvatar.slice(0, 500),
         role: "candidate",
         updated_at: new Date().toISOString(),
       },
