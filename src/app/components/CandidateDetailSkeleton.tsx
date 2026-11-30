@@ -8,9 +8,8 @@ export function CandidateDetailSkeleton() {
   return (
     <div className="min-h-screen bg-surface-base text-text-primary antialiased">
 
-      {/* ── Hero banner (matches the brand-gradient header) ── */}
-      <div className="bg-surface-card border-b border-border-subtle/60">
-        <div className="relative mx-auto max-w-5xl px-4 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
+      {/* ── Hero (no banner bg — matches real profile) ── */}
+      <div className="mx-auto max-w-5xl px-4 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
           <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
 
             {/* Avatar */}
@@ -40,7 +39,6 @@ export function CandidateDetailSkeleton() {
             </div>
           </div>
         </div>
-      </div>
 
       {/* ── 2-column body: 17rem left + 1fr right ── */}
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-8 sm:pb-20">
