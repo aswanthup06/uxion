@@ -1,5 +1,5 @@
-import { ProfileSkeleton } from "@/app/components/ProfileSkeleton";
+import { CandidateDetailSkeleton } from "@/app/components/CandidateDetailSkeleton";
 
 export default function ProfileLoading() {
-  return <ProfileSkeleton />;
+  return <CandidateDetailSkeleton />;
 }
