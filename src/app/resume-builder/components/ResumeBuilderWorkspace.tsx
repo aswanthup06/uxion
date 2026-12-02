@@ -893,7 +893,7 @@ export default function ResumeBuilderWorkspace() {
             <button
               type="button"
               onClick={() => setIsUploadModalOpen(true)}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:text-brand"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <Upload size={13} className="text-brand" />
               <span className="hidden sm:inline">Upload Resume</span>
@@ -904,7 +904,7 @@ export default function ResumeBuilderWorkspace() {
               <button
                 type="button"
                 onClick={handlePrefillFromProfile}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <UserCheck size={13} className="text-brand" />
                 <span className="hidden sm:inline">Import Profile</span>
@@ -915,7 +915,7 @@ export default function ResumeBuilderWorkspace() {
             <button
               type="button"
               onClick={() => setIsSavedModalOpen(true)}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <FolderOpen size={13} />
               <span>
@@ -933,7 +933,7 @@ export default function ResumeBuilderWorkspace() {
                 type="button"
                 disabled={isSavingCloud}
                 onClick={handleSaveCloud}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong bg-surface-card px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSavingCloud ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -945,7 +945,7 @@ export default function ResumeBuilderWorkspace() {
             ) : (
               <Link
                 href="/login?redirect=/resume-builder"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-medium text-text-secondary transition-colors hover:border-brand hover:text-brand"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <Cloud size={13} />
                 <span>Sign in to save</span>
@@ -958,7 +958,7 @@ export default function ResumeBuilderWorkspace() {
                 disabled={deletingId === activeResumeId}
                 onClick={() => handleDeleteCloudResume(activeResumeId)}
                 aria-label="Delete active saved resume"
-                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 text-xs font-medium text-text-muted transition-colors hover:border-status-error-border hover:bg-status-error-bg hover:text-status-error disabled:opacity-50"
+                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-status-error-bg hover:text-status-error disabled:opacity-50"
               >
                 <Trash2 size={13} />
                 <span className="hidden xl:inline">Delete</span>
@@ -968,7 +968,7 @@ export default function ResumeBuilderWorkspace() {
                 type="button"
                 onClick={() => setIsClearModalOpen(true)}
                 aria-label="Reset draft"
-                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 text-xs font-medium text-text-muted transition-colors hover:border-border-strong hover:text-text-primary"
+                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <RotateCcw size={13} />
                 <span className="hidden xl:inline">Reset</span>
@@ -980,7 +980,7 @@ export default function ResumeBuilderWorkspace() {
               onClick={handleManualAuditRecheck}
               aria-label="Recheck resume"
               title="Recheck resume for spelling, dates, impact and layout"
-              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 text-xs font-medium text-text-muted transition-colors hover:border-border-strong hover:text-text-primary"
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <RefreshCw size={14} className={isRecheckingAudit ? "animate-spin text-brand" : ""} />
               <span className="hidden xl:inline">Recheck</span>
@@ -1534,7 +1534,7 @@ export default function ResumeBuilderWorkspace() {
           <button
             type="button"
             onClick={() => setIsClearModalOpen(false)}
-            className="inline-flex h-9 cursor-pointer items-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary hover:text-text-primary"
+            className="inline-flex h-9 cursor-pointer items-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
           >
             Cancel
           </button>

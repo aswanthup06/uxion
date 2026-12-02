@@ -622,7 +622,7 @@ export function JobPosterCreator({
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <Link
                 href="/jobs"
-                className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-subtle"
+                className="inline-flex h-8 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 Browse jobs
               </Link>
@@ -983,7 +983,7 @@ export function JobPosterCreator({
                 type="button"
                 onClick={handleCycleTemplate}
                 disabled={!selectedJob || exporting}
-                className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition-colors hover:border-border-strong hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RefreshCw size={14} strokeWidth={1.85} />
                 <span>Shuffle template</span>
@@ -1040,7 +1040,7 @@ export function JobPosterCreator({
               type="button"
               onClick={handleCopyJobLink}
               disabled={!selectedJob}
-              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
               title="Copy job referral link to paste alongside your poster"
             >
               {linkCopied ? (

@@ -187,7 +187,7 @@ export default function SubmissionsPage() {
               onClick={() => void loadSubmissions()}
               disabled={refreshing || loading}
               aria-label="Refresh submissions"
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-card px-3.5 text-xs font-semibold text-text-secondary ring-1 ring-surface-muted transition-all duration-150 hover:bg-surface-subtle/60 hover:text-brand hover:ring-brand/40 active:scale-[0.98] disabled:opacity-50"
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50"
             >
               <RefreshCw
                 size={14}
@@ -465,7 +465,7 @@ export default function SubmissionsPage() {
                 type="button"
                 disabled={actionInProgress === pendingRejectJob.id}
                 onClick={() => setPendingRejectJob(null)}
-                className="inline-flex h-9 cursor-pointer items-center rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-secondary transition hover:text-text-primary disabled:opacity-50"
+                className="inline-flex h-9 cursor-pointer items-center rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
               >
                 Cancel
               </button>

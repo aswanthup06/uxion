@@ -473,7 +473,7 @@ export default function JobPosterModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-control border border-border-default bg-surface-card px-3 py-2 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary"
+              className="cursor-pointer rounded-control bg-surface-subtle px-3 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               Close
             </button>

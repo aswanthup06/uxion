@@ -658,7 +658,7 @@ export default function CandidatesDirectoryClient() {
             type="button"
             onClick={clearFilters}
             disabled={!hasActiveCriteria}
-            className="mt-2 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-subtle px-5 text-xs font-medium text-text-secondary transition-colors duration-200 hover:bg-surface-muted hover:text-text-primary disabled:cursor-not-allowed disabled:bg-surface-subtle/50 disabled:text-text-muted"
+            className="mt-2 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-5 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:bg-surface-subtle/50 disabled:text-text-muted"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
             <span>Reset filters</span>

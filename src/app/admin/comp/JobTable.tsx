@@ -645,7 +645,7 @@ export default function JobTable({
                 type="button"
                 disabled={page === 1}
                 onClick={() => setPage((current) => current - 1)}
-                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control bg-surface-card px-2.5 text-xs font-medium text-text-secondary ring-1 ring-surface-muted transition-all duration-150 hover:bg-surface-subtle hover:text-text-primary hover:ring-brand/35 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft size={14} />
                 <span>Previous</span>
@@ -659,7 +659,7 @@ export default function JobTable({
                 type="button"
                 disabled={page === totalPages}
                 onClick={() => setPage((current) => current + 1)}
-                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control bg-surface-card px-2.5 text-xs font-medium text-text-secondary ring-1 ring-surface-muted transition-all duration-150 hover:bg-surface-subtle hover:text-text-primary hover:ring-brand/35 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <span>Next</span>
                 <ChevronRight size={14} />

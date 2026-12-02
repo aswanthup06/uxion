@@ -343,7 +343,7 @@ export default function AdminCandidatesPage() {
             onClick={() => void refreshCandidates()}
             disabled={refreshing}
             aria-label="Refresh candidates"
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-control bg-surface-card px-3.5 text-xs font-semibold text-text-secondary ring-1 ring-surface-muted transition-all duration-150 hover:bg-surface-subtle/60 hover:text-brand hover:ring-brand/40 active:scale-[0.98] disabled:opacity-50 sm:self-auto"
+            className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50 sm:self-auto"
           >
             <RefreshCw
               size={14}

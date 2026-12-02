@@ -123,7 +123,7 @@ export default function AiReviewCard({
             <button
               type="button"
               onClick={onDismiss}
-              className="inline-flex h-8 cursor-pointer items-center rounded-control border border-border-default bg-surface-card px-3 text-xs font-medium text-text-secondary hover:text-text-primary"
+              className="inline-flex h-8 cursor-pointer items-center rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               Discard
             </button>
@@ -175,7 +175,7 @@ export default function AiReviewCard({
             <button
               type="button"
               onClick={onDismiss}
-              className="inline-flex h-8 cursor-pointer items-center rounded-control border border-border-default bg-surface-card px-3 text-xs font-medium text-text-secondary hover:text-text-primary"
+              className="inline-flex h-8 cursor-pointer items-center rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               Keep current bullets
             </button>
@@ -234,7 +234,7 @@ export default function AiReviewCard({
                 <button
                   type="button"
                   onClick={onDismiss}
-                  className="inline-flex h-8 cursor-pointer items-center rounded-control border border-border-default bg-surface-card px-3 text-xs font-medium text-text-secondary hover:text-text-primary"
+                  className="inline-flex h-8 cursor-pointer items-center rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
                   Dismiss
                 </button>

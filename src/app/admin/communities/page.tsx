@@ -520,7 +520,7 @@ export default function AdminCommunitiesPage() {
             <Link
               href="/communities"
               target="_blank"
-              className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary shadow-2xs transition hover:border-brand hover:text-brand"
+              className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <span>View Public Page</span>
               <ExternalLink size={13} />
@@ -529,7 +529,7 @@ export default function AdminCommunitiesPage() {
               type="button"
               onClick={() => void loadOverview(true)}
               disabled={refreshing}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary shadow-2xs transition hover:bg-surface-subtle disabled:opacity-50"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
               <RefreshCw
                 size={13}

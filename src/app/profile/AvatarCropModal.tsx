@@ -332,7 +332,7 @@ export default function AvatarCropModal({
             type="button"
             disabled={isBusy}
             onClick={onClose}
-            className="h-8.5 cursor-pointer rounded-control border border-border-default px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle disabled:opacity-50"
+            className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
           >
             Cancel
           </button>

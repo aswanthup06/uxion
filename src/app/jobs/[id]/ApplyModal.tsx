@@ -686,7 +686,7 @@ export default function ApplyModal({
         <Link
           href="/communities"
           onClick={onClose}
-          className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default px-4 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+          className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
         >
           <IoLogoWhatsapp size={16} className="text-brand" />
           Join Zenoway Community

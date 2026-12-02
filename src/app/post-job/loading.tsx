@@ -1,7 +1,7 @@
 export default function PostJobLoading() {
   return (
     <div className="min-h-full bg-surface-base text-text-primary">
-      <div className="mx-auto max-w-7xl px-6 pb-16 pt-4 sm:px-10 sm:pt-6 lg:px-12 animate-pulse">
+      <div className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 sm:px-8 sm:pt-6 lg:px-10 animate-pulse">
         {/* Header matching JobFormWizard skipHero public mode */}
         <header className="mb-6 flex flex-col gap-2 border-b border-surface-muted pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">

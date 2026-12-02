@@ -47,8 +47,8 @@ const SOCIALS = [
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-border-default bg-surface-base px-5 py-10 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-7xl">
+    <footer className="border-t border-border-default bg-surface-base py-10">
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:gap-10">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">

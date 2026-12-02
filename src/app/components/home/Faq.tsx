@@ -57,7 +57,7 @@ export default function Faq() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section className="px-5 py-12 sm:px-8 sm:py-16">
+    <section className="py-12 sm:py-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -65,7 +65,7 @@ export default function Faq() {
         }}
       />
 
-      <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
+      <div className="mx-auto grid w-full max-w-7xl gap-8 px-5 sm:px-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14 lg:px-10">
         {/* Introduction */}
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">

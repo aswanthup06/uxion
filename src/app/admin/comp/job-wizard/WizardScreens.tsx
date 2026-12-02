@@ -122,7 +122,7 @@ export function WizardSuccessScreen({
           <button
             type="button"
             onClick={onPostAnother}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-4 text-xs font-medium text-text-secondary transition hover:bg-surface-subtle hover:text-text-primary"
+            className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
           >
             <span>Post Another Job</span>
           </button>

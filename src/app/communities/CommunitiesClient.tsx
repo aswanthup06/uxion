@@ -624,7 +624,7 @@ export default function CommunitiesClient({
                   <button
                     type="button"
                     onClick={() => setChannelModalOpen(true)}
-                    className="group inline-flex h-9 cursor-pointer items-center justify-center gap-2 self-start rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="group inline-flex h-9 cursor-pointer items-center justify-center gap-2 self-start rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <HiOutlineSpeakerphone className="h-4 w-4 text-brand" />
                     <span>WhatsApp Channel</span>
@@ -803,27 +803,6 @@ export default function CommunitiesClient({
             </div>
           </header>
 
-          <section className="mt-7 grid grid-cols-1 divide-y divide-border-default border-y border-border-default sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="flex items-center gap-4 py-5 sm:px-5 sm:first:pl-0">
-              <span className="text-2xl font-semibold tracking-tight text-text-primary">
-                {categories.length}
-              </span>
-              <span className="text-sm text-text-secondary">Job categories</span>
-            </div>
-            <div className="flex items-center gap-4 py-5 sm:px-5">
-              <FiMapPin className="h-5 w-5 text-brand" />
-              <span className="text-sm text-text-secondary">
-                State-based communities
-              </span>
-            </div>
-            <div className="flex items-center gap-4 py-5 sm:px-5">
-              <FaWhatsapp className="h-5 w-5 text-brand" />
-              <span className="text-sm text-text-secondary">
-                Direct WhatsApp access
-              </span>
-            </div>
-          </section>
-
           {/* Community benefits */}
           <section className="py-14 sm:py-16 lg:py-20" aria-labelledby="benefits-title">
             <div className="max-w-2xl">
@@ -860,7 +839,7 @@ export default function CommunitiesClient({
                 <h2 id="categories-title" className="mt-3 text-2xl font-medium tracking-tight text-text-primary sm:text-3xl">Find your community</h2>
                 <p className="mt-3 text-sm leading-7 text-text-secondary sm:text-base">Start with a field that fits you. You can choose an available state or group next.</p>
               </div>
-              <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex h-9 shrink-0 items-center justify-center gap-2 self-start rounded-control border border-border-default px-4 text-xs font-semibold text-text-primary transition hover:border-brand hover:text-brand sm:self-auto">
+              <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex h-9 shrink-0 items-center justify-center gap-2 self-start rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand sm:self-auto">
                 View all communities <FiArrowUpRight className="h-4 w-4" />
               </button>
             </div>
@@ -941,10 +920,10 @@ export default function CommunitiesClient({
             </div>
           </section>
 
-          <footer className="mt-2 mb-8 flex flex-col items-center justify-between gap-3 border-t border-border-default pt-5 text-center sm:flex-row sm:text-left">
+          <div className="mt-2 mb-8 flex flex-col items-center justify-between gap-3 border-t border-border-default pt-5 text-center sm:flex-row sm:text-left">
             <p className="text-sm text-text-muted">More job communities and state groups are being added regularly.</p>
             <span className="text-xs font-medium text-text-muted">Built for your next step</span>
-          </footer>
+          </div>
         </div>
       </div>
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import SiteFooter from "@/app/components/home/SiteFooter";
 import {
     animate,
     motion,
@@ -112,11 +113,11 @@ export default function ZenowayReferralPage() {
     }, [monthly, reduceMotion, countValue]);
 
     return (
-        <main className="bg-surface-base text-text-primary">
+        <div className="bg-surface-base text-text-primary">
             <SliderStyles />
             {/* ================= HERO ================= */}
             <section className="overflow-hidden">
-                <div className="mx-auto max-w-7xl px-6 pb-12 pt-4 sm:px-10 sm:pt-6 lg:px-12">
+                <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-4 sm:px-8 sm:pt-6 lg:px-10">
                     <div className="grid items-center gap-8 lg:min-h-[540px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
                         {/* LEFT */}
                         <div className="relative z-10 py-5 lg:py-8">
@@ -357,7 +358,7 @@ export default function ZenowayReferralPage() {
 
             {/* ================= HOW IT WORKS ================= */}
             <section className="border-t border-border-subtle bg-surface-subtle">
-                <div className="mx-auto max-w-7xl px-6 py-14 sm:px-10 sm:py-20 lg:px-12">
+                <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-10">
                     <p className="text-xs font-medium uppercase tracking-[0.12em] text-brand">Simple to start</p>
                     <h2 className="mt-3 max-w-md text-[30px] font-medium leading-[1.15] tracking-[-0.04em] sm:text-[38px]">
                         Four steps from link to reward.
@@ -397,7 +398,7 @@ export default function ZenowayReferralPage() {
 
             {/* ================= WHERE TO SHARE ================= */}
             <section>
-                <div className="mx-auto max-w-7xl px-6 py-14 sm:px-10 sm:py-20 lg:px-12">
+                <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-10">
                     <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
                         <div>
                             <p className="text-xs font-medium uppercase tracking-[0.12em] text-brand">Reach the right people</p>
@@ -435,7 +436,7 @@ export default function ZenowayReferralPage() {
             </section>
 
             {/* ================= CTA ================= */}
-            <section className="mx-auto max-w-7xl px-6 pb-14 sm:px-10 sm:pb-20 lg:px-12">
+            <section className="mx-auto w-full max-w-7xl px-5 pb-14 sm:px-8 sm:pb-20 lg:px-10">
                 <motion.div
                     initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -475,7 +476,7 @@ export default function ZenowayReferralPage() {
                                 href={WHATSAPP_GROUP_URL}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="group inline-flex h-9 items-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-subtle"
+                                className="group inline-flex h-9 items-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                             >
                                 WhatsApp group
                                 <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -489,6 +490,7 @@ export default function ZenowayReferralPage() {
                     applications tracked through your referral link. Terms and conditions apply.
                 </p>
             </section>
-        </main>
+            <SiteFooter />
+        </div>
     );
 }

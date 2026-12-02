@@ -361,7 +361,7 @@ export default function AdminJobDetailsPage() {
                 href={`/jobs/${job.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-primary shadow-2xs transition hover:border-border-strong hover:bg-surface-subtle"
+                className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <span>View Live Listing</span>
                 <ExternalLink size={13} className="text-text-muted" />
@@ -371,7 +371,7 @@ export default function AdminJobDetailsPage() {
               <button
                 type="button"
                 onClick={() => setIsPosterModalOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-primary shadow-2xs transition hover:border-border-strong hover:bg-surface-subtle cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
               >
                 <ImageDown size={14} className="text-brand" />
                 <span>Job Poster</span>
@@ -392,7 +392,7 @@ export default function AdminJobDetailsPage() {
                 type="button"
                 disabled={deleting}
                 onClick={handleDelete}
-                className="inline-flex h-9 items-center gap-1.5 rounded-control border border-status-error-border bg-surface-card px-3.5 text-xs font-semibold text-status-error shadow-2xs transition hover:bg-status-error hover:text-white hover:border-status-error disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-status-error transition-colors hover:bg-status-error hover:text-white disabled:opacity-50 cursor-pointer"
               >
                 {deleting ? (
                   <Loader2 size={14} className="animate-spin" />

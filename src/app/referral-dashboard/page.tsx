@@ -193,7 +193,7 @@ export default function ReferralDashboardPage() {
                         </Link>
                         <Link
                             href="/referral"
-                            className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-base px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle"
+                            className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                         >
                             Program rules &amp; FAQs
                         </Link>
@@ -272,7 +272,7 @@ export default function ReferralDashboardPage() {
                     <div className="flex flex-wrap items-center gap-2">
                         <Link
                             href="/referral"
-                            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-subtle hover:text-brand"
+                            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                         >
                             <span>Program rules &amp; FAQs</span>
                             <ArrowRight size={13} />
@@ -655,7 +655,7 @@ export default function ReferralDashboardPage() {
                                 type="button"
                                 disabled={isSubmittingPayout}
                                 onClick={() => setIsPayoutModalOpen(false)}
-                                className="inline-flex h-8 items-center justify-center rounded-control border border-border-default px-3 text-xs font-semibold text-text-secondary hover:bg-surface-subtle"
+                                className="inline-flex h-8 cursor-pointer items-center justify-center rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                             >
                                 Cancel
                             </button>

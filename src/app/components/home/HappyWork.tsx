@@ -15,8 +15,8 @@ export default function HappyWork() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="overflow-hidden bg-surface-base px-5 py-16 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-6xl">
+    <section className="overflow-hidden bg-surface-base py-16 sm:py-20">
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12 lg:gap-16">
           {/* Animated illustration */}
           <div className="relative mx-auto flex min-h-[300px] w-full max-w-[420px] items-center justify-center sm:min-h-[360px]">

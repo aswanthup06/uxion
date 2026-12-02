@@ -133,7 +133,7 @@ function ActionButton({
         className={`inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control px-4 py-2 text-xs font-semibold transition-colors duration-normal ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
           primary
             ? "bg-brand text-text-inverse shadow-subtle hover:bg-brand-hover"
-            : "border border-border-default bg-surface-card text-text-primary hover:bg-surface-subtle"
+            : "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
         } ${disabled ? "cursor-not-allowed opacity-50 pointer-events-none" : ""} ${className}`}
       >
         {children}

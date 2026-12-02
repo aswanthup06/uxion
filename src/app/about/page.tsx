@@ -159,7 +159,7 @@ export default function AboutPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow Zenoway on Instagram"
-                  className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-medium text-text-secondary shadow-xs transition-colors hover:border-brand hover:text-brand"
+                  className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
                   <Instagram size={16} strokeWidth={1.8} />
                   <span>Instagram</span>

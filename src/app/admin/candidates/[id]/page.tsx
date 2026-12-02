@@ -293,7 +293,7 @@ export default function AdminCandidateDetailPage() {
           <div className="mt-6 flex items-center justify-center gap-3">
             <Link
               href="/admin/candidates"
-              className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition hover:border-brand hover:text-brand"
+              className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <ArrowLeft size={14} /> Back to Candidates
             </Link>
@@ -342,7 +342,7 @@ export default function AdminCandidateDetailPage() {
               href={`/candidates/${candidate.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary shadow-2xs transition hover:border-brand hover:bg-brand-soft hover:text-brand"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <span>Public Profile</span>
               <ExternalLink size={12} />
@@ -906,7 +906,7 @@ export default function AdminCandidateDetailPage() {
                   href={`/candidates/${candidate.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-9 w-full items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-2xs transition hover:border-brand hover:text-brand"
+                  className="flex h-9 w-full items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
                   <ExternalLink size={13} /> Preview Public Page
                 </Link>
@@ -1418,7 +1418,7 @@ export default function AdminCandidateDetailPage() {
               type="button"
               disabled={deleting}
               onClick={() => setIsDeleteModalOpen(false)}
-              className="inline-flex h-9 items-center rounded-control border border-border-default px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-9 items-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50 cursor-pointer"
             >
               Cancel
             </button>

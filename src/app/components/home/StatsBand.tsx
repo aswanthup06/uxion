@@ -55,8 +55,8 @@ export default function StatsBand({
   stats: Stat[];
 }) {
   return (
-    <section className="px-5 py-10 sm:px-8 sm:py-12">
-      <div className="mx-auto max-w-6xl">
+    <section className="py-10 sm:py-12">
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {stats.map((stat) => (
             <div

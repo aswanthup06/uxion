@@ -791,7 +791,7 @@ export default function AdminDashboard() {
 
               <Link
                 href="/admin/jobs"
-                className="group inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-card px-3 text-xs font-semibold text-text-secondary ring-1 ring-surface-muted transition-all duration-150 hover:bg-surface-subtle/60 hover:text-brand hover:ring-brand/40 active:scale-[0.98]"
+                className="group inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98]"
               >
                 <span>Full view</span>
                 <ArrowUpRight size={13} className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

@@ -167,7 +167,7 @@ export default function MyPostedJobsPage() {
             </Link>
             <Link
               href="/jobs"
-              className="inline-flex h-10 items-center justify-center rounded-control border border-border-default bg-surface-card px-5 text-sm font-semibold text-text-primary transition hover:border-border-strong"
+              className="inline-flex h-10 items-center justify-center rounded-control bg-surface-subtle px-5 text-sm font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               Browse Jobs
             </Link>
@@ -197,7 +197,7 @@ export default function MyPostedJobsPage() {
               onClick={() => void fetchMyJobs(true)}
               disabled={refreshing || loading}
               aria-label="Refresh posted jobs"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-border-default bg-surface-card text-text-secondary transition hover:border-border-strong hover:text-text-primary disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-control bg-surface-subtle text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw size={14} className={refreshing ? "animate-spin text-brand" : ""} />
             </button>
@@ -350,7 +350,7 @@ export default function MyPostedJobsPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedJob(job)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition hover:border-brand/50 hover:text-brand cursor-pointer"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
                       >
                         Details
                       </button>
@@ -359,7 +359,7 @@ export default function MyPostedJobsPage() {
                         <Link
                           href={`/jobs/${job.id}`}
                           target="_blank"
-                          className="inline-flex h-8 items-center gap-1 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary transition hover:border-brand/50 hover:text-brand"
+                          className="inline-flex h-8 items-center gap-1 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                         >
                           <span>View Live</span>
                           <ExternalLink size={12} />
@@ -494,7 +494,7 @@ export default function MyPostedJobsPage() {
               type="button"
               disabled={deleting}
               onClick={() => setJobToDelete(null)}
-              className="inline-flex h-9 items-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition hover:border-border-strong disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-9 items-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50 cursor-pointer"
             >
               Cancel
             </button>

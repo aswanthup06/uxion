@@ -286,7 +286,7 @@ export default function CandidatePublicClient({
                   download={resumeName}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition hover:border-brand hover:text-brand shadow-subtle"
+                  className="inline-flex h-9 items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
                   Download Resume PDF
                 </a>
@@ -581,7 +581,7 @@ export default function CandidatePublicClient({
             <button
               type="button"
               onClick={() => setIsContactOpen(false)}
-              className="rounded-control border border-border-default px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-subtle"
+              className="cursor-pointer rounded-control bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               Cancel
             </button>

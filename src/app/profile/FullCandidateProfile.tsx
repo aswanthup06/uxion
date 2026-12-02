@@ -1094,7 +1094,7 @@ export default function FullCandidateProfile() {
                   download={resumeName}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition hover:border-brand hover:text-brand shadow-subtle"
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
                   <Download size={13} />
                   <span>Resume PDF</span>
@@ -1418,7 +1418,7 @@ export default function FullCandidateProfile() {
                 <div className="pt-2">
                   <Link
                     href="/settings"
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-base py-2 text-xs font-semibold text-text-secondary transition hover:border-brand hover:text-brand"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                   >
                     <Settings size={13} />
                     <span>Account Settings</span>
@@ -1808,7 +1808,7 @@ export default function FullCandidateProfile() {
               type="button"
               disabled={isSaving}
               onClick={() => setActiveModal(null)}
-              className="h-8.5 cursor-pointer rounded-control border border-border-default px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle disabled:opacity-50"
+              className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
               Cancel
             </button>
@@ -2082,7 +2082,7 @@ export default function FullCandidateProfile() {
                       type="button"
                       disabled={!newLocationInput.trim()}
                       onClick={() => addTargetLocation(newLocationInput)}
-                      className="inline-flex h-9 shrink-0 items-center justify-center rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex h-9 shrink-0 items-center justify-center rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Plus size={13} className="mr-1" />
                       Add
@@ -2152,7 +2152,7 @@ export default function FullCandidateProfile() {
               type="button"
               disabled={isSaving}
               onClick={() => setActiveModal(null)}
-              className="h-8.5 cursor-pointer rounded-control border border-border-default px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle disabled:opacity-50"
+              className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
               Cancel
             </button>
@@ -2213,7 +2213,7 @@ export default function FullCandidateProfile() {
               type="button"
               disabled={isSaving}
               onClick={() => setActiveModal(null)}
-              className="h-8.5 cursor-pointer rounded-control border border-border-default px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle disabled:opacity-50"
+              className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
               Cancel
             </button>
@@ -2372,7 +2372,7 @@ export default function FullCandidateProfile() {
                 type="button"
                 disabled={isSaving}
                 onClick={() => setActiveModal(null)}
-                className="h-8.5 cursor-pointer rounded-control border border-border-default px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle disabled:opacity-50"
+                className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -2479,7 +2479,7 @@ export default function FullCandidateProfile() {
                   type="button"
                   disabled={!newSkillInput.trim()}
                   onClick={() => addSkill(newSkillInput)}
-                  className="inline-flex h-9 shrink-0 items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border-default disabled:hover:text-text-primary"
+                  className="inline-flex h-9 shrink-0 items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-subtle disabled:hover:text-text-primary"
                 >
                   <Plus size={13} className="mr-1" />
                   Add
@@ -2517,7 +2517,7 @@ export default function FullCandidateProfile() {
               type="button"
               disabled={isSaving}
               onClick={() => setActiveModal(null)}
-              className="h-8.5 cursor-pointer rounded-control border border-border-default px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle disabled:opacity-50"
+              className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
               Cancel
             </button>
@@ -2609,7 +2609,7 @@ export default function FullCandidateProfile() {
                     download={form.resumeName || "Resume.pdf"}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-7.5 items-center gap-1.5 rounded-control border border-border-default bg-surface-subtle px-3 text-2xs font-medium text-text-primary hover:bg-surface-subtle/80"
+                    className="inline-flex h-7.5 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-2xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                   >
                     <Download size={11} />
                     <span>Download / View</span>
@@ -2701,7 +2701,7 @@ export default function FullCandidateProfile() {
               type="button"
               disabled={isUploadingResume || isDeletingResume}
               onClick={() => setActiveModal(null)}
-              className="h-8.5 cursor-pointer rounded-control border border-border-default px-5 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle disabled:opacity-50"
+              className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
               {form.resumeUrl ? "Done" : "Cancel"}
             </button>
@@ -2778,7 +2778,7 @@ export default function FullCandidateProfile() {
               type="button"
               disabled={isSaving}
               onClick={() => setActiveModal(null)}
-              className="h-8.5 cursor-pointer rounded-control border border-border-default px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle disabled:opacity-50"
+              className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
               Cancel
             </button>

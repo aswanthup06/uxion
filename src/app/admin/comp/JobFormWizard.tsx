@@ -1814,7 +1814,7 @@ export default function JobFormWizard({
 
   return (
     <div className="min-h-full bg-surface-base text-text-primary">
-      <div ref={wizardContainerRef} className="mx-auto max-w-7xl px-6 pb-16 pt-4 sm:px-10 sm:pt-6 lg:px-12">
+      <div ref={wizardContainerRef} className="mx-auto w-full max-w-7xl px-5 pb-16 pt-4 sm:px-8 sm:pt-6 lg:px-10">
         {/* Public Hero vs Admin Header */}
         {mode === "public" ? (
           !skipHero && currentStep === 1 && !hasStartedWizard ? (
@@ -1862,7 +1862,7 @@ export default function JobFormWizard({
                     <button
                       type="button"
                       onClick={() => setShowHowItWorksModal(true)}
-                      className="group inline-flex h-9 items-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary cursor-pointer"
+                      className="group inline-flex h-9 items-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
                     >
                       <span>How it works</span>
                       <ArrowUpRight
@@ -1972,7 +1972,7 @@ export default function JobFormWizard({
             <button
               type="button"
               onClick={handleSaveDraftAndRedirectToLogin}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-text-primary shadow-subtle transition hover:border-brand hover:bg-brand-soft hover:text-brand cursor-pointer"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-control bg-surface-subtle px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
             >
               <LogIn size={14} className="text-brand" />
               <span>Log in</span>
@@ -2022,7 +2022,7 @@ export default function JobFormWizard({
                   <button
                     type="button"
                     onClick={handleLoadSample}
-                    className="inline-flex items-center gap-2 rounded-control border border-border-default bg-surface-card px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-text-secondary shadow-subtle transition hover:border-brand/40 hover:text-text-primary cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-control bg-surface-subtle px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
                   >
                     <span>Try Sample JD</span>
                   </button>
@@ -2767,7 +2767,7 @@ export default function JobFormWizard({
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={handleBack}
-                      className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary shadow-subtle transition-all hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary active:scale-[0.99]"
+                      className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand active:scale-[0.99]"
                     >
                       <span>Back</span>
                     </button>
@@ -2885,7 +2885,7 @@ export default function JobFormWizard({
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={handleBack}
-                      className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary shadow-subtle transition-all hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary active:scale-[0.99]"
+                      className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand active:scale-[0.99]"
                     >
                       <span>Back</span>
                     </button>
@@ -2934,7 +2934,7 @@ export default function JobFormWizard({
                             type="button"
                             onClick={handleRevertDescription}
                             title="Revert to previous description"
-                            className="inline-flex items-center gap-2 rounded-control border border-border-default bg-surface-card px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-text-secondary transition hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary shadow-subtle cursor-pointer"
+                            className="inline-flex items-center gap-2 rounded-control bg-surface-subtle px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
                           >
                             <RotateCcw size={14} />
                             <span>Revert</span>
@@ -2946,7 +2946,7 @@ export default function JobFormWizard({
                           disabled={!form.description.trim()}
                           onClick={handleCleanDescription}
                           title="Remove icons, emojis, and raw markdown (*, #) without changing your words"
-                          className="inline-flex items-center gap-2 rounded-control border border-border-default bg-surface-card px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-text-secondary transition hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary shadow-subtle disabled:opacity-40 cursor-pointer"
+                          className="inline-flex items-center gap-2 rounded-control bg-surface-subtle px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-40 cursor-pointer"
                         >
                           <Eraser size={14} />
                           <span>Clean Text</span>
@@ -3030,7 +3030,7 @@ export default function JobFormWizard({
                               type="button"
                               disabled={isGeneratingDesc || !form.title.trim()}
                               onClick={() => handleGenerateDescription()}
-                              className="inline-flex items-center gap-2 rounded-control border border-border-default bg-surface-card px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition shadow-subtle disabled:opacity-40 cursor-pointer"
+                              className="inline-flex items-center gap-2 rounded-control bg-surface-subtle px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-text-primary hover:bg-brand-soft hover:text-brand transition-colors disabled:opacity-40 cursor-pointer"
                             >
                               {isGeneratingDesc ? (
                                 <>
@@ -3291,7 +3291,7 @@ export default function JobFormWizard({
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={handleBack}
                       disabled={isSubmitting}
-                      className="inline-flex h-9 items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-medium text-text-secondary shadow-subtle transition-all hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary disabled:opacity-50 cursor-pointer"
+                      className="inline-flex h-9 items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50 cursor-pointer"
                     >
                       <span>Back</span>
                     </button>

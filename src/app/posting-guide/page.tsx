@@ -57,7 +57,7 @@ const APPROVAL_GUIDELINES = [
 export default function PostingGuidePage() {
   return (
     <div className="flex min-h-full flex-col justify-between bg-surface-base text-text-primary">
-      <main className="mx-auto w-full max-w-7xl px-6 pb-20 pt-4 sm:px-10 sm:pt-6 lg:px-12 space-y-16">
+      <div className="mx-auto w-full max-w-7xl space-y-16 px-5 pb-20 pt-4 sm:px-8 sm:pt-6 lg:px-10">
         {/* Hero Section */}
         <section className="overflow-hidden pb-4">
           <div className="grid items-center gap-8 lg:min-h-[510px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
@@ -269,7 +269,7 @@ export default function PostingGuidePage() {
               </Link>
               <Link
                 href="/my-jobs"
-                className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary transition hover:border-border-strong"
+                className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <Clock size={13} />
                 <span>My Posted Jobs</span>
@@ -277,7 +277,7 @@ export default function PostingGuidePage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
       <SiteFooter />
     </div>
   );

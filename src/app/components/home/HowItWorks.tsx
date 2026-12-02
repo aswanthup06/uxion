@@ -53,9 +53,9 @@ export default function HowItWorks() {
   return (
     <section
       ref={sectionRef}
-      className="px-5 py-12 sm:px-8 sm:py-16"
+      className="py-12 sm:py-16"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid gap-9 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-14">
           {/* Left: Introduction and steps */}
           <div>

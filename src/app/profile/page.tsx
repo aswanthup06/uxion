@@ -154,7 +154,7 @@ function MinimalAccountView() {
 
           <Link
             href="/settings"
-            className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition hover:border-brand hover:text-brand active:scale-[0.99]"
+            className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand active:scale-[0.99]"
           >
             <Settings size={14} />
             <span>Account Settings</span>

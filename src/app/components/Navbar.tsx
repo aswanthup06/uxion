@@ -760,7 +760,7 @@ export default function Navbar() {
               <Link
                 href={loginHref}
                 onClick={handleSignInClick}
-                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-primary transition-colors duration-200 hover:border-brand hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               >
                 Sign in
               </Link>
@@ -775,7 +775,7 @@ export default function Navbar() {
               disabled={loggingOut}
               onClick={handleAdminLogout}
               title="Log out of admin"
-              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-primary shadow-subtle transition-colors duration-200 hover:border-status-error/40 hover:bg-status-error-bg hover:text-status-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-status-error-bg hover:text-status-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
             >
               <LogOut size={14} className={iconClass} />
               <span>{loggingOut ? "Logging out..." : "Log out"}</span>
@@ -1099,7 +1099,7 @@ export default function Navbar() {
                       <Link
                         href="/profile"
                         onClick={closeMenus}
-                        className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+                        className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         {navAvatarUrl && !navAvatarError ? (
                           <Image
@@ -1141,7 +1141,7 @@ export default function Navbar() {
                       <Link
                         href="/my-jobs"
                         onClick={closeMenus}
-                        className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+                        className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         <BriefcaseBusiness size={15} />
                         My Posted Jobs
@@ -1150,7 +1150,7 @@ export default function Navbar() {
                       <Link
                         href="/referral-dashboard"
                         onClick={closeMenus}
-                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         <Wallet size={15} />
                         Partner Program
@@ -1159,7 +1159,7 @@ export default function Navbar() {
                       <Link
                         href="/settings"
                         onClick={closeMenus}
-                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:bg-brand-soft"
+                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         <Settings size={15} />
                         Settings
@@ -1237,7 +1237,7 @@ export default function Navbar() {
                       type="button"
                       disabled={loggingOut}
                       onClick={handleAdminLogout}
-                      className="mb-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary shadow-subtle transition-colors hover:border-status-error/40 hover:bg-status-error-bg hover:text-status-error disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mb-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-status-error-bg hover:text-status-error disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <LogOut size={15} className={iconClass} />
                       {loggingOut ? "Logging out..." : "Log out"}

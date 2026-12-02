@@ -486,7 +486,7 @@ export default function ResumeUploadModal({
                 type="button"
                 onClick={handleClose}
                 disabled={isProcessing}
-                className="inline-flex h-9 cursor-pointer items-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary transition-colors hover:text-text-primary disabled:opacity-50"
+                className="inline-flex h-9 cursor-pointer items-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -659,7 +659,7 @@ export default function ResumeUploadModal({
               <button
                 type="button"
                 onClick={() => setParsedPayload(null)}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-secondary transition-colors hover:text-text-primary"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <RefreshCw size={13} />
                 <span>Upload Another</span>

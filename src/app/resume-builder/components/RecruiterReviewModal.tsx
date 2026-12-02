@@ -308,7 +308,7 @@ export default function RecruiterReviewModal({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-control border border-border-default bg-surface-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors cursor-pointer"
+          className="rounded-control bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-primary hover:bg-brand-soft hover:text-brand transition-colors cursor-pointer"
         >
           Back to Editor
         </button>

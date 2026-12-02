@@ -369,7 +369,7 @@ export default function SettingsPage() {
                     setDeleteConfirmationInput("");
                     setIsDeleteModalOpen(true);
                   }}
-                  className="border-status-error/40 text-status-error hover:bg-status-error hover:text-white shrink-0 font-semibold"
+                  className="text-status-error hover:bg-status-error hover:text-white shrink-0 font-semibold"
                   leftIcon={<Trash2 size={14} />}
                 >
                   Delete Account
@@ -426,7 +426,7 @@ export default function SettingsPage() {
               type="button"
               disabled={isDeleting}
               onClick={() => setIsDeleteModalOpen(false)}
-              className="flex-1 inline-flex h-9 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary shadow-subtle transition hover:bg-surface-subtle disabled:opacity-50"
+              className="flex-1 inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
               Cancel
             </button>

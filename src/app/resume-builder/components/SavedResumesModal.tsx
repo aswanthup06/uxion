@@ -81,7 +81,7 @@ export default function SavedResumesModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-9 cursor-pointer items-center rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-secondary hover:text-text-primary"
+              className="inline-flex h-9 cursor-pointer items-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               Continue as guest
             </button>
@@ -108,7 +108,7 @@ export default function SavedResumesModal({
                     onUploadResume();
                     onClose();
                   }}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:text-brand"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
                   <Upload size={13} />
                   Upload resume
@@ -202,7 +202,7 @@ export default function SavedResumesModal({
                           onSelectResume(item);
                           onClose();
                         }}
-                        className="inline-flex h-8 cursor-pointer items-center rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-primary transition-colors hover:border-brand hover:text-brand"
+                        className="inline-flex h-8 cursor-pointer items-center rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         Load
                       </button>
