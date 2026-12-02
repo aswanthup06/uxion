@@ -16,7 +16,9 @@ import {
 import { useAuth } from "@/context/AuthContext";
 
 export default function BottomNavbar() {
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  // Vercel ISR/prerender can expose the root route as "/index" via usePathname()
+  const pathname = rawPathname === "/index" ? "/" : rawPathname;
   const { user } = useAuth();
 
   const isHome = pathname === "/";

@@ -100,7 +100,9 @@ const mobileVariants = {
 const iconClass = "block shrink-0";
 
 export default function Navbar() {
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  // Vercel ISR/prerender can expose the root route as "/index" via usePathname()
+  const pathname = rawPathname === "/index" ? "/" : rawPathname;
   const router = useRouter();
   const reduceMotion = useReducedMotion();
 
@@ -180,7 +182,7 @@ export default function Navbar() {
   };
 
   const linkClass = (href: string) =>
-    `cursor-pointer text-sm font-medium transition-colors duration-200 ${pathname === href ? "text-brand font-semibold" : "text-text-secondary hover:text-brand"
+    `cursor-pointer text-sm transition-colors duration-200 ${pathname === href ? "font-semibold text-brand" : "font-medium text-text-secondary hover:text-brand"
     }`;
 
   const isAdminActive = (href: string) => {

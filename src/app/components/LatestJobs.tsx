@@ -11,7 +11,8 @@ import { usePathname } from "next/navigation";
 export default function LatestJobs() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  const pathname = rawPathname === "/index" ? "/" : rawPathname;
 
   useEffect(() => {
     const fetchJobs = async () => {
