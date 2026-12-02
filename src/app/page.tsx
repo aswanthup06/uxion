@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import HeroSection from "./components/home/HeroSection";
+import HeroSection, { type HeroRole } from "./components/home/HeroSection";
 import StatsBand, { type Stat } from "./components/home/StatsBand";
 import HowItWorks from "./components/home/HowItWorks";
 import HappyWork from "./components/home/HappyWork";
 import Faq from "./components/home/Faq";
 
 import SiteFooter from "./components/home/SiteFooter";
-import { getPublishedJobStats } from "@/lib/supabase/jobs";
+import { getAllJobs, getPublishedJobStats } from "@/lib/supabase/jobs";
+import { formatLocationLabel } from "@/lib/supabase/locations-data";
 
 export const revalidate = 60;
 
@@ -32,7 +33,34 @@ const organizationJsonLd = {
 };
 
 export default async function Home() {
-  const { activeJobsCount, companiesCount } = await getPublishedJobStats();
+  const [{ activeJobsCount, companiesCount }, publishedJobs] = await Promise.all([
+    getPublishedJobStats(),
+    getAllJobs(),
+  ]);
+
+  const heroJobs: HeroRole[] = publishedJobs
+    .filter((job) => job.title?.trim())
+    .slice(0, 3)
+    .map((job) => {
+      const company = job.company?.trim() || "Hiring team";
+      const formattedPlace = formatLocationLabel(job);
+      const place =
+        job.workMode?.toLowerCase() === "remote"
+          ? formattedPlace
+          : job.primaryCity?.trim() ||
+            (formattedPlace && formattedPlace !== "Location not specified"
+              ? formattedPlace
+              : job.location?.trim() || "India");
+
+      return {
+        id: job.id,
+        company,
+        title: job.title.trim(),
+        place,
+        exp: job.experience?.trim() || "Fresher",
+        mark: company.charAt(0).toUpperCase() || "Z",
+      };
+    });
 
   const stats: Stat[] = [
     { value: activeJobsCount || 70, suffix: "+", label: "Active jobs" },
@@ -50,7 +78,7 @@ export default async function Home() {
         }}
       />
 
-      <HeroSection />
+      <HeroSection jobs={heroJobs.length > 0 ? heroJobs : undefined} />
 
       <StatsBand stats={stats} />
 

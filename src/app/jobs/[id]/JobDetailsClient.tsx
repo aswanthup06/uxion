@@ -801,7 +801,9 @@ export default function JobDetailsClient({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
                     <FaWhatsapp size={14} className="shrink-0" />
-                    Verified WhatsApp Group
+                    {matchedGroup.isCommonFallback
+                      ? "Zenoway WhatsApp Community"
+                      : "Verified WhatsApp Group"}
                   </span>
                   <span className="text-xs text-border-strong select-none">·</span>
                   <span className="text-xs font-medium text-text-muted">

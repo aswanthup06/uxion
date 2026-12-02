@@ -42,6 +42,34 @@ const MAX_SALARY_LEN = 80;
 const MAX_EMAIL_LEN = 120;
 const MAX_DESCRIPTION_LEN = 35000;
 
+async function resolveAuthenticatedUserId(req: NextRequest): Promise<string | null> {
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createServerAuthClient();
+      const { data } = await supabase.auth.getUser();
+      if (data.user) {
+        return data.user.id;
+      }
+    } catch {
+      // Continue to check Authorization header
+    }
+  }
+
+  const authHeader = req.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    try {
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      const service = getServiceSupabase();
+      const { data } = await service.auth.getUser(token);
+      if (data.user) {
+        return data.user.id;
+      }
+    } catch {}
+  }
+
+  return null;
+}
+
 // Maximum job postings allowed per user per 24-hour rolling window
 export const MAX_DAILY_JOBS_PER_USER = 20;
 
@@ -55,25 +83,7 @@ export async function GET(req: NextRequest) {
     // Check user posting limit quota for anti-spam tracking
     const checkLimitParam = searchParams.get("check_limit") || searchParams.get("user_limit");
     if (checkLimitParam === "true") {
-      let userId: string | null = null;
-      if (isSupabaseConfigured()) {
-        try {
-          const supabase = await createServerAuthClient();
-          const { data } = await supabase.auth.getUser();
-          if (data.user) userId = data.user.id;
-        } catch {}
-      }
-      if (!userId) {
-        const authHeader = req.headers.get("authorization");
-        if (authHeader?.startsWith("Bearer ")) {
-          try {
-            const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-            const service = getServiceSupabase();
-            const { data } = await service.auth.getUser(token);
-            if (data.user) userId = data.user.id;
-          } catch {}
-        }
-      }
+      const userId = await resolveAuthenticatedUserId(req);
       if (!userId) {
         return NextResponse.json(
           { error: "Authentication required to check user posting limit" },
@@ -237,41 +247,26 @@ export async function GET(req: NextRequest) {
 
 // POST → Add new job
 // - Public submissions from /post-job are accepted into "draft" status with requires_review = true
-// - Authenticated admin submissions default to "published" status
+//   and attributed to the authenticated user (even if an admin-auth cookie is also present).
+// - Admin panel submissions (without submissionSource === "public") default to "published" status
 export async function POST(req: NextRequest) {
   try {
     const isAdmin = await isAuthorizedAdminRequest(req);
+    const rawBody = await req.json().catch(() => null);
+    const parsedBody = (
+      rawBody && typeof rawBody === "object" && !Array.isArray(rawBody) ? rawBody : {}
+    ) as Partial<Job> & { submissionSource?: unknown };
+    const { submissionSource, ...body } = parsedBody;
+    const isPublicSubmission = submissionSource === "public";
+    const isAdminSubmission = isAdmin && !isPublicSubmission;
+
     let posterUserId: string | null = null;
     let userDailyJobCount = 0;
 
-    // Enforce authentication & posting quotas for public job postings:
-    // Only authenticated users or authorized admins can post jobs.
-    if (!isAdmin) {
-      if (isSupabaseConfigured()) {
-        try {
-          const supabase = await createServerAuthClient();
-          const { data } = await supabase.auth.getUser();
-          if (data.user) {
-            posterUserId = data.user.id;
-          }
-        } catch {
-          // Continue to check Authorization header
-        }
-      }
-
-      if (!posterUserId) {
-        const authHeader = req.headers.get("authorization");
-        if (authHeader?.startsWith("Bearer ")) {
-          try {
-            const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-            const service = getServiceSupabase();
-            const { data } = await service.auth.getUser(token);
-            if (data.user) {
-              posterUserId = data.user.id;
-            }
-          } catch {}
-        }
-      }
+    // Enforce authentication & posting quotas for public/user job submissions:
+    // Only authenticated users or admin-panel submissions can post jobs.
+    if (!isAdminSubmission) {
+      posterUserId = await resolveAuthenticatedUserId(req);
 
       if (!posterUserId) {
         return NextResponse.json(
@@ -317,8 +312,6 @@ export async function POST(req: NextRequest) {
         );
       }
     }
-
-    const body: Partial<Job> = await req.json();
 
     if (!body.title?.trim() || !body.company?.trim() || !body.description?.trim()) {
       return NextResponse.json(
@@ -418,10 +411,10 @@ export async function POST(req: NextRequest) {
     }
 
     // Moderation enforcement:
-    // If admin is creating the job, status defaults to 'published' unless explicitly specified.
-    // If public user is posting, strictly force status = 'draft' and requiresReview = true.
-    const status = isAdmin ? (body.status || "published") : "draft";
-    const requiresReview = isAdmin ? Boolean(body.requiresReview) : true;
+    // If admin is creating the job from the admin panel, status defaults to 'published' unless explicitly specified.
+    // If submitting via the public user flow, strictly force status = 'draft' and requiresReview = true.
+    const status = isAdminSubmission ? (body.status || "published") : "draft";
+    const requiresReview = isAdminSubmission ? Boolean(body.requiresReview) : true;
 
     const newJob = await createJob({
       ...body,
@@ -459,10 +452,10 @@ export async function POST(req: NextRequest) {
       rawLocation: body.rawLocation || canonicalLocation,
       status,
       requiresReview,
-      userId: isAdmin ? undefined : (posterUserId || undefined),
+      userId: isAdminSubmission ? undefined : (posterUserId || undefined),
     });
 
-    if (!isAdmin) {
+    if (!isAdminSubmission) {
       const remainingPosts = Math.max(0, MAX_DAILY_JOBS_PER_USER - (userDailyJobCount + 1));
       return NextResponse.json(
         {

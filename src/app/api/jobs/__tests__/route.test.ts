@@ -173,5 +173,110 @@ describe("API /api/jobs", () => {
       const data = await res.json();
       expect(data.error).toContain("Physical work location");
     });
+
+    it("attributes public submissions to the signed-in user and enforces review even when an admin session cookie is active", async () => {
+      vi.spyOn(adminAuth, "isAuthorizedAdminRequest").mockResolvedValue(true);
+      vi.spyOn(supabaseServer, "createServerAuthClient").mockResolvedValue({
+        auth: {
+          getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-123" } } }),
+        },
+      } as unknown as Awaited<ReturnType<typeof supabaseServer.createServerAuthClient>>);
+      vi.spyOn(supabaseJobs, "getRecentJobCountByUser").mockResolvedValue(2);
+      const createJobSpy = vi.spyOn(supabaseJobs, "createJob").mockResolvedValue({
+        id: "JOB1003",
+        title: "Product Designer",
+        company: "Zenoway",
+        status: "draft",
+        requiresReview: true,
+        userId: "user-123",
+      } as unknown as Awaited<ReturnType<typeof supabaseJobs.createJob>>);
+
+      const req = new NextRequest("http://localhost:3000/api/jobs", {
+        method: "POST",
+        body: JSON.stringify({
+          title: "Product Designer",
+          company: "Zenoway",
+          description: "Valid description",
+          mail: "careers@zenoway.com",
+          workMode: "Onsite",
+          location: "Bengaluru, Karnataka",
+          status: "published", // should be ignored/overridden for public submissions
+          requiresReview: false,
+          submissionSource: "public",
+        }),
+      });
+
+      const res = await POST(req);
+      expect(res.status).toBe(201);
+      const data = await res.json();
+      expect(data.pendingReview).toBe(true);
+      expect(data.remainingDailyPosts).toBe(17);
+
+      expect(createJobSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: "user-123",
+          status: "draft",
+          requiresReview: true,
+        })
+      );
+      expect(createJobSpy.mock.calls[0][0]).not.toHaveProperty("submissionSource");
+    });
+
+    it("rejects public submission with 401 when admin session is active but no user is signed in", async () => {
+      vi.spyOn(adminAuth, "isAuthorizedAdminRequest").mockResolvedValue(true);
+      vi.spyOn(supabaseServer, "createServerAuthClient").mockResolvedValue({
+        auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null } }) },
+      } as unknown as Awaited<ReturnType<typeof supabaseServer.createServerAuthClient>>);
+
+      const req = new NextRequest("http://localhost:3000/api/jobs", {
+        method: "POST",
+        body: JSON.stringify({
+          title: "Product Designer",
+          company: "Zenoway",
+          description: "Valid description",
+          submissionSource: "public",
+        }),
+      });
+
+      const res = await POST(req);
+      expect(res.status).toBe(401);
+    });
+
+    it("publishes directly without userId or review for admin panel posts", async () => {
+      vi.spyOn(adminAuth, "isAuthorizedAdminRequest").mockResolvedValue(true);
+      const createJobSpy = vi.spyOn(supabaseJobs, "createJob").mockResolvedValue({
+        id: "JOB1004",
+        title: "Staff Engineer",
+        company: "Zenoway",
+        status: "published",
+        requiresReview: false,
+      } as unknown as Awaited<ReturnType<typeof supabaseJobs.createJob>>);
+
+      const req = new NextRequest("http://localhost:3000/api/jobs", {
+        method: "POST",
+        body: JSON.stringify({
+          title: "Staff Engineer",
+          company: "Zenoway",
+          description: "Valid description",
+          mail: "careers@zenoway.com",
+          workMode: "Onsite",
+          location: "Bengaluru, Karnataka",
+        }),
+      });
+
+      const res = await POST(req);
+      expect(res.status).toBe(201);
+      const data = await res.json();
+      expect(data.message).toBe("Job added successfully");
+      expect(data.pendingReview).toBeUndefined();
+
+      expect(createJobSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: undefined,
+          status: "published",
+          requiresReview: false,
+        })
+      );
+    });
   });
 });

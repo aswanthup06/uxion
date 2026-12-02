@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { FaWhatsapp } from "react-icons/fa";
 import {
   ArrowUpRight,
   ExternalLink,
@@ -43,6 +44,7 @@ import CategorySelect from "./CategorySelect";
 import AvatarCropModal from "./AvatarCropModal";
 import ProfileProgress from "./ProfileProgress";
 import { isSupportedImageFile, formatBytes } from "@/lib/image-compression";
+import type { RecommendedCommunityGroup } from "@/lib/community/constants";
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
   Portfolio: <Globe size={13} strokeWidth={1.8} />,
@@ -838,6 +840,40 @@ export default function FullCandidateProfile() {
     }
     return [];
   }, [profile?.work_modes, user?.user_metadata?.work_modes]);
+  const [recommendedGroups, setRecommendedGroups] = useState<
+    RecommendedCommunityGroup[]
+  >([]);
+
+  const categoriesKey = categories.join(",");
+  const locationsKey = targetLocations.join(",");
+  const workModesKey = workModes.join(",");
+
+  useEffect(() => {
+    if (!categoriesKey) return;
+
+    const controller = new AbortController();
+    const params = new URLSearchParams({
+      categories: categoriesKey,
+    });
+    if (locationsKey) params.set("locations", locationsKey);
+    if (workModesKey) params.set("workModes", workModesKey);
+
+    fetch(`/api/communities?${params.toString()}`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.recommended)) {
+          setRecommendedGroups(data.recommended);
+        }
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, [categoriesKey, locationsKey, workModesKey]);
+
+  const visibleRecommendedGroups = categoriesKey ? recommendedGroups : [];
+
   const linkedin = profile?.linkedin_url;
   const github = profile?.github_url;
   const portfolio = profile?.portfolio_url;
@@ -1245,6 +1281,50 @@ export default function FullCandidateProfile() {
                           >
                             {mode}
                           </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Recommended WhatsApp Communities */}
+                  {visibleRecommendedGroups.length > 0 && (
+                    <div className="pt-1">
+                      <div className="mb-1.5 flex items-center justify-between gap-2">
+                        <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                          <FaWhatsapp size={12} className="text-brand" />
+                          Matching WhatsApp Groups
+                        </span>
+                        <Link
+                          href="/communities"
+                          className="text-3xs font-semibold text-brand hover:underline"
+                        >
+                          Browse all
+                        </Link>
+                      </div>
+                      <div className="space-y-1.5">
+                        {visibleRecommendedGroups.slice(0, 3).map((group) => (
+                          <a
+                            key={group.id}
+                            href={group.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center justify-between gap-2 rounded-control bg-surface-subtle px-2.5 py-2 transition-colors hover:bg-brand-soft"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-2xs font-semibold text-text-primary group-hover:text-brand">
+                                {group.groupName}
+                              </p>
+                              <p className="truncate text-3xs text-text-muted">
+                                {group.isCommonFallback
+                                  ? "Zenoway General Community"
+                                  : group.category}
+                              </p>
+                            </div>
+                            <ArrowUpRight
+                              size={13}
+                              className="shrink-0 text-text-muted transition-colors group-hover:text-brand"
+                            />
+                          </a>
                         ))}
                       </div>
                     </div>

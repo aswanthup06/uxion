@@ -17,7 +17,16 @@ import {
   Users,
 } from "lucide-react";
 
-const ROLES = [
+export type HeroRole = {
+  id?: string;
+  company: string;
+  title: string;
+  place: string;
+  exp: string;
+  mark: string;
+};
+
+const ROLES: HeroRole[] = [
   {
     company: "Technologies",
     title: "UI/UX Designer",
@@ -41,18 +50,18 @@ const ROLES = [
   },
 ];
 
-type Role = (typeof ROLES)[number];
 type Audience = "employee" | "employer";
 
 export default function HeroSection({
-  jobs = ROLES,
+  jobs,
 }: {
-  jobs?: Role[];
+  jobs?: HeroRole[];
 }) {
   const [audience, setAudience] = useState<Audience>("employee");
   const reduceMotion = useReducedMotion();
 
   const isEmployer = audience === "employer";
+  const displayJobs = jobs && jobs.length > 0 ? jobs.slice(0, 3) : ROLES;
 
   const content = {
     employee: {
@@ -382,40 +391,44 @@ export default function HeroSection({
 
                     <div className="my-5 h-px bg-border-subtle" />
 
-                    {jobs.slice(0, 3).map((job, index) => (
+                    {displayJobs.map((job, index) => (
                       <motion.div
-                        key={job.title}
+                        key={job.id ?? `${job.title}-${index}`}
                         initial={reduceMotion ? false : { opacity: 0, x: 10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{
                           duration: 0.35,
                           delay: reduceMotion ? 0 : 0.08 * index,
                         }}
-                        className="group flex items-center gap-3 rounded-control px-2 py-3 transition-colors hover:bg-surface-subtle"
                       >
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-brand-soft bg-brand-soft text-sm font-semibold text-brand">
-                          {job.mark}
-                        </div>
+                        <Link
+                          href={job.id ? `/jobs/${job.id}` : "/jobs"}
+                          className="group flex items-center gap-3 rounded-control px-2 py-3 transition-colors hover:bg-surface-subtle"
+                        >
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-brand-soft bg-brand-soft text-sm font-semibold text-brand">
+                            {job.mark}
+                          </div>
 
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs-compact font-medium text-text-primary">
-                            {job.title}
-                          </p>
-                          <p className="mt-1 truncate text-2xs text-text-muted">
-                            {job.company}
-                          </p>
-                          <p className="mt-1.5 flex items-center gap-1 text-3xs text-text-secondary">
-                            <MapPin size={11} />
-                            {job.place}
-                            <span className="mx-1 text-border-default">·</span>
-                            {job.exp}
-                          </p>
-                        </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs-compact font-medium text-text-primary">
+                              {job.title}
+                            </p>
+                            <p className="mt-1 truncate text-2xs text-text-muted">
+                              {job.company}
+                            </p>
+                            <p className="mt-1.5 flex items-center gap-1 text-3xs text-text-secondary">
+                              <MapPin size={11} className="shrink-0" />
+                              <span className="truncate">{job.place}</span>
+                              <span className="mx-1 shrink-0 text-border-default">·</span>
+                              <span className="shrink-0">{job.exp}</span>
+                            </p>
+                          </div>
 
-                        <ArrowUpRight
-                          size={15}
-                          className="text-text-muted transition-colors group-hover:text-brand"
-                        />
+                          <ArrowUpRight
+                            size={15}
+                            className="shrink-0 text-text-muted transition-colors group-hover:text-brand"
+                          />
+                        </Link>
                       </motion.div>
                     ))}
 

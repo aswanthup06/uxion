@@ -5,7 +5,7 @@ import JobDetailsClient from "./JobDetailsClient";
 import { getJobById } from "@/lib/supabase/jobs";
 import { formatLocationLabel } from "@/lib/supabase/locations-data";
 import { getRelatedJobs } from "@/lib/jobs/related";
-import { matchCommunityGroup } from "@/lib/community/match-group";
+import { matchCommunityGroupFromDb } from "@/lib/community/match-group";
 import { createServerAuthClient } from "@/lib/supabase/server";
 import { isJobEmailUnlocked, maskEmail } from "@/lib/payments/razorpay";
 
@@ -98,7 +98,7 @@ export default async function JobDetailsPage({ params }: JobDetailsPageProps) {
 
   const [relatedJobs, matchedGroup] = await Promise.all([
     getRelatedJobs(job, 3),
-    Promise.resolve(matchCommunityGroup(job)),
+    matchCommunityGroupFromDb(job),
   ]);
 
   return (

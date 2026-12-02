@@ -491,23 +491,33 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-surface-base text-text-primary">
       <div className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 space-y-8">
         {/* Top Header */}
-        <header>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="flex h-2 w-2 rounded-full bg-brand animate-pulse" />
-            <span className="text-2xs font-bold uppercase tracking-wider text-brand">
-              Admin Console
-            </span>
-            <span className="text-text-muted">•</span>
-            <span className="text-xs text-text-muted">Overview</span>
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="flex h-2 w-2 rounded-full bg-brand animate-pulse" />
+              <span className="text-2xs font-bold uppercase tracking-wider text-brand">
+                Admin Console
+              </span>
+              <span className="text-text-muted">•</span>
+              <span className="text-xs text-text-muted">Overview</span>
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+              Dashboard Overview
+            </h1>
+
+            <p className="mt-1 text-sm text-text-secondary">
+              Monitor job listings, candidate growth, impressions, and applications in real time.
+            </p>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
-            Dashboard Overview
-          </h1>
-
-          <p className="mt-1 text-sm text-text-secondary">
-            Monitor job listings, candidate growth, impressions, and applications in real time.
-          </p>
+          <Link
+            href="/admin/communities"
+            className="inline-flex h-9 shrink-0 items-center gap-2 self-start rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-primary shadow-2xs transition hover:border-brand hover:text-brand sm:self-auto"
+          >
+            <Users size={14} className="text-brand" />
+            <span>Manage Communities</span>
+          </Link>
         </header>
 
         {/* Error state */}

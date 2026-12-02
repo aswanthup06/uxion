@@ -612,6 +612,14 @@ export default function Navbar() {
               >
                 Referrals
               </Link>
+
+              <Link
+                href="/admin/communities"
+                onClick={closeMenus}
+                className={adminLinkClass("/admin/communities")}
+              >
+                Communities
+              </Link>
             </>
           )}
         </nav>
@@ -1202,6 +1210,15 @@ export default function Navbar() {
                   >
                     <Inbox size={18} className={iconClass} />
                     Submissions
+                  </Link>
+
+                  <Link
+                    href="/admin/communities"
+                    onClick={closeMenus}
+                    className="flex cursor-pointer items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle"
+                  >
+                    <Users size={18} className={iconClass} />
+                    Communities
                   </Link>
 
                   <Link
