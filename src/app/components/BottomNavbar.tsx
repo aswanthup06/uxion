@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -21,11 +22,21 @@ export default function BottomNavbar() {
   const pathname = rawPathname === "/index" ? "/" : rawPathname;
   const { user, isLoading: authLoading } = useAuth();
 
-  const isHome = pathname === "/";
-  const isJobs = pathname.startsWith("/jobs");
-  const isPostJob = pathname === "/post-job";
-  const isCommunity = pathname === "/communities";
-  const isProfile = pathname.startsWith("/profile") || pathname === "/login";
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    if (pendingPath) setPendingPath(null);
+  }
+
+  const effectivePath = pendingPath ?? pathname;
+  const isHome = effectivePath === "/";
+  const isJobs = effectivePath.startsWith("/jobs");
+  const isPostJob = effectivePath === "/post-job";
+  const isCommunity = effectivePath === "/communities";
+  const isProfile =
+    effectivePath.startsWith("/profile") || effectivePath === "/login";
+  const profileHref = user || authLoading ? "/profile" : "/login";
 
   return (
     <div
@@ -36,6 +47,8 @@ export default function BottomNavbar() {
         {/* 1. Home Tab */}
         <Link
           href="/"
+          prefetch={true}
+          onClick={() => pathname !== "/" && setPendingPath("/")}
           aria-current={isHome ? "page" : undefined}
           className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
             isHome
@@ -61,6 +74,7 @@ export default function BottomNavbar() {
         <Link
           href="/jobs"
           prefetch={true}
+          onClick={() => !pathname.startsWith("/jobs") && setPendingPath("/jobs")}
           aria-current={isJobs ? "page" : undefined}
           className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
             isJobs
@@ -86,6 +100,8 @@ export default function BottomNavbar() {
         <div className="flex flex-1 items-center justify-center">
           <Link
             href="/post-job"
+            prefetch={true}
+            onClick={() => pathname !== "/post-job" && setPendingPath("/post-job")}
             aria-label="Post a Job"
             aria-current={isPostJob ? "page" : undefined}
             className="group flex h-10 w-10 items-center justify-center rounded-full bg-brand text-text-inverse shadow-subtle transition-all duration-200 active:scale-95 hover:bg-brand-hover"
@@ -100,6 +116,8 @@ export default function BottomNavbar() {
         {/* 4. Community Tab */}
         <Link
           href="/communities"
+          prefetch={true}
+          onClick={() => pathname !== "/communities" && setPendingPath("/communities")}
           aria-current={isCommunity ? "page" : undefined}
           className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
             isCommunity
@@ -123,7 +141,9 @@ export default function BottomNavbar() {
 
         {/* 5. Profile Tab */}
         <Link
-          href={user || authLoading ? "/profile" : "/login"}
+          href={profileHref}
+          prefetch={true}
+          onClick={() => pathname !== profileHref && setPendingPath(profileHref)}
           aria-current={isProfile ? "page" : undefined}
           className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
             isProfile

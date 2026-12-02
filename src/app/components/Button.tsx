@@ -55,6 +55,7 @@ export type ButtonAsButton = ButtonBaseProps &
 export type ButtonAsLink = ButtonBaseProps &
   Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, keyof ButtonBaseProps> & {
     href: string;
+    prefetch?: boolean | null;
   };
 
 export type ButtonProps = ButtonAsButton | ButtonAsLink;

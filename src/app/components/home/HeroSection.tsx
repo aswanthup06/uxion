@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AnimatePresence,
   motion,
@@ -12,6 +13,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Loader2,
   MapPin,
   BriefcaseBusiness,
   Users,
@@ -57,8 +59,15 @@ export default function HeroSection({
 }: {
   jobs?: HeroRole[];
 }) {
+  const router = useRouter();
   const [audience, setAudience] = useState<Audience>("employee");
+  const [navigatingHref, setNavigatingHref] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    router.prefetch("/jobs");
+    router.prefetch("/post-job");
+  }, [router]);
 
   const isEmployer = audience === "employer";
   const displayJobs = jobs && jobs.length > 0 ? jobs.slice(0, 3) : ROLES;
@@ -196,17 +205,27 @@ export default function HeroSection({
                 >
                   <Button
                     href={active.href}
+                    prefetch={true}
+                    onClick={() => setNavigatingHref(active.href)}
                     variant="primary"
                     size="lg"
                     className="group gap-3 font-semibold"
                     rightIcon={
-                      <ArrowUpRight
-                        size={15}
-                        className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      />
+                      navigatingHref === active.href ? (
+                        <Loader2 size={15} className="animate-spin" />
+                      ) : (
+                        <ArrowUpRight
+                          size={15}
+                          className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        />
+                      )
                     }
                   >
-                    {active.button}
+                    {navigatingHref === active.href
+                      ? isEmployer
+                        ? "Opening..."
+                        : "Loading jobs..."
+                      : active.button}
                   </Button>
                 </motion.div>
               </AnimatePresence>

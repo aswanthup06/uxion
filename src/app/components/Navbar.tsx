@@ -292,6 +292,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/"
+                prefetch={true}
                 onMouseEnter={() => setDropdown(null)}
                 onClick={closeMenus}
                 className={linkClass("/")}
@@ -321,6 +322,7 @@ export default function Navbar() {
 
               <Link
                 href="/communities"
+                prefetch={true}
                 onMouseEnter={() => setDropdown(null)}
                 onClick={closeMenus}
                 className={linkClass("/communities")}
