@@ -3,7 +3,7 @@
 // Replaces Google Sheets API entirely with PostgreSQL queries.
 
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import {
   getAllJobs,
   getJobById,
@@ -25,10 +25,17 @@ import {
 import { isAuthorizedAdminRequest } from "@/lib/auth/admin";
 import { serverErrorResponse } from "@/lib/api/error-response";
 
-function purgeJobsCache() {
+function purgeJobsCache(jobId?: string) {
   try {
+    revalidateTag("jobs", { expire: 0 });
+    if (jobId) {
+      revalidateTag(`job-${jobId}`, { expire: 0 });
+      revalidatePath(`/jobs/${jobId}`);
+    }
     revalidatePath("/jobs");
     revalidatePath("/");
+    revalidatePath("/jobs/[id]", "page");
+    revalidatePath("/sitemap.xml");
   } catch (err) {
     console.error("Cache purge failed:", err);
   }
@@ -233,7 +240,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(jobs, {
       status: 200,
       headers: {
-        "Cache-Control": "public, s-maxage=10, stale-while-revalidate=59",
+        "Cache-Control": "no-store, max-age=0",
       },
     });
   } catch (error) {
@@ -475,7 +482,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    purgeJobsCache();
+    purgeJobsCache(newJob.id);
 
     return NextResponse.json(
       { message: "Job added successfully", job: newJob },
@@ -554,7 +561,7 @@ export async function PUT(req: NextRequest) {
       status: body.status,
     });
 
-    purgeJobsCache();
+    purgeJobsCache(body.id);
 
     return NextResponse.json(
       { message: "Job updated successfully", job: updatedJob },
@@ -591,7 +598,7 @@ export async function PATCH(req: NextRequest) {
 
     if (action === "approve") {
       const approvedJob = await approveJob(id);
-      purgeJobsCache();
+      purgeJobsCache(id);
       return NextResponse.json(
         { message: "Job approved and published successfully", job: approvedJob },
         { status: 200 }
@@ -600,7 +607,7 @@ export async function PATCH(req: NextRequest) {
 
     if (action === "reject") {
       await deleteJob(id);
-      purgeJobsCache();
+      purgeJobsCache(id);
       return NextResponse.json(
         { message: "Submission rejected and deleted" },
         { status: 200 }
@@ -609,7 +616,7 @@ export async function PATCH(req: NextRequest) {
 
     // Generic partial update
     const updatedJob = await updateJob(id, body);
-    purgeJobsCache();
+    purgeJobsCache(body.id);
 
     return NextResponse.json(
       { message: "Job updated successfully", job: updatedJob },
@@ -644,7 +651,7 @@ export async function DELETE(req: NextRequest) {
     }
 
     await deleteJob(id);
-    purgeJobsCache();
+    purgeJobsCache(id);
 
     return NextResponse.json(
       { message: "Job deleted successfully" },

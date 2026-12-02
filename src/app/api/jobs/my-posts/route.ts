@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createServerAuthClient, getServiceSupabase, isSupabaseConfigured } from "@/lib/supabase/server";
 import { mapDbJobToJob } from "@/lib/supabase/jobs";
 import type { DbJob } from "@/lib/supabase/types";
@@ -130,9 +130,13 @@ export async function DELETE(req: NextRequest) {
     }
 
     try {
+      revalidateTag("jobs", { expire: 0 });
+      revalidateTag(`job-${id}`, { expire: 0 });
       revalidatePath("/jobs");
       revalidatePath("/");
       revalidatePath(`/jobs/${id}`);
+      revalidatePath("/jobs/[id]", "page");
+      revalidatePath("/sitemap.xml");
     } catch (revalErr) {
       console.warn("Cache revalidation warning after user job delete:", revalErr);
     }

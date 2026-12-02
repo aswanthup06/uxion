@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
+  AlertCircle,
   BriefcaseBusiness,
   Coins,
   CreditCard,
   ExternalLink,
   Gift,
+  IndianRupee,
   RefreshCw,
   Search,
   Unlock,
@@ -33,6 +34,8 @@ type UnlockItem = {
   createdAt: string;
 };
 
+type UnlockFilter = "all" | "paid" | "free" | "referral_balance";
+
 function formatDateTime(dateStr: string) {
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return "—";
@@ -45,6 +48,28 @@ function formatDateTime(dateStr: string) {
   }).format(d);
 }
 
+function UnlockTypeLabel({ type }: { type: UnlockItem["unlockType"] }) {
+  if (type === "paid") {
+    return (
+      <span className="inline-flex items-center gap-1 text-2xs font-semibold text-status-success">
+        <CreditCard size={12} /> Paid
+      </span>
+    );
+  }
+  if (type === "referral_balance") {
+    return (
+      <span className="inline-flex items-center gap-1 text-2xs font-semibold text-brand">
+        <Coins size={12} /> Referral
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 text-2xs font-medium text-text-secondary">
+      <Gift size={12} className="text-text-muted" /> Free
+    </span>
+  );
+}
+
 export default function AdminUnlocksPage() {
   const [unlocks, setUnlocks] = useState<UnlockItem[]>([]);
   const [totalEarningsInr, setTotalEarningsInr] = useState(0);
@@ -52,11 +77,13 @@ export default function AdminUnlocksPage() {
   const [totalReferralCutInr, setTotalReferralCutInr] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "paid" | "free" | "referral_balance">("all");
+  const [filter, setFilter] = useState<UnlockFilter>("all");
 
-  const loadUnlocks = async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true);
+  const loadUnlocks = useCallback(async () => {
+    setRefreshing(true);
+    setError(null);
     try {
       const res = await fetch("/api/admin/unlocks", { cache: "no-store" });
       if (!res.ok) throw new Error("Failed to load unlocks");
@@ -67,14 +94,39 @@ export default function AdminUnlocksPage() {
       setTotalReferralCutInr(Number(data?.totalReferralCutInr) || 0);
     } catch (err) {
       console.error(err);
+      setError("Failed to load contact unlocks. Please try again.");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    void loadUnlocks();
+    let ignore = false;
+    fetch("/api/admin/unlocks", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load unlocks");
+        return res.json();
+      })
+      .then((data) => {
+        if (!ignore) {
+          setUnlocks(Array.isArray(data?.unlocks) ? data.unlocks : []);
+          setTotalEarningsInr(Number(data?.totalEarningsInr) || 0);
+          setTotalGrossInr(Number(data?.totalGrossEarningsInr) || 0);
+          setTotalReferralCutInr(Number(data?.totalReferralCutInr) || 0);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        if (!ignore) setError("Failed to load contact unlocks. Please try again.");
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const counts = useMemo(() => {
@@ -108,110 +160,127 @@ export default function AdminUnlocksPage() {
 
   return (
     <div className="min-h-screen bg-surface-base text-text-primary">
-      <div className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 space-y-6">
+      <div className="mx-auto w-full max-w-[1360px] space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-text-primary transition mb-3"
-            >
-              <ArrowLeft size={14} />
-              Back to Dashboard
-            </Link>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="flex h-2 w-2 rounded-full bg-brand animate-pulse" />
+              <span className="text-2xs font-bold uppercase tracking-wider text-brand">
+                Admin Console
+              </span>
+              <span className="text-text-muted">•</span>
+              <span className="text-xs text-text-muted">Contact Unlocks</span>
+            </div>
             <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
               Contact Unlocks
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
-              All verified recruiter contact unlocks across candidates and job listings.
+              Verified recruiter contact unlocks and revenue breakdown across jobs.
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => void loadUnlocks(true)}
+            onClick={() => void loadUnlocks()}
             disabled={refreshing || loading}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-secondary shadow-2xs transition hover:border-border-strong hover:text-text-primary disabled:opacity-50 cursor-pointer"
+            aria-label="Refresh contact unlocks"
+            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-control bg-surface-card px-3.5 text-xs font-semibold text-text-secondary ring-1 ring-surface-muted transition-all duration-150 hover:bg-surface-subtle/60 hover:text-brand hover:ring-brand/40 active:scale-[0.98] disabled:opacity-50 sm:self-auto"
           >
-            <RefreshCw size={14} className={refreshing ? "animate-spin text-brand" : ""} />
-            <span>Refresh</span>
+            <RefreshCw
+              size={14}
+              className={refreshing ? "animate-spin text-brand" : ""}
+            />
+            <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
           </button>
         </header>
 
         {/* Summary Cards */}
-        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div className="rounded-card border border-border-subtle bg-surface-card p-5 shadow-2xs">
-            <span className="text-xs font-medium text-text-muted">Total Unlocks</span>
-            <p className="mt-2 text-2xl font-bold text-text-primary">{counts.total}</p>
-          </div>
-          <div className="rounded-card border border-border-subtle bg-surface-card p-5 shadow-2xs">
-            <span className="text-xs font-medium text-text-muted">Net Earnings</span>
-            <p className="mt-2 text-2xl font-bold text-status-success">
-              ₹{totalEarningsInr.toLocaleString("en-IN")}
-            </p>
-            <p className="mt-1 text-2xs text-text-muted">
-              Gross ₹{totalGrossInr.toLocaleString("en-IN")} − Referral ₹{totalReferralCutInr.toLocaleString("en-IN")}
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Total Unlocks
+              </span>
+              <Unlock size={15} className="text-brand" />
+            </div>
+            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
+              {loading ? "—" : counts.total.toLocaleString("en-IN")}
             </p>
           </div>
-          <div className="rounded-card border border-border-subtle bg-surface-card p-5 shadow-2xs">
-            <span className="text-xs font-medium text-text-muted">Paid (Razorpay)</span>
-            <p className="mt-2 text-2xl font-bold text-text-primary">{counts.paid}</p>
+
+          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Net Earnings
+              </span>
+              <IndianRupee size={15} className="text-brand" />
+            </div>
+            <p className="mt-2 text-2xl font-bold tabular-nums text-brand">
+              {loading ? "—" : `₹${totalEarningsInr.toLocaleString("en-IN")}`}
+            </p>
+            {!loading && (
+              <p className="mt-1 text-3xs text-text-muted tabular-nums">
+                Gross ₹{totalGrossInr.toLocaleString("en-IN")} − Ref ₹
+                {totalReferralCutInr.toLocaleString("en-IN")}
+              </p>
+            )}
           </div>
-          <div className="rounded-card border border-border-subtle bg-surface-card p-5 shadow-2xs">
-            <span className="text-xs font-medium text-text-muted">Free / Referral</span>
-            <p className="mt-2 text-2xl font-bold text-text-primary">
-              {counts.free + counts.referral}
+
+          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Paid (Razorpay)
+              </span>
+              <CreditCard size={15} className="text-brand" />
+            </div>
+            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
+              {loading ? "—" : counts.paid.toLocaleString("en-IN")}
+            </p>
+          </div>
+
+          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Free / Referral
+              </span>
+              <Gift size={15} className="text-text-muted" />
+            </div>
+            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
+              {loading
+                ? "—"
+                : (counts.free + counts.referral).toLocaleString("en-IN")}
             </p>
           </div>
         </section>
 
         {/* Table Card */}
-        <section className="rounded-card border border-border-subtle bg-surface-card shadow-2xs overflow-hidden">
-          <div className="flex flex-col gap-4 border-b border-border-subtle p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => setFilter("all")}
-                className={`rounded-pill px-3 py-1 font-semibold transition cursor-pointer ${
-                  filter === "all"
-                    ? "bg-brand text-white"
-                    : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                All ({counts.total})
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilter("paid")}
-                className={`rounded-pill px-3 py-1 font-semibold transition cursor-pointer ${
-                  filter === "paid"
-                    ? "bg-status-success text-white"
-                    : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                Paid ({counts.paid})
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilter("free")}
-                className={`rounded-pill px-3 py-1 font-semibold transition cursor-pointer ${
-                  filter === "free"
-                    ? "bg-sky-600 text-white"
-                    : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                Free Promo ({counts.free})
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilter("referral_balance")}
-                className={`rounded-pill px-3 py-1 font-semibold transition cursor-pointer ${
-                  filter === "referral_balance"
-                    ? "bg-purple-600 text-white"
-                    : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                Referral Credits ({counts.referral})
-              </button>
+        <section className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
+          <div className="flex flex-col gap-3 border-b border-surface-muted p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex flex-wrap items-center gap-1 rounded-control bg-surface-subtle p-1">
+              {(
+                [
+                  { id: "all", label: `All (${counts.total})` },
+                  { id: "paid", label: `Paid (${counts.paid})` },
+                  { id: "free", label: `Free Promo (${counts.free})` },
+                  {
+                    id: "referral_balance",
+                    label: `Referral Credits (${counts.referral})`,
+                  },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilter(tab.id)}
+                  className={`cursor-pointer rounded-control px-2.5 py-1 text-2xs font-semibold transition-all duration-150 ${
+                    filter === tab.id
+                      ? "bg-surface-card text-brand shadow-subtle"
+                      : "text-text-muted hover:bg-surface-card/60 hover:text-text-primary"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
             <div className="relative w-full sm:w-72">
@@ -220,21 +289,37 @@ export default function AdminUnlocksPage() {
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
               />
               <input
-                type="text"
+                type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search candidate, email, job, ref..."
-                className="h-9 w-full rounded-control border border-border-default bg-surface-subtle pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-brand"
+                className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none ring-1 ring-surface-muted transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
               />
             </div>
           </div>
 
           {loading ? (
-            <TableSkeleton rows={6} showHeader />
+            <div className="p-4">
+              <TableSkeleton rows={6} showHeader />
+            </div>
+          ) : error ? (
+            <div className="p-10 text-center">
+              <AlertCircle className="mx-auto mb-2 h-6 w-6 text-status-error" />
+              <p className="text-sm font-semibold text-status-error">{error}</p>
+              <button
+                type="button"
+                onClick={() => void loadUnlocks()}
+                className="mt-4 inline-flex h-9 cursor-pointer items-center rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
+              >
+                Try Again
+              </button>
+            </div>
           ) : filtered.length === 0 ? (
             <div className="py-16 text-center">
-              <Unlock size={24} className="mx-auto text-text-muted mb-2" />
-              <p className="text-sm font-semibold text-text-primary">No unlocks found</p>
+              <Unlock size={24} className="mx-auto mb-2 text-text-muted" />
+              <p className="text-sm font-semibold text-text-primary">
+                No unlocks found
+              </p>
               <p className="mt-1 text-xs text-text-muted">
                 {search || filter !== "all"
                   ? "Try clearing your search or filter."
@@ -242,98 +327,136 @@ export default function AdminUnlocksPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-border-subtle bg-surface-subtle/50 text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                  <tr>
-                    <th className="py-3.5 pl-6 pr-4">Candidate</th>
-                    <th className="px-4 py-3.5">Job Listing</th>
-                    <th className="px-4 py-3.5">Type</th>
-                    <th className="px-4 py-3.5">Amount</th>
-                    <th className="px-4 py-3.5">Payment Ref</th>
-                    <th className="py-3.5 pl-4 pr-6 text-right">Date &amp; Time</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-subtle">
-                  {filtered.map((u) => (
-                    <tr key={u.id} className="transition hover:bg-surface-subtle/40">
-                      <td className="py-3.5 pl-6 pr-4">
-                        <Link
-                          href={`/admin/candidates/${u.userId}`}
-                          className="group inline-flex items-center gap-2.5"
-                        >
-                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
-                            <User size={13} />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="font-semibold text-text-primary group-hover:text-brand group-hover:underline truncate">
-                              {u.userName || u.userEmail || "Candidate"}
-                            </p>
-                            {u.userEmail && (
-                              <p className="text-2xs text-text-muted truncate">{u.userEmail}</p>
-                            )}
-                          </div>
-                        </Link>
-                      </td>
-
-                      <td className="px-4 py-3.5">
-                        <Link
-                          href={`/admin/jobs/${u.jobId}`}
-                          className="group inline-flex items-center gap-1.5 font-medium text-text-primary hover:text-brand hover:underline"
-                        >
-                          <BriefcaseBusiness size={13} className="shrink-0 text-text-muted" />
-                          <span className="truncate max-w-[220px]">{u.jobTitle}</span>
-                          <ExternalLink size={10} className="shrink-0 text-text-muted" />
-                        </Link>
-                        <p className="text-2xs text-text-muted truncate pl-5">{u.jobCompany}</p>
-                      </td>
-
-                      <td className="px-4 py-3.5">
-                        {u.unlockType === "paid" ? (
-                          <span className="inline-flex items-center gap-1 rounded-pill bg-status-success/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-status-success">
-                            <CreditCard size={10} /> Paid
-                          </span>
-                        ) : u.unlockType === "referral_balance" ? (
-                          <span className="inline-flex items-center gap-1 rounded-pill bg-purple-500/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-purple-600">
-                            <Coins size={10} /> Referral
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-pill bg-sky-500/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-sky-600">
-                            <Gift size={10} /> Free
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="px-4 py-3.5 font-semibold tabular-nums text-text-primary">
-                        <span>₹{u.amountInr}</span>
-                        {(u.referralCutInr ?? 0) > 0 && (
-                          <span className="block text-3xs font-normal text-text-muted">
-                            ₹{u.grossInr} − ₹{u.referralCutInr} ref
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="px-4 py-3.5">
-                        <span
-                          className="font-mono text-3xs text-text-secondary truncate block max-w-[150px]"
-                          title={u.razorpayPaymentId || u.razorpayOrderId}
-                        >
-                          {u.razorpayPaymentId || u.razorpayOrderId || "—"}
-                        </span>
-                      </td>
-
-                      <td className="py-3.5 pl-4 pr-6 text-right text-2xs text-text-muted whitespace-nowrap">
-                        {formatDateTime(u.createdAt)}
-                      </td>
+            <>
+              {/* Desktop Table */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-surface-muted bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                    <tr>
+                      <th className="py-3.5 pl-6 pr-4">Candidate</th>
+                      <th className="px-4 py-3.5">Job Listing</th>
+                      <th className="px-4 py-3.5">Type</th>
+                      <th className="px-4 py-3.5 text-center">Amount</th>
+                      <th className="px-4 py-3.5">Payment Ref</th>
+                      <th className="py-3.5 pl-4 pr-6 text-right">
+                        Date &amp; Time
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-surface-muted/70">
+                    {filtered.map((u) => (
+                      <tr
+                        key={u.id}
+                        className="admin-table-row group"
+                      >
+                        <td className="py-3.5 pl-6 pr-4">
+                          <Link
+                            href={`/admin/candidates/${u.userId}`}
+                            className="group inline-flex items-center gap-2.5"
+                          >
+                            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+                              <User size={13} />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-text-primary group-hover:text-brand group-hover:underline">
+                                {u.userName || u.userEmail || "Candidate"}
+                              </p>
+                              {u.userEmail && (
+                                <p className="truncate text-2xs text-text-muted">
+                                  {u.userEmail}
+                                </p>
+                              )}
+                            </div>
+                          </Link>
+                        </td>
+
+                        <td className="px-4 py-3.5">
+                          <Link
+                            href={`/admin/jobs/${u.jobId}`}
+                            className="group inline-flex items-center gap-1.5 font-medium text-text-primary hover:text-brand hover:underline"
+                          >
+                            <BriefcaseBusiness
+                              size={13}
+                              className="shrink-0 text-text-muted"
+                            />
+                            <span className="max-w-[220px] truncate">
+                              {u.jobTitle}
+                            </span>
+                            <ExternalLink
+                              size={10}
+                              className="shrink-0 text-text-muted"
+                            />
+                          </Link>
+                          <p className="truncate pl-5 text-2xs text-text-muted">
+                            {u.jobCompany}
+                          </p>
+                        </td>
+
+                        <td className="px-4 py-3.5">
+                          <UnlockTypeLabel type={u.unlockType} />
+                        </td>
+
+                        <td className="px-4 py-3.5 text-center font-semibold tabular-nums text-text-primary">
+                          <span>₹{u.amountInr}</span>
+                          {(u.referralCutInr ?? 0) > 0 && (
+                            <span className="block text-3xs font-normal text-text-muted">
+                              ₹{u.grossInr} − ₹{u.referralCutInr} ref
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="px-4 py-3.5">
+                          <span
+                            className="block max-w-[150px] truncate font-mono text-3xs text-text-secondary"
+                            title={u.razorpayPaymentId || u.razorpayOrderId}
+                          >
+                            {u.razorpayPaymentId || u.razorpayOrderId || "—"}
+                          </span>
+                        </td>
+
+                        <td className="whitespace-nowrap py-3.5 pl-4 pr-6 text-right text-2xs text-text-muted">
+                          {formatDateTime(u.createdAt)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Card View */}
+              <div className="divide-y divide-surface-muted/70 md:hidden">
+                {filtered.map((u) => (
+                  <div key={u.id} className="space-y-2 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <Link
+                        href={`/admin/candidates/${u.userId}`}
+                        className="min-w-0 font-semibold text-sm text-text-primary hover:text-brand"
+                      >
+                        {u.userName || u.userEmail || "Candidate"}
+                      </Link>
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-text-primary">
+                        ₹{u.amountInr}
+                      </span>
+                    </div>
+
+                    <Link
+                      href={`/admin/jobs/${u.jobId}`}
+                      className="block truncate text-xs text-text-secondary hover:text-brand"
+                    >
+                      {u.jobTitle} · {u.jobCompany}
+                    </Link>
+
+                    <div className="flex items-center justify-between gap-2 text-3xs text-text-muted">
+                      <UnlockTypeLabel type={u.unlockType} />
+                      <span>{formatDateTime(u.createdAt)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </section>
       </div>
     </div>
   );
 }
-

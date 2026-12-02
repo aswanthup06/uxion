@@ -21,6 +21,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import TableSkeleton from "@/app/components/TableSkeleton";
+import RowActionMenu from "./comp/RowActionMenu";
 
 type Job = {
   id: string;
@@ -40,7 +41,13 @@ type Candidate = {
 };
 
 type AdminUnlockItem = {
+  id?: string;
+  userId?: string;
+  userName?: string | null;
+  userEmail?: string | null;
   jobId: string;
+  jobTitle?: string;
+  jobCompany?: string;
   amountInr: number;
   unlockType: "paid" | "free" | "referral_balance";
   createdAt: string;
@@ -189,6 +196,17 @@ function isJob(value: unknown): value is Job {
   );
 }
 
+function formatDateTimeShort(value?: string) {
+  const date = parseDate(value);
+  if (!date) return "—";
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function StatCard({
   label,
   value,
@@ -196,7 +214,6 @@ function StatCard({
   icon: Icon,
   loading,
   href,
-  action,
 }: {
   label: string;
   value: number | string;
@@ -204,34 +221,46 @@ function StatCard({
   icon: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
   loading: boolean;
   href?: string;
-  action?: React.ReactNode;
 }) {
   const content = (
     <div
-      className="group relative flex h-full flex-col justify-between rounded-card border border-border-subtle bg-surface-card p-5 shadow-2xs transition duration-150 hover:border-border-strong hover:shadow-xs"
+      className={`group relative flex h-full flex-col justify-between rounded-panel bg-surface-card p-5 ring-1 ring-surface-muted transition-all duration-150 ${
+        href
+          ? "hover:-translate-y-0.5 hover:ring-brand/45 hover:shadow-card-hover"
+          : "hover:ring-brand/30 hover:shadow-card"
+      }`}
     >
       <div>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+          <span className="text-2xs font-semibold uppercase tracking-wider text-text-secondary">
             {label}
           </span>
-          <Icon size={17} strokeWidth={1.8} className="text-text-muted shrink-0" />
+          <Icon
+            size={16}
+            strokeWidth={1.8}
+            className="shrink-0 text-brand"
+          />
         </div>
 
         {loading ? (
           <div className="mt-4 h-8 w-24 animate-pulse rounded-control bg-surface-subtle" />
         ) : (
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold tracking-tight text-text-primary">
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="text-3xl font-extrabold tracking-tight text-text-primary tabular-nums">
               {typeof value === "number" ? value.toLocaleString("en-IN") : value}
             </span>
           </div>
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-subtle/80 pt-3 text-xs text-text-muted">
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-surface-muted pt-3 text-xs text-text-muted">
         <div className="truncate">{subtext}</div>
-        {action}
+        {href && (
+          <ChevronRight
+            size={14}
+            className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
+          />
+        )}
       </div>
     </div>
   );
@@ -240,7 +269,7 @@ function StatCard({
     return (
       <Link
         href={href}
-        className="block h-full rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="block h-full rounded-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         {content}
       </Link>
@@ -261,28 +290,22 @@ export default function AdminDashboard() {
   const [search, setSearch] = useState("");
   const [retryKey, setRetryKey] = useState(0);
   const [timeframe, setTimeframe] = useState<Timeframe>("today");
-  const [tableDateFilter, setTableDateFilter] = useState<"all" | Timeframe>("all");
+  const [showAllPeriodJobs, setShowAllPeriodJobs] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [isTableDropdownOpen, setIsTableDropdownOpen] = useState(false);
-  const tableDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
       }
-      if (tableDropdownRef.current && !tableDropdownRef.current.contains(event.target as Node)) {
-        setIsTableDropdownOpen(false);
-      }
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsDropdownOpen(false);
-        setIsTableDropdownOpen(false);
       }
     }
-    if (isDropdownOpen || isTableDropdownOpen) {
+    if (isDropdownOpen) {
       document.addEventListener("mousedown", handleClickOutside);
       document.addEventListener("keydown", handleKeyDown);
       return () => {
@@ -290,7 +313,7 @@ export default function AdminDashboard() {
         document.removeEventListener("keydown", handleKeyDown);
       };
     }
-  }, [isDropdownOpen, isTableDropdownOpen]);
+  }, [isDropdownOpen]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -361,29 +384,28 @@ export default function AdminDashboard() {
     return () => controller.abort();
   }, [retryKey]);
 
-  const metrics = useMemo(() => {
-    const periodJobs = jobs.filter((job) =>
-      isDateInTimeframe(job.postedDate, timeframe)
-    );
-    const periodCandidates = candidates.filter((c) =>
-      isDateInTimeframe(c.created_at, timeframe)
-    );
+  const periodData = useMemo(() => {
+    const periodJobs =
+      timeframe === "all"
+        ? jobs
+        : jobs.filter((job) => isDateInTimeframe(job.postedDate, timeframe));
+    const periodCandidates =
+      timeframe === "all"
+        ? candidates
+        : candidates.filter((c) => isDateInTimeframe(c.created_at, timeframe));
+    const periodUnlocks =
+      timeframe === "all"
+        ? unlocks
+        : unlocks.filter((u) => isDateInTimeframe(u.createdAt, timeframe));
 
     const totalViews = jobs.reduce(
       (sum, j) => sum + (typeof j.views === "number" ? j.views : 0),
       0
     );
-    const periodViews = (timeframe === "all" ? jobs : periodJobs).reduce(
+    const periodViews = periodJobs.reduce(
       (sum, j) => sum + (typeof j.views === "number" ? j.views : 0),
       0
     );
-
-    const periodUnlocks = (timeframe === "all"
-      ? unlocks
-      : unlocks.filter((u) => isDateInTimeframe(u.createdAt, timeframe)));
-
-    const totalUnlocksCount = unlocks.length;
-    const periodUnlocksCount = periodUnlocks.length;
 
     const totalEarningsInr = unlocks.reduce(
       (sum, u) => sum + (typeof u.amountInr === "number" ? u.amountInr : 0),
@@ -395,14 +417,17 @@ export default function AdminDashboard() {
     );
 
     return {
+      periodJobs,
+      periodCandidates,
+      periodUnlocks,
       periodJobsCount: periodJobs.length,
       totalJobsCount: jobs.length,
       periodCandidatesCount: periodCandidates.length,
       totalCandidatesCount: candidates.length,
       periodViews,
       totalViews,
-      periodUnlocksCount,
-      totalUnlocksCount,
+      periodUnlocksCount: periodUnlocks.length,
+      totalUnlocksCount: unlocks.length,
       periodEarningsInr,
       totalEarningsInr,
     };
@@ -467,13 +492,7 @@ export default function AdminDashboard() {
   }, [jobs]);
 
   const filteredJobs = useMemo(() => {
-    let result = jobs;
-
-    if (tableDateFilter !== "all") {
-      result = result.filter((job) =>
-        isDateInTimeframe(job.postedDate, tableDateFilter)
-      );
-    }
+    let result = periodData.periodJobs;
 
     const query = search.trim().toLowerCase();
     if (query) {
@@ -485,15 +504,21 @@ export default function AdminDashboard() {
     }
 
     return result;
-  }, [jobs, search, tableDateFilter]);
+  }, [periodData.periodJobs, search]);
+
+  const activeTimeframeLabel =
+    TIMEFRAME_OPTIONS.find((o) => o.value === timeframe)?.label || "Today";
+  const visibleJobs = showAllPeriodJobs
+    ? filteredJobs
+    : filteredJobs.slice(0, 10);
 
   return (
     <div className="min-h-screen bg-surface-base text-text-primary">
-      <div className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 space-y-8">
-        {/* Top Header */}
+      <div className="mx-auto w-full max-w-[1360px] space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        {/* Top Header + Common Period Selector */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <div className="mb-2 flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-brand animate-pulse" />
               <span className="text-2xs font-bold uppercase tracking-wider text-brand">
                 Admin Console
@@ -507,17 +532,82 @@ export default function AdminDashboard() {
             </h1>
 
             <p className="mt-1 text-sm text-text-secondary">
-              Monitor job listings, candidate growth, impressions, and applications in real time.
+              Monitor jobs, candidate signups, impressions, and unlocks across your selected period.
             </p>
           </div>
 
-          <Link
-            href="/admin/communities"
-            className="inline-flex h-9 shrink-0 items-center gap-2 self-start rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-text-primary shadow-2xs transition hover:border-brand hover:text-brand sm:self-auto"
-          >
-            <Users size={14} className="text-brand" />
-            <span>Manage Communities</span>
-          </Link>
+          {/* Common Range Picker controlling the entire overview */}
+          <div className="relative inline-block self-start text-left sm:self-auto" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => setIsDropdownOpen((prev) => !prev)}
+              aria-expanded={isDropdownOpen}
+              aria-haspopup="listbox"
+              className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-card px-3.5 text-xs font-semibold ring-1 transition ${
+                isDropdownOpen
+                  ? "ring-2 ring-brand/45 text-text-primary"
+                  : "ring-surface-muted text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              <CalendarDays size={14} className="shrink-0 text-brand" />
+              <span className="font-normal text-text-muted">Range:</span>
+              <span className="font-semibold text-text-primary">
+                {activeTimeframeLabel}
+              </span>
+              <span className="rounded-control bg-surface-subtle px-1.5 py-0.5 text-3xs font-semibold text-text-muted">
+                {timeframeCounts[timeframe]}
+              </span>
+              <ChevronDown
+                size={14}
+                className={`text-text-muted transition-transform duration-200 ${
+                  isDropdownOpen ? "rotate-180 text-brand" : ""
+                }`}
+              />
+            </button>
+
+            {isDropdownOpen && (
+              <div
+                role="listbox"
+                aria-label="Select dashboard period"
+                className="absolute right-0 top-full z-40 mt-1.5 w-52 rounded-panel bg-surface-card p-1.5 shadow-modal ring-1 ring-surface-muted"
+              >
+                <div className="px-2.5 py-1.5 text-3xs font-bold uppercase tracking-wider text-text-muted">
+                  Filter All Activity
+                </div>
+                <div className="space-y-0.5">
+                  {TIMEFRAME_OPTIONS.map((opt) => {
+                    const isSelected = timeframe === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          setTimeframe(opt.value);
+                          setShowAllPeriodJobs(false);
+                          setIsDropdownOpen(false);
+                        }}
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-control px-2.5 py-2 text-xs transition ${
+                          isSelected
+                            ? "bg-brand-soft font-semibold text-brand"
+                            : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                        }`}
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <span>{opt.label}</span>
+                          <span className="text-2xs text-text-muted">
+                            ({timeframeCounts[opt.value]})
+                          </span>
+                        </span>
+                        {isSelected && <Check size={14} className="shrink-0 text-brand" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </header>
 
         {/* Error state */}
@@ -578,151 +668,73 @@ export default function AdminDashboard() {
         )}
 
         {/* Key Metrics Section */}
-        <section className="space-y-4">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="text-base font-semibold tracking-tight text-text-primary">
-                Platform Performance
-              </h2>
-              <p className="text-xs text-text-muted">
-                {timeframe === "all"
-                  ? "Showing all-time cumulative platform performance"
-                  : `Live metrics filtered for ${TIMEFRAME_OPTIONS.find((o) => o.value === timeframe)?.label.toLowerCase()}`}
-              </p>
-            </div>
-
-            {/* Compact Timeframe Dropdown (Stripe / Vercel style) */}
-            <div className="relative inline-block text-left" ref={dropdownRef}>
-              <button
-                type="button"
-                onClick={() => setIsDropdownOpen((prev) => !prev)}
-                aria-expanded={isDropdownOpen}
-                aria-haspopup="listbox"
-                className={`inline-flex h-9 items-center gap-2 rounded-control border bg-surface-card px-3.5 text-xs font-semibold shadow-2xs transition ${
-                  isDropdownOpen
-                    ? "border-brand ring-2 ring-focus-ring text-text-primary"
-                    : "border-border-default text-text-secondary hover:border-border-strong hover:text-text-primary"
-                }`}
-              >
-                <CalendarDays size={14} className="text-brand shrink-0" />
-                <span className="text-text-muted font-normal">Range:</span>
-                <span className="font-semibold text-text-primary">
-                  {TIMEFRAME_OPTIONS.find((o) => o.value === timeframe)?.label}
-                </span>
-                <ChevronDown
-                  size={14}
-                  className={`text-text-muted transition-transform duration-200 ${
-                    isDropdownOpen ? "rotate-180 text-brand" : ""
-                  }`}
-                />
-              </button>
-
-              {isDropdownOpen && (
-                <div
-                  role="listbox"
-                  aria-label="Select timeframe"
-                  className="absolute right-0 top-full mt-1.5 w-48 rounded-card border border-border-subtle bg-surface-card p-1.5 shadow-dropdown z-40 animate-in fade-in zoom-in-95 duration-100"
-                >
-                  <div className="px-2.5 py-1.5 text-3xs font-bold uppercase tracking-wider text-text-muted">
-                    Filter by Period
-                  </div>
-                  <div className="space-y-0.5">
-                    {TIMEFRAME_OPTIONS.map((opt) => {
-                      const isSelected = timeframe === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          onClick={() => {
-                            setTimeframe(opt.value);
-                            setIsDropdownOpen(false);
-                          }}
-                          className={`flex w-full items-center justify-between rounded-control px-2.5 py-2 text-xs transition ${
-                            isSelected
-                              ? "bg-brand-soft font-semibold text-brand"
-                              : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
-                          }`}
-                        >
-                          <span>{opt.label}</span>
-                          {isSelected && <Check size={14} className="text-brand shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
+        <section aria-label="Key metrics">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* 1. Total Jobs */}
+            {/* 1. Jobs */}
             <StatCard
-              label="Total Jobs"
-              value={timeframe === "all" ? metrics.totalJobsCount : metrics.periodJobsCount}
+              label="Jobs"
+              value={timeframe === "all" ? periodData.totalJobsCount : periodData.periodJobsCount}
               subtext={
                 timeframe === "all"
                   ? "All published listings"
-                  : `All-time: ${metrics.totalJobsCount.toLocaleString("en-IN")}`
-              }
-              action={
-                timeframe !== "all" && metrics.periodJobsCount > 0 && tableDateFilter !== timeframe ? (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setTableDateFilter(timeframe);
-                      document
-                        .getElementById("job-listings-section")
-                        ?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    className="text-2xs font-semibold text-brand hover:underline"
-                  >
-                    Filter list ↓
-                  </button>
-                ) : undefined
+                  : `All-time: ${periodData.totalJobsCount.toLocaleString("en-IN")}`
               }
               icon={BriefcaseBusiness}
               loading={loading}
               href="/admin/jobs"
             />
 
-            {/* 2. Total Candidates */}
+            {/* 2. Candidates */}
             <StatCard
-              label="Total Candidates"
-              value={timeframe === "all" ? metrics.totalCandidatesCount : metrics.periodCandidatesCount}
+              label="Candidates"
+              value={
+                timeframe === "all"
+                  ? periodData.totalCandidatesCount
+                  : periodData.periodCandidatesCount
+              }
               subtext={
                 timeframe === "all"
                   ? "Registered candidate profiles"
-                  : `All-time: ${metrics.totalCandidatesCount.toLocaleString("en-IN")}`
+                  : `All-time: ${periodData.totalCandidatesCount.toLocaleString("en-IN")}`
               }
               icon={Users}
               loading={loading}
               href="/admin/candidates"
             />
 
-            {/* 3. Total Views */}
+            {/* 3. Views */}
             <StatCard
-              label="Total Views"
-              value={timeframe === "all" ? metrics.totalViews : metrics.periodViews}
+              label="Job Views"
+              value={timeframe === "all" ? periodData.totalViews : periodData.periodViews}
               subtext={
                 timeframe === "all"
                   ? "Cumulative impressions"
-                  : `All-time: ${metrics.totalViews.toLocaleString("en-IN")}`
+                  : `All-time: ${periodData.totalViews.toLocaleString("en-IN")}`
               }
               icon={Eye}
               loading={loading}
             />
 
-            {/* 4. Total Unlocks & Earnings */}
+            {/* 4. Unlocks & Earnings */}
             <StatCard
-              label="Total Unlocks"
-              value={timeframe === "all" ? metrics.totalUnlocksCount : metrics.periodUnlocksCount}
+              label="Unlocks"
+              value={
+                timeframe === "all"
+                  ? periodData.totalUnlocksCount
+                  : periodData.periodUnlocksCount
+              }
               subtext={
                 <span>
-                  Net: <strong className="font-semibold text-text-primary">₹{(timeframe === "all" ? metrics.totalEarningsInr : metrics.periodEarningsInr).toLocaleString("en-IN")}</strong>
-                  {timeframe !== "all" && ` • All: ${metrics.totalUnlocksCount.toLocaleString("en-IN")}`}
+                  Net:{" "}
+                  <strong className="font-semibold text-text-primary">
+                    ₹
+                    {(timeframe === "all"
+                      ? periodData.totalEarningsInr
+                      : periodData.periodEarningsInr
+                    ).toLocaleString("en-IN")}
+                  </strong>
+                  {timeframe !== "all" &&
+                    ` · All: ${periodData.totalUnlocksCount.toLocaleString("en-IN")}`}
                 </span>
               }
               icon={Unlock}
@@ -735,12 +747,12 @@ export default function AdminDashboard() {
         {/* Main Job Listings Card */}
         <section
           id="job-listings-section"
-          className="rounded-card border border-border-subtle bg-surface-card shadow-2xs overflow-hidden"
+          className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted"
         >
           {/* Card Top Toolbar */}
-          <div className="flex flex-col justify-between gap-4 border-b border-border-subtle p-5 sm:flex-row sm:items-center bg-surface-card">
+          <div className="flex flex-col justify-between gap-4 border-b border-surface-muted bg-surface-card p-5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-soft text-brand font-semibold shrink-0">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-brand-soft font-semibold text-brand">
                 <BriefcaseBusiness size={17} />
               </div>
               <div>
@@ -748,18 +760,21 @@ export default function AdminDashboard() {
                   <h3 className="text-base font-semibold text-text-primary">
                     Job Listings
                   </h3>
-                  <span className="rounded-control bg-surface-subtle border border-border-default px-2 py-0.5 text-2xs font-semibold text-text-secondary">
-                    {filteredJobs.length} {filteredJobs.length === 1 ? "job" : "jobs"}
+                  <span className="text-xs font-medium text-text-muted">
+                    · {filteredJobs.length} {filteredJobs.length === 1 ? "job" : "jobs"}
+                    {timeframe !== "all" ? ` · ${activeTimeframeLabel}` : ""}
                   </span>
                 </div>
                 <p className="text-xs text-text-muted">
-                  Search, inspect performance, and update published listings.
+                  {timeframe === "all"
+                    ? "Search, inspect performance, and update published listings."
+                    : `Showing listings published ${activeTimeframeLabel.toLowerCase()}.`}
                 </p>
               </div>
             </div>
 
-            {/* Search & Filters */}
-            <div className="flex flex-wrap items-center gap-3">
+            {/* Search & Full view */}
+            <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative min-w-[220px] flex-1 sm:flex-none">
                 <Search
                   size={15}
@@ -770,97 +785,16 @@ export default function AdminDashboard() {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search role, company, city..."
-                  className="h-9 w-full rounded-control border border-border-default bg-surface-card pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none transition hover:border-border-strong focus:border-brand focus:ring-2 focus:ring-focus-ring"
+                  className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none ring-1 ring-surface-muted transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
                 />
-              </div>
-
-              <div className="relative inline-block text-left" ref={tableDropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsTableDropdownOpen((prev) => !prev)}
-                  aria-expanded={isTableDropdownOpen}
-                  aria-haspopup="listbox"
-                  className={`inline-flex h-9 items-center gap-2 rounded-control border bg-surface-card px-3 text-xs font-semibold shadow-2xs transition cursor-pointer ${
-                    isTableDropdownOpen
-                      ? "border-brand ring-2 ring-focus-ring text-text-primary"
-                      : "border-border-default text-text-secondary hover:border-border-strong hover:text-text-primary"
-                  }`}
-                >
-                  <CalendarDays size={13} className="text-brand shrink-0" />
-                  <span className="font-semibold text-text-primary">
-                    {tableDateFilter === "all"
-                      ? "All dates"
-                      : TIMEFRAME_OPTIONS.find((o) => o.value === tableDateFilter)?.label}
-                  </span>
-                  <span className="rounded-[4px] bg-surface-subtle px-1.5 py-0.5 text-3xs font-semibold text-text-muted border border-border-subtle">
-                    {timeframeCounts[tableDateFilter]}
-                  </span>
-                  <ChevronDown
-                    size={14}
-                    className={`text-text-muted transition-transform duration-200 ${
-                      isTableDropdownOpen ? "rotate-180 text-brand" : ""
-                    }`}
-                  />
-                </button>
-
-                {isTableDropdownOpen && (
-                  <div
-                    role="listbox"
-                    aria-label="Filter jobs table by date"
-                    className="absolute right-0 top-full mt-1.5 w-52 rounded-card border border-border-subtle bg-surface-card p-1.5 shadow-dropdown z-40 animate-in fade-in zoom-in-95 duration-100"
-                  >
-                    <div className="px-2.5 py-1.5 text-3xs font-bold uppercase tracking-wider text-text-muted">
-                      Filter by Date
-                    </div>
-                    <div className="space-y-0.5">
-                      {[
-                        { value: "all" as const, label: "All dates" },
-                        { value: "today" as const, label: "Today" },
-                        { value: "yesterday" as const, label: "Yesterday" },
-                        { value: "7days" as const, label: "Last 7 days" },
-                        { value: "30days" as const, label: "Last 30 days" },
-                        { value: "this_month" as const, label: "This month" },
-                      ].map((opt) => {
-                        const isSelected = tableDateFilter === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            role="option"
-                            aria-selected={isSelected}
-                            onClick={() => {
-                              setTableDateFilter(opt.value);
-                              setIsTableDropdownOpen(false);
-                            }}
-                            className={`flex w-full items-center justify-between rounded-control px-2.5 py-2 text-xs transition cursor-pointer ${
-                              isSelected
-                                ? "bg-brand-soft font-semibold text-brand"
-                                : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
-                            }`}
-                          >
-                            <span className="flex items-center gap-1.5">
-                              <span>{opt.label}</span>
-                              <span className="text-2xs text-text-muted">
-                                ({timeframeCounts[opt.value]})
-                              </span>
-                            </span>
-                            {isSelected && (
-                              <Check size={14} className="text-brand shrink-0" />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </div>
 
               <Link
                 href="/admin/jobs"
-                className="inline-flex h-9 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary shadow-2xs transition hover:bg-surface-subtle hover:text-text-primary"
+                className="group inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-card px-3 text-xs font-semibold text-text-secondary ring-1 ring-surface-muted transition-all duration-150 hover:bg-surface-subtle/60 hover:text-brand hover:ring-brand/40 active:scale-[0.98]"
               >
                 <span>Full view</span>
-                <ArrowUpRight size={13} />
+                <ArrowUpRight size={13} className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </div>
           </div>
@@ -874,37 +808,41 @@ export default function AdminDashboard() {
                 Job listings are unavailable until the request succeeds.
               </div>
             ) : filteredJobs.length === 0 ? (
-              <div className="py-16 text-center">
+              <div className="py-14 text-center">
                 <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-control bg-brand-soft text-brand">
                   {search ? <Search size={20} /> : <BriefcaseBusiness size={20} />}
                 </div>
 
                 <h3 className="mt-4 text-sm font-semibold text-text-primary">
-                  {search || tableDateFilter !== "all"
+                  {search
                     ? "No matching jobs found"
-                    : "No jobs posted yet"}
+                    : timeframe === "all"
+                      ? "No jobs posted yet"
+                      : `No jobs published ${activeTimeframeLabel.toLowerCase()}`}
                 </h3>
 
                 <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-text-muted">
-                  {search || tableDateFilter !== "all"
-                    ? "Try adjusting your search keywords or date filter to see more listings."
-                    : "Your job listings will appear here when you add your first job."}
+                  {search
+                    ? "Try adjusting your search keywords or changing the range above."
+                    : timeframe === "all"
+                      ? "Your job listings will appear here when you add your first job."
+                      : "Switch the range above to All time to view older published listings."}
                 </p>
 
-                {tableDateFilter !== "all" && (
+                {timeframe !== "all" && !search && (
                   <button
                     type="button"
-                    onClick={() => setTableDateFilter("all")}
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+                    onClick={() => setTimeframe("all")}
+                    className="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
                   >
-                    Reset date filter
+                    Show all-time listings
                   </button>
                 )}
 
-                {!search && tableDateFilter === "all" && (
+                {!search && timeframe === "all" && (
                   <Link
                     href="/admin/jobs/add"
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-control bg-brand px-3.5 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover shadow-xs"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-control bg-brand px-3.5 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
                   >
                     <Plus size={14} />
                     <span>Add your first job</span>
@@ -916,196 +854,206 @@ export default function AdminDashboard() {
                 {/* Desktop Table */}
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-left">
-                    <thead className="border-b border-border-subtle bg-surface-subtle text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                    <thead className="border-b border-surface-muted bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
                       <tr>
-                        <th className="py-3.5 pl-6 pr-4">Role & Company</th>
+                        <th className="py-3.5 pl-6 pr-4">Role &amp; Company</th>
                         <th className="px-4 py-3.5">Location</th>
                         <th className="px-4 py-3.5">Date Posted</th>
-                        <th className="px-4 py-3.5">Telemetry</th>
+                        <th className="px-4 py-3.5 text-center">Views</th>
+                        <th className="px-4 py-3.5 text-center">Unlocks</th>
                         <th className="py-3.5 pl-4 pr-6 text-right">Actions</th>
                       </tr>
                     </thead>
 
-                    <tbody className="divide-y divide-border-subtle/70">
-                      {filteredJobs.slice(0, 10).map((job, idx) => (
-                        <tr
-                          key={job.id}
-                          className="group transition-colors hover:bg-surface-subtle/70"
-                        >
-                          {/* Role & Company (No logo) */}
-                          <td className="py-4 pl-6 pr-4">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <Link
-                                  href={`/admin/jobs/${job.id}`}
-                                  className="max-w-[320px] lg:max-w-md truncate text-sm font-semibold text-text-primary hover:text-brand transition"
-                                >
-                                  {job.title}
-                                </Link>
-                                {idx === 0 && tableDateFilter === "all" && !search && (
-                                  <span className="rounded-[4px] bg-emerald-50 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-emerald-700 border border-emerald-200/60">
-                                    Latest
-                                  </span>
-                                )}
+                    <tbody className="divide-y divide-surface-muted/70">
+                      {visibleJobs.map((job, idx) => {
+                        const unlockCount = unlocksByJob[job.id]?.count || 0;
+                        const unlockEarningsInr = unlocksByJob[job.id]?.earningsInr || 0;
+
+                        return (
+                          <tr
+                            key={job.id}
+                            className="admin-table-row group"
+                          >
+                            {/* Role & Company */}
+                            <td className="py-4 pl-6 pr-4">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <Link
+                                    href={`/admin/jobs/${job.id}`}
+                                    className="max-w-[320px] lg:max-w-md truncate text-sm font-semibold text-text-primary transition-colors duration-150 group-hover:text-brand"
+                                  >
+                                    {job.title}
+                                  </Link>
+                                  {idx === 0 && !search && (
+                                    <span className="shrink-0 text-3xs font-semibold uppercase tracking-wider text-brand">
+                                      Latest
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="mt-0.5 truncate text-xs text-text-muted">
+                                  {job.company}
+                                </p>
                               </div>
-                              <p className="mt-0.5 text-xs text-text-muted truncate">
-                                {job.company}
-                              </p>
-                            </div>
-                          </td>
+                            </td>
 
-                          {/* Location */}
-                          <td className="px-4 py-4 text-xs text-text-secondary whitespace-nowrap">
-                            <span className="inline-flex items-center gap-1.5">
-                              <MapPin size={13} className="shrink-0 text-text-muted" />
-                              {job.location}
-                            </span>
-                          </td>
+                            {/* Location */}
+                            <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
+                              <span className="inline-flex items-center gap-1.5">
+                                <MapPin size={13} className="shrink-0 text-text-muted" />
+                                <span className="max-w-[160px] truncate">
+                                  {job.location || "—"}
+                                </span>
+                              </span>
+                            </td>
 
-                          {/* Date Posted */}
-                          <td className="px-4 py-4 text-xs text-text-secondary whitespace-nowrap">
-                            <span className="inline-flex items-center gap-1.5">
-                              <CalendarDays size={13} className="shrink-0 text-text-muted" />
-                              {formatDate(job.postedDate)}
-                            </span>
-                          </td>
+                            {/* Date Posted */}
+                            <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
+                              <span className="inline-flex items-center gap-1.5">
+                                <CalendarDays size={13} className="shrink-0 text-text-muted" />
+                                {formatDate(job.postedDate)}
+                              </span>
+                            </td>
 
-                          {/* Telemetry (Views & Clicks) */}
-                          <td className="px-4 py-4 whitespace-nowrap">
-                            <div className="flex items-center gap-2 text-2xs">
+                            {/* Views */}
+                            <td className="whitespace-nowrap px-4 py-4 text-center">
                               <span
                                 title="Page views"
-                                className="inline-flex items-center gap-1 rounded-control bg-surface-subtle px-2 py-1 font-medium text-text-secondary border border-border-subtle"
+                                className="inline-flex items-center justify-center gap-1 text-xs font-medium tabular-nums text-text-secondary"
                               >
-                                <Eye size={12} className="text-violet-600" />
+                                <Eye size={12} className="text-text-muted" />
                                 {(job.views || 0).toLocaleString()}
                               </span>
+                            </td>
+
+                            {/* Unlocks */}
+                            <td className="whitespace-nowrap px-4 py-4 text-center">
                               <span
-                                title={`Paid / verified unlocks (₹${(unlocksByJob[job.id]?.earningsInr || 0).toLocaleString("en-IN")})`}
-                                className="inline-flex items-center gap-1 rounded-control bg-amber-50/70 text-amber-800 border border-amber-200/60 px-2 py-1 font-medium"
+                                title={`Contact unlocks (₹${unlockEarningsInr.toLocaleString("en-IN")})`}
+                                className={`text-xs tabular-nums ${
+                                  unlockCount > 0
+                                    ? "font-semibold text-text-primary"
+                                    : "text-text-muted"
+                                }`}
                               >
-                                <Unlock size={12} className="text-amber-600" />
-                                {(unlocksByJob[job.id]?.count || 0).toLocaleString()}
+                                {unlockCount.toLocaleString()}
                               </span>
-                            </div>
-                          </td>
+                            </td>
 
-                          {/* Actions */}
-                          <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-2">
-                              <a
-                                href={`/job-posters?jobId=${encodeURIComponent(job.id)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`View poster for ${job.title}`}
-                                title="View poster image"
-                                className="inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 py-1 text-xs font-medium text-text-secondary shadow-2xs transition hover:border-brand/40 hover:text-brand"
-                              >
-                                <ImageDown size={13} className="text-brand" />
-                                <span>Poster</span>
-                              </a>
-
-                              <Link
-                                href={`/admin/jobs/${job.id}/edit`}
-                                aria-label={`Edit ${job.title}`}
-                                className="inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 py-1 text-xs font-medium text-text-secondary shadow-2xs transition hover:border-brand/40 hover:text-brand"
-                              >
-                                <Pencil size={12} />
-                                <span>Edit</span>
-                              </Link>
-
-                              <Link
-                                href={`/admin/jobs/${job.id}`}
-                                aria-label={`View ${job.title}`}
-                                title="View details"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-control border border-border-default bg-surface-card text-text-muted shadow-2xs transition hover:border-brand/40 hover:text-brand"
-                              >
-                                <ExternalLink size={13} />
-                              </Link>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                            {/* Actions */}
+                            <td className="whitespace-nowrap py-4 pl-4 pr-6 text-right">
+                              <RowActionMenu
+                                menuLabel={`Actions for ${job.title}`}
+                                primary={{
+                                  label: "Edit",
+                                  href: `/admin/jobs/${job.id}/edit`,
+                                  icon: <Pencil size={12} />,
+                                  ariaLabel: `Edit ${job.title}`,
+                                }}
+                                items={[
+                                  {
+                                    label: "View details",
+                                    href: `/admin/jobs/${job.id}`,
+                                    icon: <ExternalLink size={13} />,
+                                  },
+                                  {
+                                    label: "Job Poster",
+                                    href: `/job-posters?jobId=${encodeURIComponent(job.id)}`,
+                                    external: true,
+                                    icon: <ImageDown size={13} className="text-brand" />,
+                                  },
+                                ]}
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
 
-                {/* Mobile List View (No logo) */}
-                <div className="divide-y divide-border-subtle/70 md:hidden">
-                  {filteredJobs.slice(0, 8).map((job) => (
-                    <div key={job.id} className="p-4 space-y-3">
-                      <div>
-                        <Link
-                          href={`/admin/jobs/${job.id}`}
-                          className="break-words text-sm font-semibold text-text-primary hover:text-brand transition"
-                        >
-                          {job.title}
-                        </Link>
-                        <p className="text-xs text-text-muted mt-0.5">
-                          {job.company}
-                        </p>
-                      </div>
+                {/* Mobile List View */}
+                <div className="divide-y divide-surface-muted/70 md:hidden">
+                  {visibleJobs.map((job) => {
+                    const unlockCount = unlocksByJob[job.id]?.count || 0;
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-text-muted">
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin size={12} />
-                          {job.location}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <CalendarDays size={12} />
-                          {formatDate(job.postedDate)}
-                        </span>
-                      </div>
+                    return (
+                      <div key={job.id} className="space-y-2.5 p-4">
+                        <div>
+                          <Link
+                            href={`/admin/jobs/${job.id}`}
+                            className="break-words text-sm font-semibold text-text-primary transition hover:text-brand"
+                          >
+                            {job.title}
+                          </Link>
+                          <p className="mt-0.5 text-xs text-text-muted">
+                            {job.company}
+                          </p>
+                        </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-border-subtle/60">
-                        <div className="flex items-center gap-2 text-2xs">
-                          <span className="inline-flex items-center gap-1 text-text-muted">
-                            <Eye size={12} /> {(job.views || 0).toLocaleString()}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-3xs text-text-muted">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin size={11} />
+                            {job.location || "—"}
                           </span>
-                          <span>•</span>
-                          <span className="inline-flex items-center gap-1 text-amber-700">
-                            <Unlock size={12} /> {(unlocksByJob[job.id]?.count || 0).toLocaleString()}
+                          <span className="inline-flex items-center gap-1">
+                            <CalendarDays size={11} />
+                            {formatDate(job.postedDate)}
+                          </span>
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Eye size={11} /> {(job.views || 0).toLocaleString()} views
+                          </span>
+                          <span className="tabular-nums">
+                            {unlockCount.toLocaleString()} unlocks
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <a
-                            href={`/job-posters?jobId=${encodeURIComponent(job.id)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-control border border-border-default px-2 py-1 text-xs font-medium text-text-secondary"
-                          >
-                            <ImageDown size={12} className="text-brand" />
-                            Poster
-                          </a>
+                        <div className="flex items-center justify-between gap-2 border-t border-surface-muted/60 pt-2.5 text-2xs">
+                          <div className="flex items-center gap-3">
+                            <a
+                              href={`/job-posters?jobId=${encodeURIComponent(job.id)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-medium text-text-secondary hover:text-brand"
+                            >
+                              <ImageDown size={12} className="text-brand" />
+                              Poster
+                            </a>
+
+                            <Link
+                              href={`/admin/jobs/${job.id}/edit`}
+                              className="inline-flex items-center gap-1 font-medium text-text-secondary hover:text-brand"
+                            >
+                              <Pencil size={12} />
+                              Edit
+                            </Link>
+                          </div>
 
                           <Link
-                            href={`/admin/jobs/${job.id}/edit`}
-                            className="inline-flex items-center gap-1 rounded-control border border-border-default px-2 py-1 text-xs font-medium text-text-secondary"
+                            href={`/admin/jobs/${job.id}`}
+                            className="inline-flex items-center gap-1 font-semibold text-text-primary hover:text-brand"
                           >
-                            <Pencil size={11} />
-                            Edit
+                            View <ExternalLink size={11} />
                           </Link>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Card Footer */}
-                <div className="flex flex-col gap-2 border-t border-border-subtle bg-surface-card px-6 py-4 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-2 border-t border-surface-muted bg-surface-card px-6 py-4 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex flex-wrap items-center gap-2">
                     <span>
-                      Showing {Math.min(filteredJobs.length, 10)} of{" "}
-                      {filteredJobs.length} matching jobs
+                      Showing {visibleJobs.length} of {filteredJobs.length} matching jobs
                     </span>
-                    {tableDateFilter !== "all" && (
+                    {filteredJobs.length > 10 && (
                       <button
                         type="button"
-                        onClick={() => setTableDateFilter("all")}
-                        className="font-semibold text-brand hover:underline"
+                        onClick={() => setShowAllPeriodJobs((prev) => !prev)}
+                        className="cursor-pointer font-semibold text-brand hover:underline"
                       >
-                        (Clear date filter)
+                        {showAllPeriodJobs ? "Show less" : `Show all ${filteredJobs.length}`}
                       </button>
                     )}
                   </div>
@@ -1119,6 +1067,141 @@ export default function AdminDashboard() {
                   </Link>
                 </div>
               </>
+            )}
+          </div>
+        </section>
+
+        {/* Period Activity Breakdown: Candidate Signups & Unlocks */}
+        <section
+          aria-label="Period activity"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+        >
+          {/* Candidate Signups in Selected Range */}
+          <div className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
+            <div className="flex items-center justify-between border-b border-surface-muted px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-8 w-8 place-items-center rounded-control bg-brand-soft text-brand">
+                  <Users size={15} />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-text-primary">
+                    Candidate Signups
+                  </h3>
+                  <p className="text-2xs text-text-muted">
+                    {periodData.periodCandidates.length}{" "}
+                    {periodData.periodCandidates.length === 1 ? "signup" : "signups"} ·{" "}
+                    {activeTimeframeLabel}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/admin/candidates"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+              >
+                <span>All candidates</span>
+                <ArrowUpRight size={13} />
+              </Link>
+            </div>
+
+            {loading ? (
+              <div className="p-5">
+                <TableSkeleton rows={3} />
+              </div>
+            ) : periodData.periodCandidates.length === 0 ? (
+              <div className="px-5 py-10 text-center text-xs text-text-muted">
+                No candidate signups recorded for {activeTimeframeLabel.toLowerCase()}.
+              </div>
+            ) : (
+              <div className="divide-y divide-surface-muted/70">
+                {periodData.periodCandidates.slice(0, 6).map((candidate) => (
+                  <Link
+                    key={candidate.id}
+                    href={`/admin/candidates/${candidate.id}`}
+                    className="group flex items-center justify-between gap-3 px-5 py-3 transition-colors duration-150 hover:bg-brand-soft/65"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-text-primary transition-colors group-hover:text-brand">
+                        {candidate.full_name?.trim() ||
+                          candidate.email ||
+                          `Candidate ${candidate.id.slice(0, 8)}`}
+                      </p>
+                      {candidate.email && candidate.full_name && (
+                        <p className="truncate text-3xs text-text-muted">
+                          {candidate.email}
+                        </p>
+                      )}
+                    </div>
+                    <span className="shrink-0 text-3xs text-text-muted">
+                      {formatDateTimeShort(candidate.created_at)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Unlocks in Selected Range */}
+          <div className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
+            <div className="flex items-center justify-between border-b border-surface-muted px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-8 w-8 place-items-center rounded-control bg-brand-soft text-brand">
+                  <Unlock size={15} />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-text-primary">
+                    Contact Unlocks
+                  </h3>
+                  <p className="text-2xs text-text-muted">
+                    {periodData.periodUnlocks.length}{" "}
+                    {periodData.periodUnlocks.length === 1 ? "unlock" : "unlocks"} ·{" "}
+                    {activeTimeframeLabel}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/admin/unlocks"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+              >
+                <span>All unlocks</span>
+                <ArrowUpRight size={13} />
+              </Link>
+            </div>
+
+            {loading ? (
+              <div className="p-5">
+                <TableSkeleton rows={3} />
+              </div>
+            ) : periodData.periodUnlocks.length === 0 ? (
+              <div className="px-5 py-10 text-center text-xs text-text-muted">
+                No contact unlocks recorded for {activeTimeframeLabel.toLowerCase()}.
+              </div>
+            ) : (
+              <div className="divide-y divide-surface-muted/70">
+                {periodData.periodUnlocks.slice(0, 6).map((unlock, idx) => (
+                  <Link
+                    key={unlock.id || `${unlock.jobId}-${unlock.createdAt}-${idx}`}
+                    href={`/admin/jobs/${unlock.jobId}`}
+                    className="group flex items-center justify-between gap-3 px-5 py-3 transition-colors duration-150 hover:bg-brand-soft/65"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-text-primary transition-colors group-hover:text-brand">
+                        {unlock.jobTitle || "Job Listing"}
+                      </p>
+                      <p className="truncate text-3xs text-text-muted">
+                        {unlock.userName || unlock.userEmail || "Candidate"} ·{" "}
+                        {unlock.unlockType === "paid"
+                          ? `₹${unlock.amountInr}`
+                          : unlock.unlockType === "referral_balance"
+                            ? "Referral balance"
+                            : "Free"}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-3xs text-text-muted">
+                      {formatDateTimeShort(unlock.createdAt)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             )}
           </div>
         </section>

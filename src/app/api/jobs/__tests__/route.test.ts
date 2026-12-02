@@ -33,6 +33,7 @@ vi.mock("@/lib/security/rate-limit", () => ({
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 describe("API /api/jobs", () => {

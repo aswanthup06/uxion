@@ -1,126 +1,128 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Job } from "../../types/job";
+import RowActionMenu, { type RowActionItem } from "./RowActionMenu";
+import {
+  formatJobDate,
+  isJobArchived,
+  isJobPending,
+} from "./jobTableHelpers";
 import {
   CalendarDays,
+  CheckCircle2,
   ExternalLink,
   Eye,
   ImageDown,
   MapPin,
   Pencil,
   Trash2,
-  Unlock,
   User,
 } from "lucide-react";
 
 type Props = {
   job: Job;
-  onDelete: (id: string) => void;
+  onDelete: (job: Job) => void;
+  onApprove?: (job: Job) => void;
+  approving?: boolean;
   onViewPoster?: (job: Job) => void;
   isLatest?: boolean;
   unlockCount?: number;
 };
 
-function parseDate(value?: string): Date | null {
-  if (!value) return null;
+export default function JobRow({
+  job,
+  onDelete,
+  onApprove,
+  approving = false,
+  onViewPoster,
+  isLatest,
+  unlockCount = 0,
+}: Props) {
+  const pending = isJobPending(job);
+  const archived = isJobArchived(job);
 
-  const input = value.trim();
+  const menuItems: RowActionItem[] = [
+    {
+      label: "View details",
+      href: `/admin/jobs/${job.id}`,
+      icon: <ExternalLink size={13} />,
+    },
+    ...(pending && onApprove
+      ? [
+          {
+            label: "Edit job",
+            href: `/admin/jobs/${job.id}/edit`,
+            icon: <Pencil size={13} />,
+          },
+        ]
+      : []),
+    onViewPoster
+      ? {
+          label: "Job Poster",
+          onClick: () => onViewPoster(job),
+          icon: <ImageDown size={13} className="text-brand" />,
+        }
+      : {
+          label: "Job Poster",
+          href: `/job-posters?jobId=${encodeURIComponent(job.id)}`,
+          external: true,
+          icon: <ImageDown size={13} className="text-brand" />,
+        },
+    {
+      label: "Delete",
+      onClick: () => onDelete(job),
+      icon: <Trash2 size={13} />,
+      tone: "danger",
+      dividerBefore: true,
+    },
+  ];
 
-  // Support DD/MM/YYYY and DD-MM-YYYY.
-  const dmy = input.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
-  if (dmy) {
-    const day = Number(dmy[1]);
-    const month = Number(dmy[2]);
-    const year = Number(dmy[3]);
-    const date = new Date(year, month - 1, day);
-
-    if (
-      date.getFullYear() !== year ||
-      date.getMonth() !== month - 1 ||
-      date.getDate() !== day
-    ) {
-      return null;
-    }
-
-    return date;
-  }
-
-  // Parse date-only ISO values locally to avoid timezone shifts.
-  const iso = input.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (iso) {
-    const year = Number(iso[1]);
-    const month = Number(iso[2]);
-    const day = Number(iso[3]);
-    const date = new Date(year, month - 1, day);
-
-    if (
-      date.getFullYear() !== year ||
-      date.getMonth() !== month - 1 ||
-      date.getDate() !== day
-    ) {
-      return null;
-    }
-
-    return date;
-  }
-
-  const date = new Date(input);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function formatDate(value?: string) {
-  const date = parseDate(value);
-
-  if (!date) return "Date unavailable";
-
-  return date.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-export default function JobRow({ job, onDelete, onViewPoster, isLatest, unlockCount = 0 }: Props) {
   return (
-    <tr className="group transition-colors hover:bg-surface-subtle/70">
+    <tr className="admin-table-row group">
       {/* Role & Company */}
       <td className="py-4 pl-6 pr-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Link
               href={`/admin/jobs/${job.id}`}
-              className="max-w-[320px] lg:max-w-md truncate text-sm font-semibold text-text-primary hover:text-brand transition"
+              className="max-w-[300px] lg:max-w-md truncate text-sm font-semibold text-text-primary transition-colors duration-150 group-hover:text-brand"
             >
               {job.title}
             </Link>
-            {isLatest && (
-              <span className="rounded-[4px] bg-emerald-50 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-emerald-700 border border-emerald-200/60">
+            {isLatest && !pending && !archived && (
+              <span className="shrink-0 text-3xs font-semibold uppercase tracking-wider text-brand">
                 Latest
               </span>
             )}
-            {(job.status === "draft" || job.requiresReview) && (
-              <span className="rounded-[4px] bg-amber-50 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-amber-700 border border-amber-200/60">
+            {pending && (
+              <span className="shrink-0 text-3xs font-semibold uppercase tracking-wider text-status-warning">
                 Pending
               </span>
             )}
+            {!pending && archived && (
+              <span className="shrink-0 text-3xs font-semibold uppercase tracking-wider text-text-muted">
+                Archived
+              </span>
+            )}
           </div>
-          <p className="mt-0.5 text-xs text-text-muted truncate">
+          <p className="mt-0.5 truncate text-xs text-text-muted">
             {job.company}
           </p>
         </div>
       </td>
 
       {/* Location */}
-      <td className="px-4 py-4 text-xs text-text-secondary whitespace-nowrap">
+      <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
         <span className="inline-flex items-center gap-1.5">
           <MapPin size={13} className="shrink-0 text-text-muted" />
-          {job.location || "—"}
+          <span className="max-w-[160px] truncate">{job.location || "—"}</span>
         </span>
       </td>
 
       {/* Uploaded By */}
-      <td className="px-4 py-4 text-xs text-text-secondary whitespace-nowrap">
+      <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
         {job.userId ? (
           <Link
             href={`/admin/candidates/${encodeURIComponent(job.userId)}`}
@@ -129,19 +131,22 @@ export default function JobRow({ job, onDelete, onViewPoster, isLatest, unlockCo
                 ? `${job.uploadedBy || "User"} (${job.uploadedByEmail}) — View profile`
                 : `View user profile (${job.userId})`
             }
-            className="inline-flex items-center gap-2 text-xs font-medium text-text-primary hover:text-brand transition"
+            className="inline-flex items-center gap-2 text-xs font-medium text-text-primary transition hover:text-brand"
           >
             {job.uploadedByAvatar ? (
-              <img
+              <Image
                 src={job.uploadedByAvatar}
                 alt=""
+                width={20}
+                height={20}
+                unoptimized
                 referrerPolicy="no-referrer"
-                className="h-5 w-5 rounded-full object-cover shrink-0"
+                className="h-5 w-5 shrink-0 rounded-full object-cover"
               />
             ) : (
               <User size={13} className="shrink-0 text-text-muted" />
             )}
-            <span className="max-w-[180px] truncate">
+            <span className="max-w-[160px] truncate">
               {job.uploadedBy || `User (${job.userId.slice(0, 8)})`}
             </span>
           </Link>
@@ -157,89 +162,60 @@ export default function JobRow({ job, onDelete, onViewPoster, isLatest, unlockCo
       </td>
 
       {/* Date Posted */}
-      <td className="px-4 py-4 text-xs text-text-secondary whitespace-nowrap">
+      <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
         <span className="inline-flex items-center gap-1.5">
           <CalendarDays size={13} className="shrink-0 text-text-muted" />
-          {formatDate(job.postedDate)}
+          {formatJobDate(job.postedDate)}
         </span>
       </td>
 
-      {/* Telemetry (Views & Clicks) */}
-      <td className="px-4 py-4 whitespace-nowrap">
-        <div className="flex items-center gap-2 text-2xs">
-          <span
-            title="Page views"
-            className="inline-flex items-center gap-1 rounded-control bg-surface-subtle px-2 py-1 font-medium text-text-secondary border border-border-subtle"
-          >
-            <Eye size={12} className="text-violet-600" />
-            {(job.views || 0).toLocaleString()}
-          </span>
-          <span
-            title="Paid / verified unlocks"
-            className="inline-flex items-center gap-1 rounded-control bg-amber-50/70 text-amber-800 border border-amber-200/60 px-2 py-1 font-medium"
-          >
-            <Unlock size={12} className="text-amber-600" />
-            {unlockCount.toLocaleString()}
-          </span>
-        </div>
+      {/* Views */}
+      <td className="whitespace-nowrap px-4 py-4 text-center">
+        <span
+          title="Page views"
+          className="inline-flex items-center justify-center gap-1 text-xs font-medium tabular-nums text-text-secondary"
+        >
+          <Eye size={12} className="text-text-muted" />
+          {(job.views || 0).toLocaleString()}
+        </span>
+      </td>
+
+      {/* Unlocks */}
+      <td className="whitespace-nowrap px-4 py-4 text-center">
+        <span
+          title="Contact unlocks"
+          className={`text-xs tabular-nums ${
+            unlockCount > 0
+              ? "font-semibold text-text-primary"
+              : "text-text-muted"
+          }`}
+        >
+          {unlockCount.toLocaleString()}
+        </span>
       </td>
 
       {/* Actions */}
-      <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
-        <div className="flex items-center justify-end gap-2">
-          {onViewPoster ? (
-            <button
-              type="button"
-              onClick={() => onViewPoster(job)}
-              aria-label={`View poster for ${job.title}`}
-              title="Job poster preview"
-              className="inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 py-1 text-xs font-medium text-text-secondary shadow-2xs transition hover:border-brand/40 hover:text-brand cursor-pointer"
-            >
-              <ImageDown size={13} className="text-brand" />
-              <span>Poster</span>
-            </button>
-          ) : (
-            <a
-              href={`/job-posters?jobId=${encodeURIComponent(job.id)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`View poster for ${job.title}`}
-              title="View job poster"
-              className="inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 py-1 text-xs font-medium text-text-secondary shadow-2xs transition hover:border-brand/40 hover:text-brand"
-            >
-              <ImageDown size={13} className="text-brand" />
-              <span>Poster</span>
-            </a>
-          )}
-
-          <Link
-            href={`/admin/jobs/${job.id}/edit`}
-            aria-label={`Edit ${job.title}`}
-            className="inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 py-1 text-xs font-medium text-text-secondary shadow-2xs transition hover:border-brand/40 hover:text-brand"
-          >
-            <Pencil size={12} />
-            <span>Edit</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => onDelete(job.id)}
-            aria-label={`Delete ${job.title}`}
-            title="Delete job"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-control border border-border-default bg-surface-card text-text-muted shadow-2xs transition hover:border-status-error/40 hover:text-status-error hover:bg-status-error-bg cursor-pointer"
-          >
-            <Trash2 size={13} />
-          </button>
-
-          <Link
-            href={`/admin/jobs/${job.id}`}
-            aria-label={`View ${job.title}`}
-            title="View details"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-control border border-border-default bg-surface-card text-text-muted shadow-2xs transition hover:border-brand/40 hover:text-brand"
-          >
-            <ExternalLink size={13} />
-          </Link>
-        </div>
+      <td className="whitespace-nowrap py-4 pl-4 pr-6 text-right">
+        <RowActionMenu
+          menuLabel={`Actions for ${job.title}`}
+          primary={
+            pending && onApprove
+              ? {
+                  label: approving ? "Approving..." : "Approve",
+                  onClick: () => onApprove(job),
+                  icon: <CheckCircle2 size={12} />,
+                  tone: "brand",
+                  disabled: approving,
+                }
+              : {
+                  label: "Edit",
+                  href: `/admin/jobs/${job.id}/edit`,
+                  icon: <Pencil size={12} />,
+                  ariaLabel: `Edit ${job.title}`,
+                }
+          }
+          items={menuItems}
+        />
       </td>
     </tr>
   );

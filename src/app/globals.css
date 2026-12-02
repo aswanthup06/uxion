@@ -330,3 +330,12 @@ select:disabled {
 @media (prefers-reduced-motion: reduce) {
   .hero-anim { animation: none !important; opacity: 1 !important; }
 }
+
+/* Admin Table Row Hover: clear emerald tint */
+.admin-table-row {
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-table-row:hover {
+  background-color: color-mix(in srgb, var(--zw-brand-soft) 65%, transparent);
+}
