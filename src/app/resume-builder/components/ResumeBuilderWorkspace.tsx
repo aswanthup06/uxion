@@ -89,7 +89,7 @@ const SECTION_SHORT_LABELS: Record<"personal" | ResumeSectionKey, string> = {
 };
 
 export default function ResumeBuilderWorkspace() {
-  const { user, profile } = useAuth();
+  const { user, profile, isLoading: authLoading } = useAuth();
 
   const [resumeTitle, setResumeTitle] = useState("Untitled Resume");
   const [resumeData, setResumeData] = useState<ResumeData>(createEmptyResumeData);
@@ -857,7 +857,12 @@ export default function ResumeBuilderWorkspace() {
               />
             </div>
 
-            {user ? (
+            {authLoading ? (
+              <div
+                aria-hidden="true"
+                className="h-6 w-32 animate-pulse rounded-pill bg-surface-subtle"
+              />
+            ) : user ? (
               migrationRequired ? (
                 <span className="inline-flex items-center gap-1.5 rounded-pill border border-status-warning-border bg-status-warning-bg px-2.5 py-1 text-2xs font-medium text-status-warning">
                   <HardDrive size={12} />
@@ -918,7 +923,12 @@ export default function ResumeBuilderWorkspace() {
               </span>
             </button>
 
-            {user ? (
+            {authLoading ? (
+              <div
+                aria-hidden="true"
+                className="h-9 w-28 animate-pulse rounded-control bg-surface-subtle"
+              />
+            ) : user ? (
               <button
                 type="button"
                 disabled={isSavingCloud}

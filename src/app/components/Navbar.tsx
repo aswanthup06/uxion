@@ -110,18 +110,23 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [returnPath, setReturnPath] = useState("");
-  const [navAvatarError, setNavAvatarError] = useState(false);
-  const { user, profile, signOut } = useAuth();
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const { user, profile, navHint, isLoading: authLoading, signOut } = useAuth();
 
+  const matchedHint = user && navHint?.id === user.id ? navHint : null;
   const navAvatarUrl =
     profile?.avatar_url ||
+    matchedHint?.avatar_url ||
     user?.user_metadata?.avatar_url ||
     user?.user_metadata?.picture ||
     null;
-
-  useEffect(() => {
-    setNavAvatarError(false);
-  }, [user?.id, profile?.avatar_url]);
+  const navDisplayName =
+    profile?.full_name ||
+    matchedHint?.full_name ||
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    "Candidate";
+  const navAvatarError = Boolean(navAvatarUrl && failedAvatarUrl === navAvatarUrl);
 
   const isAdminRoute = pathname.startsWith("/admin");
   const isAdminLogin = pathname === ADMIN_LOGIN;
@@ -398,7 +403,7 @@ export default function Navbar() {
                                       {user ? "My Profile" : "Candidate Profile"}
                                     </span>
                                     <span className="mt-0.5 block text-xs text-text-muted leading-snug">
-                                      {user ? "View account details & settings" : "Sign in to manage your account"}
+                                      {user || authLoading ? "View account details & settings" : "Sign in to manage your account"}
                                     </span>
                                   </span>
                                 </Link>
@@ -627,7 +632,12 @@ export default function Navbar() {
               <span>Post Job</span>
             </Link>
 
-            {user ? (
+            {authLoading ? (
+              <div
+                aria-hidden="true"
+                className="h-9 w-9 animate-pulse rounded-full bg-surface-subtle"
+              />
+            ) : user ? (
               <div className="relative flex h-full items-center">
                 <button
                   type="button"
@@ -638,18 +648,18 @@ export default function Navbar() {
                   {navAvatarUrl && !navAvatarError ? (
                     <Image
                       src={navAvatarUrl}
-                      alt={profile?.full_name || user.user_metadata?.full_name || "Candidate"}
+                      alt={navDisplayName}
                       width={36}
                       height={36}
                       priority
                       unoptimized
                       referrerPolicy="no-referrer"
-                      onError={() => setNavAvatarError(true)}
+                      onError={() => setFailedAvatarUrl(navAvatarUrl)}
                       className="h-full w-full rounded-full object-cover"
                     />
                   ) : (
                     <div className="grid h-full w-full place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
-                      {(profile?.full_name || user.user_metadata?.full_name || user.email || "C").charAt(0).toUpperCase()}
+                      {(navDisplayName !== "Candidate" ? navDisplayName : user.email || "C").charAt(0).toUpperCase()}
                     </div>
                   )}
                 </button>
@@ -664,7 +674,7 @@ export default function Navbar() {
                       <div className="rounded-panel border border-border-default bg-surface-card p-1.5 shadow-modal">
                         <div className="px-2.5 py-2">
                           <p className="truncate text-xs font-semibold text-text-primary">
-                            {profile?.full_name || user.user_metadata?.full_name || "Candidate"}
+                            {navDisplayName}
                           </p>
                           <p className="mt-0.5 truncate text-2xs text-text-muted">{user.email}</p>
                         </div>
@@ -947,7 +957,7 @@ export default function Navbar() {
                                 {user ? "My Profile" : "Candidate Profile"}
                               </span>
                               <span className="mt-0.5 block text-xs text-text-muted leading-snug">
-                                {user ? "View account details & settings" : "Sign in to manage your account"}
+                                {user || authLoading ? "View account details & settings" : "Sign in to manage your account"}
                               </span>
                             </span>
                           </Link>
@@ -1070,7 +1080,12 @@ export default function Navbar() {
 
                   {/* Mobile actions */}
                   <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border-default pt-5">
-                    {user ? (
+                    {authLoading ? (
+                      <div
+                        aria-hidden="true"
+                        className="h-9 animate-pulse rounded-control bg-surface-subtle"
+                      />
+                    ) : user ? (
                       <Link
                         href="/profile"
                         onClick={closeMenus}

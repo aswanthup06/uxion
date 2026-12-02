@@ -170,7 +170,7 @@ export default function JobFormWizard({
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [hasStartedWizard, setHasStartedWizard] = useState(false);
   const [showHowItWorksModal, setShowHowItWorksModal] = useState(false);
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
 
   // Daily posting limit tracking (anti-spam quota)
   const [userLimitInfo, setUserLimitInfo] = useState<{
@@ -1650,7 +1650,7 @@ export default function JobFormWizard({
         const res = await fetch("/api/jobs", {
           method: "POST",
           headers: authHeaders,
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...payload, submissionSource: "public" }),
         });
 
         if (!res.ok) {
@@ -1951,7 +1951,7 @@ export default function JobFormWizard({
 
         <div id="post-job-form" className="scroll-mt-20" />
         {/* Guest Reminder Banner for Public Mode */}
-        {mode === "public" && !user && (
+        {!authLoading && mode === "public" && !user && (
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-control border border-border-default bg-surface-card p-3.5 sm:px-4 shadow-subtle">
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
@@ -3296,7 +3296,7 @@ export default function JobFormWizard({
                       <span>Back</span>
                     </button>
 
-                    {mode === "public" && !user ? (
+                    {!authLoading && mode === "public" && !user ? (
                       <button
                         type="button"
                         onClick={handleSaveDraftAndRedirectToLogin}

@@ -19,7 +19,7 @@ export default function BottomNavbar() {
   const rawPathname = usePathname();
   // Vercel ISR/prerender can expose the root route as "/index" via usePathname()
   const pathname = rawPathname === "/index" ? "/" : rawPathname;
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
 
   const isHome = pathname === "/";
   const isJobs = pathname.startsWith("/jobs");
@@ -123,7 +123,7 @@ export default function BottomNavbar() {
 
         {/* 5. Profile Tab */}
         <Link
-          href={user ? "/profile" : "/login"}
+          href={user || authLoading ? "/profile" : "/login"}
           aria-current={isProfile ? "page" : undefined}
           className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
             isProfile
@@ -136,13 +136,20 @@ export default function BottomNavbar() {
           ) : (
             <HiOutlineUser size={22} className="transition-transform group-hover:scale-105" />
           )}
-          <span
-            className={`mt-1 text-[10px] tracking-tight leading-none ${
-              isProfile ? "font-bold text-brand" : "font-medium text-text-muted"
-            }`}
-          >
-            {user ? "Profile" : "Sign In"}
-          </span>
+          {authLoading ? (
+            <span
+              aria-hidden="true"
+              className="mt-1 h-2.5 w-8 animate-pulse rounded-full bg-surface-subtle"
+            />
+          ) : (
+            <span
+              className={`mt-1 text-[10px] tracking-tight leading-none ${
+                isProfile ? "font-bold text-brand" : "font-medium text-text-muted"
+              }`}
+            >
+              {user ? "Profile" : "Sign In"}
+            </span>
+          )}
         </Link>
       </nav>
     </div>

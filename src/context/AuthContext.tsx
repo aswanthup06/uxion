@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   useCallback,
   ReactNode,
@@ -47,9 +48,45 @@ export type CandidateProfile = {
   updated_at?: string;
 };
 
+export type NavUserHint = {
+  id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+};
+
+const NAV_HINT_STORAGE_KEY = "zw_auth_nav_hint";
+
+function readNavHint(userId?: string): NavUserHint | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(NAV_HINT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as NavUserHint | null;
+    if (!parsed || typeof parsed.id !== "string") return null;
+    if (userId && parsed.id !== userId) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeNavHint(hint: NavUserHint | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (!hint) {
+      window.localStorage.removeItem(NAV_HINT_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(NAV_HINT_STORAGE_KEY, JSON.stringify(hint));
+    }
+  } catch {
+    // Ignore storage errors (e.g. private browsing restrictions)
+  }
+}
+
 type AuthContextType = {
   user: User | null;
   profile: CandidateProfile | null;
+  navHint: NavUserHint | null;
   isLoading: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -58,6 +95,7 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType>({
   user: null,
   profile: null,
+  navHint: null,
   isLoading: true,
   signOut: async () => {},
   refreshProfile: async () => {},
@@ -66,7 +104,9 @@ const AuthContext = createContext<AuthContextType>({
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<CandidateProfile | null>(null);
+  const [navHint, setNavHint] = useState<NavUserHint | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const activeFetchUserIdRef = useRef<string | null>(null);
 
   // Stable profile fetcher - no dependencies to prevent re-subscription loops
   const fetchProfile = useCallback(async (userId: string, currentUser?: User | null) => {
@@ -81,7 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data) {
         const profileRecord = data as any;
         const meta = currentUser?.user_metadata || {};
-        setProfile({
+        const nextProfile = {
           ...profileRecord,
           resume_url: profileRecord.resume_url || meta.resume_url || null,
           resume_name: profileRecord.resume_name || meta.resume_name || null,
@@ -109,11 +149,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               : Array.isArray(meta.experiences)
                 ? meta.experiences
                 : [],
-        } as CandidateProfile);
+        } as CandidateProfile;
+        setProfile(nextProfile);
+
+        const nextHint: NavUserHint = {
+          id: userId,
+          full_name: nextProfile.full_name || meta.full_name || meta.name || null,
+          avatar_url: nextProfile.avatar_url || meta.avatar_url || meta.picture || null,
+        };
+        setNavHint(nextHint);
+        writeNavHint(nextHint);
       } else if (currentUser) {
         // Fallback profile generated from user metadata
         const meta = currentUser.user_metadata || {};
-        setProfile({
+        const fallbackProfile: CandidateProfile = {
           id: currentUser.id,
           email: currentUser.email || "",
           full_name:
@@ -141,7 +190,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           github_url: null,
           portfolio_url: null,
           role: "candidate",
-        });
+        };
+        setProfile(fallbackProfile);
+
+        const nextHint: NavUserHint = {
+          id: currentUser.id,
+          full_name: fallbackProfile.full_name,
+          avatar_url: fallbackProfile.avatar_url,
+        };
+        setNavHint(nextHint);
+        writeNavHint(nextHint);
       }
     } catch (err) {
       console.warn("Could not fetch user profile:", err);
@@ -152,13 +210,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let isMounted = true;
     const supabase = createClient();
 
+    const hydrateUserSession = (sessionUser: User) => {
+      setUser(sessionUser);
+      const cached = readNavHint(sessionUser.id);
+      if (cached) {
+        setNavHint(cached);
+      }
+      if (activeFetchUserIdRef.current !== sessionUser.id) {
+        activeFetchUserIdRef.current = sessionUser.id;
+        fetchProfile(sessionUser.id, sessionUser);
+      }
+    };
+
     // 1. Initial check using getSession
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!isMounted) return;
       const initialUser = session?.user ?? null;
       if (initialUser) {
-        setUser(initialUser);
-        fetchProfile(initialUser.id, initialUser);
+        hydrateUserSession(initialUser);
+      } else {
+        setNavHint(null);
+        writeNavHint(null);
       }
       setIsLoading(false);
     });
@@ -169,18 +241,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!isMounted) return;
 
         if (event === "SIGNED_OUT") {
+          activeFetchUserIdRef.current = null;
           setUser(null);
           setProfile(null);
+          setNavHint(null);
+          writeNavHint(null);
           setIsLoading(false);
           return;
         }
 
         if (session?.user) {
-          setUser(session.user);
-          fetchProfile(session.user.id, session.user);
+          if (event === "SIGNED_IN" || event === "USER_UPDATED") {
+            activeFetchUserIdRef.current = null;
+          }
+          hydrateUserSession(session.user);
           setIsLoading(false);
         } else if (event === "INITIAL_SESSION" && !session) {
           // If no initial session, mark loading as finished
+          setNavHint(null);
+          writeNavHint(null);
           setIsLoading(false);
         }
       }
@@ -196,8 +275,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
+      activeFetchUserIdRef.current = null;
       setUser(null);
       setProfile(null);
+      setNavHint(null);
+      writeNavHint(null);
       window.location.href = "/";
     } catch (err) {
       console.error("Sign out error:", err);
@@ -228,6 +310,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         profile,
+        navHint,
         isLoading,
         signOut,
         refreshProfile,
