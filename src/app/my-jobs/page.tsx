@@ -13,16 +13,15 @@ import {
   Mail,
   MapPin,
   Plus,
-  RefreshCw,
   Trash2,
 } from "lucide-react";
 import type { Job } from "@/app/types/job";
 import Modal from "@/app/components/Modal";
 
-type StatusFilter = "all" | "published" | "pending" | "archived";
+type StatusFilter = "all" | "published" | "pending";
 
 function getJobDisplayStatus(job: Job): {
-  key: Exclude<StatusFilter, "all">;
+  key: "published" | "pending" | "archived";
   label: string;
   badgeClass: string;
 } {
@@ -30,20 +29,20 @@ function getJobDisplayStatus(job: Job): {
     return {
       key: "archived",
       label: "Archived",
-      badgeClass: "bg-surface-subtle text-text-muted border border-border-default",
+      badgeClass: "text-text-muted",
     };
   }
   if (job.status === "draft" || job.requiresReview) {
     return {
       key: "pending",
       label: "Pending Review",
-      badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20",
+      badgeClass: "text-amber-600 dark:text-amber-400",
     };
   }
   return {
     key: "published",
     label: "Published",
-    badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20",
+    badgeClass: "text-emerald-600 dark:text-emerald-400",
   };
 }
 
@@ -61,15 +60,13 @@ function formatDate(dateStr?: string) {
 export default function MyPostedJobsPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [unauthorized, setUnauthorized] = useState(false);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchMyJobs = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true);
+  const fetchMyJobs = useCallback(async () => {
     try {
       const res = await fetch("/api/jobs/my-posts", { cache: "no-store" });
       if (res.status === 401) {
@@ -89,7 +86,6 @@ export default function MyPostedJobsPage() {
       toast.error(err instanceof Error ? err.message : "Unable to load your posted jobs.");
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, []);
 
@@ -100,14 +96,12 @@ export default function MyPostedJobsPage() {
   const counts = useMemo(() => {
     let published = 0;
     let pending = 0;
-    let archived = 0;
     for (const job of jobs) {
       const s = getJobDisplayStatus(job).key;
       if (s === "published") published++;
       else if (s === "pending") pending++;
-      else archived++;
     }
-    return { all: jobs.length, published, pending, archived };
+    return { all: jobs.length, published, pending };
   }, [jobs]);
 
   const filteredJobs = useMemo(() => {
@@ -192,16 +186,6 @@ export default function MyPostedJobsPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void fetchMyJobs(true)}
-              disabled={refreshing || loading}
-              aria-label="Refresh posted jobs"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-control bg-surface-subtle text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50 cursor-pointer"
-            >
-              <RefreshCw size={14} className={refreshing ? "animate-spin text-brand" : ""} />
-            </button>
-
             <Link
               href="/post-job"
               className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-white transition hover:bg-brand-hover"
@@ -241,7 +225,6 @@ export default function MyPostedJobsPage() {
               { key: "all", label: `All (${counts.all})` },
               { key: "published", label: `Published (${counts.published})` },
               { key: "pending", label: `Pending Review (${counts.pending})` },
-              { key: "archived", label: `Archived (${counts.archived})` },
             ] as const
           ).map((tab) => {
             const active = statusFilter === tab.key;
@@ -250,10 +233,10 @@ export default function MyPostedJobsPage() {
                 key={tab.key}
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
-                className={`rounded-control px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`rounded-control px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   active
                     ? "bg-brand text-white"
-                    : "bg-surface-card border border-border-default text-text-secondary hover:text-text-primary"
+                    : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
                 }`}
               >
                 {tab.label}
@@ -275,7 +258,7 @@ export default function MyPostedJobsPage() {
                     <div className="h-5 w-48 rounded-control bg-surface-muted" />
                     <div className="h-3.5 w-64 max-w-full rounded-control bg-surface-subtle" />
                   </div>
-                  <div className="h-6 w-24 rounded-pill bg-surface-subtle" />
+                  <div className="h-4 w-20 rounded-control bg-surface-subtle" />
                 </div>
                 <div className="mt-4 flex gap-3">
                   <div className="h-3.5 w-20 rounded-control bg-surface-subtle" />
@@ -321,7 +304,7 @@ export default function MyPostedJobsPage() {
                           {job.title}
                         </h2>
                         <span
-                          className={`inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-3xs font-bold uppercase tracking-wider ${statusInfo.badgeClass}`}
+                          className={`inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-wider ${statusInfo.badgeClass}`}
                         >
                           {statusInfo.key === "published" ? (
                             <CheckCircle2 size={11} />
@@ -382,7 +365,7 @@ export default function MyPostedJobsPage() {
                         type="button"
                         onClick={() => setJobToDelete(job)}
                         aria-label={`Delete ${job.title}`}
-                        className="inline-flex h-8 items-center gap-1 rounded-control border border-rose-500/20 bg-rose-500/5 px-3 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400 cursor-pointer"
+                        className="inline-flex h-8 items-center gap-1 rounded-control bg-rose-500/10 px-3 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/15 dark:text-rose-400 cursor-pointer"
                       >
                         <Trash2 size={13} />
                         <span>Delete</span>
@@ -413,7 +396,7 @@ export default function MyPostedJobsPage() {
                 </p>
               </div>
               <span
-                className={`inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-3xs font-bold uppercase tracking-wider ${
+                className={`inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-wider ${
                   getJobDisplayStatus(selectedJob).badgeClass
                 }`}
               >
@@ -422,26 +405,26 @@ export default function MyPostedJobsPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
-              <div className="rounded-control border border-border-subtle bg-surface-subtle p-3">
+              <div className="py-1">
                 <p className="text-text-muted">Experience</p>
                 <p className="mt-0.5 font-semibold text-text-primary">
                   {selectedJob.experience || "Not specified"}
                 </p>
               </div>
-              <div className="rounded-control border border-border-subtle bg-surface-subtle p-3">
+              <div className="py-1">
                 <p className="text-text-muted">Salary</p>
                 <p className="mt-0.5 font-semibold text-text-primary">
                   {selectedJob.salary || "Not Disclosed"}
                 </p>
               </div>
-              <div className="rounded-control border border-border-subtle bg-surface-subtle p-3">
+              <div className="py-1">
                 <p className="text-text-muted">Application Email</p>
                 <p className="mt-0.5 font-semibold text-text-primary inline-flex items-center gap-1.5">
                   <Mail size={12} className="text-text-muted" />
                   {selectedJob.mail || "—"}
                 </p>
               </div>
-              <div className="rounded-control border border-border-subtle bg-surface-subtle p-3">
+              <div className="py-1">
                 <p className="text-text-muted">Posted Date</p>
                 <p className="mt-0.5 font-semibold text-text-primary">
                   {formatDate(selectedJob.postedDate)}
@@ -466,7 +449,7 @@ export default function MyPostedJobsPage() {
                   setSelectedJob(null);
                   setJobToDelete(target);
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-control border border-rose-500/20 bg-rose-500/5 px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/10 cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-control bg-rose-500/10 px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/15 dark:text-rose-400 cursor-pointer"
               >
                 <Trash2 size={13} />
                 <span>Delete Job</span>

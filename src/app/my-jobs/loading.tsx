@@ -9,7 +9,6 @@ export default function MyJobsLoading() {
             <div className="h-4 w-80 max-w-full rounded-control bg-surface-subtle" />
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-9 w-9 rounded-control bg-surface-card ring-1 ring-surface-muted" />
             <div className="h-9 w-28 rounded-control bg-surface-muted" />
           </div>
         </header>
@@ -32,7 +31,6 @@ export default function MyJobsLoading() {
           <div className="h-8 w-16 rounded-control bg-surface-muted" />
           <div className="h-8 w-24 rounded-control bg-surface-card ring-1 ring-surface-muted" />
           <div className="h-8 w-32 rounded-control bg-surface-card ring-1 ring-surface-muted" />
-          <div className="h-8 w-24 rounded-control bg-surface-card ring-1 ring-surface-muted" />
         </div>
 
         {/* Stacked Job Cards matching my-jobs/page.tsx */}
