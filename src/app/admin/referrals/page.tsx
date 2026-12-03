@@ -148,7 +148,7 @@ export default function AdminReferralsPage() {
           <button
             type="button"
             onClick={() => void loadData()}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
           >
             <RefreshCw size={14} /> Retry
           </button>

@@ -167,7 +167,7 @@ export default function MyPostedJobsPage() {
           <div className="mt-6 flex items-center justify-center gap-3">
             <Link
               href="/login?next=/my-jobs"
-              className="inline-flex h-10 items-center justify-center rounded-control bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-hover"
+              className="inline-flex h-10 items-center justify-center rounded-control bg-brand px-5 text-sm font-semibold text-text-inverse transition hover:bg-brand-hover"
             >
               Sign in
             </Link>
@@ -200,7 +200,7 @@ export default function MyPostedJobsPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/post-job"
-              className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-white transition hover:bg-brand-hover"
+              className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
             >
               <Plus size={14} />
               <span>Post a Job</span>
@@ -247,7 +247,7 @@ export default function MyPostedJobsPage() {
                 onClick={() => setStatusFilter(tab.key)}
                 className={`rounded-control px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? "bg-brand text-white"
+                    ? "bg-brand text-text-inverse"
                     : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
                 }`}
               >
@@ -293,7 +293,7 @@ export default function MyPostedJobsPage() {
             {jobs.length === 0 && (
               <Link
                 href="/post-job"
-                className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-white transition hover:bg-brand-hover"
+                className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
               >
                 <Plus size={14} />
                 <span>Post a Job</span>
@@ -469,7 +469,7 @@ export default function MyPostedJobsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedJob(null)}
-                className="inline-flex h-9 items-center rounded-control bg-brand px-4 text-xs font-semibold text-white transition hover:bg-brand-hover cursor-pointer"
+                className="inline-flex h-9 items-center rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover cursor-pointer"
               >
                 Close
               </button>

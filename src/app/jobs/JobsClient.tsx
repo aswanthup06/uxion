@@ -509,7 +509,7 @@ function JobsViewContent({
             <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Filters</span>
             {activeFilters > 0 && (
-              <span className="grid h-4 min-w-4 place-items-center rounded-pill bg-brand-dark px-1 text-3xs text-white">
+              <span className="grid h-4 min-w-4 place-items-center rounded-pill bg-brand-dark px-1 text-3xs text-text-inverse">
                 {activeFilters}
               </span>
             )}

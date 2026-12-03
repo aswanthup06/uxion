@@ -332,7 +332,7 @@ export default function AdminJobDetailsPage() {
               {/* Edit Job link */}
               <Link
                 href={`/admin/jobs/${job.id}/edit`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-3.5 text-xs font-semibold text-white transition hover:bg-brand-hover shadow-2xs"
+                className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-3.5 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover shadow-2xs"
               >
                 <Pencil size={14} />
                 <span>Edit Job</span>

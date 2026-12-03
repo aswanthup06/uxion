@@ -297,7 +297,7 @@ export default function AdminCandidateDetailPage() {
             </Link>
             <button
               onClick={() => fetchCandidate()}
-              className="inline-flex h-9 items-center rounded-control bg-brand px-4 text-xs font-semibold text-white transition hover:bg-brand-hover"
+              className="inline-flex h-9 items-center rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
             >
               Try Again
             </button>
@@ -343,7 +343,7 @@ export default function AdminCandidateDetailPage() {
                   </div>
                 )}
                 <span
-                  className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-white shadow-xs"
+                  className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-text-inverse shadow-xs"
                   title="Google verified candidate"
                 >
                   <CheckCircle2 size={14} />
@@ -363,7 +363,7 @@ export default function AdminCandidateDetailPage() {
                     {candidate.role || "Candidate"}
                   </span>
                   {referralData?.isPartner && (
-                    <span className="inline-flex items-center gap-1 rounded-pill bg-brand px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-white">
+                    <span className="inline-flex items-center gap-1 rounded-pill bg-brand px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-text-inverse">
                       <IndianRupee size={10} /> Partner
                     </span>
                   )}
@@ -453,7 +453,7 @@ export default function AdminCandidateDetailPage() {
               <span
                 className={`rounded-pill px-2 py-0.2 text-3xs font-bold ${
                   activeTab === "activity"
-                    ? "bg-brand text-white"
+                    ? "bg-brand text-text-inverse"
                     : "bg-surface-muted text-text-muted"
                 }`}
               >
@@ -476,7 +476,7 @@ export default function AdminCandidateDetailPage() {
             <span
               className={`rounded-pill px-2 py-0.2 text-3xs font-bold ${
                 activeTab === "posted_jobs"
-                  ? "bg-brand text-white"
+                  ? "bg-brand text-text-inverse"
                   : "bg-surface-muted text-text-muted"
               }`}
             >
@@ -615,7 +615,7 @@ export default function AdminCandidateDetailPage() {
                       href={`/api/profile/resume?userId=${encodeURIComponent(candidate.id)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-brand-hover"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-2xs transition hover:bg-brand-hover"
                     >
                       <FileText size={13} />
                       <span>View Resume PDF</span>
@@ -871,7 +871,7 @@ export default function AdminCandidateDetailPage() {
 
                 <a
                   href={`mailto:${candidate.email}`}
-                  className="flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-brand-hover"
+                  className="flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-2xs transition hover:bg-brand-hover"
                 >
                   <Mail size={13} /> Send Direct Email
                 </a>
@@ -1002,7 +1002,7 @@ export default function AdminCandidateDetailPage() {
                   onClick={() => setActivityFilter("all")}
                   className={`rounded-pill px-3 py-1 font-semibold transition cursor-pointer ${
                     activityFilter === "all"
-                      ? "bg-brand text-white"
+                      ? "bg-brand text-text-inverse"
                       : "bg-surface-subtle text-text-secondary hover:text-text-primary"
                   }`}
                 >
@@ -1014,7 +1014,7 @@ export default function AdminCandidateDetailPage() {
                   onClick={() => setActivityFilter("paid")}
                   className={`rounded-pill px-3 py-1 font-semibold transition cursor-pointer ${
                     activityFilter === "paid"
-                      ? "bg-status-success text-white"
+                      ? "bg-status-success text-text-inverse"
                       : "bg-surface-subtle text-text-secondary hover:text-text-primary"
                   }`}
                 >

@@ -196,7 +196,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
           <button
             type="button"
             onClick={() => handleToggleDisclosed(true)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-control bg-brand px-3.5 py-1.5 text-xs font-semibold text-white shadow-subtle hover:bg-brand-hover transition shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 rounded-control bg-brand px-3.5 py-1.5 text-xs font-semibold text-text-inverse shadow-subtle hover:bg-brand-hover transition shrink-0"
           >
             <Plus size={14} />
             <span>Add / Disclose Salary</span>

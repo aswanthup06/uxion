@@ -111,14 +111,14 @@ function MinimalAccountView() {
               className="h-20 w-20 rounded-full object-cover ring-2 ring-border-default shadow-subtle"
             />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-white shadow-subtle">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-text-inverse shadow-subtle">
               {initials}
             </div>
           )}
 
           {/* Verified icon badge on avatar */}
           <span
-            className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full bg-brand text-white ring-2 ring-surface-base shadow-subtle"
+            className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full bg-brand text-text-inverse ring-2 ring-surface-base shadow-subtle"
             title="Verified"
           >
             <Check size={12} strokeWidth={2.5} />

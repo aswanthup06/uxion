@@ -1025,7 +1025,7 @@ export default function FullCandidateProfile() {
                     className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover ring-4 ring-surface-base shadow-subtle transition duration-200 group-hover:brightness-90"
                   />
                 ) : (
-                  <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-brand text-xl sm:text-2xl font-bold text-white ring-4 ring-surface-base shadow-subtle transition duration-200 group-hover:brightness-90">
+                  <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-brand text-xl sm:text-2xl font-bold text-text-inverse ring-4 ring-surface-base shadow-subtle transition duration-200 group-hover:brightness-90">
                     {initials}
                   </div>
                 )}
@@ -1057,7 +1057,7 @@ export default function FullCandidateProfile() {
                   }}
                   disabled={isUploadingAvatar}
                   title="Change profile photo"
-                  className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 sm:h-7 sm:w-7 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-md ring-2 ring-surface-base transition hover:bg-brand-hover hover:scale-105 active:scale-95 disabled:opacity-50"
+                  className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 sm:h-7 sm:w-7 cursor-pointer items-center justify-center rounded-full bg-brand text-text-inverse shadow-md ring-2 ring-surface-base transition hover:bg-brand-hover hover:scale-105 active:scale-95 disabled:opacity-50"
                 >
                   {isUploadingAvatar ? (
                     <Loader2 size={12} className="animate-spin" />
