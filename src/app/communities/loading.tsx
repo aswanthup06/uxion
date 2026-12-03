@@ -33,11 +33,15 @@ export default function CommunitiesLoading() {
           </div>
         </header>
 
-        {/* Categories / Groups Grid Skeleton */}
-        <section className="space-y-5 pb-16 pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="h-6 w-48 rounded-control bg-surface-muted" />
-            <div className="h-9 w-64 rounded-control bg-surface-card ring-1 ring-surface-muted" />
+        {/* Categories / Groups Section Skeleton */}
+        <section className="space-y-6 pb-16 pt-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-2.5">
+              <div className="h-3 w-36 rounded-control bg-surface-subtle" />
+              <div className="h-7 w-56 rounded-control bg-surface-muted" />
+              <div className="h-4 w-80 max-w-full rounded-control bg-surface-subtle" />
+            </div>
+            <div className="h-9 w-44 rounded-control bg-surface-subtle" />
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -47,7 +51,7 @@ export default function CommunitiesLoading() {
               >
                 <div className="h-5 w-40 rounded-control bg-surface-muted" />
                 <div className="h-3.5 w-full rounded-control bg-surface-subtle" />
-                <div className="h-9 w-full rounded-control bg-surface-subtle" />
+                <div className="h-4 w-32 rounded-control bg-surface-subtle" />
               </div>
             ))}
           </div>

@@ -48,7 +48,7 @@ export function CandidateDetailSkeleton() {
           <div className="space-y-6 lg:space-y-8">
 
             {/* Profile progress card */}
-            <div className="rounded-lg border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 space-y-3 animate-pulse">
+            <div className="rounded-lg bg-surface-card/60 p-4 ring-1 ring-surface-muted sm:p-5 space-y-3 animate-pulse">
               <div className="flex items-center justify-between">
                 <Shimmer className="h-3.5 w-28" />
                 <Shimmer className="h-5 w-10" />
@@ -62,7 +62,7 @@ export function CandidateDetailSkeleton() {
             </div>
 
             {/* At a glance */}
-            <div className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0 animate-pulse">
+            <div className="space-y-3 rounded-panel bg-surface-card/60 p-4 ring-1 ring-surface-muted sm:p-5 lg:ring-0 lg:bg-transparent lg:p-0 animate-pulse">
               <Shimmer className="h-3 w-20" />
               <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 lg:block lg:space-y-3.5">
                 {Array.from({ length: 5 }).map((_, i) => (
@@ -121,7 +121,7 @@ export function CandidateDetailSkeleton() {
                 <Shimmer className="h-3 w-10" />
               </div>
               {Array.from({ length: 2 }).map((_, i) => (
-                <div key={i} className="flex gap-4 rounded-card border border-border-subtle bg-surface-card/40 p-4">
+                <div key={i} className="flex gap-4 rounded-card bg-surface-card/60 p-4 ring-1 ring-surface-muted">
                   <Shimmer className="h-10 w-10 shrink-0 !rounded-control" />
                   <div className="flex-1 space-y-2">
                     <Shimmer className="h-4 w-40" />

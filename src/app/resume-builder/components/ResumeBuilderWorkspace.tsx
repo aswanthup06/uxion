@@ -858,10 +858,16 @@ export default function ResumeBuilderWorkspace() {
             </div>
 
             {authLoading ? (
-              <div
-                aria-hidden="true"
-                className="h-6 w-32 animate-pulse rounded-pill bg-surface-subtle"
-              />
+              <>
+                <div
+                  aria-hidden="true"
+                  className="zw-auth-authed h-6 w-32 animate-pulse rounded-pill bg-surface-subtle"
+                />
+                <span className="zw-auth-guest inline-flex items-center gap-1.5 rounded-pill border border-border-default bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
+                  <HardDrive size={12} />
+                  Saved in this browser
+                </span>
+              </>
             ) : user ? (
               migrationRequired ? (
                 <span className="inline-flex items-center gap-1.5 rounded-pill border border-status-warning-border bg-status-warning-bg px-2.5 py-1 text-2xs font-medium text-status-warning">
@@ -924,10 +930,19 @@ export default function ResumeBuilderWorkspace() {
             </button>
 
             {authLoading ? (
-              <div
-                aria-hidden="true"
-                className="h-9 w-28 animate-pulse rounded-control bg-surface-subtle"
-              />
+              <>
+                <div
+                  aria-hidden="true"
+                  className="zw-auth-authed h-9 w-28 animate-pulse rounded-control bg-surface-subtle"
+                />
+                <Link
+                  href="/login?redirect=/resume-builder"
+                  className="zw-auth-guest inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                >
+                  <Cloud size={13} />
+                  <span>Sign in to save</span>
+                </Link>
+              </>
             ) : user ? (
               <button
                 type="button"

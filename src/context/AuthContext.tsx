@@ -83,6 +83,11 @@ function writeNavHint(hint: NavUserHint | null) {
   }
 }
 
+function syncAuthAttribute(isAuthenticated: boolean) {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.zwAuth = isAuthenticated ? "in" : "out";
+}
+
 type AuthContextType = {
   user: User | null;
   profile: CandidateProfile | null;
@@ -211,6 +216,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = createClient();
 
     const hydrateUserSession = (sessionUser: User) => {
+      syncAuthAttribute(true);
       setUser(sessionUser);
       const cached = readNavHint(sessionUser.id);
       if (cached) {
@@ -229,6 +235,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (initialUser) {
         hydrateUserSession(initialUser);
       } else {
+        syncAuthAttribute(false);
         setNavHint(null);
         writeNavHint(null);
       }
@@ -242,6 +249,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (event === "SIGNED_OUT") {
           activeFetchUserIdRef.current = null;
+          syncAuthAttribute(false);
           setUser(null);
           setProfile(null);
           setNavHint(null);
@@ -258,6 +266,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setIsLoading(false);
         } else if (event === "INITIAL_SESSION" && !session) {
           // If no initial session, mark loading as finished
+          syncAuthAttribute(false);
           setNavHint(null);
           writeNavHint(null);
           setIsLoading(false);
@@ -276,6 +285,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const supabase = createClient();
       await supabase.auth.signOut();
       activeFetchUserIdRef.current = null;
+      syncAuthAttribute(false);
       setUser(null);
       setProfile(null);
       setNavHint(null);

@@ -44,11 +44,11 @@ export function JobGridCard({ job }: { job: Job }) {
 
 export function JobGridSkeleton() {
   return (
-    <div className="flex min-h-[10.5rem] animate-pulse flex-col justify-between rounded-card border border-border-subtle bg-surface-card p-5">
+    <div className="flex min-h-[10.5rem] animate-pulse flex-col justify-between rounded-card bg-surface-card p-5 ring-1 ring-surface-muted">
       <div>
         <div className="h-3 w-16 rounded-control bg-surface-muted" />
-        <div className="mt-4 h-5 w-3/4 rounded-control bg-border-subtle" />
-        <div className="mt-2 h-4 w-1/3 rounded-control bg-surface-muted" />
+        <div className="mt-4 h-5 w-3/4 rounded-control bg-surface-muted" />
+        <div className="mt-2 h-4 w-1/3 rounded-control bg-surface-subtle" />
       </div>
       <div className="mt-5 flex gap-2">
         <div className="h-6 w-24 rounded-pill bg-surface-muted" />

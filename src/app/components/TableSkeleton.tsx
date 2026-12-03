@@ -15,7 +15,7 @@ export function TableSkeleton({
   return (
     <div className={cn("w-full overflow-hidden", className)}>
       {showHeader && (
-        <div className="flex animate-pulse items-center gap-4 bg-surface-subtle/50 px-6 py-3.5 border-b border-border-subtle">
+        <div className="flex animate-pulse items-center gap-4 bg-surface-subtle/50 px-6 py-3.5 border-b border-surface-muted">
           <div className="h-3.5 w-1/4 rounded-control bg-surface-muted" />
           <div className="h-3.5 w-1/6 rounded-control bg-surface-muted" />
           <div className="h-3.5 w-1/6 rounded-control bg-surface-muted" />

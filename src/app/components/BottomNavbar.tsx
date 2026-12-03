@@ -140,28 +140,71 @@ export default function BottomNavbar() {
         </Link>
 
         {/* 5. Profile Tab */}
-        <Link
-          href={profileHref}
-          prefetch={true}
-          onClick={() => pathname !== profileHref && setPendingPath(profileHref)}
-          aria-current={isProfile ? "page" : undefined}
-          className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
-            isProfile
-              ? "text-brand"
-              : "text-text-muted hover:text-text-primary"
-          }`}
-        >
-          {isProfile ? (
-            <HiUser size={22} className="text-brand transition-transform scale-105" />
-          ) : (
-            <HiOutlineUser size={22} className="transition-transform group-hover:scale-105" />
-          )}
-          {authLoading ? (
-            <span
-              aria-hidden="true"
-              className="mt-1 h-2.5 w-8 animate-pulse rounded-full bg-surface-subtle"
-            />
-          ) : (
+        {authLoading ? (
+          <>
+            <Link
+              href="/profile"
+              prefetch={true}
+              onClick={() => pathname !== "/profile" && setPendingPath("/profile")}
+              aria-current={isProfile ? "page" : undefined}
+              className={`zw-auth-authed relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
+                isProfile
+                  ? "text-brand"
+                  : "text-text-muted hover:text-text-primary"
+              }`}
+            >
+              {isProfile ? (
+                <HiUser size={22} className="text-brand transition-transform scale-105" />
+              ) : (
+                <HiOutlineUser size={22} className="transition-transform group-hover:scale-105" />
+              )}
+              <span
+                aria-hidden="true"
+                className="mt-1 h-2.5 w-8 animate-pulse rounded-full bg-surface-subtle"
+              />
+            </Link>
+            <Link
+              href="/login"
+              prefetch={true}
+              onClick={() => pathname !== "/login" && setPendingPath("/login")}
+              aria-current={isProfile ? "page" : undefined}
+              className={`zw-auth-guest relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
+                isProfile
+                  ? "text-brand"
+                  : "text-text-muted hover:text-text-primary"
+              }`}
+            >
+              {isProfile ? (
+                <HiUser size={22} className="text-brand transition-transform scale-105" />
+              ) : (
+                <HiOutlineUser size={22} className="transition-transform group-hover:scale-105" />
+              )}
+              <span
+                className={`mt-1 text-[10px] tracking-tight leading-none ${
+                  isProfile ? "font-bold text-brand" : "font-medium text-text-muted"
+                }`}
+              >
+                Sign In
+              </span>
+            </Link>
+          </>
+        ) : (
+          <Link
+            href={profileHref}
+            prefetch={true}
+            onClick={() => pathname !== profileHref && setPendingPath(profileHref)}
+            aria-current={isProfile ? "page" : undefined}
+            className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
+              isProfile
+                ? "text-brand"
+                : "text-text-muted hover:text-text-primary"
+            }`}
+          >
+            {isProfile ? (
+              <HiUser size={22} className="text-brand transition-transform scale-105" />
+            ) : (
+              <HiOutlineUser size={22} className="transition-transform group-hover:scale-105" />
+            )}
             <span
               className={`mt-1 text-[10px] tracking-tight leading-none ${
                 isProfile ? "font-bold text-brand" : "font-medium text-text-muted"
@@ -169,8 +212,8 @@ export default function BottomNavbar() {
             >
               {user ? "Profile" : "Sign In"}
             </span>
-          )}
-        </Link>
+          </Link>
+        )}
       </nav>
     </div>
   );

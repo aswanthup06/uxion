@@ -10,7 +10,7 @@ export function ReferralsSkeleton() {
           <div className="h-7 w-64 rounded-control bg-surface-muted" />
           <div className="h-3.5 w-96 max-w-full rounded-control bg-surface-subtle" />
         </div>
-        <div className="h-9 w-24 rounded-control border border-border-default bg-surface-card" />
+        <div className="h-9 w-24 rounded-control bg-surface-card ring-1 ring-surface-muted" />
       </div>
 
       {/* 3 Overview Stat Cards */}
@@ -18,7 +18,7 @@ export function ReferralsSkeleton() {
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="rounded-panel border border-border-default bg-surface-card p-5 space-y-3"
+            className="rounded-panel bg-surface-card p-5 ring-1 ring-surface-muted space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className="h-3.5 w-36 rounded-control bg-surface-subtle" />
@@ -31,13 +31,13 @@ export function ReferralsSkeleton() {
       </div>
 
       {/* Tabs Bar Skeleton */}
-      <div className="flex items-center gap-2 border-b border-border-subtle pb-3">
+      <div className="flex items-center gap-2 border-b border-surface-muted pb-3">
         <div className="h-8 w-36 rounded-control bg-surface-subtle" />
-        <div className="h-8 w-36 rounded-control bg-surface-card border border-border-default" />
+        <div className="h-8 w-36 rounded-control bg-surface-card ring-1 ring-surface-muted" />
       </div>
 
       {/* Table Skeleton */}
-      <div className="rounded-panel border border-border-default bg-surface-card overflow-hidden">
+      <div className="rounded-panel bg-surface-card ring-1 ring-surface-muted overflow-hidden">
         <TableSkeleton rows={5} showHeader />
       </div>
     </div>

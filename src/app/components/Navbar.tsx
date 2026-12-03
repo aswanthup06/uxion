@@ -402,10 +402,20 @@ export default function Navbar() {
                                   </span>
                                   <span className="min-w-0 flex-1">
                                     <span className="block text-xs-compact font-medium text-text-primary transition-colors group-hover:text-brand">
-                                      {user ? "My Profile" : "Candidate Profile"}
+                                      {authLoading ? (
+                                        <>
+                                          <span className="zw-auth-authed">My Profile</span>
+                                          <span className="zw-auth-guest">Candidate Profile</span>
+                                        </>
+                                      ) : user ? "My Profile" : "Candidate Profile"}
                                     </span>
                                     <span className="mt-0.5 block text-xs text-text-muted leading-snug">
-                                      {user || authLoading ? "View account details & settings" : "Sign in to manage your account"}
+                                      {authLoading ? (
+                                        <>
+                                          <span className="zw-auth-authed">View account details & settings</span>
+                                          <span className="zw-auth-guest">Sign in to manage your account</span>
+                                        </>
+                                      ) : user ? "View account details & settings" : "Sign in to manage your account"}
                                     </span>
                                   </span>
                                 </Link>
@@ -643,10 +653,19 @@ export default function Navbar() {
             </Link>
 
             {authLoading ? (
-              <div
-                aria-hidden="true"
-                className="h-9 w-9 animate-pulse rounded-full bg-surface-subtle"
-              />
+              <>
+                <div
+                  aria-hidden="true"
+                  className="zw-auth-authed h-9 w-9 animate-pulse rounded-full bg-surface-subtle"
+                />
+                <Link
+                  href={loginHref}
+                  onClick={handleSignInClick}
+                  className="zw-auth-guest inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                >
+                  Sign in
+                </Link>
+              </>
             ) : user ? (
               <div className="relative flex h-full items-center">
                 <button
@@ -964,10 +983,20 @@ export default function Navbar() {
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block font-medium text-text-primary group-hover:text-brand">
-                                {user ? "My Profile" : "Candidate Profile"}
+                                {authLoading ? (
+                                  <>
+                                    <span className="zw-auth-authed">My Profile</span>
+                                    <span className="zw-auth-guest">Candidate Profile</span>
+                                  </>
+                                ) : user ? "My Profile" : "Candidate Profile"}
                               </span>
                               <span className="mt-0.5 block text-xs text-text-muted leading-snug">
-                                {user || authLoading ? "View account details & settings" : "Sign in to manage your account"}
+                                {authLoading ? (
+                                  <>
+                                    <span className="zw-auth-authed">View account details & settings</span>
+                                    <span className="zw-auth-guest">Sign in to manage your account</span>
+                                  </>
+                                ) : user ? "View account details & settings" : "Sign in to manage your account"}
                               </span>
                             </span>
                           </Link>
@@ -1091,10 +1120,19 @@ export default function Navbar() {
                   {/* Mobile actions */}
                   <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border-default pt-5">
                     {authLoading ? (
-                      <div
-                        aria-hidden="true"
-                        className="h-9 animate-pulse rounded-control bg-surface-subtle"
-                      />
+                      <>
+                        <div
+                          aria-hidden="true"
+                          className="zw-auth-authed h-9 animate-pulse rounded-control bg-surface-subtle"
+                        />
+                        <Link
+                          href={loginHref}
+                          onClick={handleSignInClick}
+                          className="zw-auth-guest flex h-9 cursor-pointer items-center justify-center rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
+                        >
+                          Sign in
+                        </Link>
+                      </>
                     ) : user ? (
                       <Link
                         href="/profile"

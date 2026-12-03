@@ -268,8 +268,20 @@ export default function MyPostedJobsPage() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-28 animate-pulse rounded-panel border border-border-default bg-surface-card"
-              />
+                className="animate-pulse rounded-panel bg-surface-card p-5 ring-1 ring-surface-muted"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-2.5 flex-1">
+                    <div className="h-5 w-48 rounded-control bg-surface-muted" />
+                    <div className="h-3.5 w-64 max-w-full rounded-control bg-surface-subtle" />
+                  </div>
+                  <div className="h-6 w-24 rounded-pill bg-surface-subtle" />
+                </div>
+                <div className="mt-4 flex gap-3">
+                  <div className="h-3.5 w-20 rounded-control bg-surface-subtle" />
+                  <div className="h-3.5 w-24 rounded-control bg-surface-subtle" />
+                </div>
+              </div>
             ))}
           </div>
         ) : filteredJobs.length === 0 ? (

@@ -36,8 +36,8 @@ export function AdminJobDetailSkeleton() {
 
             {/* Action Buttons Cluster */}
             <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-              <div className="h-9 w-28 rounded-control border border-border-default bg-surface-card" />
-              <div className="h-9 w-24 rounded-control border border-border-default bg-surface-card" />
+              <div className="h-9 w-28 rounded-control bg-surface-card ring-1 ring-surface-muted" />
+              <div className="h-9 w-24 rounded-control bg-surface-card ring-1 ring-surface-muted" />
               <div className="h-9 w-20 rounded-control bg-surface-subtle" />
               <div className="h-9 w-24 rounded-control border border-status-error-border bg-surface-card" />
             </div>
@@ -49,7 +49,7 @@ export function AdminJobDetailSkeleton() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-card border border-border-default bg-surface-card p-4.5 shadow-subtle space-y-3"
+              className="rounded-card bg-surface-card p-4.5 ring-1 ring-surface-muted shadow-subtle space-y-3"
             >
               <div className="flex items-center justify-between">
                 <div className="h-3.5 w-20 rounded-control bg-surface-subtle" />
@@ -64,9 +64,9 @@ export function AdminJobDetailSkeleton() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Editorial Specs */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="rounded-card border border-border-default bg-surface-card p-6 space-y-4">
+            <div className="rounded-card bg-surface-card p-6 ring-1 ring-surface-muted space-y-4">
               <div className="h-4 w-32 rounded-control bg-surface-muted" />
-              <div className="space-y-3 divide-y divide-border-subtle">
+              <div className="space-y-3 divide-y divide-surface-muted">
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <div key={idx} className="pt-3 first:pt-0 space-y-1.5">
                     <div className="h-3 w-20 rounded-control bg-surface-subtle" />
@@ -79,7 +79,7 @@ export function AdminJobDetailSkeleton() {
 
           {/* Right: Job Description */}
           <div className="lg:col-span-8">
-            <div className="rounded-card border border-border-default bg-surface-card p-6 sm:p-8 space-y-4">
+            <div className="rounded-card bg-surface-card p-6 ring-1 ring-surface-muted sm:p-8 space-y-4">
               <div className="h-5 w-40 rounded-control bg-surface-muted mb-4" />
               <div className="space-y-2.5">
                 <div className="h-4 w-full rounded-control bg-surface-subtle" />

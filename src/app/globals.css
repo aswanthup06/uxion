@@ -218,6 +218,7 @@
 html {
   min-height: 100%;
   font-family: var(--font-manrope), Arial, sans-serif;
+  background: var(--color-surface-base);
   color-scheme: light dark;
 }
 
@@ -338,4 +339,13 @@ select:disabled {
 
 .admin-table-row:hover {
   background-color: color-mix(in srgb, var(--zw-brand-soft) 65%, transparent);
+}
+
+/* Auth pre-hydration visibility: prevents avatar skeleton flash for guests & Sign In flash for signed-in users */
+html[data-zw-auth="in"] .zw-auth-guest {
+  display: none !important;
+}
+
+html:not([data-zw-auth="in"]) .zw-auth-authed {
+  display: none !important;
 }

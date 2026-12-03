@@ -87,8 +87,8 @@ export function JobListSkeleton() {
     <li className="flex animate-pulse items-center gap-3.5 px-5 py-4">
       <div className="h-10 w-10 shrink-0 rounded-control bg-surface-muted" />
       <div className="flex-1">
-        <div className="h-4 w-2/5 rounded-control bg-border-subtle" />
-        <div className="mt-2 h-3.5 w-1/4 rounded-control bg-surface-muted" />
+        <div className="h-4 w-2/5 rounded-control bg-surface-muted" />
+        <div className="mt-2 h-3.5 w-1/4 rounded-control bg-surface-subtle" />
       </div>
       <div className="hidden h-3.5 w-24 rounded-control bg-surface-muted md:block" />
     </li>

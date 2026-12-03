@@ -49,10 +49,6 @@ export const metadata: Metadata = {
     apple: "/favicon.ico?v=2",
   },
 
-  other: {
-    "google-adsense-account": "ca-pub-8853112000993716",
-  },
-
   openGraph: {
     title: "Zenoway | Find Your Next Opportunity",
     description:
@@ -101,30 +97,20 @@ export default function RootLayout({
       className={manrope.variable}
     >
       <head>
-        <meta
-          name="google-adsense-account"
-          content="ca-pub-8853112000993716"
-        />
-        <link
-          rel="preconnect"
-          href="https://pagead2.googlesyndication.com"
-          crossOrigin="anonymous"
-        />
         <link
           rel="preconnect"
           href="https://www.googletagmanager.com"
           crossOrigin="anonymous"
         />
-        <link rel="dns-prefetch" href="https://googleads.g.doubleclick.net" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              '(function(){try{var a=/(?:^|;\\s*)sb-[^;=]+-auth-token(?:\\.\\d+)?=/.test(document.cookie);document.documentElement.dataset.zwAuth=a?"in":"out";}catch(e){document.documentElement.dataset.zwAuth="out";}})();',
+          }}
+        />
       </head>
 
       <body className={`${manrope.className} ${manrope.variable} antialiased`}>
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8853112000993716"
-          crossOrigin="anonymous"
-          strategy="lazyOnload"
-        />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-TKZQD3T9PD"
           strategy="lazyOnload"
