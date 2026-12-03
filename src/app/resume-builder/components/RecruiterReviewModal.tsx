@@ -235,7 +235,7 @@ export default function RecruiterReviewModal({
                         onJumpToSection(err.section!);
                         onClose();
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-subtle px-2.5 py-1 text-xs font-medium text-brand hover:border-brand"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 py-1 text-xs font-medium text-brand transition-colors hover:bg-brand-soft"
                     >
                       <span>Fix in Section</span>
                       <ArrowRight size={11} />
@@ -290,7 +290,7 @@ export default function RecruiterReviewModal({
                         onJumpToSection(warn.section!);
                         onClose();
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-subtle px-2.5 py-1 text-xs font-medium text-brand hover:border-brand"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 py-1 text-xs font-medium text-brand transition-colors hover:bg-brand-soft"
                     >
                       <span>Edit in Section</span>
                       <ArrowRight size={11} />

@@ -120,9 +120,9 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             <Link
               href="/"
               style={{
-                backgroundColor: "transparent",
-                color: "#d1d5db",
-                border: "1px solid #374151",
+                backgroundColor: "#1f2937",
+                color: "#f3f4f6",
+                border: "none",
                 borderRadius: "0.5rem",
                 padding: "0.625rem 1.25rem",
                 fontSize: "0.875rem",

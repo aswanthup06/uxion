@@ -210,10 +210,10 @@ export default function SettingsPage() {
                     key={key}
                     type="button"
                     onClick={() => setTheme(key)}
-                    className={`flex flex-col items-center justify-center gap-2 rounded-control border p-3 text-xs font-semibold transition cursor-pointer ${
+                    className={`flex flex-col items-center justify-center gap-2 rounded-control p-3 text-xs font-semibold transition cursor-pointer ${
                       isActive
-                        ? "border-brand bg-brand-soft text-brand shadow-subtle"
-                        : "border-border-default bg-surface-subtle text-text-secondary hover:border-border-strong hover:bg-surface-subtle/80 hover:text-text-primary"
+                        ? "bg-brand-soft text-brand shadow-subtle"
+                        : "bg-surface-subtle text-text-secondary hover:bg-brand-soft/60 hover:text-text-primary"
                     }`}
                   >
                     <Icon size={18} className={isActive ? "text-brand" : "text-text-muted"} />
@@ -250,7 +250,7 @@ export default function SettingsPage() {
                 role="switch"
                 aria-checked={false}
                 onClick={handleToggleVisibility}
-                className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-border-default bg-surface-subtle transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-surface-muted px-0.5 transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 title="Click to check availability"
               >
                 <span

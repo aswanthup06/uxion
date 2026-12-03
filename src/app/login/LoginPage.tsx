@@ -260,22 +260,41 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
 
       <main className="fixed inset-0 h-[100dvh] w-full overflow-hidden bg-surface-page text-text-primary">
         <div className="grid h-full min-h-0 w-full grid-cols-1 overflow-hidden lg:grid-cols-[1fr_1fr]">
-          <aside className="relative hidden min-h-0 overflow-hidden bg-surface-subtle px-10 py-9 text-brand lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-12">
+          <aside className="relative hidden min-h-0 overflow-hidden border-r border-text-primary/[0.06] bg-surface-subtle px-10 py-9 text-brand dark:border-white/[0.06] lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-12">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-65"
+              style={{
+                backgroundImage:
+                  "radial-gradient(color-mix(in srgb, var(--zw-text-muted) 26%, transparent) 1px, transparent 1px)",
+                backgroundSize: "24px 24px",
+                maskImage: "linear-gradient(to bottom right, black, transparent 74%)",
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-soft/60 blur-3xl"
+            />
+
             <Link
               href="/"
               aria-label="Zenoway home"
-              className="relative z-10 w-fit cursor-pointer"
+              className="relative z-10 inline-flex w-fit cursor-pointer items-center gap-2.5"
             >
               <Image
                 src={logoImg}
                 alt="Zenoway"
                 priority
-                className="h-9 w-auto object-contain object-left"
+                className="h-7 w-auto object-contain object-left"
               />
+              <span className="text-[20px] font-bold tracking-[-0.8px] text-text-primary">
+                zenoway
+              </span>
             </Link>
 
             <div className="relative z-10 max-w-[460px] pb-8">
-              <p className="mb-5 text-2xs font-semibold uppercase tracking-[0.18em] text-brand">
+              <p className="mb-5 inline-flex items-center gap-2 text-2xs font-semibold uppercase tracking-[0.18em] text-brand">
+                <span className="h-px w-6 bg-brand" />
                 A better way forward
               </p>
               <h2 className="text-4xl font-medium leading-[1.12] tracking-[-0.045em] text-text-primary xl:text-[52px]">
@@ -290,25 +309,25 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
                 aria-hidden="true"
                 className="pointer-events-none relative mt-12 h-32 max-w-[330px] overflow-hidden"
               >
-                <div className="absolute left-0 top-5 h-20 w-20 rounded-full border border-border-default" />
-                <div className="absolute left-8 top-0 h-24 w-24 rounded-full border border-border-default" />
-                <div className="absolute left-20 top-9 h-16 w-16 rounded-full border border-border-default" />
-                <div className="absolute left-[7.25rem] top-0 h-28 w-28 rounded-full bg-brand-soft/70" />
-                <div className="absolute left-[8.25rem] top-4 h-20 w-20 rounded-full border border-border-subtle" />
+                <div className="absolute left-0 top-5 h-20 w-20 rounded-full border border-text-primary/10 dark:border-white/10" />
+                <div className="absolute left-8 top-0 h-24 w-24 rounded-full border border-text-primary/12 dark:border-white/12" />
+                <div className="absolute left-20 top-9 h-16 w-16 rounded-full border border-brand/25" />
+                <div className="absolute left-[7.25rem] top-0 h-28 w-28 rounded-full bg-brand-soft/80" />
+                <div className="absolute left-[8.25rem] top-4 h-20 w-20 rounded-full border border-brand/25" />
               </div>
             </div>
 
             <p className="relative z-10 text-2xs tracking-wide text-text-muted">
-              ZENOWAY <span className="mx-2 text-border-strong">/</span> CAREER OPPORTUNITIES
+              ZENOWAY <span className="mx-2 text-text-muted/50">/</span> CAREER OPPORTUNITIES
             </p>
 
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-40 -right-32 h-[430px] w-[430px] rounded-full border border-border-default"
+              className="pointer-events-none absolute -bottom-40 -right-32 h-[430px] w-[430px] rounded-full border border-text-primary/[0.08] dark:border-white/[0.08]"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 -right-16 h-[290px] w-[290px] rounded-full border border-border-default"
+              className="pointer-events-none absolute -bottom-24 -right-16 h-[290px] w-[290px] rounded-full border border-brand/20"
             />
           </aside>
 
@@ -317,14 +336,17 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
               <Link
                 href="/"
                 aria-label="Zenoway home"
-                className="inline-flex w-fit cursor-pointer items-center lg:hidden"
+                className="inline-flex w-fit cursor-pointer items-center gap-2 lg:hidden"
               >
                 <Image
                   src={logoImg}
                   alt="Zenoway"
                   priority
-                  className="h-8 w-auto max-w-[145px] object-contain object-left"
+                  className="h-6 w-auto object-contain object-left"
                 />
+                <span className="text-[19px] font-bold tracking-[-0.8px] text-text-primary">
+                  zenoway
+                </span>
               </Link>
               <Link
                 href="/"
@@ -370,7 +392,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
                     type="button"
                     onClick={handleGoogleSignInFallback}
                     disabled={isLoading}
-                    className="group relative flex h-9 w-full cursor-pointer items-center justify-center gap-2.5 rounded-control border border-border-default bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition-all duration-200 hover:border-border-strong hover:bg-surface-subtle active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 dark:border-white/12 dark:bg-surface-muted dark:hover:border-white/20 dark:hover:bg-[#202024]"
+                    className="group relative flex h-9 w-full cursor-pointer items-center justify-center gap-2.5 rounded-control bg-surface-card px-4 text-xs font-semibold text-text-primary shadow-subtle transition-all duration-200 hover:bg-surface-subtle active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 dark:bg-surface-muted dark:hover:bg-[#202024]"
                   >
                     {isLoading ? (
                       <>

@@ -1212,7 +1212,7 @@ export default function Navbar() {
                         closeMenus();
                         await signOut();
                       }}
-                      className="mt-2.5 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-status-error/20 bg-status-error-bg/30 text-xs font-semibold text-status-error transition-colors hover:bg-status-error-bg/50"
+                      className="mt-2.5 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-status-error-bg/40 text-xs font-semibold text-status-error transition-colors hover:bg-status-error-bg/70"
                     >
                       <LogOut size={15} />
                       Sign out

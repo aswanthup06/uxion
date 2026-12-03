@@ -10,11 +10,11 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-brand text-text-inverse hover:bg-brand-hover shadow-subtle focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-brand active:scale-[0.99]",
+          "bg-brand text-text-inverse hover:bg-brand-hover shadow-subtle focus-visible:ring-2 focus-visible:ring-focus-ring active:scale-[0.99]",
         secondary:
           "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand focus-visible:ring-2 focus-visible:ring-focus-ring active:scale-[0.99]",
         outline:
-          "border border-border-default bg-transparent text-text-primary hover:border-border-strong hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-focus-ring active:scale-[0.99]",
+          "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand focus-visible:ring-2 focus-visible:ring-focus-ring active:scale-[0.99]",
         ghost:
           "bg-transparent text-text-secondary hover:text-text-primary hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-focus-ring",
         soft:

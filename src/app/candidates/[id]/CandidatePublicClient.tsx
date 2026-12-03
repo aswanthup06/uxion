@@ -471,7 +471,7 @@ export default function CandidatePublicClient({
                       href={l.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-control border border-border-default bg-surface-card p-3 text-xs text-text-secondary transition hover:border-brand hover:text-brand"
+                      className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
                     >
                       <span className="flex items-center gap-2">
                         {LINK_ICONS[l.label] || <ExternalLink size={13} />}
@@ -639,7 +639,7 @@ export default function CandidatePublicClient({
           <button
             type="button"
             onClick={() => setIsResumeOpen(false)}
-            className="rounded-control border border-border-default px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-subtle"
+            className="rounded-control bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
           >
             Close
           </button>

@@ -1004,10 +1004,10 @@ export default function ResumeBuilderWorkspace() {
             <button
               type="button"
               onClick={() => setIsSidekickOpen((prev) => !prev)}
-              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border px-3 text-xs font-semibold transition-colors ${
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control px-3 text-xs font-semibold transition-colors ${
                 isSidekickOpen
-                  ? "border-brand bg-brand-soft text-brand shadow-2xs"
-                  : "border-border-default bg-surface-card text-text-primary hover:border-brand hover:text-brand"
+                  ? "bg-brand-soft text-brand shadow-2xs"
+                  : "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
               }`}
               title="Toggle AI Sidekick, 1-Click Fixes & ATS Analysis"
             >
@@ -1155,7 +1155,7 @@ export default function ResumeBuilderWorkspace() {
                     onClick={() => applyProfileOrder("experienced")}
                     className={`cursor-pointer rounded-pill px-2 py-0.5 text-2xs font-medium transition-colors ${
                       !isFresherOrder
-                        ? "border border-border-default bg-surface-subtle font-semibold text-brand"
+                        ? "bg-surface-subtle font-semibold text-brand"
                         : "text-text-secondary hover:text-text-primary"
                     }`}
                     title="Summary → Skills → Experience → Projects → Education"
@@ -1168,7 +1168,7 @@ export default function ResumeBuilderWorkspace() {
                     onClick={() => applyProfileOrder("fresher")}
                     className={`cursor-pointer rounded-pill px-2 py-0.5 text-2xs font-medium transition-colors ${
                       isFresherOrder
-                        ? "border border-border-default bg-surface-subtle font-semibold text-brand"
+                        ? "bg-surface-subtle font-semibold text-brand"
                         : "text-text-secondary hover:text-text-primary"
                     }`}
                     title="Summary → Education → Projects → Skills → Experience"
@@ -1196,10 +1196,10 @@ export default function ResumeBuilderWorkspace() {
                       key={sec}
                       type="button"
                       onClick={() => jumpToSection(sec)}
-                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-pill border px-2.5 py-1 text-2xs font-medium transition-colors ${
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-pill px-2.5 py-1 text-2xs font-medium transition-colors ${
                         active
-                          ? "border-brand bg-brand-soft text-brand"
-                          : "border-border-default bg-surface-card text-text-secondary hover:border-border-strong hover:text-text-primary"
+                          ? "bg-brand-soft text-brand"
+                          : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
                       }`}
                     >
                       <span

@@ -1430,7 +1430,7 @@ export default function FullCandidateProfile() {
                     role="switch"
                     aria-checked={false}
                     onClick={toggleProfileVisibility}
-                    className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-border-default bg-surface-subtle transition-colors duration-200 ease-in-out focus:outline-none"
+                    className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-surface-muted px-0.5 transition-colors duration-200 ease-in-out focus:outline-none"
                     title="Click to check availability"
                   >
                     <span
@@ -1707,7 +1707,7 @@ export default function FullCandidateProfile() {
                       href={l.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-control border border-border-default bg-surface-card p-3 text-xs text-text-secondary transition hover:border-brand hover:text-brand"
+                      className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
                     >
                       <span className="flex items-center gap-2">
                         {LINK_ICONS[l.label] || <ExternalLink size={13} />}
@@ -2156,8 +2156,8 @@ export default function FullCandidateProfile() {
                           onClick={() => toggleWorkMode(mode)}
                           className={`inline-flex cursor-pointer items-center gap-2 rounded-control px-4 py-2 text-xs font-semibold transition ${
                             isSelected
-                              ? "bg-brand text-text-inverse shadow-subtle ring-1 ring-brand"
-                              : "border border-border-default bg-surface-base text-text-secondary hover:border-border-hover hover:text-text-primary"
+                              ? "bg-brand text-text-inverse shadow-subtle"
+                              : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
                           }`}
                         >
                           {isSelected ? <Check size={13} /> : <Plus size={13} />}
@@ -2642,7 +2642,7 @@ export default function FullCandidateProfile() {
                     type="button"
                     disabled={isUploadingResume || isDeletingResume}
                     onClick={() => resumeFileInputRef.current?.click()}
-                    className="inline-flex h-7.5 items-center gap-1.5 rounded-control border border-border-default bg-surface-subtle px-3 text-2xs font-medium text-text-primary hover:bg-surface-subtle/80 cursor-pointer disabled:opacity-50"
+                    className="inline-flex h-7.5 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-2xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {isUploadingResume ? (
                       <>

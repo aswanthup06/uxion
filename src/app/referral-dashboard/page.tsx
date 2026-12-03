@@ -423,7 +423,7 @@ export default function ReferralDashboardPage() {
                                                                 type="button"
                                                                 disabled
                                                                 title="Referral links are coming soon"
-                                                                className="inline-flex h-6 shrink-0 cursor-not-allowed items-center gap-1 rounded-control border border-border-default bg-surface-subtle px-2 text-3xs font-semibold text-text-muted opacity-70"
+                                                                className="inline-flex h-6 shrink-0 cursor-not-allowed items-center gap-1 rounded-control bg-surface-subtle px-2 text-3xs font-semibold text-text-muted opacity-70"
                                                             >
                                                                 <Copy size={10} />
                                                                 <span>Soon</span>
@@ -511,7 +511,7 @@ export default function ReferralDashboardPage() {
                             <button
                                 type="button"
                                 disabled
-                                className="mt-5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-border-default px-5 text-xs font-semibold text-text-muted cursor-not-allowed"
+                                className="mt-5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-surface-subtle px-5 text-xs font-semibold text-text-muted opacity-70 cursor-not-allowed"
                             >
                                 Payouts coming soon
                             </button>
@@ -530,7 +530,7 @@ export default function ReferralDashboardPage() {
                                 <button
                                     type="button"
                                     disabled
-                                    className="inline-flex h-8 shrink-0 cursor-not-allowed items-center gap-1.5 rounded-control bg-border-default px-3 text-xs font-semibold text-text-muted opacity-70"
+                                    className="inline-flex h-8 shrink-0 cursor-not-allowed items-center gap-1.5 rounded-control bg-surface-card px-3 text-xs font-semibold text-text-muted opacity-70"
                                 >
                                     <Copy size={13} />
                                     <span>Coming soon</span>
@@ -541,7 +541,7 @@ export default function ReferralDashboardPage() {
                                 <button
                                     type="button"
                                     disabled
-                                    className="inline-flex h-9 cursor-not-allowed items-center justify-center gap-2 rounded-control border border-border-default bg-surface-subtle px-3 text-xs font-semibold text-text-muted opacity-70"
+                                    className="inline-flex h-9 cursor-not-allowed items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-muted opacity-70"
                                 >
                                     <MessageCircle size={14} className="shrink-0" />
                                     <span className="truncate">WhatsApp</span>
@@ -549,7 +549,7 @@ export default function ReferralDashboardPage() {
                                 <button
                                     type="button"
                                     disabled
-                                    className="inline-flex h-9 cursor-not-allowed items-center justify-center gap-2 rounded-control border border-border-default bg-surface-subtle px-3 text-xs font-semibold text-text-muted opacity-70"
+                                    className="inline-flex h-9 cursor-not-allowed items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-muted opacity-70"
                                 >
                                     <span className="shrink-0">
                                         <LinkedInIcon />

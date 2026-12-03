@@ -202,10 +202,10 @@ export default function AiReviewCard({
                       type="button"
                       onClick={() => toggleSkill(skill)}
                       aria-pressed={checked}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-pill px-2.5 py-1 text-xs font-medium transition-colors ${
                         checked
-                          ? "border-brand bg-brand text-text-inverse"
-                          : "border-border-default bg-surface-card text-text-secondary hover:border-border-strong"
+                          ? "bg-brand text-text-inverse"
+                          : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
                       }`}
                     >
                       {checked && <Check size={11} />}

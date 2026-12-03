@@ -324,7 +324,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
                     className={`rounded-control px-2.5 py-0.5 text-2xs font-medium transition ${
                       isSelected
                         ? "bg-brand text-text-inverse font-semibold"
-                        : "border border-border-default/60 bg-surface-subtle text-text-secondary hover:bg-surface-card hover:text-text-primary"
+                        : "bg-surface-subtle text-text-secondary hover:bg-surface-card hover:text-text-primary"
                     }`}
                   >
                     {p.label}

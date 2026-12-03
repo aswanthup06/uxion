@@ -144,10 +144,10 @@ export default function CategorySelect({
           setHighlightedIndex(-1);
         }}
         onKeyDown={handleKeyDown}
-        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-control border bg-surface-base py-2 pl-8 pr-3 text-left text-xs transition ${
+        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-control bg-surface-base py-2 pl-8 pr-3 text-left text-xs transition ${
           isOpen
-            ? "border-brand ring-1 ring-brand/20"
-            : "border-border-default hover:border-border-hover"
+            ? "ring-2 ring-brand/30"
+            : "hover:bg-surface-subtle"
         }`}
       >
         <Layers

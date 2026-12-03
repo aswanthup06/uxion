@@ -97,44 +97,51 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="fixed inset-0 flex h-dvh w-full overflow-y-auto bg-surface-base text-text-primary">
+    <main className="fixed inset-0 grid h-dvh w-full grid-cols-1 overflow-y-auto bg-surface-page text-text-primary lg:grid-cols-[1fr_1fr]">
       {/* Left editorial panel */}
-      <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-surface-subtle px-10 py-9 lg:flex xl:px-14 xl:py-11">
+      <aside className="relative hidden min-h-0 flex-col justify-between overflow-hidden border-r border-text-primary/[0.06] bg-surface-subtle px-10 py-9 dark:border-white/[0.06] lg:flex xl:px-16 xl:py-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-60"
+          className="pointer-events-none absolute inset-0 opacity-65"
           style={{
             backgroundImage:
-              "radial-gradient(var(--color-border-strong) 0.8px, transparent 0.8px)",
-            backgroundSize: "22px 22px",
-            maskImage: "linear-gradient(to bottom right, black, transparent 72%)",
+              "radial-gradient(color-mix(in srgb, var(--zw-text-muted) 26%, transparent) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+            maskImage: "linear-gradient(to bottom right, black, transparent 74%)",
           }}
         />
-        <div className="pointer-events-none absolute -bottom-28 -right-20 h-[420px] w-[420px] rounded-full border border-border-default" />
-        <div className="pointer-events-none absolute -bottom-12 -right-4 h-[290px] w-[290px] rounded-full border border-border-default" />
-        <div className="pointer-events-none absolute bottom-14 right-14 h-36 w-36 rounded-full bg-brand-soft" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-soft/60 blur-3xl"
+        />
+        <div className="pointer-events-none absolute -bottom-28 -right-20 h-[420px] w-[420px] rounded-full border border-text-primary/[0.08] dark:border-white/[0.08]" />
+        <div className="pointer-events-none absolute -bottom-12 -right-4 h-[290px] w-[290px] rounded-full border border-brand/20" />
+        <div className="pointer-events-none absolute bottom-14 right-14 h-36 w-36 rounded-full bg-brand-soft/80" />
 
-        <Link href="/" className="relative z-10 inline-flex w-fit items-center">
-          <Image src={logoImg} alt="Zenoway" className="h-10 w-auto object-contain" />
+        <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-2.5">
+          <Image src={logoImg} alt="Zenoway" priority className="h-7 w-auto object-contain" />
+          <span className="text-[20px] font-bold tracking-[-0.8px] text-text-primary">
+            zenoway
+          </span>
         </Link>
 
         <div className="relative z-10 -mt-8 max-w-lg">
-          <p className="mb-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand">
-            <span className="h-px w-7 bg-brand" />
+          <p className="mb-5 flex items-center gap-2 text-2xs font-semibold uppercase tracking-[0.2em] text-brand">
+            <span className="h-px w-6 bg-brand" />
             Zenoway · Admin workspace
           </p>
-          <h1 className="text-5xl font-medium leading-[1.08] tracking-[-0.055em] text-text-primary xl:text-6xl">
+          <h1 className="text-4xl font-medium leading-[1.12] tracking-[-0.045em] text-text-primary xl:text-[52px]">
             Make room for
             <br />
             <span className="text-brand-accent">better work.</span>
           </h1>
-          <p className="mt-6 max-w-sm text-base-compact leading-7 text-text-secondary">
+          <p className="mt-5 max-w-sm text-base-compact leading-7 text-text-secondary">
             Manage opportunities, keep things moving, and help people find
             work that moves them forward.
           </p>
 
-          <div className="mt-10 flex items-center gap-3 border-t border-border-default pt-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-pill bg-surface-card text-brand shadow-subtle">
+          <div className="mt-9 flex items-center gap-3 border-t border-text-primary/[0.08] pt-5 dark:border-white/[0.08]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-pill bg-surface-card text-brand shadow-subtle ring-1 ring-text-primary/[0.06] dark:ring-white/[0.08]">
               <ShieldCheck size={17} strokeWidth={1.7} />
             </div>
             <div>
@@ -144,19 +151,22 @@ export default function AdminLoginPage() {
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-text-muted">
-          © {new Date().getFullYear()} Zenoway. Find your next opportunity.
+        <p className="relative z-10 text-2xs tracking-wide text-text-muted">
+          © {new Date().getFullYear()} Zenoway <span className="mx-2 text-text-muted/50">/</span> Find your next opportunity
         </p>
       </aside>
 
       {/* Login area */}
-      <section className="relative flex min-h-full flex-1 items-center justify-center px-5 py-10 sm:px-8 lg:px-12">
+      <section className="relative flex min-h-full items-center justify-center bg-surface-page px-5 py-10 sm:px-8 lg:px-12">
         <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-surface-subtle blur-3xl lg:hidden" />
 
         <div className="relative w-full max-w-[390px]">
           <div className="mb-9 lg:hidden">
-            <Link href="/" aria-label="Zenoway home" className="inline-flex cursor-pointer items-center">
-              <Image src={logoImg} alt="Zenoway" className="h-10 w-auto object-contain" />
+            <Link href="/" aria-label="Zenoway home" className="inline-flex cursor-pointer items-center gap-2">
+              <Image src={logoImg} alt="Zenoway" className="h-6 w-auto object-contain" />
+              <span className="text-[19px] font-bold tracking-[-0.8px] text-text-primary">
+                zenoway
+              </span>
             </Link>
           </div>
 
@@ -203,7 +213,7 @@ export default function AdminLoginPage() {
                   placeholder="Enter your password"
                   required
                   disabled={loading}
-                  className="h-[52px] w-full rounded-control border border-border-default bg-surface-card pl-11 pr-12 text-sm text-text-primary outline-none transition placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:ring-4 focus:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-[52px] w-full rounded-control bg-surface-card pl-11 pr-12 text-sm text-text-primary ring-1 ring-text-primary/10 outline-none transition placeholder:text-text-muted hover:ring-text-primary/20 focus:ring-2 focus:ring-brand dark:ring-white/10 dark:hover:ring-white/20 disabled:cursor-not-allowed disabled:opacity-60"
                 />
 
                 <button
@@ -229,7 +239,7 @@ export default function AdminLoginPage() {
                 aria-live="polite"
                 className="flex gap-3 rounded-control border border-status-error-border bg-status-error-bg px-3.5 py-3"
               >
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-100 text-xs font-bold text-status-error">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-status-error/15 text-xs font-bold text-status-error">
                   !
                 </span>
                 <p className="text-xs-compact leading-5 text-status-error">{error}</p>

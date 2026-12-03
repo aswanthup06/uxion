@@ -543,10 +543,10 @@ export default function AdminDashboard() {
               onClick={() => setIsDropdownOpen((prev) => !prev)}
               aria-expanded={isDropdownOpen}
               aria-haspopup="listbox"
-              className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-card px-3.5 text-xs font-semibold ring-1 transition ${
+              className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-control px-3.5 text-xs font-semibold transition ${
                 isDropdownOpen
-                  ? "ring-2 ring-brand/45 text-text-primary"
-                  : "ring-surface-muted text-text-secondary hover:text-text-primary"
+                  ? "bg-brand-soft text-brand"
+                  : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
               }`}
             >
               <CalendarDays size={14} className="shrink-0 text-brand" />

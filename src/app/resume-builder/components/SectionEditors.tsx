@@ -125,7 +125,7 @@ function EntryControls({
         onClick={onMoveUp}
         aria-label={`Move ${label} up`}
         title="Move up"
-        className="grid h-7 w-7 cursor-pointer place-items-center rounded-control border border-border-default bg-surface-card text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+        className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-card text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
       >
         <ArrowUp size={12} />
       </button>
@@ -135,7 +135,7 @@ function EntryControls({
         onClick={onMoveDown}
         aria-label={`Move ${label} down`}
         title="Move down"
-        className="grid h-7 w-7 cursor-pointer place-items-center rounded-control border border-border-default bg-surface-card text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+        className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-card text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
       >
         <ArrowDown size={12} />
       </button>
@@ -144,7 +144,7 @@ function EntryControls({
         onClick={onRemove}
         aria-label={`Remove ${label}`}
         title="Remove entry"
-        className="grid h-7 w-7 cursor-pointer place-items-center rounded-control border border-border-default bg-surface-card text-text-muted transition-colors hover:border-status-error-border hover:bg-status-error-bg hover:text-status-error"
+        className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-card text-text-muted transition-colors hover:bg-status-error-bg hover:text-status-error"
       >
         <Trash2 size={12} />
       </button>
@@ -215,7 +215,7 @@ function SectionWrapper({
                 onClick={() => onMoveSection(-1)}
                 aria-label={`Move ${title} section up`}
                 title="Move section up"
-                className="grid h-7 w-7 cursor-pointer place-items-center rounded-control border border-border-subtle bg-surface-subtle text-text-muted transition-colors hover:border-border-strong hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35"
+                className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-subtle text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ArrowUp size={12} />
               </button>
@@ -225,7 +225,7 @@ function SectionWrapper({
                 onClick={() => onMoveSection(1)}
                 aria-label={`Move ${title} section down`}
                 title="Move section down"
-                className="grid h-7 w-7 cursor-pointer place-items-center rounded-control border border-border-subtle bg-surface-subtle text-text-muted transition-colors hover:border-border-strong hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35"
+                className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-subtle text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ArrowDown size={12} />
               </button>
@@ -385,7 +385,7 @@ export function PersonalSectionEditor({
                 key={preset}
                 type="button"
                 onClick={() => addLink(preset)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-subtle px-2 py-1 text-2xs font-medium text-text-secondary transition-colors hover:border-brand hover:text-brand"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2 py-1 text-2xs font-medium text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <Plus size={11} />
                 {preset}
@@ -394,7 +394,7 @@ export function PersonalSectionEditor({
             <button
               type="button"
               onClick={() => addLink("")}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-card px-2 py-1 text-2xs font-medium text-brand transition-colors hover:border-brand hover:bg-brand-soft"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-card px-2 py-1 text-2xs font-medium text-brand transition-colors hover:bg-brand-soft"
             >
               <Plus size={11} />
               Custom link
@@ -530,7 +530,7 @@ export function SummarySectionEditor({
             type="button"
             disabled={aiLoading}
             onClick={onAiImproveSummary}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong bg-brand-soft px-2.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-brand-soft px-2.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {aiLoading ? (
               <Loader2 size={12} className="animate-spin" />
@@ -566,7 +566,7 @@ export function SummarySectionEditor({
                   if (f.action) onApplyCorrection(f.action);
                 });
               }}
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-control border border-amber-500/30 bg-amber-500/10 px-2.5 text-2xs font-semibold text-amber-700 hover:bg-amber-500/20 transition-colors"
+              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-control bg-amber-500/10 px-2.5 text-2xs font-semibold text-amber-700 hover:bg-amber-500/20 transition-colors dark:text-amber-300"
               title={summaryFixes.map((c) => c.action?.label || c.title).join(" · ")}
             >
               <Check size={11} />
@@ -814,7 +814,7 @@ export function ExperienceSectionEditor({
                         type="button"
                         disabled={isAiLoading || !exp.bullets.some((b) => b.trim())}
                         onClick={() => onAiRewriteBullets(exp.id)}
-                        className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-control border border-border-strong bg-brand-soft px-2.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-control bg-brand-soft px-2.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isAiLoading ? (
                           <Loader2 size={12} className="animate-spin" />
@@ -864,7 +864,7 @@ export function ExperienceSectionEditor({
                                   }}
                                   aria-label="Apply quick fix"
                                   title={bulletFixes.map((c) => c.action?.label || c.title).join(" · ")}
-                                  className="grid h-6 w-6 cursor-pointer place-items-center rounded-control border border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 shadow-2xs"
+                                  className="grid h-6 w-6 cursor-pointer place-items-center rounded-control bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 shadow-2xs dark:text-amber-300"
                                 >
                                   <Check size={11} />
                                 </button>
@@ -882,7 +882,7 @@ export function ExperienceSectionEditor({
                                   }
                                   aria-label={`Polish bullet ${bIdx + 1} with AI`}
                                   title="Polish this bullet with AI"
-                                  className="grid h-6 w-6 cursor-pointer place-items-center rounded-control border border-border-default bg-brand-soft text-brand hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-40"
+                                  className="grid h-6 w-6 cursor-pointer place-items-center rounded-control bg-brand-soft text-brand hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                   {polishingBullet?.id === exp.id &&
                                     polishingBullet?.idx === bIdx ? (
@@ -901,7 +901,7 @@ export function ExperienceSectionEditor({
                                   })
                                 }
                                 aria-label={`Move bullet ${bIdx + 1} up`}
-                                className="grid h-6 w-6 cursor-pointer place-items-center rounded-control border border-border-default bg-surface-card text-text-muted hover:text-text-primary disabled:opacity-40"
+                                className="grid h-6 w-6 cursor-pointer place-items-center rounded-control bg-surface-card text-text-muted hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40"
                               >
                                 <ArrowUp size={11} />
                               </button>
@@ -914,7 +914,7 @@ export function ExperienceSectionEditor({
                                   })
                                 }
                                 aria-label={`Move bullet ${bIdx + 1} down`}
-                                className="grid h-6 w-6 cursor-pointer place-items-center rounded-control border border-border-default bg-surface-card text-text-muted hover:text-text-primary disabled:opacity-40"
+                                className="grid h-6 w-6 cursor-pointer place-items-center rounded-control bg-surface-card text-text-muted hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40"
                               >
                                 <ArrowDown size={11} />
                               </button>
@@ -1019,7 +1019,7 @@ export function ExperienceSectionEditor({
               experience: [...prev.experience, createBlankExperience()],
             }))
           }
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-brand transition-colors hover:border-brand hover:bg-brand-soft"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
           <Plus size={14} />
           Add work experience
@@ -1204,7 +1204,7 @@ export function EducationSectionEditor({
               education: [...prev.education, createBlankEducation()],
             }))
           }
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-brand transition-colors hover:border-brand hover:bg-brand-soft"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
           <Plus size={14} />
           Add education
@@ -1314,7 +1314,7 @@ export function SkillsSectionEditor({
               type="button"
               disabled={aiLoading}
               onClick={onAiSuggestSkills}
-              className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong bg-brand-soft px-2.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-brand-soft px-2.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {aiLoading ? (
                 <Loader2 size={12} className="animate-spin" />
@@ -1407,7 +1407,7 @@ export function SkillsSectionEditor({
                   <button
                     type="button"
                     onClick={() => addSkillsFromText(group.id, draft)}
-                    className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-brand hover:border-brand hover:bg-brand-soft"
+                    className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-control bg-surface-subtle px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
                   >
                     Add
                   </button>
@@ -1418,7 +1418,7 @@ export function SkillsSectionEditor({
                     {group.items.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-2.5 py-1 text-xs font-medium text-text-primary transition-colors hover:border-brand/40"
+                        className="inline-flex items-center gap-1.5 rounded-control bg-surface-card px-2.5 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         <button
                           type="button"
@@ -1465,7 +1465,7 @@ export function SkillsSectionEditor({
               skills: [...prev.skills, createBlankSkillGroup("")],
             }))
           }
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-brand transition-colors hover:border-brand hover:bg-brand-soft"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
           <Plus size={14} />
           Add skill group
@@ -1666,7 +1666,7 @@ export function ProjectsSectionEditor({
               projects: [...prev.projects, createBlankProject()],
             }))
           }
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-brand transition-colors hover:border-brand hover:bg-brand-soft"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
           <Plus size={14} />
           Add project
@@ -1804,7 +1804,7 @@ export function CertificationsSectionEditor({
               certifications: [...prev.certifications, createBlankCertification()],
             }))
           }
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3.5 text-xs font-semibold text-brand transition-colors hover:border-brand hover:bg-brand-soft"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
           <Plus size={14} />
           Add certification
@@ -1963,7 +1963,7 @@ export function OptionalSectionsEditor({
                 key={preset}
                 type="button"
                 onClick={() => addSection(preset)}
-                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-subtle px-2.5 text-xs font-medium text-text-secondary transition-colors hover:border-brand hover:text-brand"
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <Plus size={12} />
                 {preset}
@@ -1973,7 +1973,7 @@ export function OptionalSectionsEditor({
           <button
             type="button"
             onClick={() => addSection("")}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-brand transition-colors hover:border-brand hover:bg-brand-soft"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
           >
             <Plus size={13} />
             Custom section

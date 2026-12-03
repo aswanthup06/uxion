@@ -241,7 +241,7 @@ export default function AdminJobDetailsPage() {
             <button
               type="button"
               onClick={() => void fetchJob()}
-              className="inline-flex items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-4 py-2 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle"
+              className="inline-flex items-center gap-1.5 rounded-control bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
             >
               <RefreshCw size={14} />
               Try again

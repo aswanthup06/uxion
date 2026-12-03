@@ -325,10 +325,10 @@ export default function JobTable({
               onClick={() => setIsDateDropdownOpen((prev) => !prev)}
               aria-expanded={isDateDropdownOpen}
               aria-haspopup="listbox"
-              className={`inline-flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-control bg-surface-card px-3 text-xs font-semibold ring-1 transition-all duration-150 md:w-auto ${
+              className={`inline-flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-control px-3 text-xs font-semibold transition-all duration-150 md:w-auto ${
                 isDateDropdownOpen
-                  ? "text-text-primary ring-brand"
-                  : "text-text-secondary ring-surface-muted hover:bg-surface-subtle/60 hover:text-text-primary hover:ring-brand/35"
+                  ? "bg-brand-soft text-brand"
+                  : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
               }`}
             >
               <span className="inline-flex items-center gap-2">

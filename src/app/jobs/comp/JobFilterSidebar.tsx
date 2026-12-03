@@ -56,7 +56,7 @@ function Chip({
       className={`inline-flex cursor-pointer items-center rounded-control px-3 py-1.5 text-xs font-medium transition-colors duration-200 ${
         active
           ? "bg-brand text-text-inverse font-semibold shadow-subtle"
-          : "border border-border-default bg-surface-card text-text-secondary hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary"
+          : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
       }`}
     >
       {children}

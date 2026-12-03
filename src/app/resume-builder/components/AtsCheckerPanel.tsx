@@ -283,7 +283,7 @@ export default function AtsCheckerPanel({
               type="button"
               disabled={aiLoading || jobDescription.trim().length < 30}
               onClick={onTailorWithAi}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {aiLoading ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -425,7 +425,7 @@ export default function AtsCheckerPanel({
                 className={`shrink-0 cursor-pointer rounded-pill px-3 py-1 text-xs font-semibold transition-colors ${
                   selectedCategory === cat
                     ? "bg-brand text-text-inverse shadow-2xs"
-                    : "border border-border-default bg-surface-card text-text-secondary hover:border-border-strong hover:text-text-primary"
+                    : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
                 }`}
               >
                 {cat === "all" ? `All (${activeChecks.length})` : cat}
@@ -567,7 +567,7 @@ export default function AtsCheckerPanel({
                       <button
                         type="button"
                         onClick={() => onJumpToSection(check.section!)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 py-1 text-xs font-medium text-text-secondary hover:border-brand hover:text-brand"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         <span>Edit in Section</span>
                         <ArrowRight size={11} />

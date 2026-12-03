@@ -130,7 +130,7 @@ export default function HeroSection({
                 onClick={() => setAudience("employee")}
                 aria-pressed={!isEmployer}
                 className={`flex items-center cursor-pointer gap-2 rounded-control px-3 py-2 text-xs font-medium transition-colors ${!isEmployer
-                    ? "bg-surface-card text-brand shadow-subtle ring-1 ring-border-default"
+                    ? "bg-surface-card text-brand shadow-subtle"
                     : "text-text-muted hover:text-text-primary"
                   }`}
               >
@@ -143,7 +143,7 @@ export default function HeroSection({
                 onClick={() => setAudience("employer")}
                 aria-pressed={isEmployer}
                 className={`flex items-center cursor-pointer gap-2 rounded-control px-3 py-2 text-xs font-medium transition-colors ${isEmployer
-                    ? "bg-surface-card text-brand shadow-subtle ring-1 ring-border-default"
+                    ? "bg-surface-card text-brand shadow-subtle"
                     : "text-text-muted hover:text-text-primary"
                   }`}
               >

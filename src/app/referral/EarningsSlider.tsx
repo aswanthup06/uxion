@@ -86,9 +86,9 @@ export default function EarningsSlider() {
                             key={p}
                             type="button"
                             onClick={() => setApps(p)}
-                            className={`rounded-pill border px-3.5 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${apps === p
-                                ? "border-brand bg-brand text-text-inverse"
-                                : "border-border-default bg-surface-base text-text-secondary hover:bg-surface-subtle"
+                            className={`rounded-pill px-3.5 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${apps === p
+                                ? "bg-brand text-text-inverse"
+                                : "bg-surface-base text-text-secondary hover:bg-surface-subtle"
                                 }`}
                         >
                             {p.toLocaleString("en-IN")}

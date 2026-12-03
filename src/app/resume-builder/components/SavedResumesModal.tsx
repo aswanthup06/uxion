@@ -120,7 +120,7 @@ export default function SavedResumesModal({
                   onCreateNew();
                   onClose();
                 }}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border border-border-strong bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover"
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover"
               >
                 <FilePlus2 size={13} />
                 New blank resume
@@ -211,7 +211,7 @@ export default function SavedResumesModal({
                         disabled={isDeleting}
                         onClick={() => onDeleteResume(item.id)}
                         aria-label={`Delete ${item.title}`}
-                        className="inline-flex h-8 cursor-pointer items-center justify-center rounded-control border border-status-error-border bg-surface-card px-2.5 text-xs font-medium text-status-error transition-colors hover:bg-status-error-bg disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex h-8 cursor-pointer items-center justify-center rounded-control bg-status-error-bg/50 px-2.5 text-xs font-medium text-status-error transition-colors hover:bg-status-error-bg disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isDeleting ? (
                           <Loader2 size={13} className="animate-spin" />

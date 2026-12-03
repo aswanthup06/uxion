@@ -106,7 +106,7 @@ function Chip({
       className={`inline-flex cursor-pointer items-center rounded-control px-3 py-1.5 text-xs font-medium transition-colors duration-200 ${
         active
           ? "bg-brand text-text-inverse font-semibold shadow-subtle"
-          : "border border-border-default bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
+          : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
       }`}
     >
       {children}
@@ -691,10 +691,10 @@ export default function CandidatesDirectoryClient() {
           <button
             type="button"
             onClick={() => setFiltersOpen((v) => !v)}
-            className={`inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control border px-3 text-xs font-medium transition-colors duration-200 lg:hidden ${
+            className={`inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-3 text-xs font-medium transition-colors duration-200 lg:hidden ${
               filtersOpen
-                ? "border-brand bg-brand-soft text-brand-dark"
-                : "border-border-default bg-surface-card text-text-secondary hover:border-border-strong hover:bg-surface-subtle hover:text-text-primary"
+                ? "bg-brand-soft text-brand-dark"
+                : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />

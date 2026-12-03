@@ -121,7 +121,7 @@ export default function RowActionMenu({
   const primaryClassName = `inline-flex cursor-pointer items-center gap-1 rounded-control px-2.5 py-1 text-2xs font-semibold transition-all duration-150 active:scale-[0.98] disabled:opacity-50 ${
     primary?.tone === "brand"
       ? "text-brand hover:bg-brand-soft-hover"
-      : "text-text-secondary group-hover:text-text-primary hover:bg-surface-card hover:text-brand hover:ring-1 hover:ring-brand/30"
+      : "text-text-secondary group-hover:text-text-primary hover:bg-brand-soft hover:text-brand"
   }`;
 
   return (
@@ -159,8 +159,8 @@ export default function RowActionMenu({
           aria-label={menuLabel}
           className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-control transition-all duration-150 active:scale-95 ${
             open
-              ? "bg-surface-card text-brand ring-1 ring-brand/40"
-              : "text-text-muted group-hover:text-text-secondary hover:bg-surface-card hover:text-brand hover:ring-1 hover:ring-brand/30"
+              ? "bg-brand-soft text-brand"
+              : "text-text-muted group-hover:text-text-secondary hover:bg-brand-soft hover:text-brand"
           }`}
         >
           <MoreHorizontal size={15} />

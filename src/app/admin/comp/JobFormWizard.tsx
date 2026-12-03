@@ -2179,11 +2179,11 @@ export default function JobFormWizard({
                       key={step.num}
                       type="button"
                       onClick={() => handleStepClick(step.num)}
-                      className={`group flex w-full items-center justify-between gap-3 rounded-control border p-3.5 text-left transition-all duration-150 ${isPast
-                        ? "border-brand/30 bg-brand-soft/40 text-brand shadow-subtle hover:bg-brand-soft/60"
+                      className={`group flex w-full items-center justify-between gap-3 rounded-control p-3.5 text-left transition-all duration-150 ${isPast
+                        ? "bg-brand-soft/40 text-brand shadow-subtle hover:bg-brand-soft/60"
                         : isActive
-                          ? "border-brand/40 bg-surface-card shadow-subtle ring-1 ring-brand/20"
-                          : "border-border-default/50 bg-surface-card/70 text-text-muted hover:border-border-strong hover:bg-surface-card hover:text-text-secondary"
+                          ? "bg-surface-card shadow-subtle"
+                          : "bg-surface-card/70 text-text-muted hover:bg-surface-card hover:text-text-secondary"
                         }`}
                     >
                       <div className="min-w-0 flex-1">
@@ -2397,9 +2397,9 @@ export default function JobFormWizard({
                               });
                               if (error) setError("");
                             }}
-                            className={`flex items-center justify-center gap-1.5 rounded-control border py-2.5 text-xs font-medium transition-all focus:outline-none ${isSelected
-                              ? "border-brand bg-brand-soft text-brand shadow-subtle ring-1 ring-brand/30"
-                              : "border-transparent bg-surface-subtle/70 text-text-secondary hover:bg-surface-subtle hover:text-text-primary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/30"
+                            className={`flex items-center justify-center gap-1.5 rounded-control py-2.5 text-xs font-medium transition-all focus:outline-none ${isSelected
+                              ? "bg-brand-soft text-brand shadow-subtle"
+                              : "bg-surface-subtle/70 text-text-secondary hover:bg-surface-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-brand/30"
                               }`}
                           >
                             <span>{typeOption.label}</span>
@@ -2475,9 +2475,9 @@ export default function JobFormWizard({
                               }));
                               if (error) setError("");
                             }}
-                            className={`flex items-center justify-center gap-2 rounded-control border py-2.5 text-xs font-medium transition-all focus:outline-none ${isSelected
-                              ? "border-brand bg-brand-soft text-brand shadow-subtle ring-1 ring-brand/30"
-                              : "border-transparent bg-surface-subtle/70 text-text-secondary hover:bg-surface-subtle hover:text-text-primary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/30"
+                            className={`flex items-center justify-center gap-2 rounded-control py-2.5 text-xs font-medium transition-all focus:outline-none ${isSelected
+                              ? "bg-brand-soft text-brand shadow-subtle"
+                              : "bg-surface-subtle/70 text-text-secondary hover:bg-surface-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-brand/30"
                               }`}
                           >
                             {modeOption === "Onsite" && <Building2 size={13} />}
@@ -2651,10 +2651,10 @@ export default function JobFormWizard({
                                 });
                                 if (error) setError("");
                               }}
-                              className={`flex flex-col rounded-control border p-3 text-left transition-all ${pref.fullWidth ? "sm:col-span-2" : ""
+                              className={`flex flex-col rounded-control p-3 text-left transition-all ${pref.fullWidth ? "sm:col-span-2" : ""
                                 } ${isSelected
-                                  ? "border-brand bg-brand-soft/60 shadow-subtle ring-1 ring-brand/30"
-                                  : "border-border-default bg-surface-card hover:border-border-strong"
+                                  ? "bg-brand-soft/60 shadow-subtle"
+                                  : "bg-surface-card hover:bg-surface-subtle"
                                 }`}
                             >
                               <div className="flex items-center justify-between">
@@ -2956,8 +2956,8 @@ export default function JobFormWizard({
                           type="button"
                           onClick={() => setShowAiDescDrawer((prev) => !prev)}
                           className={`inline-flex items-center gap-2 rounded-control px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium transition shadow-subtle cursor-pointer ${showAiDescDrawer
-                            ? "bg-brand text-text-inverse ring-1 ring-brand/30"
-                            : "border border-brand/30 bg-brand-soft/60 text-brand hover:bg-brand-soft"
+                            ? "bg-brand text-text-inverse"
+                            : "bg-brand-soft/60 text-brand hover:bg-brand-soft"
                             }`}
                         >
                           <Sparkles size={14} fill="currentColor" />
@@ -3017,7 +3017,7 @@ export default function JobFormWizard({
                                 key={chip}
                                 type="button"
                                 onClick={() => setAiCustomInstruction(chip)}
-                                className="rounded-control border border-border-default/80 bg-surface-card px-2 py-0.5 text-[10.5px] font-medium text-text-secondary hover:border-brand/40 hover:bg-brand-soft hover:text-brand transition cursor-pointer"
+                                className="rounded-control bg-surface-card px-2 py-0.5 text-[10.5px] font-medium text-text-secondary hover:bg-brand-soft hover:text-brand transition cursor-pointer"
                               >
                                 + {chip}
                               </button>
@@ -3300,7 +3300,7 @@ export default function JobFormWizard({
                       <button
                         type="button"
                         onClick={handleSaveDraftAndRedirectToLogin}
-                        className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-subtle transition-all duration-200 hover:bg-brand-hover ring-1 ring-brand/30 cursor-pointer"
+                        className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-subtle transition-all duration-200 hover:bg-brand-hover cursor-pointer"
                         title="Log in to submit your job listing"
                       >
                         <LogIn size={15} />

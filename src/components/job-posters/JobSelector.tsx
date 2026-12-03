@@ -124,7 +124,7 @@ export function JobSelector({
           setActiveIndex(0);
           setOpen((prev) => !prev);
         }}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-border-default bg-surface-card px-3.5 py-2.5 text-left transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-control bg-surface-card px-3.5 py-2.5 text-left transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <div className="min-w-0 flex-1">
           {selectedJob ? (

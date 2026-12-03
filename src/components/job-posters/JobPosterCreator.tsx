@@ -501,7 +501,7 @@ export function JobPosterCreator({
                   type="button"
                   onClick={handleCopyJobLink}
                   disabled={!selectedJob}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-card text-text-secondary hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control bg-surface-card text-text-secondary hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
                   title="Copy job link"
                 >
                   {linkCopied ? <Check size={13} className="text-brand stroke-[2.5]" /> : <Copy size={13} />}
@@ -524,7 +524,7 @@ export function JobPosterCreator({
               <button
                 type="button"
                 onClick={() => setMobileTab("preview")}
-                className="inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-control border border-border-default bg-surface-card px-2.5 text-xs font-semibold text-brand transition-colors hover:bg-surface-subtle"
+                className="inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-control bg-surface-card px-2.5 text-xs font-semibold text-brand transition-colors hover:bg-surface-subtle"
               >
                 <span>View Poster</span>
                 <ArrowRight size={12} strokeWidth={2} />
@@ -690,9 +690,9 @@ export function JobPosterCreator({
                       role="radio"
                       aria-checked={isActive}
                       onClick={() => handleSelectTemplate(item.id)}
-                      className={`flex cursor-pointer items-center justify-between rounded-control border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${isActive
-                        ? "border-brand bg-brand-soft/70 shadow-subtle"
-                        : "border-border-default/80 bg-surface-card hover:border-border-strong hover:bg-surface-subtle"
+                      className={`flex cursor-pointer items-center justify-between rounded-control p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${isActive
+                        ? "bg-brand-soft/70 shadow-subtle"
+                        : "bg-surface-card hover:bg-surface-subtle"
                         }`}
                     >
                       <div className="min-w-0 flex-1">
@@ -751,9 +751,9 @@ export function JobPosterCreator({
                           setPortraitId(p.id);
                           resetExportFeedback();
                         }}
-                        className={`group relative aspect-[3/4] w-full overflow-hidden rounded-control border p-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${isActive
-                          ? "border-brand shadow-subtle ring-2 ring-brand"
-                          : "border-border-default/80 bg-surface-card hover:border-border-strong hover:opacity-90"
+                        className={`group relative aspect-[3/4] w-full overflow-hidden rounded-control p-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${isActive
+                          ? "shadow-subtle ring-2 ring-brand"
+                          : "bg-surface-card hover:opacity-90"
                           }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -812,9 +812,9 @@ export function JobPosterCreator({
                       role="radio"
                       aria-checked={isActive}
                       onClick={() => handleSelectFormat(id)}
-                      className={`flex cursor-pointer flex-col justify-between rounded-control border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${isActive
-                        ? "border-brand bg-brand-soft/70 shadow-subtle"
-                        : "border-border-default/80 bg-surface-card hover:border-border-strong hover:bg-surface-subtle"
+                      className={`flex cursor-pointer flex-col justify-between rounded-control px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${isActive
+                        ? "bg-brand-soft/70 shadow-subtle"
+                        : "bg-surface-card hover:bg-surface-subtle"
                         }`}
                     >
                       <div className="flex w-full items-center gap-1.5">
@@ -878,9 +878,9 @@ export function JobPosterCreator({
                       role="radio"
                       aria-checked={isActive}
                       onClick={() => setFontId(font.id)}
-                      className={`flex cursor-pointer items-center justify-between rounded-control border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${isActive
-                        ? "border-brand bg-brand-soft/70 shadow-subtle"
-                        : "border-border-default/80 bg-surface-card hover:border-border-strong hover:bg-surface-subtle"
+                      className={`flex cursor-pointer items-center justify-between rounded-control px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${isActive
+                        ? "bg-brand-soft/70 shadow-subtle"
+                        : "bg-surface-card hover:bg-surface-subtle"
                         }`}
                     >
                       <div className="min-w-0">
@@ -931,9 +931,9 @@ export function JobPosterCreator({
                     setShowHighlights((prev) => !prev);
                     resetExportFeedback();
                   }}
-                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${showHighlights
-                    ? "border-brand bg-brand"
-                    : "border-border-default bg-surface-muted"
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${showHighlights
+                    ? "bg-brand"
+                    : "bg-surface-muted"
                     }`}
                 >
                   <span
@@ -1115,7 +1115,7 @@ export function JobPosterCreator({
               type="button"
               onClick={handleCycleTemplate}
               disabled={!selectedJob || exporting}
-              className="inline-flex items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-2.5 py-1 text-2xs font-semibold text-text-primary hover:bg-surface-subtle disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-control bg-surface-card px-2.5 py-1 text-2xs font-semibold text-text-primary hover:bg-surface-subtle disabled:opacity-50"
             >
               <RefreshCw size={12} strokeWidth={2} />
               <span>Shuffle</span>
@@ -1141,7 +1141,7 @@ export function JobPosterCreator({
                     className={`flex shrink-0 items-center gap-1.5 rounded-pill px-2.5 py-1 text-2xs font-medium transition-all ${
                       isActive
                         ? "bg-brand text-text-inverse shadow-subtle"
-                        : "border border-border-subtle bg-surface-card text-text-secondary hover:text-text-primary"
+                        : "bg-surface-card text-text-secondary hover:text-text-primary"
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}

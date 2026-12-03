@@ -486,7 +486,7 @@ export default function AiSidekickDrawer({
                   type="button"
                   disabled={isAiLoading}
                   onClick={() => handleSendPrompt(chip.replace(/^[^\w]+/, "").trim())}
-                  className="cursor-pointer rounded-pill border border-border-default bg-surface-card px-2.5 py-1 text-2xs font-medium text-text-secondary transition-colors hover:border-brand hover:text-brand disabled:opacity-50"
+                  className="cursor-pointer rounded-pill bg-surface-card px-2.5 py-1 text-2xs font-medium text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
                 >
                   {chip}
                 </button>

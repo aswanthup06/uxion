@@ -332,13 +332,17 @@ select:disabled {
   .hero-anim { animation: none !important; opacity: 1 !important; }
 }
 
-/* Admin Table Row Hover: clear emerald tint */
+/* Admin Table Row Hover: clear emerald tint in light mode, clean light lift in dark mode */
 .admin-table-row {
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .admin-table-row:hover {
   background-color: color-mix(in srgb, var(--zw-brand-soft) 65%, transparent);
+}
+
+.dark .admin-table-row:hover {
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 /* Auth pre-hydration visibility: prevents avatar skeleton flash for guests & Sign In flash for signed-in users */

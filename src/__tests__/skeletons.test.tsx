@@ -92,6 +92,7 @@ vi.mock("@/lib/supabase/client", () => ({
 import Navbar from "@/app/components/Navbar";
 import BottomNavbar from "@/app/components/BottomNavbar";
 import FullCandidateProfile from "@/app/profile/FullCandidateProfile";
+import { buttonVariants } from "@/app/components/Button";
 
 function collectFiles(dir: string): string[] {
   const results: string[] = [];
@@ -206,5 +207,14 @@ describe("Skeleton & Auth-Flash Regression Guards", () => {
     expect(screen.getByText(/Sign in to view your profile/i)).toBeInTheDocument();
     const signInLink = screen.getByRole("link", { name: /Sign In/i });
     expect(signInLink).toHaveAttribute("href", "/login?redirect=/profile");
+  });
+
+  it("ensures Button variants have no borders or hover borders", () => {
+    const variants = ["primary", "secondary", "outline", "ghost", "soft", "danger"] as const;
+    for (const variant of variants) {
+      const cls = buttonVariants({ variant });
+      expect(cls).not.toMatch(/\bborder(?:-[^\s]+)?\b/);
+      expect(cls).not.toMatch(/\bhover:border-[^\s]+\b/);
+    }
   });
 });

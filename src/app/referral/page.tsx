@@ -293,9 +293,9 @@ export default function ZenowayReferralPage() {
                                                 setTouched(true);
                                             }}
                                             aria-pressed={apps === p}
-                                            className={`flex-1 cursor-pointer rounded-pill border px-2 py-1.5 text-xs font-medium transition-colors ${apps === p
-                                                ? "border-brand bg-brand-soft text-brand"
-                                                : "border-border-default text-text-muted hover:border-border-strong hover:text-text-primary"
+                                            className={`flex-1 cursor-pointer rounded-pill px-2 py-1.5 text-xs font-medium transition-colors ${apps === p
+                                                ? "bg-brand-soft text-brand"
+                                                : "bg-surface-subtle text-text-muted hover:text-text-primary"
                                                 }`}
                                         >
                                             {fmt(p)}

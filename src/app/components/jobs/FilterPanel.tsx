@@ -323,10 +323,10 @@ export function FilterPanel({
                   type="button"
                   aria-pressed={on}
                   onClick={() => onChange({ experience: p.range })}
-                  className={`rounded-pill border px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-pill px-3 py-1 text-xs font-medium transition-colors ${
                     on
-                      ? "border-brand bg-brand text-text-inverse"
-                      : "border-border-default text-text-secondary hover:border-border-strong hover:text-text-primary"
+                      ? "bg-brand text-text-inverse"
+                      : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
                   }`}
                 >
                   {p.label}

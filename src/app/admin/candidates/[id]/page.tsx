@@ -351,7 +351,7 @@ export default function AdminCandidateDetailPage() {
             <button
               type="button"
               onClick={() => setIsDeleteModalOpen(true)}
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-control border border-status-error/30 bg-status-error-bg/30 px-3 text-xs font-semibold text-status-error transition hover:bg-status-error-bg/60 cursor-pointer"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-control bg-status-error-bg/40 px-3 text-xs font-semibold text-status-error transition hover:bg-status-error-bg/70 cursor-pointer"
             >
               <Trash2 size={13} />
               <span>Delete</span>
@@ -666,7 +666,7 @@ export default function AdminCandidateDetailPage() {
                       href={candidate.portfolio_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-card border border-border-subtle bg-surface-subtle/40 p-3 text-xs font-medium text-text-primary hover:border-brand hover:text-brand transition"
+                      className="flex items-center justify-between rounded-card bg-surface-subtle/60 p-3 text-xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors"
                     >
                       <span className="inline-flex items-center gap-2">
                         <Globe size={14} className="text-text-muted" /> Portfolio
@@ -684,7 +684,7 @@ export default function AdminCandidateDetailPage() {
                       href={candidate.linkedin_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-card border border-border-subtle bg-surface-subtle/40 p-3 text-xs font-medium text-text-primary hover:border-brand hover:text-brand transition"
+                      className="flex items-center justify-between rounded-card bg-surface-subtle/60 p-3 text-xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors"
                     >
                       <span className="inline-flex items-center gap-2">
                         <Linkedin size={14} className="text-text-muted" /> LinkedIn
@@ -702,7 +702,7 @@ export default function AdminCandidateDetailPage() {
                       href={candidate.github_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-card border border-border-subtle bg-surface-subtle/40 p-3 text-xs font-medium text-text-primary hover:border-brand hover:text-brand transition"
+                      className="flex items-center justify-between rounded-card bg-surface-subtle/60 p-3 text-xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors"
                     >
                       <span className="inline-flex items-center gap-2">
                         <Github size={14} className="text-text-muted" /> GitHub
