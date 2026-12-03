@@ -22,9 +22,15 @@ import {
     Wallet,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import useSWR from "swr";
 import { useAuth } from "@/context/AuthContext";
 import SharedModal from "@/app/components/Modal";
 import type { PartnerDashboardData } from "@/lib/referral/referral-service";
+import {
+    USER_SWR_KEYS,
+    USER_SWR_OPTIONS,
+    userFetcher,
+} from "@/lib/swr/user";
 
 const WHATSAPP_GROUP_URL =
     "https://chat.whatsapp.com/G3KSb5pZE01BHFmxKwA9oa?s=cl&p=a&mlu=4&ilr=4";
@@ -85,10 +91,6 @@ function SectionTitle({ children, hint }: { children: React.ReactNode; hint?: st
 export default function ReferralDashboardPage() {
     const { user, isLoading: authLoading } = useAuth();
     const reduce = useReducedMotion();
-
-    const [data, setData] = useState<PartnerDashboardData | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
 
     // Payout modal state
@@ -97,33 +99,32 @@ export default function ReferralDashboardPage() {
     const [isSubmittingPayout, setIsSubmittingPayout] = useState(false);
     const [payoutError, setPayoutError] = useState<string | null>(null);
 
+    const swrKey = !authLoading && user ? USER_SWR_KEYS.referralMe(user.id) : null;
+
+    const {
+        data: referralResponse,
+        error: fetchError,
+        isLoading: swrLoading,
+        mutate: mutateReferral,
+    } = useSWR<{ data?: PartnerDashboardData }>(
+        swrKey,
+        userFetcher,
+        USER_SWR_OPTIONS,
+    );
+
+    const data = referralResponse?.data ?? null;
+    const isLoading =
+        authLoading || (Boolean(user) && swrLoading && referralResponse === undefined);
+    const error = fetchError
+        ? fetchError instanceof Error
+            ? fetchError.message
+            : "Failed to load dashboard."
+        : null;
+
     const fetchDashboard = useCallback(async () => {
         if (!user) return;
-        try {
-            setIsLoading(true);
-            setError(null);
-            const res = await fetch("/api/referral/me");
-            const json = await res.json();
-            if (!res.ok) {
-                throw new Error(json.error || "Failed to load referral metrics.");
-            }
-            setData(json.data);
-        } catch (err: unknown) {
-            console.error("Referral fetch error:", err);
-            const msg = err instanceof Error ? err.message : "Failed to load dashboard.";
-            setError(msg);
-        } finally {
-            setIsLoading(false);
-        }
-    }, [user]);
-
-    useEffect(() => {
-        if (!authLoading && user) {
-            fetchDashboard();
-        } else if (!authLoading && !user) {
-            setIsLoading(false);
-        }
-    }, [user, authLoading, fetchDashboard]);
+        await mutateReferral();
+    }, [user, mutateReferral]);
 
     const copyLink = async () => {
         const link = data?.referralLink || d?.referralLink;

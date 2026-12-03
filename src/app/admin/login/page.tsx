@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import logoImg from "../../../../public/logo.png";
+import { sanitizeRelativeRedirectPath } from "@/lib/validation/url";
 import {
   ArrowRight,
   Eye,
@@ -23,6 +24,12 @@ export default function AdminLoginPage() {
 
   const router = useRouter();
 
+  const getPostLoginDestination = () => {
+    if (typeof window === "undefined") return "/admin";
+    const from = new URLSearchParams(window.location.search).get("from");
+    return sanitizeRelativeRedirectPath(from, "/admin");
+  };
+
   useEffect(() => {
     let active = true;
 
@@ -33,7 +40,7 @@ export default function AdminLoginPage() {
         });
 
         if (response.ok && active) {
-          router.replace("/admin");
+          router.replace(getPostLoginDestination());
           return;
         }
       } catch {
@@ -70,7 +77,7 @@ export default function AdminLoginPage() {
       });
 
       if (response.ok) {
-        router.replace("/admin");
+        router.replace(getPostLoginDestination());
         router.refresh();
       } else {
         setError("Incorrect password. Please check your credentials and try again.");

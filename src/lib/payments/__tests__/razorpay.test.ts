@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
 import crypto from "crypto";
-import { maskEmail, verifyRazorpaySignature, UNLOCK_PRICE_INR, UNLOCK_PRICE_PAISE } from "../razorpay";
+import {
+  maskEmail,
+  verifyRazorpaySignature,
+  verifyRazorpayWebhookSignature,
+  UNLOCK_PRICE_INR,
+  UNLOCK_PRICE_PAISE,
+} from "../razorpay";
 
 describe("Razorpay payment helpers", () => {
   it("has correct ₹5 pricing constants", () => {
@@ -58,6 +64,47 @@ describe("Razorpay payment helpers", () => {
       });
 
       expect(result).toBe(false);
+    });
+
+    it("returns false safely on mismatched signature length without throwing RangeError", () => {
+      const result = verifyRazorpaySignature({
+        orderId,
+        paymentId,
+        signature: "short",
+        secret: testSecret,
+      });
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe("verifyRazorpayWebhookSignature", () => {
+    const webhookSecret = "whsec_test_12345";
+    const rawBody = JSON.stringify({ event: "payment.captured" });
+
+    it("accepts valid webhook HMAC-SHA256 signature", () => {
+      const sig = crypto
+        .createHmac("sha256", webhookSecret)
+        .update(rawBody)
+        .digest("hex");
+
+      expect(
+        verifyRazorpayWebhookSignature({
+          rawBody,
+          signature: sig,
+          secret: webhookSecret,
+        })
+      ).toBe(true);
+    });
+
+    it("rejects tampered payload or malformed signature", () => {
+      expect(
+        verifyRazorpayWebhookSignature({
+          rawBody,
+          signature: "bad_len",
+          secret: webhookSecret,
+        })
+      ).toBe(false);
     });
   });
 });

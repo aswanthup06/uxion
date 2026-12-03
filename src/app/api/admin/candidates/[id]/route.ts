@@ -83,12 +83,6 @@ export async function GET(
             const avatar = meta.avatar_url || meta.picture || null;
             if (avatar) {
               candidate.avatar_url = avatar;
-              Promise.resolve(
-                supabase
-                  .from("profiles")
-                  .update({ avatar_url: avatar })
-                  .eq("id", id)
-              ).catch(() => {});
             }
           }
           candidate.resume_url = candidate.resume_url || meta.resume_url || null;
@@ -383,21 +377,26 @@ export async function DELETE(
 
     const supabase = getServiceSupabase();
 
-    // 1. Delete candidate profile
+    // 1. Clean up storage files (best-effort)
+    await Promise.allSettled([
+      supabase.storage.from("avatars").remove([`${id}.webp`]),
+      supabase.storage.from("resumes").remove([`${id}/resume.pdf`]),
+    ]);
+
+    // 2. Delete candidate profile
     const { error: profileError } = await supabase
       .from("profiles")
       .delete()
       .eq("id", id);
 
     if (profileError) {
-      console.warn("Profile table delete warning:", profileError.message);
+      return NextResponse.json({ error: profileError.message }, { status: 500 });
     }
 
-    // 2. Delete candidate auth record
-    try {
-      await supabase.auth.admin.deleteUser(id);
-    } catch (authError) {
-      console.warn("Auth admin user delete warning:", authError);
+    // 3. Delete candidate auth record
+    const { error: authError } = await supabase.auth.admin.deleteUser(id);
+    if (authError && !authError.message.toLowerCase().includes("not found")) {
+      return NextResponse.json({ error: authError.message }, { status: 500 });
     }
 
     return NextResponse.json({ success: true }, { status: 200 });

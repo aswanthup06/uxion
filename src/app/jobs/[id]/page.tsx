@@ -2,7 +2,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import JobDetailsClient from "./JobDetailsClient";
-import { getJobById } from "@/lib/supabase/jobs";
+import { getJobById, maskPublicJob } from "@/lib/supabase/jobs";
 import { formatLocationLabel } from "@/lib/supabase/locations-data";
 import { getRelatedJobs } from "@/lib/jobs/related";
 import { matchCommunityGroupFromDb } from "@/lib/community/match-group";
@@ -104,7 +104,7 @@ export default async function JobDetailsPage({ params }: JobDetailsPageProps) {
   return (
     <JobDetailsClient
       job={clientJob}
-      relatedJobs={relatedJobs}
+      relatedJobs={relatedJobs.map(maskPublicJob)}
       matchedGroup={matchedGroup}
       isEmailUnlocked={isUnlocked}
     />

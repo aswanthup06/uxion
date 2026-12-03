@@ -20,7 +20,8 @@ export async function generateMetadata({
 }: CandidatePageProps): Promise<Metadata> {
   if (!ENABLE_PUBLIC_CANDIDATE_PROFILES) {
     return {
-      title: "Uxion | Design & Tech Jobs",
+      title: "Zenoway | Design & Tech Jobs",
+      robots: { index: false, follow: false },
     };
   }
 
@@ -34,7 +35,7 @@ export async function generateMetadata({
 
   if (!profile) {
     return {
-      title: "Candidate Profile | Uxion",
+      title: "Candidate Profile | Zenoway",
     };
   }
 
@@ -42,8 +43,8 @@ export async function generateMetadata({
   const title = profile.headline ? `${name} — ${profile.headline}` : `${name} — Candidate Profile`;
 
   return {
-    title: `${title} | Uxion`,
-    description: `View ${name}'s verified design and development credentials, portfolio, and resume on Uxion.`,
+    title: `${title} | Zenoway`,
+    description: `View ${name}'s verified design and development credentials, portfolio, and resume on Zenoway.`,
   };
 }
 

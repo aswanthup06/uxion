@@ -89,12 +89,21 @@ export async function POST(req: Request) {
 
     // Send email
     if (resend && process.env.RECEIVER_MAIL) {
-      await resend.emails.send({
-        from: "Job Portal <onboarding@resend.dev>",
+      const fromAddress =
+        process.env.RESEND_FROM_EMAIL?.trim() || "Zenoway <onboarding@resend.dev>";
+      const { error: sendError } = await resend.emails.send({
+        from: fromAddress,
         to: process.env.RECEIVER_MAIL,
         subject: `New Job Posted: ${escapeHtml(title)}`,
         html,
       });
+      if (sendError) {
+        console.error("Resend rejected job post notification email:", sendError);
+        return NextResponse.json(
+          { error: "Unable to deliver job posting notification email." },
+          { status: 502 }
+        );
+      }
     } else {
       console.warn("Email not sent. Resend client or RECEIVER_MAIL is missing.");
     }

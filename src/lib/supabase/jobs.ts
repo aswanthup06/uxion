@@ -2,12 +2,27 @@
 // Database access layer for Job entities using Supabase PostgreSQL.
 
 import type { Job } from "@/app/types/job";
-import { getServerSupabase, getServiceSupabase, isSupabaseConfigured } from "./server";
+import { getServiceSupabase, isSupabaseConfigured } from "./server";
 import type { DbJob, DbJobInsert, DbJobUpdate } from "./types";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { formatSalaryBadge } from "@/app/admin/comp/job-wizard/wizard-utils";
 import { isDisclosedSalary } from "@/app/components/jobs/jobs-utils";
+import { maskEmail } from "@/lib/payments/razorpay";
+
+/**
+ * Masks confidential recruiter contact fields before sending Job objects to public clients.
+ * Preserves truthiness ("******************") when an email exists so UI buttons know
+ * whether email applications are enabled, without exposing the real email address.
+ */
+export function maskPublicJob(job: Job): Job {
+  return {
+    ...job,
+    mail: maskEmail(job.mail),
+    userId: undefined,
+    requiresReview: undefined,
+  };
+}
 
 /**
  * Maps a database row (snake_case) to the application Job type (camelCase).
@@ -184,7 +199,7 @@ export function mapJobToDbInsert(job: Partial<Job>): DbJobInsert {
 async function fetchPublishedJobsDirectly(): Promise<Job[]> {
   if (!isSupabaseConfigured()) return [];
   try {
-    const supabase = getServerSupabase();
+    const supabase = getServiceSupabase();
     const CHUNK_SIZE = 500;
     let allRows: DbJob[] = [];
     let from = 0;
@@ -285,7 +300,7 @@ export async function getAllJobs(options?: {
   }
 
   try {
-    const supabase = getServerSupabase();
+    const supabase = getServiceSupabase();
     const targetStatus = options?.status ?? "published";
 
     // If explicit pagination requested (e.g. ?page=1&limit=20)
@@ -417,21 +432,29 @@ export async function approveJob(id: string): Promise<Job> {
 
 /**
  * Fetch a single job by its ID.
- * Wrapped in React cache() to deduplicate requests across generateMetadata and Page rendering.
+ * By default restricts to published jobs so unapproved drafts/archived listings are not exposed publicly.
  */
-const fetchJobDirectly = async (id: string): Promise<Job | null> => {
+const fetchJobDirectly = async (
+  id: string,
+  options?: { includeUnpublished?: boolean }
+): Promise<Job | null> => {
   if (!isSupabaseConfigured()) {
     console.warn(`getJobById(${id}): Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL in .env.local.`);
     return null;
   }
 
   try {
-    const supabase = getServerSupabase();
-    const { data, error } = await supabase
+    const supabase = getServiceSupabase();
+    let query = supabase
       .from("jobs")
       .select("*")
-      .eq("id", id)
-      .single();
+      .eq("id", id);
+
+    if (!options?.includeUnpublished) {
+      query = query.or("status.eq.published,status.is.null");
+    }
+
+    const { data, error } = await query.single();
 
     if (error || !data) {
       return null;
@@ -445,12 +468,12 @@ const fetchJobDirectly = async (id: string): Promise<Job | null> => {
 };
 
 /**
- * Fetch a single job by its ID, cached across requests with a 60s TTL.
+ * Fetch a single published job by its ID, cached across requests with a 60s TTL.
  */
 export const getCachedJobById = (id: string) =>
   unstable_cache(
-    async () => fetchJobDirectly(id),
-    [`job-${id}`],
+    async () => fetchJobDirectly(id, { includeUnpublished: false }),
+    [`job-published-${id}`],
     {
       revalidate: 60,
       tags: ["jobs", `job-${id}`],
@@ -461,12 +484,18 @@ export const getCachedJobById = (id: string) =>
  * Fetch a single job by its ID.
  * Wrapped in React cache() to deduplicate requests across generateMetadata and Page rendering.
  */
-export const getJobById = cache(async (id: string): Promise<Job | null> => {
+export const getJobById = cache(async (
+  id: string,
+  options?: { includeUnpublished?: boolean }
+): Promise<Job | null> => {
+  if (options?.includeUnpublished) {
+    return await fetchJobDirectly(id, { includeUnpublished: true });
+  }
   try {
     return await getCachedJobById(id);
   } catch {
     // Graceful fallback for test environments or non-Next.js contexts where incrementalCache is not mounted
-    return await fetchJobDirectly(id);
+    return await fetchJobDirectly(id, { includeUnpublished: false });
   }
 });
 
@@ -489,20 +518,37 @@ export async function createJob(jobData: Partial<Job>): Promise<Job> {
   const supabase = getServiceSupabase();
   const dbPayload = mapJobToDbInsert(jobData);
 
-  // Ensure unique sequential JOB{number} identifier if not provided
+  // Ensure unique sequential JOB{number} identifier if not provided.
+  // Prefer atomic PostgreSQL sequence RPC when available to prevent concurrent ID collisions.
   if (!dbPayload.id) {
-    const { data: allIds } = await supabase.from("jobs").select("id");
-    let maxNum = 1000;
-    for (const item of allIds || []) {
-      const match = item.id?.match(/^JOB(\d+)$/i);
-      if (match) {
-        const num = parseInt(match[1], 10);
-        if (num > maxNum && num < 1000000) {
-          maxNum = num;
+    let generatedId: string | null = null;
+    if (typeof (supabase as { rpc?: unknown }).rpc === "function") {
+      try {
+        const { data: rpcId, error: rpcErr } = await supabase.rpc("next_job_id");
+        if (!rpcErr && typeof rpcId === "string" && rpcId.trim()) {
+          generatedId = rpcId.trim();
         }
+      } catch {
+        // Fallback below if migration hasn't run yet
       }
     }
-    dbPayload.id = `JOB${maxNum + 1}`;
+
+    if (generatedId) {
+      dbPayload.id = generatedId;
+    } else {
+      const { data: allIds } = await supabase.from("jobs").select("id");
+      let maxNum = 1000;
+      for (const item of allIds || []) {
+        const match = item.id?.match(/^JOB(\d+)$/i);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum && num < 1000000) {
+            maxNum = num;
+          }
+        }
+      }
+      dbPayload.id = `JOB${maxNum + 1}`;
+    }
   }
 
   // Default posted_date if not specified
@@ -709,7 +755,8 @@ export async function deleteJob(id: string): Promise<boolean> {
 }
 
 /**
- * Increment a numeric counter column on a job row safely.
+ * Increment a numeric counter column on a job row safely using an atomic SQL RPC,
+ * falling back to read-update if the RPC migration hasn't been applied yet.
  */
 async function incrementJobCounter(
   id: string,
@@ -718,6 +765,14 @@ async function incrementJobCounter(
   if (!isSupabaseConfigured()) return;
   try {
     const supabase = getServiceSupabase();
+    if (typeof (supabase as { rpc?: unknown }).rpc === "function") {
+      const { error: rpcError } = await supabase.rpc("increment_job_counter", {
+        p_job_id: id,
+        p_column: column,
+      });
+      if (!rpcError) return;
+    }
+
     const { data, error } = await supabase
       .from("jobs")
       .select(column)

@@ -5,9 +5,7 @@
 const MAX_ADMIN_TOKEN_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 async function getAdminSecretKey(): Promise<CryptoKey> {
-  const secret =
-    process.env.ADMIN_KEY?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const secret = process.env.ADMIN_KEY?.trim();
 
   if (!secret) {
     throw new Error(
@@ -161,12 +159,8 @@ export async function isAuthorizedAdminRequest(req: RequestLike): Promise<boolea
     const bearer = authHeader.replace(/^Bearer\s+/i, "").trim();
     if (bearer) {
       const adminKey = process.env.ADMIN_KEY?.trim();
-      const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
       if (adminKey && timingSafeEqualStrings(bearer, adminKey)) {
-        return true;
-      }
-      if (serviceRoleKey && timingSafeEqualStrings(bearer, serviceRoleKey)) {
         return true;
       }
       if (await verifyAdminToken(bearer)) {

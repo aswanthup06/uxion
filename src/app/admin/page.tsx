@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import useSWR from "swr";
+import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import {
   ArrowUpRight,
   BriefcaseBusiness,
@@ -280,19 +282,77 @@ function StatCard({
 }
 
 export default function AdminDashboard() {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [candidates, setCandidates] = useState<Candidate[]>([]);
-  const [unlocks, setUnlocks] = useState<AdminUnlockItem[]>([]);
-  const [unlocksByJob, setUnlocksByJob] = useState<UnlocksByJob>({});
-  const [pendingCount, setPendingCount] = useState<number>(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [retryKey, setRetryKey] = useState(0);
   const [timeframe, setTimeframe] = useState<Timeframe>("today");
   const [showAllPeriodJobs, setShowAllPeriodJobs] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const {
+    data: jobsRaw,
+    error: jobsFetchError,
+    isLoading: jobsLoading,
+    mutate: mutateJobs,
+  } = useSWR<unknown[]>(ADMIN_SWR_KEYS.jobsPublished);
+
+  const { data: pendingRaw, mutate: mutatePending } = useSWR<unknown[]>(
+    ADMIN_SWR_KEYS.jobsPending,
+  );
+
+  const { data: candidatesRaw, mutate: mutateCandidates } = useSWR<{
+    candidates?: Candidate[];
+  }>(ADMIN_SWR_KEYS.candidates);
+
+  const { data: unlocksRaw, mutate: mutateUnlocks } = useSWR<{
+    unlocks?: AdminUnlockItem[];
+    unlocksByJob?: UnlocksByJob;
+  }>(ADMIN_SWR_KEYS.unlocks);
+
+  const jobs = useMemo(() => {
+    if (!Array.isArray(jobsRaw)) return [];
+    const validJobs = jobsRaw.filter(isJob);
+    validJobs.sort((a, b) => {
+      const dateA = parseDate(a.postedDate)?.getTime() ?? 0;
+      const dateB = parseDate(b.postedDate)?.getTime() ?? 0;
+      return dateB - dateA;
+    });
+    return validJobs;
+  }, [jobsRaw]);
+
+  const pendingCount = Array.isArray(pendingRaw) ? pendingRaw.length : 0;
+  const candidates = useMemo(
+    () => (Array.isArray(candidatesRaw?.candidates) ? candidatesRaw.candidates : []),
+    [candidatesRaw],
+  );
+  const unlocks = useMemo(
+    () => (Array.isArray(unlocksRaw?.unlocks) ? unlocksRaw.unlocks : []),
+    [unlocksRaw],
+  );
+  const unlocksByJob = useMemo(
+    () =>
+      unlocksRaw?.unlocksByJob && typeof unlocksRaw.unlocksByJob === "object"
+        ? unlocksRaw.unlocksByJob
+        : {},
+    [unlocksRaw],
+  );
+
+  const loading = jobsLoading && jobsRaw === undefined;
+  const error = jobsFetchError
+    ? jobsFetchError instanceof Error
+      ? jobsFetchError.message
+      : "Something went wrong while loading dashboard data."
+    : jobsRaw !== undefined && !Array.isArray(jobsRaw)
+      ? "The jobs API returned an unexpected response."
+      : "";
+
+  const handleRetry = () => {
+    void Promise.all([
+      mutateJobs(),
+      mutatePending(),
+      mutateCandidates(),
+      mutateUnlocks(),
+    ]);
+  };
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -314,75 +374,6 @@ export default function AdminDashboard() {
       };
     }
   }, [isDropdownOpen]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function fetchDashboardData() {
-      try {
-        const [response, pendingResponse, candidatesResponse, unlocksResponse] = await Promise.all([
-          fetch("/api/jobs", { cache: "no-store", signal: controller.signal }),
-          fetch("/api/jobs?status=pending", { cache: "no-store", signal: controller.signal }).catch(() => null),
-          fetch("/api/admin/candidates", { cache: "no-store", signal: controller.signal }).catch(() => null),
-          fetch("/api/admin/unlocks", { cache: "no-store", signal: controller.signal }).catch(() => null),
-        ]);
-
-        if (!response.ok) {
-          throw new Error("Unable to load jobs. Please try again.");
-        }
-
-        const data: unknown = await response.json();
-
-        if (!Array.isArray(data)) {
-          throw new Error("The jobs API returned an unexpected response.");
-        }
-
-        if (pendingResponse && pendingResponse.ok) {
-          const pendingData = await pendingResponse.json().catch(() => []);
-          setPendingCount(Array.isArray(pendingData) ? pendingData.length : 0);
-        }
-
-        if (candidatesResponse && candidatesResponse.ok) {
-          const cData = await candidatesResponse.json().catch(() => ({}));
-          if (Array.isArray(cData?.candidates)) {
-            setCandidates(cData.candidates);
-          }
-        }
-
-        if (unlocksResponse && unlocksResponse.ok) {
-          const uData = await unlocksResponse.json().catch(() => ({}));
-          if (Array.isArray(uData?.unlocks)) {
-            setUnlocks(uData.unlocks);
-          }
-          if (uData?.unlocksByJob && typeof uData.unlocksByJob === "object") {
-            setUnlocksByJob(uData.unlocksByJob);
-          }
-        }
-
-        const validJobs = data.filter(isJob);
-
-        validJobs.sort((a, b) => {
-          const dateA = parseDate(a.postedDate)?.getTime() ?? 0;
-          const dateB = parseDate(b.postedDate)?.getTime() ?? 0;
-          return dateB - dateA;
-        });
-
-        setJobs(validJobs);
-      } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
-
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong while loading dashboard data."
-        );
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }
-
-    void fetchDashboardData();
-    return () => controller.abort();
-  }, [retryKey]);
 
   const periodData = useMemo(() => {
     const periodJobs =
@@ -631,7 +622,7 @@ export default function AdminDashboard() {
 
             <button
               type="button"
-              onClick={() => setRetryKey((key) => key + 1)}
+              onClick={handleRetry}
               className="self-start text-xs font-bold text-status-error underline underline-offset-4"
             >
               Retry

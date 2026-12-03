@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
+import useSWR from "swr";
+import { ADMIN_SWR_KEYS, revalidateAdminJobs } from "@/lib/admin/swr";
 import toast from "react-hot-toast";
 import {
   AlertCircle,
@@ -38,63 +40,38 @@ function formatDate(iso?: string) {
 }
 
 export default function SubmissionsPage() {
-  const [submissions, setSubmissions] = useState<Job[]>([]);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
   const [pendingRejectJob, setPendingRejectJob] = useState<Job | null>(null);
 
+  const {
+    data: submissionsData,
+    error: submissionsError,
+    isLoading: submissionsLoading,
+    mutate: mutateSubmissions,
+  } = useSWR<Job[]>(ADMIN_SWR_KEYS.jobsPending);
+
+  const submissions = useMemo(
+    () => (Array.isArray(submissionsData) ? submissionsData : []),
+    [submissionsData],
+  );
+  const loading = submissionsLoading && submissionsData === undefined;
+  const error = submissionsError
+    ? "Failed to load pending submissions. Please try again."
+    : null;
+
   const loadSubmissions = useCallback(async () => {
     setRefreshing(true);
-    setError(null);
-
     try {
-      const res = await fetch("/api/jobs?status=pending", {
-        cache: "no-store",
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to load pending submissions");
-      }
-
-      const data: Job[] = await res.json();
-      setSubmissions(Array.isArray(data) ? data : []);
+      await mutateSubmissions();
     } catch (err) {
       console.error(err);
-      setError("Failed to load pending submissions. Please try again.");
       toast.error("Failed to load pending submissions.");
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    let ignore = false;
-    async function fetchSubmissions() {
-      try {
-        const res = await fetch("/api/jobs?status=pending", {
-          cache: "no-store",
-        });
-        if (!res.ok) throw new Error("Failed to load pending submissions");
-        const data: Job[] = await res.json();
-        if (!ignore) setSubmissions(Array.isArray(data) ? data : []);
-      } catch (err) {
-        console.error(err);
-        if (!ignore) {
-          setError("Failed to load pending submissions. Please try again.");
-        }
-      } finally {
-        if (!ignore) setLoading(false);
-      }
-    }
-    void fetchSubmissions();
-    return () => {
-      ignore = true;
-    };
-  }, []);
+  }, [mutateSubmissions]);
 
   const handleApprove = async (id: string, title: string) => {
     setActionInProgress(id);
@@ -110,8 +87,12 @@ export default function SubmissionsPage() {
         throw new Error(err?.message || err?.error || "Approval failed");
       }
 
-      setSubmissions((prev) => prev.filter((j) => j.id !== id));
+      await mutateSubmissions(
+        (prev) => (prev || []).filter((j) => j.id !== id),
+        { revalidate: false },
+      );
       toast.success(`"${title}" approved and published live!`);
+      void revalidateAdminJobs(id);
     } catch (err) {
       const msg = errorMessage(err, "Error approving job");
       toast.error(msg);
@@ -137,9 +118,13 @@ export default function SubmissionsPage() {
         throw new Error(err?.message || err?.error || "Rejection failed");
       }
 
-      setSubmissions((prev) => prev.filter((j) => j.id !== id));
+      await mutateSubmissions(
+        (prev) => (prev || []).filter((j) => j.id !== id),
+        { revalidate: false },
+      );
       setPendingRejectJob(null);
       toast.success(`Submission "${title}" rejected.`);
+      void revalidateAdminJobs(id);
     } catch (err) {
       const msg = errorMessage(err, "Error rejecting job");
       toast.error(msg);

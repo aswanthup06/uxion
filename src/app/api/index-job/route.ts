@@ -4,6 +4,8 @@ import { isAuthorizedAdminRequest } from "@/lib/auth/admin";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 
 const ALLOWED_HOSTS = new Set([
+  "zenoway.online",
+  "www.zenoway.online",
   "zenoway.com",
   "www.zenoway.com",
   "localhost",

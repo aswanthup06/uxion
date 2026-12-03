@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
+import useSWR from "swr";
+import { ADMIN_SWR_KEYS, revalidateAdminJobs } from "@/lib/admin/swr";
 import JobTable from "../comp/JobTable";
 import TableSkeleton from "@/app/components/TableSkeleton";
 import JobPosterModal from "../comp/JobPosterModal";
@@ -22,76 +24,47 @@ import {
 type UnlockMap = Record<string, { count: number; earningsInr: number }>;
 
 export default function JobListPage() {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [unlocksByJob, setUnlocksByJob] = useState<UnlockMap>({});
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [posterJob, setPosterJob] = useState<Job | null>(null);
   const [pendingDeleteJob, setPendingDeleteJob] = useState<Job | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [approvingId, setApprovingId] = useState<string | null>(null);
 
+  const {
+    data: jobsData,
+    error: jobsError,
+    isLoading: jobsLoading,
+    mutate: mutateJobs,
+  } = useSWR<Job[]>(ADMIN_SWR_KEYS.jobsAll);
+
+  const { data: unlocksData, mutate: mutateUnlocks } = useSWR<{
+    unlocksByJob?: UnlockMap;
+  }>(ADMIN_SWR_KEYS.unlocks);
+
+  const jobs = useMemo(
+    () => (Array.isArray(jobsData) ? jobsData : []),
+    [jobsData],
+  );
+  const unlocksByJob = useMemo(
+    () => unlocksData?.unlocksByJob || {},
+    [unlocksData],
+  );
+  const loading = jobsLoading && jobsData === undefined;
+  const error = jobsError
+    ? "Failed to load job listings. Please try again."
+    : null;
+
   const loadJobs = useCallback(async () => {
     setRefreshing(true);
-    setError(null);
-
     try {
-      const [res, unlocksRes] = await Promise.all([
-        fetch("/api/jobs?status=all", { cache: "no-store" }),
-        fetch("/api/admin/unlocks", { cache: "no-store" }).catch(() => null),
-      ]);
-      if (!res.ok) throw new Error("Failed to fetch jobs");
-
-      const data: Job[] = await res.json();
-      setJobs(Array.isArray(data) ? data : []);
-      if (unlocksRes && unlocksRes.ok) {
-        const uData = await unlocksRes.json().catch(() => ({}));
-        if (uData?.unlocksByJob) setUnlocksByJob(uData.unlocksByJob);
-      }
+      await Promise.all([mutateJobs(), mutateUnlocks()]);
     } catch (err) {
       console.error(err);
-      setError("Failed to load job listings. Please try again.");
       toast.error("Failed to load jobs.");
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    let ignore = false;
-    async function fetchJobs() {
-      try {
-        const [res, unlocksRes] = await Promise.all([
-          fetch("/api/jobs?status=all", { cache: "no-store" }),
-          fetch("/api/admin/unlocks", { cache: "no-store" }).catch(() => null),
-        ]);
-        if (!res.ok) throw new Error("Failed to fetch jobs");
-
-        const data: Job[] = await res.json();
-        if (!ignore) {
-          setJobs(Array.isArray(data) ? data : []);
-          setError(null);
-        }
-        if (!ignore && unlocksRes && unlocksRes.ok) {
-          const uData = await unlocksRes.json().catch(() => ({}));
-          if (uData?.unlocksByJob) setUnlocksByJob(uData.unlocksByJob);
-        }
-      } catch (err) {
-        console.error(err);
-        if (!ignore) {
-          setError("Failed to load job listings. Please try again.");
-        }
-      } finally {
-        if (!ignore) setLoading(false);
-      }
-    }
-    void fetchJobs();
-    return () => {
-      ignore = true;
-    };
-  }, []);
+  }, [mutateJobs, mutateUnlocks]);
 
   const kpi = useMemo(() => {
     let published = 0;
@@ -134,11 +107,15 @@ export default function JobListPage() {
         return;
       }
 
-      setJobs((previous) =>
-        previous.filter((job) => String(job.id) !== String(pendingDeleteJob.id)),
+      const deletedId = pendingDeleteJob.id;
+      await mutateJobs(
+        (previous) =>
+          (previous || []).filter((job) => String(job.id) !== String(deletedId)),
+        { revalidate: false },
       );
       setPendingDeleteJob(null);
       toast.success("Job deleted successfully.");
+      void revalidateAdminJobs(deletedId);
     } catch (err) {
       console.error(err);
       toast.error("Something went wrong while deleting the job.");
@@ -165,19 +142,22 @@ export default function JobListPage() {
 
       const data = await res.json().catch(() => null);
       const updatedJob = data?.job as Job | undefined;
-      setJobs((prev) =>
-        prev.map((item) =>
-          item.id === job.id
-            ? {
-                ...item,
-                ...(updatedJob || {}),
-                status: "published",
-                requiresReview: false,
-              }
-            : item,
-        ),
+      await mutateJobs(
+        (prev) =>
+          (prev || []).map((item) =>
+            item.id === job.id
+              ? {
+                  ...item,
+                  ...(updatedJob || {}),
+                  status: "published",
+                  requiresReview: false,
+                }
+              : item,
+          ),
+        { revalidate: false },
       );
       toast.success(`"${job.title}" approved and published.`);
+      void revalidateAdminJobs(job.id);
     } catch (err) {
       console.error(err);
       toast.error("Something went wrong while approving the job.");

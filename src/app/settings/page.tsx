@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import useSWR from "swr";
 import {
   Sun,
   Moon,
@@ -24,6 +25,13 @@ import Modal from "@/app/components/Modal";
 import { Button } from "@/app/components/Button";
 import SiteFooter from "@/app/components/home/SiteFooter";
 import { createClient } from "@/lib/supabase/client";
+import {
+  USER_SWR_KEYS,
+  USER_SWR_OPTIONS,
+  clearUserSwrCache,
+  revalidateUserReferral,
+  userFetcher,
+} from "@/lib/swr/user";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -32,10 +40,7 @@ export default function SettingsPage() {
 
   // Settings states
   const [mounted, setMounted] = useState(false);
-  const [isPublic, setIsPublic] = useState(false);
   const [upiId, setUpiId] = useState("");
-  const [savedUpiId, setSavedUpiId] = useState("");
-  const [isFetchingSettings, setIsFetchingSettings] = useState(true);
   const [isSavingUpi, setIsSavingUpi] = useState(false);
 
   // Account deletion modal state
@@ -44,39 +49,47 @@ export default function SettingsPage() {
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const swrKey = !authLoading && user ? USER_SWR_KEYS.settings(user.id) : null;
+  const {
+    data: settingsData,
+    isLoading: settingsLoading,
+    mutate: mutateSettings,
+  } = useSWR<{ settings?: { upiId?: string | null } }>(
+    swrKey,
+    userFetcher,
+    USER_SWR_OPTIONS,
+  );
+
+  const savedUpiId = settingsData?.settings?.upiId || "";
+  const isFetchingSettings =
+    authLoading || (Boolean(user) && settingsLoading && settingsData === undefined);
+  const prevSyncedUpiRef = useRef<{ value: string; initialized: boolean }>({
+    value: "",
+    initialized: false,
+  });
+
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Fetch settings once user is ready
+  // Redirect if not signed in
   useEffect(() => {
-    if (authLoading) return;
-
-    if (!user) {
+    if (!authLoading && !user) {
       router.push("/login?redirect=/settings");
-      return;
     }
-
-    const fetchSettings = async () => {
-      try {
-        const res = await fetch("/api/user/settings");
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.settings) {
-            setIsPublic(false); // Locked to private
-            setUpiId(data.settings.upiId || "");
-            setSavedUpiId(data.settings.upiId || "");
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load user settings:", err);
-      } finally {
-        setIsFetchingSettings(false);
-      }
-    };
-
-    fetchSettings();
   }, [user, authLoading, router]);
+
+  useEffect(() => {
+    if (settingsData === undefined) return;
+    const prev = prevSyncedUpiRef.current;
+    setUpiId((current) =>
+      !prev.initialized || current === prev.value ? savedUpiId : current,
+    );
+    prevSyncedUpiRef.current = {
+      value: savedUpiId,
+      initialized: true,
+    };
+  }, [settingsData, savedUpiId]);
 
   // Toggle profile public visibility: currently locked to Private/Off
   const handleToggleVisibility = () => {
@@ -109,7 +122,15 @@ export default function SettingsPage() {
         throw new Error(data.error || "Failed to update UPI ID.");
       }
 
-      setSavedUpiId(trimmed);
+      prevSyncedUpiRef.current = { value: trimmed, initialized: true };
+      setUpiId(trimmed);
+      await mutateSettings(
+        { settings: { upiId: trimmed } },
+        { revalidate: true },
+      );
+      if (user?.id) {
+        void revalidateUserReferral(user.id);
+      }
       toast.success(trimmed ? "Payout UPI ID saved successfully!" : "UPI ID cleared.");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error saving UPI ID.";
@@ -138,6 +159,7 @@ export default function SettingsPage() {
       }
 
       toast.success("Your account has been deleted.");
+      await clearUserSwrCache(user?.id);
       const supabase = createClient();
       await supabase.auth.signOut().catch(() => {});
 

@@ -1,10 +1,17 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import useSWR from "swr";
+import {
+  ADMIN_SWR_KEYS,
+  AdminFetchError,
+  revalidateAdminCandidates,
+} from "@/lib/admin/swr";
+import { normalizeHttpUrl } from "@/lib/validation/url";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -38,7 +45,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import type { CandidateProfile } from "@/context/AuthContext";
-import CandidateDetailSkeleton from "@/app/components/CandidateDetailSkeleton";
+import AdminCandidateDetailSkeleton from "@/app/components/AdminCandidateDetailSkeleton";
 import Modal from "@/app/components/Modal";
 
 type AuthMeta = {
@@ -134,12 +141,29 @@ export default function AdminCandidateDetailPage() {
   const router = useRouter();
   const candidateId = params?.id;
 
-  const [candidate, setCandidate] = useState<CandidateProfile | null>(null);
-  const [authMeta, setAuthMeta] = useState<AuthMeta | null>(null);
-  const [referralData, setReferralData] = useState<CandidateReferralData | null>(null);
-  const [unlockActivity, setUnlockActivity] = useState<UnlockActivity | null>(null);
-  const [postedJobs, setPostedJobs] = useState<
-    Array<{
+  const [activeTab, setActiveTab] = useState<"overview" | "activity" | "posted_jobs" | "referral">("overview");
+  const [activityFilter, setActivityFilter] = useState<"all" | "paid" | "free" | "referral_balance">("all");
+  const [activitySearch, setActivitySearch] = useState("");
+
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
+  const [copiedPaymentId, setCopiedPaymentId] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const {
+    data: detailData,
+    error: detailError,
+    isLoading: detailLoading,
+    mutate: mutateCandidateDetail,
+  } = useSWR<{
+    candidate: CandidateProfile | null;
+    authMeta?: AuthMeta | null;
+    referralData?: CandidateReferralData | null;
+    unlockActivity?: UnlockActivity | null;
+    postedJobs?: Array<{
       id: string;
       title: string;
       company: string;
@@ -148,57 +172,30 @@ export default function AdminCandidateDetailPage() {
       requiresReview: boolean;
       postedDate: string;
       views: number;
-    }>
-  >([]);
+    }>;
+  }>(candidateId ? ADMIN_SWR_KEYS.candidateDetail(candidateId) : null);
 
-  const [activeTab, setActiveTab] = useState<"overview" | "activity" | "posted_jobs" | "referral">("overview");
-  const [activityFilter, setActivityFilter] = useState<"all" | "paid" | "free" | "referral_balance">("all");
-  const [activitySearch, setActivitySearch] = useState("");
-
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [copiedUpi, setCopiedUpi] = useState(false);
-  const [copiedPaymentId, setCopiedPaymentId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [avatarError, setAvatarError] = useState(false);
-  const [copiedId, setCopiedId] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const candidate = detailData?.candidate ?? null;
+  const authMeta = detailData?.authMeta ?? null;
+  const referralData = detailData?.referralData ?? null;
+  const unlockActivity = detailData?.unlockActivity ?? null;
+  const postedJobs = useMemo(
+    () => (Array.isArray(detailData?.postedJobs) ? detailData.postedJobs : []),
+    [detailData],
+  );
+  const loading = detailLoading && detailData === undefined;
+  const error = detailError
+    ? detailError instanceof AdminFetchError && detailError.status === 404
+      ? "Candidate profile not found."
+      : detailError instanceof Error
+        ? detailError.message
+        : "Failed to load candidate details."
+    : null;
 
   const fetchCandidate = useCallback(async () => {
     if (!candidateId) return;
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch(`/api/admin/candidates/${candidateId}`, {
-        cache: "no-store",
-      });
-
-      if (!res.ok) {
-        if (res.status === 404) {
-          throw new Error("Candidate profile not found.");
-        }
-        throw new Error("Failed to load candidate details.");
-      }
-
-      const data = await res.json();
-      setCandidate(data.candidate);
-      setAuthMeta(data.authMeta || null);
-      setReferralData(data.referralData || null);
-      setUnlockActivity(data.unlockActivity || null);
-      setPostedJobs(Array.isArray(data.postedJobs) ? data.postedJobs : []);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "An error occurred";
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  }, [candidateId]);
-
-  useEffect(() => {
-    fetchCandidate();
-  }, [fetchCandidate]);
+    await mutateCandidateDetail();
+  }, [candidateId, mutateCandidateDetail]);
 
   const handleCopyId = async () => {
     if (!candidate?.id) return;
@@ -238,6 +235,7 @@ export default function AdminCandidateDetailPage() {
 
       toast.success("Candidate deleted successfully");
       setIsDeleteModalOpen(false);
+      void revalidateAdminCandidates();
       router.replace("/admin/candidates");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error deleting candidate";
@@ -274,7 +272,7 @@ export default function AdminCandidateDetailPage() {
   }, [unlockActivity, activityFilter, activitySearch]);
 
   if (loading) {
-    return <CandidateDetailSkeleton />;
+    return <AdminCandidateDetailSkeleton />;
   }
 
   if (error || !candidate) {
@@ -322,165 +320,141 @@ export default function AdminCandidateDetailPage() {
   return (
     <div className="min-h-screen bg-surface-base text-text-primary antialiased">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-        {/* TOP BREADCRUMB / BACK BAR */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
-          <div className="flex items-center gap-2">
-            <Link
-              href="/admin/candidates"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted transition hover:text-brand"
-            >
-              <ArrowLeft size={14} /> Candidates
-            </Link>
-            <span className="text-xs text-text-muted">/</span>
-            <span className="text-xs font-semibold text-text-primary truncate max-w-[200px] sm:max-w-xs">
-              {name}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/candidates/${candidate.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
-            >
-              <span>Public Profile</span>
-              <ExternalLink size={12} />
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setIsDeleteModalOpen(true)}
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-control bg-status-error-bg/40 px-3 text-xs font-semibold text-status-error transition hover:bg-status-error-bg/70 cursor-pointer"
-            >
-              <Trash2 size={13} />
-              <span>Delete</span>
-            </button>
-          </div>
-        </div>
-
         {/* HERO CARD */}
         <div className="rounded-panel border border-border-default bg-surface-card p-6 sm:p-8 shadow-xs">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6">
-            {/* Fully rounded avatar */}
-            <div className="relative shrink-0">
-              {candidate.avatar_url && !avatarError ? (
-                <Image
-                  src={candidate.avatar_url}
-                  alt={name}
-                  width={80}
-                  height={80}
-                  unoptimized
-                  referrerPolicy="no-referrer"
-                  onError={() => setAvatarError(true)}
-                  className="h-20 w-20 rounded-full object-cover border-2 border-border-default shadow-xs"
-                />
-              ) : (
-                <div className="grid h-20 w-20 place-items-center rounded-full bg-brand-soft text-2xl font-bold text-brand shadow-xs">
-                  {initials}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 sm:gap-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 min-w-0 flex-1">
+              {/* Fully rounded avatar */}
+              <div className="relative shrink-0">
+                {candidate.avatar_url && !avatarError ? (
+                  <Image
+                    src={candidate.avatar_url}
+                    alt={name}
+                    width={80}
+                    height={80}
+                    unoptimized
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarError(true)}
+                    className="h-20 w-20 rounded-full object-cover border-2 border-border-default shadow-xs"
+                  />
+                ) : (
+                  <div className="grid h-20 w-20 place-items-center rounded-full bg-brand-soft text-2xl font-bold text-brand shadow-xs">
+                    {initials}
+                  </div>
+                )}
+                <span
+                  className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-white shadow-xs"
+                  title="Google verified candidate"
+                >
+                  <CheckCircle2 size={14} />
+                </span>
+              </div>
+
+              {/* Candidate Identity */}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
+                    {name}
+                  </h1>
+                  <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-3xs font-bold uppercase tracking-wider text-brand">
+                    <ShieldCheck size={11} /> Google Verified
+                  </span>
+                  <span className="rounded-pill bg-surface-subtle px-2 py-0.5 text-3xs font-semibold text-text-muted capitalize">
+                    {candidate.role || "Candidate"}
+                  </span>
+                  {referralData?.isPartner && (
+                    <span className="inline-flex items-center gap-1 rounded-pill bg-brand px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-white">
+                      <IndianRupee size={10} /> Partner
+                    </span>
+                  )}
+                  {unlockActivity && unlockActivity.total > 0 && (
+                    <span className="rounded-pill bg-surface-subtle px-2.5 py-0.5 text-3xs font-semibold text-text-secondary border border-border-subtle">
+                      {unlockActivity.total} {unlockActivity.total === 1 ? "Unlock" : "Unlocks"}
+                    </span>
+                  )}
                 </div>
-              )}
-              <span
-                className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-white shadow-xs"
-                title="Google verified candidate"
-              >
-                <CheckCircle2 size={14} />
-              </span>
+
+                {candidate.headline && (
+                  <p className="mt-1 text-sm font-medium text-text-secondary">
+                    {candidate.headline}
+                  </p>
+                )}
+
+                {/* Meta row */}
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-secondary">
+                  <a
+                    href={`mailto:${candidate.email}`}
+                    className="inline-flex items-center gap-1.5 hover:text-brand hover:underline font-medium"
+                  >
+                    <Mail size={13} className="text-text-muted" />
+                    {candidate.email}
+                  </a>
+
+                  {candidate.location && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin size={13} className="text-text-muted" />
+                      {candidate.location}
+                    </span>
+                  )}
+
+                  {candidate.phone && (
+                    <a
+                      href={`tel:${candidate.phone}`}
+                      className="inline-flex items-center gap-1.5 hover:text-brand hover:underline"
+                    >
+                      <Phone size={13} className="text-text-muted" />
+                      {candidate.phone}
+                    </a>
+                  )}
+                </div>
+              </div>
             </div>
 
-            {/* Candidate Identity */}
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
-                  {name}
-                </h1>
-                <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-3xs font-bold uppercase tracking-wider text-brand">
-                  <ShieldCheck size={11} /> Google Verified
-                </span>
-                <span className="rounded-pill bg-surface-subtle px-2 py-0.5 text-3xs font-semibold text-text-muted capitalize">
-                  {candidate.role || "Candidate"}
-                </span>
-                {referralData?.isPartner && (
-                  <span className="inline-flex items-center gap-1 rounded-pill bg-brand px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-white">
-                    <IndianRupee size={10} /> Partner
-                  </span>
-                )}
-                {unlockActivity && unlockActivity.total > 0 && (
-                  <span className="rounded-pill bg-surface-subtle px-2.5 py-0.5 text-3xs font-semibold text-text-secondary border border-border-subtle">
-                    {unlockActivity.total} {unlockActivity.total === 1 ? "Unlock" : "Unlocks"}
-                  </span>
-                )}
-              </div>
-
-              {candidate.headline && (
-                <p className="mt-1 text-sm font-medium text-text-secondary">
-                  {candidate.headline}
-                </p>
-              )}
-
-              {/* Meta row */}
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-secondary">
-                <a
-                  href={`mailto:${candidate.email}`}
-                  className="inline-flex items-center gap-1.5 hover:text-brand hover:underline font-medium"
-                >
-                  <Mail size={13} className="text-text-muted" />
-                  {candidate.email}
-                </a>
-
-                {candidate.location && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin size={13} className="text-text-muted" />
-                    {candidate.location}
-                  </span>
-                )}
-
-                {candidate.phone && (
-                  <a
-                    href={`tel:${candidate.phone}`}
-                    className="inline-flex items-center gap-1.5 hover:text-brand hover:underline"
-                  >
-                    <Phone size={13} className="text-text-muted" />
-                    {candidate.phone}
-                  </a>
-                )}
-              </div>
+            <div className="flex shrink-0 items-center gap-2 sm:self-start">
+              <button
+                type="button"
+                onClick={() => setIsDeleteModalOpen(true)}
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-control bg-status-error-bg/40 px-3 text-xs font-semibold text-status-error transition hover:bg-status-error-bg/70 cursor-pointer"
+              >
+                <Trash2 size={13} />
+                <span>Delete</span>
+              </button>
             </div>
           </div>
         </div>
 
         {/* NAVIGATION TABS */}
-        <div className="flex border-b border-border-default gap-2 sm:gap-4 overflow-x-auto">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-control bg-surface-subtle p-1">
           <button
             type="button"
             onClick={() => setActiveTab("overview")}
-            className={`inline-flex items-center gap-2 pb-3 pt-1 text-xs sm:text-sm font-semibold transition border-b-2 cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
               activeTab === "overview"
-                ? "border-brand text-brand"
-                : "border-transparent text-text-secondary hover:text-text-primary"
+                ? "bg-surface-card text-brand shadow-subtle"
+                : "text-text-secondary hover:bg-surface-card/60 hover:text-text-primary"
             }`}
           >
-            <User size={15} />
+            <User size={14} />
             <span>Profile Overview</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("activity")}
-            className={`inline-flex items-center gap-2 pb-3 pt-1 text-xs sm:text-sm font-semibold transition border-b-2 cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
               activeTab === "activity"
-                ? "border-brand text-brand"
-                : "border-transparent text-text-secondary hover:text-text-primary"
+                ? "bg-surface-card text-brand shadow-subtle"
+                : "text-text-secondary hover:bg-surface-card/60 hover:text-text-primary"
             }`}
           >
-            <Unlock size={15} />
+            <Unlock size={14} />
             <span>Contact Unlocks &amp; Activity</span>
             {unlockActivity && (
               <span
                 className={`rounded-pill px-2 py-0.2 text-3xs font-bold ${
                   activeTab === "activity"
                     ? "bg-brand text-white"
-                    : "bg-surface-subtle text-text-muted"
+                    : "bg-surface-muted text-text-muted"
                 }`}
               >
                 {unlockActivity.total}
@@ -491,19 +465,19 @@ export default function AdminCandidateDetailPage() {
           <button
             type="button"
             onClick={() => setActiveTab("posted_jobs")}
-            className={`inline-flex items-center gap-2 pb-3 pt-1 text-xs sm:text-sm font-semibold transition border-b-2 cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
               activeTab === "posted_jobs"
-                ? "border-brand text-brand"
-                : "border-transparent text-text-secondary hover:text-text-primary"
+                ? "bg-surface-card text-brand shadow-subtle"
+                : "text-text-secondary hover:bg-surface-card/60 hover:text-text-primary"
             }`}
           >
-            <BriefcaseBusiness size={15} />
+            <BriefcaseBusiness size={14} />
             <span>Posted Jobs</span>
             <span
               className={`rounded-pill px-2 py-0.2 text-3xs font-bold ${
                 activeTab === "posted_jobs"
                   ? "bg-brand text-white"
-                  : "bg-surface-subtle text-text-muted"
+                  : "bg-surface-muted text-text-muted"
               }`}
             >
               {postedJobs.length}
@@ -513,13 +487,13 @@ export default function AdminCandidateDetailPage() {
           <button
             type="button"
             onClick={() => setActiveTab("referral")}
-            className={`inline-flex items-center gap-2 pb-3 pt-1 text-xs sm:text-sm font-semibold transition border-b-2 cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
               activeTab === "referral"
-                ? "border-brand text-brand"
-                : "border-transparent text-text-secondary hover:text-text-primary"
+                ? "bg-surface-card text-brand shadow-subtle"
+                : "text-text-secondary hover:bg-surface-card/60 hover:text-text-primary"
             }`}
           >
-            <IndianRupee size={15} />
+            <IndianRupee size={14} />
             <span>Referral Partner</span>
             {referralData?.isPartner && (
               <span className="h-1.5 w-1.5 rounded-full bg-status-success animate-pulse" />
@@ -638,7 +612,7 @@ export default function AdminCandidateDetailPage() {
                     </div>
 
                     <a
-                      href={candidate.resume_url}
+                      href={`/api/profile/resume?userId=${encodeURIComponent(candidate.id)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-brand-hover"
@@ -661,9 +635,9 @@ export default function AdminCandidateDetailPage() {
                   Portfolio &amp; External Links
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {candidate.portfolio_url ? (
+                  {normalizeHttpUrl(candidate.portfolio_url) ? (
                     <a
-                      href={candidate.portfolio_url}
+                      href={normalizeHttpUrl(candidate.portfolio_url)!}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between rounded-card bg-surface-subtle/60 p-3 text-xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors"
@@ -679,9 +653,9 @@ export default function AdminCandidateDetailPage() {
                     </div>
                   )}
 
-                  {candidate.linkedin_url ? (
+                  {normalizeHttpUrl(candidate.linkedin_url) ? (
                     <a
-                      href={candidate.linkedin_url}
+                      href={normalizeHttpUrl(candidate.linkedin_url)!}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between rounded-card bg-surface-subtle/60 p-3 text-xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors"
@@ -697,9 +671,9 @@ export default function AdminCandidateDetailPage() {
                     </div>
                   )}
 
-                  {candidate.github_url ? (
+                  {normalizeHttpUrl(candidate.github_url) ? (
                     <a
-                      href={candidate.github_url}
+                      href={normalizeHttpUrl(candidate.github_url)!}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between rounded-card bg-surface-subtle/60 p-3 text-xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors"
@@ -828,9 +802,9 @@ export default function AdminCandidateDetailPage() {
                   Account &amp; Auth Details
                 </h2>
 
-                <div className="space-y-3 divide-y divide-border-subtle text-xs">
+                <div className="space-y-3.5 text-xs">
                   {/* User ID */}
-                  <div className="pt-2 first:pt-0">
+                  <div>
                     <span className="text-2xs text-text-muted block">Supabase User ID</span>
                     <div className="mt-1 flex items-center justify-between gap-2 rounded-control bg-surface-subtle px-2.5 py-1.5 border border-border-subtle">
                       <span className="font-mono text-3xs text-text-secondary truncate">
@@ -852,7 +826,7 @@ export default function AdminCandidateDetailPage() {
                   </div>
 
                   {/* Auth Provider */}
-                  <div className="pt-3">
+                  <div>
                     <span className="text-2xs text-text-muted block">Authentication Provider</span>
                     <span className="mt-0.5 inline-flex items-center gap-1.5 font-semibold text-text-primary capitalize">
                       <ShieldCheck size={13} className="text-brand" />
@@ -861,7 +835,7 @@ export default function AdminCandidateDetailPage() {
                   </div>
 
                   {/* Joined Date */}
-                  <div className="pt-3">
+                  <div>
                     <span className="text-2xs text-text-muted block">Registered On</span>
                     <span className="mt-0.5 inline-flex items-center gap-1.5 text-text-primary">
                       <Calendar size={13} className="text-text-muted" />
@@ -870,7 +844,7 @@ export default function AdminCandidateDetailPage() {
                   </div>
 
                   {/* Last Active */}
-                  <div className="pt-3">
+                  <div>
                     <span className="text-2xs text-text-muted block">Last Sign-in</span>
                     <span className="mt-0.5 inline-flex items-center gap-1.5 text-text-primary">
                       <Clock size={13} className="text-text-muted" />
@@ -879,7 +853,7 @@ export default function AdminCandidateDetailPage() {
                   </div>
 
                   {/* Status */}
-                  <div className="pt-3">
+                  <div>
                     <span className="text-2xs text-text-muted block">Status</span>
                     <span className="mt-0.5 inline-flex items-center gap-1.5 font-semibold text-brand">
                       <span className="h-1.5 w-1.5 rounded-full bg-brand" />
@@ -1022,7 +996,7 @@ export default function AdminCandidateDetailPage() {
               </div>
 
               {/* FILTER PILLS */}
-              <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => setActivityFilter("all")}
@@ -1196,7 +1170,7 @@ export default function AdminCandidateDetailPage() {
         {/* TAB 2B: POSTED JOBS */}
         {activeTab === "posted_jobs" && (
           <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-text-primary">
                   Jobs Posted by User
@@ -1277,7 +1251,7 @@ export default function AdminCandidateDetailPage() {
         {activeTab === "referral" && (
           <div className="space-y-6">
             <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
                     <IndianRupee size={20} />

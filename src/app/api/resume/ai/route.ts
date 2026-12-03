@@ -2,6 +2,7 @@ import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { sanitizeResumeData, hasExperienceContent, hasProjectContent } from "@/lib/resume/validation";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import type { ResumeData } from "@/lib/resume/types";
 
 export const runtime = "nodejs";
@@ -16,44 +17,10 @@ type AiAction =
 
 const MAX_BODY_BYTES = 80_000;
 const MAX_JD_LENGTH = 8_000;
-const RATE_WINDOW_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 12;
-
-const rateLimitStore = new Map<string, number[]>();
-
-function checkRateLimit(key: string): { allowed: boolean; retryAfterSec: number } {
-  const now = Date.now();
-  const windowStart = now - RATE_WINDOW_MS;
-  const timestamps = (rateLimitStore.get(key) || []).filter((ts) => ts > windowStart);
-
-  if (timestamps.length >= MAX_REQUESTS_PER_WINDOW) {
-    const oldest = timestamps[0] || now;
-    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_WINDOW_MS - now) / 1000));
-    rateLimitStore.set(key, timestamps);
-    return { allowed: false, retryAfterSec };
-  }
-
-  timestamps.push(now);
-  rateLimitStore.set(key, timestamps);
-
-  // Prevent unbounded growth in long-running processes
-  if (rateLimitStore.size > 1000) {
-    for (const [k, vals] of rateLimitStore.entries()) {
-      if (vals.every((v) => v <= windowStart)) {
-        rateLimitStore.delete(k);
-      }
-    }
-  }
-
-  return { allowed: true, retryAfterSec: 0 };
-}
-
-function getClientIdentifier(request: NextRequest, userId?: string | null): string {
-  if (userId) return `user:${userId}`;
-  const forwarded = request.headers.get("x-forwarded-for");
-  const ip = forwarded?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "anonymous";
-  return `ip:${ip}`;
-}
+const RESUME_AI_RATE_LIMIT = {
+  windowMs: 60_000,
+  maxRequests: 12,
+};
 
 const SYSTEM_INSTRUCTION = `You are a senior technical recruiter and careful career writing editor helping a candidate refine their ATS-friendly resume.
 STRICT RULES:
@@ -231,7 +198,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const rate = checkRateLimit(getClientIdentifier(request, userId));
+    const rateKey = userId ? `user:${userId}` : `ip:${getClientIp(request)}`;
+    const rate = checkRateLimit("resume-ai", rateKey, RESUME_AI_RATE_LIMIT);
     if (!rate.allowed) {
       return NextResponse.json(
         {

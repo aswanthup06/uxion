@@ -1,7 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { JOB_CATEGORIES, matchJobCategory } from "@/data/categories";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { isAuthorizedAdminRequest } from "@/lib/auth/admin";
 import { parseSalaryFromJob } from "@/app/admin/comp/job-wizard/wizard-utils";
 
 const MAX_PAYLOAD_BYTES = 70_000;
@@ -367,8 +368,16 @@ export function stripLeadingMetadata(text: string): string {
   return lines.slice(startIndex).join("\n").trim();
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
+    const isAdmin = await isAuthorizedAdminRequest(req);
+    if (!isAdmin) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized. Admin authentication required." },
+        { status: 401 }
+      );
+    }
+
     const clientIp = getClientIp(req);
     const limit = checkRateLimit("ai-job", clientIp, RATE_LIMIT_CONFIG);
     if (!limit.allowed) {

@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
+import useSWR from "swr";
+import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import {
   AlertCircle,
   BriefcaseBusiness,
@@ -71,63 +73,42 @@ function UnlockTypeLabel({ type }: { type: UnlockItem["unlockType"] }) {
 }
 
 export default function AdminUnlocksPage() {
-  const [unlocks, setUnlocks] = useState<UnlockItem[]>([]);
-  const [totalEarningsInr, setTotalEarningsInr] = useState(0);
-  const [totalGrossInr, setTotalGrossInr] = useState(0);
-  const [totalReferralCutInr, setTotalReferralCutInr] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<UnlockFilter>("all");
 
+  const {
+    data: unlocksData,
+    error: unlocksError,
+    isLoading: unlocksLoading,
+    mutate: mutateUnlocks,
+  } = useSWR<{
+    unlocks?: UnlockItem[];
+    totalEarningsInr?: number;
+    totalGrossEarningsInr?: number;
+    totalReferralCutInr?: number;
+  }>(ADMIN_SWR_KEYS.unlocks);
+
+  const unlocks = useMemo(
+    () => (Array.isArray(unlocksData?.unlocks) ? unlocksData.unlocks : []),
+    [unlocksData],
+  );
+  const totalEarningsInr = Number(unlocksData?.totalEarningsInr) || 0;
+  const totalGrossInr = Number(unlocksData?.totalGrossEarningsInr) || 0;
+  const totalReferralCutInr = Number(unlocksData?.totalReferralCutInr) || 0;
+  const loading = unlocksLoading && unlocksData === undefined;
+  const error = unlocksError
+    ? "Failed to load contact unlocks. Please try again."
+    : null;
+
   const loadUnlocks = useCallback(async () => {
     setRefreshing(true);
-    setError(null);
     try {
-      const res = await fetch("/api/admin/unlocks", { cache: "no-store" });
-      if (!res.ok) throw new Error("Failed to load unlocks");
-      const data = await res.json();
-      setUnlocks(Array.isArray(data?.unlocks) ? data.unlocks : []);
-      setTotalEarningsInr(Number(data?.totalEarningsInr) || 0);
-      setTotalGrossInr(Number(data?.totalGrossEarningsInr) || 0);
-      setTotalReferralCutInr(Number(data?.totalReferralCutInr) || 0);
-    } catch (err) {
-      console.error(err);
-      setError("Failed to load contact unlocks. Please try again.");
+      await mutateUnlocks();
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    let ignore = false;
-    fetch("/api/admin/unlocks", { cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load unlocks");
-        return res.json();
-      })
-      .then((data) => {
-        if (!ignore) {
-          setUnlocks(Array.isArray(data?.unlocks) ? data.unlocks : []);
-          setTotalEarningsInr(Number(data?.totalEarningsInr) || 0);
-          setTotalGrossInr(Number(data?.totalGrossEarningsInr) || 0);
-          setTotalReferralCutInr(Number(data?.totalReferralCutInr) || 0);
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-        if (!ignore) setError("Failed to load contact unlocks. Please try again.");
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false);
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
+  }, [mutateUnlocks]);
 
   const counts = useMemo(() => {
     let paid = 0;

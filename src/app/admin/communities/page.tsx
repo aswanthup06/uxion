@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import useSWR from "swr";
+import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import toast from "react-hot-toast";
 import {
   AlertTriangle,
@@ -40,13 +42,8 @@ import {
 type StatusFilter = "all" | "dedicated" | "fallback" | "inactive";
 
 export default function AdminCommunitiesPage() {
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [tableMissing, setTableMissing] = useState(false);
 
-  const [settings, setSettings] = useState<CommunitySettings>(
-    DEFAULT_COMMUNITY_SETTINGS,
-  );
   const [commonLinkDraft, setCommonLinkDraft] = useState(
     DEFAULT_COMMUNITY_SETTINGS.commonInviteLink,
   );
@@ -55,12 +52,6 @@ export default function AdminCommunitiesPage() {
   );
   const [savingSettings, setSavingSettings] = useState(false);
   const [seeding, setSeeding] = useState(false);
-
-  const [groups, setGroups] = useState<CommunityGroupRecord[]>([]);
-  const [jobCounts, setJobCounts] = useState<Record<string, number>>({});
-  const [candidateCounts, setCandidateCounts] = useState<Record<string, number>>(
-    {},
-  );
 
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -92,75 +83,115 @@ export default function AdminCommunitiesPage() {
   const [formIsActive, setFormIsActive] = useState(true);
   const [submittingForm, setSubmittingForm] = useState(false);
 
-  const applyOverviewData = useCallback((data: Record<string, unknown>) => {
-    const nextSettings: CommunitySettings =
-      (data.settings as CommunitySettings | undefined) ||
-      DEFAULT_COMMUNITY_SETTINGS;
-    const nextGroups: CommunityGroupRecord[] = Array.isArray(data.groups)
-      ? (data.groups as CommunityGroupRecord[])
-      : [];
+  const {
+    data: overviewData,
+    isLoading: overviewLoading,
+    mutate: mutateCommunities,
+  } = useSWR<Record<string, unknown>>(ADMIN_SWR_KEYS.communities, {
+    onError: () => {
+      toast.error("Could not load community data");
+    },
+  });
 
-    setTableMissing(Boolean(data.tableMissing));
-    setSettings(nextSettings);
-    setCommonLinkDraft(nextSettings.commonInviteLink);
-    setChannelLinkDraft(nextSettings.updatesChannelLink);
-    setGroups(nextGroups);
-    setJobCounts(
-      (data.jobCountsByCategory as Record<string, number> | undefined) || {},
+  const loading = overviewLoading && overviewData === undefined;
+  const tableMissing = Boolean(overviewData?.tableMissing);
+  const settings: CommunitySettings = useMemo(
+    () =>
+      (overviewData?.settings as CommunitySettings | undefined) ||
+      DEFAULT_COMMUNITY_SETTINGS,
+    [overviewData],
+  );
+  const groups: CommunityGroupRecord[] = useMemo(
+    () =>
+      Array.isArray(overviewData?.groups)
+        ? (overviewData.groups as CommunityGroupRecord[])
+        : [],
+    [overviewData],
+  );
+  const jobCounts = useMemo(
+    () =>
+      (overviewData?.jobCountsByCategory as Record<string, number> | undefined) ||
+      {},
+    [overviewData],
+  );
+  const candidateCounts = useMemo(
+    () =>
+      (overviewData?.candidateCountsByCategory as
+        | Record<string, number>
+        | undefined) || {},
+    [overviewData],
+  );
+
+  const prevSyncedOverviewRef = useRef<{
+    commonInviteLink: string;
+    updatesChannelLink: string;
+    groupLinks: Record<string, string>;
+    initialized: boolean;
+  }>({
+    commonInviteLink: DEFAULT_COMMUNITY_SETTINGS.commonInviteLink,
+    updatesChannelLink: DEFAULT_COMMUNITY_SETTINGS.updatesChannelLink,
+    groupLinks: {},
+    initialized: false,
+  });
+
+  useEffect(() => {
+    if (!overviewData) return;
+    const prevSynced = prevSyncedOverviewRef.current;
+
+    setCommonLinkDraft((current) =>
+      !prevSynced.initialized || current === prevSynced.commonInviteLink
+        ? settings.commonInviteLink
+        : current,
     );
-    setCandidateCounts(
-      (data.candidateCountsByCategory as Record<string, number> | undefined) ||
-        {},
+    setChannelLinkDraft((current) =>
+      !prevSynced.initialized || current === prevSynced.updatesChannelLink
+        ? settings.updatesChannelLink
+        : current,
     );
 
-    const initialDrafts: Record<string, string> = {};
-    for (const g of nextGroups) {
-      initialDrafts[g.id] = g.inviteLink || "";
+    const nextGroupLinks: Record<string, string> = {};
+    for (const g of groups) {
+      nextGroupLinks[g.id] = g.inviteLink || "";
     }
-    setLinkDrafts(initialDrafts);
-  }, []);
+
+    setLinkDrafts((current) => {
+      const updated: Record<string, string> = {};
+      for (const g of groups) {
+        const nextVal = g.inviteLink || "";
+        const prevVal = prevSynced.groupLinks[g.id];
+        const curVal = current[g.id];
+        updated[g.id] =
+          !prevSynced.initialized ||
+          curVal === undefined ||
+          curVal === prevVal
+            ? nextVal
+            : curVal;
+      }
+      return updated;
+    });
+
+    prevSyncedOverviewRef.current = {
+      commonInviteLink: settings.commonInviteLink,
+      updatesChannelLink: settings.updatesChannelLink,
+      groupLinks: nextGroupLinks,
+      initialized: true,
+    };
+  }, [overviewData, settings, groups]);
 
   const loadOverview = useCallback(
     async (isRefresh = false) => {
       if (isRefresh) setRefreshing(true);
       try {
-        const res = await fetch("/api/admin/communities", { cache: "no-store" });
-        if (!res.ok) throw new Error("Failed to load community groups");
-        const data = (await res.json()) as Record<string, unknown>;
-        applyOverviewData(data);
+        await mutateCommunities();
       } catch (err) {
         console.error(err);
         toast.error("Could not load community data");
       } finally {
-        setLoading(false);
         setRefreshing(false);
       }
     },
-    [applyOverviewData],
+    [mutateCommunities],
   );
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/admin/communities", { cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load community groups");
-        return res.json();
-      })
-      .then((data: Record<string, unknown>) => {
-        if (active) applyOverviewData(data);
-      })
-      .catch((err) => {
-        console.error(err);
-        if (active) toast.error("Could not load community data");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [applyOverviewData]);
 
   const stats = useMemo(() => {
     let dedicated = 0;

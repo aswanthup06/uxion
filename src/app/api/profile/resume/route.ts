@@ -1,21 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
+import { isAuthorizedAdminRequest } from "@/lib/auth/admin";
 import { serverErrorResponse } from "@/lib/api/error-response";
 
 export const dynamic = "force-dynamic";
 
 const RESUMES_BUCKET = "resumes";
 const MAX_FILE_SIZE_BYTES = 1 * 1024 * 1024; // 1 MB strict limit
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Ensures the resumes bucket exists and is public.
+ * Ensures the resumes bucket exists and remains private.
  */
-async function ensureResumesBucket(serviceSupabase: any) {
+async function ensureResumesBucket(serviceSupabase: ReturnType<typeof getServiceSupabase>) {
   try {
     const { data: bucket, error } = await serviceSupabase.storage.getBucket(RESUMES_BUCKET);
     if (!bucket || error) {
       await serviceSupabase.storage.createBucket(RESUMES_BUCKET, {
-        public: true,
+        public: false,
         fileSizeLimit: MAX_FILE_SIZE_BYTES,
         allowedMimeTypes: ["application/pdf"],
       });
@@ -46,6 +49,66 @@ async function getAuthenticatedUser(req: NextRequest) {
   }
 
   return null;
+}
+
+/**
+ * GET /api/profile/resume
+ * Issues a short-lived signed URL for the authenticated candidate's own resume
+ * or, for authorized admins, the requested `?userId=` candidate's resume.
+ */
+export async function GET(req: NextRequest) {
+  try {
+    const requestedUserId = req.nextUrl.searchParams.get("userId")?.trim() || null;
+    const isDownload = req.nextUrl.searchParams.get("download") === "1";
+
+    let targetUserId: string | null = null;
+    const isAdmin = await isAuthorizedAdminRequest(req);
+
+    if (isAdmin && requestedUserId) {
+      if (!UUID_RE.test(requestedUserId)) {
+        return NextResponse.json({ error: "Invalid userId parameter." }, { status: 400 });
+      }
+      targetUserId = requestedUserId;
+    } else {
+      const user = await getAuthenticatedUser(req);
+      if (!user) {
+        return NextResponse.json(
+          { error: "Unauthorized. Please sign in to view this resume." },
+          { status: 401 }
+        );
+      }
+      if (requestedUserId && requestedUserId !== user.id) {
+        return NextResponse.json(
+          { error: "Forbidden. You may only access your own resume." },
+          { status: 403 }
+        );
+      }
+      targetUserId = user.id;
+    }
+
+    const serviceSupabase = getServiceSupabase();
+    const { data: signedData, error: signedError } = await serviceSupabase.storage
+      .from(RESUMES_BUCKET)
+      .createSignedUrl(
+        `${targetUserId}/resume.pdf`,
+        60,
+        isDownload ? { download: true } : undefined
+      );
+
+    if (signedError || !signedData?.signedUrl) {
+      return NextResponse.json({ error: "Resume not found." }, { status: 404 });
+    }
+
+    const res = NextResponse.redirect(signedData.signedUrl, { status: 307 });
+    res.headers.set("Cache-Control", "private, no-store");
+    return res;
+  } catch (err: unknown) {
+    return serverErrorResponse(
+      "GET /api/profile/resume",
+      err,
+      "Unable to retrieve resume right now."
+    );
+  }
 }
 
 /**
@@ -103,6 +166,14 @@ export async function POST(req: NextRequest) {
     const storagePath = `${user.id}/resume.pdf`;
     const buffer = Buffer.from(await file.arrayBuffer());
 
+    // Verify PDF magic header (%PDF-) to reject spoofed MIME types / extensions
+    if (buffer.length < 5 || buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {
+      return NextResponse.json(
+        { error: "Invalid PDF file content. Please upload a valid PDF document." },
+        { status: 400 }
+      );
+    }
+
     // Upload to Supabase Storage
     const { error: uploadError } = await serviceSupabase.storage
       .from(RESUMES_BUCKET)
@@ -120,18 +191,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Get public URL with timestamp query to bust browser cache
-    const { data: publicData } = serviceSupabase.storage
-      .from(RESUMES_BUCKET)
-      .getPublicUrl(storagePath);
-
-    const publicUrl = `${publicData.publicUrl}?t=${Date.now()}`;
+    // Store authenticated/signed proxy route rather than a public bucket URL
+    const resumeEndpointUrl = `/api/profile/resume?t=${Date.now()}`;
 
     // Update public.profiles
     const { error: profileError } = await serviceSupabase
       .from("profiles")
       .update({
-        resume_url: publicUrl,
+        resume_url: resumeEndpointUrl,
         resume_name: cleanFileName,
         updated_at: new Date().toISOString(),
       })
@@ -145,7 +212,7 @@ export async function POST(req: NextRequest) {
     try {
       await serviceSupabase.auth.admin.updateUserById(user.id, {
         user_metadata: {
-          resume_url: publicUrl,
+          resume_url: resumeEndpointUrl,
           resume_name: cleanFileName,
         },
       });
@@ -155,7 +222,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      resumeUrl: publicUrl,
+      resumeUrl: resumeEndpointUrl,
       resumeName: cleanFileName,
     });
   } catch (err: unknown) {

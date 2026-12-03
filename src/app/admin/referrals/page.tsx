@@ -1,8 +1,10 @@
 // src/app/admin/referrals/page.tsx
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import Link from "next/link";
+import useSWR from "swr";
+import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import toast from "react-hot-toast";
 import {
   AlertCircle,
@@ -58,10 +60,7 @@ function PayoutStatusText({ status }: { status: AdminPayout["status"] }) {
 }
 
 export default function AdminReferralsPage() {
-  const [data, setData] = useState<AdminReferralsResponse | null>(null);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [copiedUpi, setCopiedUpi] = useState<string | null>(null);
 
   // Settlement modal state
@@ -70,50 +69,29 @@ export default function AdminReferralsPage() {
   const [adminNotes, setAdminNotes] = useState("");
   const [isSettling, setIsSettling] = useState(false);
 
+  const {
+    data,
+    error: fetchError,
+    isLoading,
+    mutate: mutateReferrals,
+  } = useSWR<AdminReferralsResponse>(ADMIN_SWR_KEYS.referrals);
+
+  const loading = isLoading && data === undefined;
+  const error = fetchError
+    ? "Failed to load referral data. Please try again."
+    : null;
+
   const loadData = useCallback(async () => {
     setRefreshing(true);
-    setError(null);
     try {
-      const res = await fetch("/api/admin/referrals", { cache: "no-store" });
-      if (!res.ok) {
-        throw new Error("Failed to load referrals admin data.");
-      }
-      const json = await res.json();
-      setData(json);
+      await mutateReferrals();
     } catch (err) {
       console.error(err);
-      setError("Failed to load referral data. Please try again.");
       toast.error("Failed to load referral data.");
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    let ignore = false;
-    fetch("/api/admin/referrals", { cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load referrals admin data.");
-        return res.json();
-      })
-      .then((json) => {
-        if (!ignore) setData(json);
-      })
-      .catch((err) => {
-        console.error(err);
-        if (!ignore) {
-          setError("Failed to load referral data. Please try again.");
-        }
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false);
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
+  }, [mutateReferrals]);
 
   const copyUpi = async (upi: string) => {
     try {
@@ -160,6 +138,24 @@ export default function AdminReferralsPage() {
       setIsSettling(false);
     }
   };
+
+  if (error && !data) {
+    return (
+      <div className="min-h-screen bg-surface-base px-4 py-12 text-text-primary">
+        <div className="mx-auto max-w-md rounded-card border border-status-error-border bg-status-error-bg p-6 text-center">
+          <AlertCircle className="mx-auto mb-2 text-status-error" size={24} />
+          <p className="text-sm font-semibold">{error}</p>
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover"
+          >
+            <RefreshCw size={14} /> Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return <ReferralsSkeleton />;

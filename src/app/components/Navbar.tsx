@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { clearAdminSwrCache } from "@/lib/admin/swr";
 
 const JOBS = "/jobs";
 const POST_JOB = "/post-job";
@@ -147,7 +148,17 @@ export default function Navbar() {
 
     updateReturnPath();
     window.addEventListener("popstate", updateReturnPath);
-    return () => window.removeEventListener("popstate", updateReturnPath);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDropdown(null);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("popstate", updateReturnPath);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [pathname]);
 
   const currentTarget =
@@ -238,6 +249,7 @@ export default function Navbar() {
         throw new Error("Logout failed");
       }
 
+      await clearAdminSwrCache();
       closeMenus();
       router.replace(ADMIN_LOGIN);
       router.refresh();
@@ -262,10 +274,7 @@ export default function Navbar() {
           aria-label="Zenoway home"
           className="group flex shrink-0 cursor-pointer items-center gap-2.5"
         >
-          <motion.span
-            whileHover={reduceMotion ? undefined : { rotate: 5, scale: 1.04 }}
-            className="relative grid shrink-0 place-items-center"
-          >
+          <span className="relative grid shrink-0 place-items-center transition-transform duration-200 group-hover:scale-105 group-hover:rotate-3">
             <Image
               src={logoImg}
               alt="zenoway logo"
@@ -273,7 +282,7 @@ export default function Navbar() {
               sizes="24px"
               className="block h-6 w-auto object-contain"
             />
-          </motion.span>
+          </span>
 
           <span className="text-[20px] font-bold tracking-[-0.8px] text-text-primary sm:text-[21px]">
             zenoway
@@ -308,16 +317,6 @@ export default function Navbar() {
                 className={linkClass("/jobs")}
               >
                 Explore Jobs
-              </Link>
-
-              <Link
-                href="/candidates"
-                prefetch={true}
-                onMouseEnter={() => setDropdown(null)}
-                onClick={closeMenus}
-                className={linkClass("/candidates")}
-              >
-                Talents
               </Link>
 
               <Link
@@ -902,16 +901,6 @@ export default function Navbar() {
                       }`}
                   >
                     Explore Jobs
-                  </Link>
-
-                  <Link
-                    href="/candidates"
-                    prefetch={true}
-                    onClick={closeMenus}
-                    className={`block cursor-pointer py-4 text-sm font-medium transition-colors hover:text-brand ${pathname.startsWith("/candidates") ? "text-brand" : "text-text-primary"
-                      }`}
-                  >
-                    Talents
                   </Link>
 
                   <Link

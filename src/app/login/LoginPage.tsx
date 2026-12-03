@@ -11,6 +11,7 @@ import { ArrowUpRight, AlertCircle, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "next-themes";
+import { sanitizeRelativeRedirectPath } from "@/lib/validation/url";
 
 declare global {
   interface Window {
@@ -35,7 +36,8 @@ declare global {
               width?: number;
             }
           ) => void;
-          prompt: () => void;
+          cancel?: () => void;
+          prompt: (notification?: (moment: unknown) => void) => void;
         };
       };
     };
@@ -57,10 +59,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
     searchParams.get("redirect") ||
     searchParams.get("next") ||
     "/jobs";
-  const nextDestination =
-    rawDestination.startsWith("/") && !rawDestination.startsWith("//")
-      ? rawDestination
-      : "/jobs";
+  const nextDestination = sanitizeRelativeRedirectPath(rawDestination, "/jobs");
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -80,6 +79,9 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
 
   const googleButtonRef = useRef<HTMLDivElement>(null);
   const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  const gsiInitializedRef = useRef(false);
+  const gsiPromptedRef = useRef(false);
+  const credentialHandlerRef = useRef<(response: { credential: string }) => void>(() => {});
 
   // Handle client-side ID Token sign in
   const handleCredentialResponse = useCallback(
@@ -143,8 +145,12 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
     [router, nextDestination]
   );
 
-  // Initialize and render Google Identity Services button
-  const initializeGoogleGSI = useCallback(() => {
+  useEffect(() => {
+    credentialHandlerRef.current = handleCredentialResponse;
+  }, [handleCredentialResponse]);
+
+  // Render the Google Sign-In button cleanly without re-initializing GSI or re-prompting One Tap
+  const renderGoogleButton = useCallback(() => {
     if (
       !googleClientId ||
       typeof window === "undefined" ||
@@ -155,23 +161,23 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
     }
 
     try {
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: handleCredentialResponse,
-        auto_select: false,
-        cancel_on_tap_outside: true,
-      });
+      if (!gsiInitializedRef.current) {
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: (res) => credentialHandlerRef.current(res),
+          auto_select: false,
+          cancel_on_tap_outside: true,
+        });
+        gsiInitializedRef.current = true;
+      }
 
-      // Clear any prior renders
       googleButtonRef.current.innerHTML = "";
 
       // Google GSI button width: between 200 and 390
       const availableWidth =
         googleButtonRef.current.offsetWidth > 0
           ? googleButtonRef.current.offsetWidth
-          : typeof window !== "undefined"
-            ? Math.max(200, window.innerWidth - 64)
-            : 350;
+          : Math.max(200, window.innerWidth - 64);
       const buttonWidth = Math.min(
         390,
         Math.max(200, Math.floor(availableWidth))
@@ -188,28 +194,38 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
       });
 
       setIsGsiRendered(true);
-
-      // Prompt One Tap if eligible
-      try {
-        window.google.accounts.id.prompt();
-      } catch {
-        // One tap prompt failure is non-fatal
-      }
     } catch (gsiErr) {
       console.warn("Could not initialize Google Identity Services:", gsiErr);
     }
-  }, [googleClientId, handleCredentialResponse, isSignin, resolvedTheme]);
+  }, [googleClientId, isSignin, resolvedTheme]);
 
-  // Ensure GSI initializes if script was already loaded on route change
+  // Ensure button renders if GSI script is already loaded on route change or theme change
   useEffect(() => {
     if (
       typeof window !== "undefined" &&
       window.google?.accounts?.id &&
       googleButtonRef.current
     ) {
-      initializeGoogleGSI();
+      renderGoogleButton();
     }
-  }, [initializeGoogleGSI]);
+  }, [renderGoogleButton]);
+
+  // Trigger One Tap at most once per mount (deferred past React Strict Mode double-mount to prevent FedCM AbortError)
+  useEffect(() => {
+    if (!isGsiRendered || gsiPromptedRef.current || user) return;
+
+    const timer = window.setTimeout(() => {
+      if (gsiPromptedRef.current || !window.google?.accounts?.id) return;
+      gsiPromptedRef.current = true;
+      try {
+        window.google.accounts.id.prompt();
+      } catch {
+        // One Tap prompt failure is non-fatal
+      }
+    }, 150);
+
+    return () => window.clearTimeout(timer);
+  }, [isGsiRendered, user]);
 
   // Fallback OAuth redirect if GSI is not configured or blocked
   const handleGoogleSignInFallback = async () => {
@@ -254,7 +270,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
         <Script
           src="https://accounts.google.com/gsi/client"
           strategy="afterInteractive"
-          onLoad={initializeGoogleGSI}
+          onLoad={renderGoogleButton}
         />
       )}
 

@@ -44,20 +44,6 @@ export function getServiceSupabase(): SupabaseClient {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!serviceKey) {
-    // Fall back to anon key with a warning if service role key is not yet provided in dev
-    const anonKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if (anonKey) {
-      console.warn(
-        "SUPABASE_SERVICE_ROLE_KEY is missing. Falling back to anon key for server operations."
-      );
-      serviceClientInstance = createClient(url, anonKey, {
-        auth: { persistSession: false },
-      });
-      return serviceClientInstance;
-    }
-
     throw new Error(
       "SUPABASE_SERVICE_ROLE_KEY is not configured. Privileged server operations require this environment variable."
     );
@@ -78,13 +64,12 @@ export function getServerSupabase(): SupabaseClient {
 
   const url = getSupabaseUrl();
   const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!key) {
     throw new Error(
-      "Neither SUPABASE_SERVICE_ROLE_KEY nor NEXT_PUBLIC_SUPABASE_ANON_KEY is configured."
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY (or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) is not configured."
     );
   }
 

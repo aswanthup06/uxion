@@ -65,8 +65,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const { isPublic, upiId } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid JSON request body." }, { status: 400 });
+    }
+    const { isPublic, upiId } = body as { isPublic?: unknown; upiId?: unknown };
     const serviceSupabase = getServiceSupabase();
 
     const userMetadataUpdates: Record<string, unknown> = {};
@@ -87,7 +90,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Handle UPI ID update
-    let trimmedUpi = typeof upiId === "string" ? upiId.trim() : undefined;
+    const trimmedUpi = typeof upiId === "string" ? upiId.trim() : undefined;
     if (trimmedUpi !== undefined) {
       if (trimmedUpi.length > 0 && !isValidUpiId(trimmedUpi)) {
         return NextResponse.json(
@@ -118,9 +121,16 @@ export async function POST(req: NextRequest) {
 
     // Sync to Supabase auth user_metadata
     if (Object.keys(userMetadataUpdates).length > 0) {
-      await authClient.auth.updateUser({
+      const { error: metadataError } = await authClient.auth.updateUser({
         data: userMetadataUpdates,
       });
+      if (metadataError) {
+        return serverErrorResponse(
+          "POST /api/user/settings (updateUser)",
+          metadataError,
+          "Unable to save your settings right now. Please try again."
+        );
+      }
     }
 
     return NextResponse.json({

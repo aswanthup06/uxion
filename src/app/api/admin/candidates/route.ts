@@ -94,13 +94,6 @@ export async function GET(req: NextRequest) {
           null;
         if (metaAvatar) {
           avatarUrl = metaAvatar;
-          // Background update so DB is kept in sync
-          Promise.resolve(
-            supabase
-              .from("profiles")
-              .update({ avatar_url: metaAvatar })
-              .eq("id", candidate.id),
-          ).catch(() => {});
         }
       }
 

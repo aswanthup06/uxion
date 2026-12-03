@@ -2,13 +2,12 @@
 // Admin endpoint to view referral partners, conversions summary, and pending payouts.
 
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAdminToken } from "@/lib/auth/admin";
+import { isAuthorizedAdminRequest } from "@/lib/auth/admin";
 import { getServiceSupabase } from "@/lib/supabase/server";
 
 export async function GET(req: NextRequest) {
   try {
-    const authCookie = req.cookies.get("admin-auth");
-    const isAdmin = await verifyAdminToken(authCookie?.value);
+    const isAdmin = await isAuthorizedAdminRequest(req);
 
     if (!isAdmin) {
       return NextResponse.json({ error: "Unauthorized admin access" }, { status: 401 });

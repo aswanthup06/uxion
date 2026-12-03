@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAllJobs, getJobById } from "@/lib/supabase/jobs";
+import { getAllJobs, getJobById, maskPublicJob } from "@/lib/supabase/jobs";
 import type { Job } from "@/app/types/job";
 import { JobPosterCreator } from "@/components/job-posters/JobPosterCreator";
 
@@ -33,7 +33,7 @@ export default async function JobPostersPage({
   let loadError = false;
 
   try {
-    jobs = await getAllJobs({ status: "published" });
+    jobs = (await getAllJobs({ status: "published" })).map(maskPublicJob);
   } catch (error) {
     console.error("Failed to load jobs for poster studio:", error);
     loadError = true;
@@ -55,9 +55,10 @@ export default async function JobPostersPage({
       try {
         const directJob = await getJobById(requestedJobId);
         if (directJob) {
-          initialSelectedJob = directJob;
-          if (!jobs.some((j) => j.id === directJob.id)) {
-            jobs = [directJob, ...jobs];
+          const safeJob = maskPublicJob(directJob);
+          initialSelectedJob = safeJob;
+          if (!jobs.some((j) => j.id === safeJob.id)) {
+            jobs = [safeJob, ...jobs];
           }
         } else {
           missingRequestedJobId = requestedJobId;

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerAuthClient, getServerSupabase, isSupabaseConfigured } from "@/lib/supabase/server";
+import { createServerAuthClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export async function GET() {
   try {
@@ -16,8 +16,7 @@ export async function GET() {
       return NextResponse.json({ unlockedJobIds: [] });
     }
 
-    const supabase = getServerSupabase();
-    const { data, error } = await supabase
+    const { data, error } = await authClient
       .from("unlocked_job_emails")
       .select("job_id")
       .eq("user_id", user.id)

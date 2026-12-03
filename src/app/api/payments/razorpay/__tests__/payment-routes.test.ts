@@ -7,6 +7,7 @@ vi.mock("@/lib/supabase/server", () => ({
     from: vi.fn().mockReturnValue({
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      or: vi.fn().mockReturnThis(),
       single: vi.fn().mockResolvedValue({
         data: { id: "job-123", mail: "hr@company.com", title: "Dev", company: "Acme" },
         error: null,
@@ -27,6 +28,11 @@ vi.mock("@/lib/supabase/server", () => ({
       upsert: vi.fn().mockResolvedValue({ error: null }),
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      or: vi.fn().mockReturnThis(),
+      single: vi.fn().mockResolvedValue({
+        data: { id: "job-123", mail: "hr@company.com", title: "Dev", company: "Acme" },
+        error: null,
+      }),
       maybeSingle: vi.fn().mockResolvedValue({ data: null }),
     }),
   }),
@@ -34,6 +40,7 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import { POST as createOrderPost } from "../create-order/route";
 import { POST as verifyPost } from "../verify/route";
+import { POST as webhookPost } from "../webhook/route";
 
 describe("Payment API Routes", () => {
   describe("create-order route", () => {
@@ -98,6 +105,31 @@ describe("Payment API Routes", () => {
       expect(res.status).toBe(401);
       const data = await res.json();
       expect(data.error).toContain("Please log in");
+    });
+  });
+
+  describe("webhook route", () => {
+    it("returns 503 when RAZORPAY_WEBHOOK_SECRET is not configured", async () => {
+      delete process.env.RAZORPAY_WEBHOOK_SECRET;
+      const req = new Request("http://localhost:3000/api/payments/razorpay/webhook", {
+        method: "POST",
+        body: "{}",
+      });
+      const res = await webhookPost(req);
+      expect(res.status).toBe(503);
+    });
+
+    it("rejects invalid webhook signatures with 400", async () => {
+      process.env.RAZORPAY_WEBHOOK_SECRET = "whsec_test_secret";
+      const req = new Request("http://localhost:3000/api/payments/razorpay/webhook", {
+        method: "POST",
+        headers: {
+          "x-razorpay-signature": "forged_signature",
+        },
+        body: JSON.stringify({ event: "payment.captured" }),
+      });
+      const res = await webhookPost(req);
+      expect(res.status).toBe(400);
     });
   });
 });

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useMemo, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
+import { revalidateAdminJobs } from "@/lib/admin/swr";
+import { revalidateUserMyJobs } from "@/lib/swr/user";
 import {
   BriefcaseBusiness,
   Building2,
@@ -1630,6 +1632,7 @@ export default function JobFormWizard({
         }
 
         toast.success("Job updated successfully!");
+        void revalidateAdminJobs(jobId);
         router.push(jobId ? `/admin/jobs/${jobId}` : "/admin/jobs");
         router.refresh();
       } else if (mode === "public") {
@@ -1681,6 +1684,7 @@ export default function JobFormWizard({
         setSubmittedJobData(data?.job || payload);
         setIsSubmittedSuccess(true);
         setIsSubmitting(false);
+        void revalidateUserMyJobs(user?.id);
         toast.success("Job submitted for review!");
         return;
       } else {
@@ -1696,6 +1700,7 @@ export default function JobFormWizard({
         }
 
         toast.success("Job published successfully!");
+        void revalidateAdminJobs();
         router.push("/admin/jobs");
         router.refresh();
       }

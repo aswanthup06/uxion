@@ -23,6 +23,12 @@ export async function DELETE() {
     const userId = user.id;
     const serviceSupabase = getServiceSupabase();
 
+    // 1b. Clean up storage objects (best-effort; do not block account deletion if absent)
+    await Promise.allSettled([
+      serviceSupabase.storage.from("avatars").remove([`${userId}.webp`]),
+      serviceSupabase.storage.from("resumes").remove([`${userId}/resume.pdf`]),
+    ]);
+
     // 2. Delete candidate profile data
     const { error: profileDeleteError } = await serviceSupabase
       .from("profiles")

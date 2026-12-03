@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import useSWR from "swr";
+import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -176,59 +178,40 @@ function ProgressBadge({ progress }: { progress: AccountProgress }) {
 }
 
 export default function AdminCandidatesPage() {
-  const [candidates, setCandidates] = useState<AdminCandidate[]>([]);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTab, setFilterTab] = useState<FilterTab>("all");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
-  const [error, setError] = useState<string | null>(null);
+
+  const {
+    data: candidatesData,
+    error: candidatesError,
+    isLoading: candidatesLoading,
+    mutate: mutateCandidates,
+  } = useSWR<{ candidates?: AdminCandidate[] }>(ADMIN_SWR_KEYS.candidates);
+
+  const candidates = useMemo(
+    () =>
+      Array.isArray(candidatesData?.candidates)
+        ? candidatesData.candidates
+        : [],
+    [candidatesData],
+  );
+  const loading = candidatesLoading && candidatesData === undefined;
+  const error = candidatesError
+    ? candidatesError instanceof Error
+      ? candidatesError.message
+      : "Unable to load candidates"
+    : null;
 
   const refreshCandidates = useCallback(async () => {
     setRefreshing(true);
-    setError(null);
     try {
-      const res = await fetch("/api/admin/candidates", { cache: "no-store" });
-      if (!res.ok) throw new Error("Failed to load candidate profiles");
-      const data = await res.json();
-      setCandidates(Array.isArray(data?.candidates) ? data.candidates : []);
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : "Unable to load candidates";
-      setError(msg);
+      await mutateCandidates();
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
-  }, []);
-
-  useEffect(() => {
-    let ignore = false;
-    fetch("/api/admin/candidates", { cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load candidate profiles");
-        return res.json();
-      })
-      .then((data) => {
-        if (!ignore) {
-          setCandidates(Array.isArray(data?.candidates) ? data.candidates : []);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!ignore) {
-          const msg =
-            err instanceof Error ? err.message : "Unable to load candidates";
-          setError(msg);
-        }
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false);
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
+  }, [mutateCandidates]);
 
   const candidatesWithMeta = useMemo(
     () =>
@@ -585,7 +568,7 @@ export default function AdminCandidatesPage() {
                           <td className="whitespace-nowrap px-4 py-4">
                             {candidate.resume_url ? (
                               <a
-                                href={candidate.resume_url}
+                                href={`/api/profile/resume?userId=${encodeURIComponent(candidate.id)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 font-medium text-brand hover:underline"
@@ -630,7 +613,7 @@ export default function AdminCandidatesPage() {
                                   ? [
                                       {
                                         label: "View Resume PDF",
-                                        href: candidate.resume_url,
+                                        href: `/api/profile/resume?userId=${encodeURIComponent(candidate.id)}`,
                                         external: true,
                                         icon: <FileText size={13} className="text-brand" />,
                                       } satisfies RowActionItem,
@@ -697,7 +680,7 @@ export default function AdminCandidatesPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-muted/60 pt-2.5 text-xs">
                         {candidate.resume_url ? (
                           <a
-                            href={candidate.resume_url}
+                            href={`/api/profile/resume?userId=${encodeURIComponent(candidate.id)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 font-medium text-brand"

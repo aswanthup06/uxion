@@ -6,16 +6,20 @@ import * as supabaseJobs from "@/lib/supabase/jobs";
 import * as supabaseServer from "@/lib/supabase/server";
 import * as emailValidation from "@/lib/validation/email";
 
-vi.mock("@/lib/supabase/jobs", () => ({
-  getAllJobs: vi.fn(),
-  getJobById: vi.fn(),
-  getPendingJobs: vi.fn(),
-  approveJob: vi.fn(),
-  createJob: vi.fn(),
-  updateJob: vi.fn(),
-  deleteJob: vi.fn(),
-  getRecentJobCountByUser: vi.fn().mockResolvedValue(0),
-}));
+vi.mock("@/lib/supabase/jobs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/supabase/jobs")>();
+  return {
+    getAllJobs: vi.fn(),
+    getJobById: vi.fn(),
+    getPendingJobs: vi.fn(),
+    approveJob: vi.fn(),
+    createJob: vi.fn(),
+    updateJob: vi.fn(),
+    deleteJob: vi.fn(),
+    getRecentJobCountByUser: vi.fn().mockResolvedValue(0),
+    maskPublicJob: actual.maskPublicJob,
+  };
+});
 
 vi.mock("@/lib/supabase/server", () => ({
   createServerAuthClient: vi.fn(),
@@ -34,6 +38,7 @@ vi.mock("@/lib/security/rate-limit", () => ({
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),
+  unstable_cache: vi.fn((fn: unknown) => fn),
 }));
 
 describe("API /api/jobs", () => {
@@ -56,10 +61,53 @@ describe("API /api/jobs", () => {
       expect(data.error).toContain("Authentication required");
     });
 
-    it("returns jobs list successfully on public GET", async () => {
+    it("masks application email and internal fields on public GET", async () => {
       const mockJobs = [
-        { id: "1", title: "Frontend Engineer", company: "Zenoway", status: "published" },
+        {
+          id: "1",
+          title: "Frontend Engineer",
+          company: "Zenoway",
+          status: "published",
+          mail: "secret-hr@company.com",
+          userId: "user-999",
+          requiresReview: false,
+        },
       ];
+      vi.spyOn(adminAuth, "isAuthorizedAdminRequest").mockResolvedValue(false);
+      vi.spyOn(supabaseJobs, "getAllJobs").mockResolvedValue(
+        mockJobs as unknown as Awaited<ReturnType<typeof supabaseJobs.getAllJobs>>
+      );
+
+      const req = new NextRequest("http://localhost:3000/api/jobs");
+      const res = await GET(req);
+
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data).toHaveLength(1);
+      expect(data[0].mail).toBe("******************");
+      expect(data[0].mail).not.toContain("secret-hr@company.com");
+      expect(data[0].userId).toBeUndefined();
+      expect(data[0].requiresReview).toBeUndefined();
+    });
+
+    it("returns 404 for unpublished job on public GET ?id=", async () => {
+      vi.spyOn(adminAuth, "isAuthorizedAdminRequest").mockResolvedValue(false);
+      vi.spyOn(supabaseJobs, "getJobById").mockResolvedValue(null);
+
+      const req = new NextRequest("http://localhost:3000/api/jobs?id=draft-1");
+      const res = await GET(req);
+
+      expect(res.status).toBe(404);
+      expect(supabaseJobs.getJobById).toHaveBeenCalledWith("draft-1", {
+        includeUnpublished: false,
+      });
+    });
+
+    it("returns jobs list with full fields for authorized admin GET", async () => {
+      const mockJobs = [
+        { id: "1", title: "Frontend Engineer", company: "Zenoway", status: "published", mail: "hr@zenoway.online" },
+      ];
+      vi.spyOn(adminAuth, "isAuthorizedAdminRequest").mockResolvedValue(true);
       vi.spyOn(supabaseJobs, "getAllJobs").mockResolvedValue(
         mockJobs as unknown as Awaited<ReturnType<typeof supabaseJobs.getAllJobs>>
       );
@@ -278,6 +326,26 @@ describe("API /api/jobs", () => {
           requiresReview: false,
         })
       );
+    });
+
+    it("rejects javascript: URLs in companyLink on POST", async () => {
+      vi.spyOn(adminAuth, "isAuthorizedAdminRequest").mockResolvedValue(true);
+
+      const req = new NextRequest("http://localhost:3000/api/jobs", {
+        method: "POST",
+        body: JSON.stringify({
+          title: "Staff Engineer",
+          company: "Zenoway",
+          description: "Valid description",
+          mail: "careers@zenoway.com",
+          companyLink: "javascript:alert(1)",
+        }),
+      });
+
+      const res = await POST(req);
+      expect(res.status).toBe(400);
+      const data = await res.json();
+      expect(data.error).toContain("Company website must be a valid http/https URL");
     });
   });
 });

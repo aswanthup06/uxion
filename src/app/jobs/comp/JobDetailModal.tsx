@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowUpRight,
   Building2,
@@ -25,6 +25,7 @@ import {
   formatLocationPreference,
 } from "@/app/components/jobs/jobs-utils";
 import { parseCardLocation, getJobType } from "./jobs-client-utils";
+import { normalizeHttpUrl } from "@/lib/validation/url";
 
 interface JobDetailModalProps {
   activeJob: Job | null;
@@ -45,16 +46,15 @@ export function JobDetailModal({
 }: JobDetailModalProps) {
   const [cachedJob, setCachedJob] = useState<Job | null>(activeJob);
 
-  useEffect(() => {
-    if (activeJob) {
-      setCachedJob(activeJob);
-    }
-  }, [activeJob]);
+  if (activeJob && activeJob !== cachedJob) {
+    setCachedJob(activeJob);
+  }
 
   const currentJob = activeJob || cachedJob;
   if (!currentJob) return null;
 
   const modalLocInfo = parseCardLocation(currentJob);
+  const safeCompanyLink = normalizeHttpUrl(currentJob.companyLink);
 
   return (
     <Modal
@@ -107,11 +107,11 @@ export function JobDetailModal({
 
           <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-text-secondary">
             <span className="font-semibold text-text-primary">{currentJob.company}</span>
-            {currentJob.companyLink && (
+            {safeCompanyLink && (
               <>
                 <span className="text-border-strong">·</span>
                 <a
-                  href={currentJob.companyLink}
+                  href={safeCompanyLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-brand transition-colors hover:underline"

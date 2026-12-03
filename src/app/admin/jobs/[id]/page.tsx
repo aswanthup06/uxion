@@ -1,9 +1,15 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import useSWR from "swr";
+import {
+  ADMIN_SWR_KEYS,
+  AdminFetchError,
+  revalidateAdminJobs,
+} from "@/lib/admin/swr";
 import {
   AlertCircle,
   ArrowLeft,
@@ -36,6 +42,7 @@ import AdminJobDetailSkeleton from "@/app/components/AdminJobDetailSkeleton";
 import JobPosterModal from "@/app/admin/comp/JobPosterModal";
 import FormattedDescription from "@/app/components/jobs/FormattedDescription";
 import { formatLocationLabel } from "@/lib/supabase/locations-data";
+import { normalizeHttpUrl } from "@/lib/validation/url";
 
 function formatDate(dateString?: string) {
   if (!dateString) return "—";
@@ -64,106 +71,48 @@ export default function AdminJobDetailsPage() {
   const router = useRouter();
   const jobId = params?.id;
 
-  const [job, setJob] = useState<Job | null>(null);
-  const [unlockStats, setUnlockStats] = useState<{ count: number; earningsInr: number }>({
-    count: 0,
-    earningsInr: 0,
-  });
-  const [jobUnlocks, setJobUnlocks] = useState<JobUnlockItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isPosterModalOpen, setIsPosterModalOpen] = useState(false);
 
+  const {
+    data: jobData,
+    error: jobError,
+    isLoading: jobLoading,
+    mutate: mutateJob,
+  } = useSWR<Job>(jobId ? ADMIN_SWR_KEYS.jobDetail(jobId) : null);
+
+  const { data: unlocksData, mutate: mutateJobUnlocks } = useSWR<{
+    totalUnlocks?: number;
+    totalEarningsInr?: number;
+    unlocks?: JobUnlockItem[];
+  }>(jobId ? ADMIN_SWR_KEYS.jobUnlocks(jobId) : null);
+
+  const job = jobData ?? null;
+  const unlockStats = useMemo(
+    () => ({
+      count: Number(unlocksData?.totalUnlocks) || 0,
+      earningsInr: Number(unlocksData?.totalEarningsInr) || 0,
+    }),
+    [unlocksData],
+  );
+  const jobUnlocks = useMemo(
+    () => (Array.isArray(unlocksData?.unlocks) ? unlocksData.unlocks : []),
+    [unlocksData],
+  );
+  const loading = jobLoading && jobData === undefined;
+  const error = jobError
+    ? jobError instanceof AdminFetchError && jobError.status === 404
+      ? "Job not found"
+      : jobError instanceof Error
+        ? jobError.message
+        : "Failed to load job details"
+    : null;
+
   const fetchJob = useCallback(async () => {
     if (!jobId) return;
-    setError(null);
-
-    try {
-      const [res, unlocksRes] = await Promise.all([
-        fetch(`/api/jobs?id=${encodeURIComponent(jobId)}`, {
-          cache: "no-store",
-        }),
-        fetch(`/api/admin/unlocks?jobId=${encodeURIComponent(jobId)}`, {
-          cache: "no-store",
-        }).catch(() => null),
-      ]);
-
-      if (!res.ok) {
-        if (res.status === 404) {
-          throw new Error("Job not found");
-        }
-        throw new Error("Failed to fetch job details");
-      }
-
-      const data: Job = await res.json();
-      setJob(data);
-      if (unlocksRes && unlocksRes.ok) {
-        const uData = await unlocksRes.json().catch(() => ({}));
-        setUnlockStats({
-          count: Number(uData?.totalUnlocks) || 0,
-          earningsInr: Number(uData?.totalEarningsInr) || 0,
-        });
-        setJobUnlocks(Array.isArray(uData?.unlocks) ? uData.unlocks : []);
-      }
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to load job details";
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  }, [jobId]);
-
-  useEffect(() => {
-    let ignore = false;
-    async function load() {
-      if (!jobId) return;
-      try {
-        const [res, unlocksRes] = await Promise.all([
-          fetch(`/api/jobs?id=${encodeURIComponent(jobId)}`, {
-            cache: "no-store",
-          }),
-          fetch(`/api/admin/unlocks?jobId=${encodeURIComponent(jobId)}`, {
-            cache: "no-store",
-          }).catch(() => null),
-        ]);
-
-        if (!res.ok) {
-          if (res.status === 404) {
-            throw new Error("Job not found");
-          }
-          throw new Error("Failed to fetch job details");
-        }
-
-        const data: Job = await res.json();
-        if (!ignore) {
-          setJob(data);
-          if (unlocksRes && unlocksRes.ok) {
-            const uData = await unlocksRes.json().catch(() => ({}));
-            setUnlockStats({
-              count: Number(uData?.totalUnlocks) || 0,
-              earningsInr: Number(uData?.totalEarningsInr) || 0,
-            });
-            setJobUnlocks(Array.isArray(uData?.unlocks) ? uData.unlocks : []);
-          }
-        }
-      } catch (err: unknown) {
-        if (!ignore) {
-          const message =
-            err instanceof Error ? err.message : "Failed to load job details";
-          setError(message);
-        }
-      } finally {
-        if (!ignore) setLoading(false);
-      }
-    }
-    void load();
-    return () => {
-      ignore = true;
-    };
-  }, [jobId]);
+    await Promise.all([mutateJob(), mutateJobUnlocks()]);
+  }, [jobId, mutateJob, mutateJobUnlocks]);
 
   const handleCopy = async (key: string, text: string) => {
     try {
@@ -210,6 +159,7 @@ export default function AdminJobDetailsPage() {
       }
 
       toast.success("Job deleted successfully");
+      void revalidateAdminJobs(job.id);
       router.push("/admin/jobs");
     } catch (err: unknown) {
       console.error(err);
@@ -261,6 +211,8 @@ export default function AdminJobDetailsPage() {
 
   const locationDisplay = formatLocationLabel(job);
   const status = job.status || "published";
+  const safeApplyUrl = normalizeHttpUrl(job.apply);
+  const safeCompanyUrl = normalizeHttpUrl(job.companyLink);
 
   return (
     <div className="min-h-screen bg-surface-base text-text-primary">
@@ -548,15 +500,15 @@ export default function AdminJobDetailsPage() {
                   <label className="text-xs font-medium text-text-muted">
                     External Application URL
                   </label>
-                  {job.apply ? (
+                  {safeApplyUrl ? (
                     <div className="mt-1.5 flex items-center justify-between rounded-control border border-border-default bg-surface-base px-3.5 py-2.5">
                       <a
-                        href={job.apply}
+                        href={safeApplyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="truncate text-xs font-mono text-brand hover:underline"
                       >
-                        {job.apply}
+                        {safeApplyUrl}
                       </a>
                       <button
                         type="button"
@@ -686,11 +638,11 @@ export default function AdminJobDetailsPage() {
                   </p>
                 </div>
 
-                {job.companyLink && (
+                {safeCompanyUrl && (
                   <div>
                     <span className="text-xs text-text-muted">Company Website</span>
                     <a
-                      href={job.companyLink}
+                      href={safeCompanyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-0.5 flex items-center gap-1 text-xs font-medium text-brand hover:underline"

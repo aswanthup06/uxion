@@ -56,19 +56,24 @@ export async function POST(req: Request) {
 
       try {
         const serviceSupabase = getServiceSupabase();
-        await serviceSupabase.from("unlocked_job_emails").upsert(
-          {
-            user_id: currentUser.id,
-            job_id: job.id,
-            amount: 0,
-            currency: "INR",
-            razorpay_order_id: "free_launch_offer",
-            razorpay_payment_id: "free_launch_offer",
-            status: "paid",
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "user_id,job_id" }
-        );
+        const { error: upsertErr } = await serviceSupabase
+          .from("unlocked_job_emails")
+          .upsert(
+            {
+              user_id: currentUser.id,
+              job_id: job.id,
+              amount: 0,
+              currency: "INR",
+              razorpay_order_id: `free_launch_${job.id}_${currentUser.id}`,
+              razorpay_payment_id: null,
+              status: "paid",
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "user_id,job_id", ignoreDuplicates: true }
+          );
+        if (upsertErr) {
+          console.warn("Failed to record free unlock in DB:", upsertErr.message);
+        }
       } catch (dbErr) {
         console.warn("Failed to record free unlock in DB:", dbErr);
       }
@@ -116,6 +121,25 @@ export async function POST(req: Request) {
         purpose: "job_email_unlock",
       },
     });
+
+    // Record pending unlock intent so webhooks or recovery can reconcile interrupted checkouts
+    try {
+      const serviceSupabase = getServiceSupabase();
+      await serviceSupabase.from("unlocked_job_emails").upsert(
+        {
+          user_id: currentUser.id,
+          job_id: job.id,
+          amount: UNLOCK_PRICE_PAISE,
+          currency: "INR",
+          razorpay_order_id: order.id,
+          status: "pending",
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,job_id" }
+      );
+    } catch (pendingErr) {
+      console.warn("Non-blocking error recording pending order:", pendingErr);
+    }
 
     const keyId =
       process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;

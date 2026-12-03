@@ -1,8 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import useSWR from "swr";
+import { useAuth } from "@/context/AuthContext";
+import {
+  USER_SWR_KEYS,
+  USER_SWR_OPTIONS,
+  UserFetchError,
+  userFetcher,
+} from "@/lib/swr/user";
 import {
   BriefcaseBusiness,
   CalendarDays,
@@ -58,40 +66,38 @@ function formatDate(dateStr?: string) {
 }
 
 export default function MyPostedJobsPage() {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [unauthorized, setUnauthorized] = useState(false);
+  const { user, isLoading: authLoading } = useAuth();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchMyJobs = useCallback(async () => {
-    try {
-      const res = await fetch("/api/jobs/my-posts", { cache: "no-store" });
-      if (res.status === 401) {
-        setUnauthorized(true);
-        setJobs([]);
-        return;
-      }
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        throw new Error(data?.error || "Unable to load your posted jobs.");
-      }
-      const data = await res.json();
-      setUnauthorized(false);
-      setJobs(Array.isArray(data?.jobs) ? data.jobs : []);
-    } catch (err) {
-      console.error(err);
-      toast.error(err instanceof Error ? err.message : "Unable to load your posted jobs.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const swrKey = !authLoading && user ? USER_SWR_KEYS.myJobs(user.id) : null;
 
-  useEffect(() => {
-    void fetchMyJobs();
-  }, [fetchMyJobs]);
+  const {
+    data: myPostsData,
+    error: myPostsError,
+    isLoading: myPostsLoading,
+    mutate: mutateMyJobs,
+  } = useSWR<{ jobs?: Job[] }>(swrKey, userFetcher, {
+    ...USER_SWR_OPTIONS,
+    onError: (err) => {
+      if (err instanceof UserFetchError && err.status === 401) return;
+      toast.error(
+        err instanceof Error ? err.message : "Unable to load your posted jobs.",
+      );
+    },
+  });
+
+  const jobs = useMemo(
+    () => (Array.isArray(myPostsData?.jobs) ? myPostsData.jobs : []),
+    [myPostsData],
+  );
+  const unauthorized =
+    (!authLoading && !user) ||
+    (myPostsError instanceof UserFetchError && myPostsError.status === 401);
+  const loading =
+    authLoading || (Boolean(user) && myPostsLoading && myPostsData === undefined);
 
   const counts = useMemo(() => {
     let published = 0;
@@ -125,8 +131,14 @@ export default function MyPostedJobsPage() {
         return;
       }
 
-      setJobs((prev) => prev.filter((j) => j.id !== jobToDelete.id));
-      if (selectedJob?.id === jobToDelete.id) {
+      const deletedId = jobToDelete.id;
+      await mutateMyJobs(
+        (prev) => ({
+          jobs: (prev?.jobs || []).filter((j) => j.id !== deletedId),
+        }),
+        { revalidate: true },
+      );
+      if (selectedJob?.id === deletedId) {
         setSelectedJob(null);
       }
       toast.success("Job posting deleted.");

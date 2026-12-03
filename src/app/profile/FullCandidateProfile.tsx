@@ -44,6 +44,7 @@ import CategorySelect from "./CategorySelect";
 import AvatarCropModal from "./AvatarCropModal";
 import ProfileProgress from "./ProfileProgress";
 import { isSupportedImageFile, formatBytes } from "@/lib/image-compression";
+import { normalizeHttpUrl } from "@/lib/validation/url";
 import type { RecommendedCommunityGroup } from "@/lib/community/constants";
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
@@ -480,6 +481,31 @@ export default function FullCandidateProfile() {
 
     setIsSaving(true);
     try {
+      const portfolioNormalized = form.portfolioUrl.trim()
+        ? normalizeHttpUrl(form.portfolioUrl)
+        : null;
+      if (form.portfolioUrl.trim() && !portfolioNormalized) {
+        toast.error("Please enter a valid http/https Portfolio URL.");
+        setIsSaving(false);
+        return;
+      }
+      const linkedinNormalized = form.linkedinUrl.trim()
+        ? normalizeHttpUrl(form.linkedinUrl)
+        : null;
+      if (form.linkedinUrl.trim() && !linkedinNormalized) {
+        toast.error("Please enter a valid http/https LinkedIn URL.");
+        setIsSaving(false);
+        return;
+      }
+      const githubNormalized = form.githubUrl.trim()
+        ? normalizeHttpUrl(form.githubUrl)
+        : null;
+      if (form.githubUrl.trim() && !githubNormalized) {
+        toast.error("Please enter a valid http/https GitHub URL.");
+        setIsSaving(false);
+        return;
+      }
+
       const supabase = createClient();
       const payload: any = {
         id: user.id,
@@ -496,9 +522,9 @@ export default function FullCandidateProfile() {
         target_roles: targetRolesList.filter(Boolean),
         target_locations: targetLocationsList.filter(Boolean),
         work_modes: workModesList.filter(Boolean),
-        portfolio_url: form.portfolioUrl.trim() || null,
-        linkedin_url: form.linkedinUrl.trim() || null,
-        github_url: form.githubUrl.trim() || null,
+        portfolio_url: portfolioNormalized,
+        linkedin_url: linkedinNormalized,
+        github_url: githubNormalized,
         updated_at: new Date().toISOString(),
       };
 
@@ -786,60 +812,65 @@ export default function FullCandidateProfile() {
   const summary = profile?.summary;
   const resumeUrl = profile?.resume_url;
   const resumeName = profile?.resume_name || "Candidate_Resume.pdf";
-  const skills = useMemo(() => profile?.skills || [], [profile?.skills]);
-  const experiences = useMemo<WorkExperience[]>(() => {
-    if (profile?.experiences && profile.experiences.length > 0) {
-      return profile.experiences;
-    }
-    const meta = user?.user_metadata?.experiences;
-    if (Array.isArray(meta) && meta.length > 0) {
-      return meta;
-    }
-    return [];
-  }, [profile?.experiences, user?.user_metadata?.experiences]);
+  const profileSkills = profile?.skills;
+  const skills = useMemo(() => profileSkills || [], [profileSkills]);
+
+  const profileExperiences = profile?.experiences;
+  const metaExperiences = user?.user_metadata?.experiences;
+  const experiences: WorkExperience[] =
+    profileExperiences && profileExperiences.length > 0
+      ? profileExperiences
+      : Array.isArray(metaExperiences) && metaExperiences.length > 0
+        ? (metaExperiences as WorkExperience[])
+        : [];
+
+  const profileCategories = profile?.categories;
+  const metaCategories = user?.user_metadata?.categories;
   const categories = useMemo(() => {
-    if (profile?.categories && profile.categories.length > 0) {
-      return profile.categories;
+    if (profileCategories && profileCategories.length > 0) {
+      return profileCategories;
     }
-    const meta = user?.user_metadata?.categories;
-    if (Array.isArray(meta) && meta.length > 0) {
-      return meta;
+    if (Array.isArray(metaCategories) && metaCategories.length > 0) {
+      return metaCategories;
     }
     return [];
-  }, [profile?.categories, user?.user_metadata?.categories]);
+  }, [profileCategories, metaCategories]);
 
+  const profileTargetRoles = profile?.target_roles;
+  const metaTargetRoles = user?.user_metadata?.target_roles;
   const targetRoles = useMemo(() => {
-    if (profile?.target_roles && profile.target_roles.length > 0) {
-      return profile.target_roles;
+    if (profileTargetRoles && profileTargetRoles.length > 0) {
+      return profileTargetRoles;
     }
-    const meta = user?.user_metadata?.target_roles;
-    if (Array.isArray(meta) && meta.length > 0) {
-      return meta;
+    if (Array.isArray(metaTargetRoles) && metaTargetRoles.length > 0) {
+      return metaTargetRoles;
     }
     return [];
-  }, [profile?.target_roles, user?.user_metadata?.target_roles]);
+  }, [profileTargetRoles, metaTargetRoles]);
 
+  const profileTargetLocations = profile?.target_locations;
+  const metaTargetLocations = user?.user_metadata?.target_locations;
   const targetLocations = useMemo(() => {
-    if (profile?.target_locations && profile.target_locations.length > 0) {
-      return profile.target_locations;
+    if (profileTargetLocations && profileTargetLocations.length > 0) {
+      return profileTargetLocations;
     }
-    const meta = user?.user_metadata?.target_locations;
-    if (Array.isArray(meta) && meta.length > 0) {
-      return meta;
+    if (Array.isArray(metaTargetLocations) && metaTargetLocations.length > 0) {
+      return metaTargetLocations;
     }
     return [];
-  }, [profile?.target_locations, user?.user_metadata?.target_locations]);
+  }, [profileTargetLocations, metaTargetLocations]);
 
+  const profileWorkModes = profile?.work_modes;
+  const metaWorkModes = user?.user_metadata?.work_modes;
   const workModes = useMemo(() => {
-    if (profile?.work_modes && profile.work_modes.length > 0) {
-      return profile.work_modes;
+    if (profileWorkModes && profileWorkModes.length > 0) {
+      return profileWorkModes;
     }
-    const meta = user?.user_metadata?.work_modes;
-    if (Array.isArray(meta) && meta.length > 0) {
-      return meta;
+    if (Array.isArray(metaWorkModes) && metaWorkModes.length > 0) {
+      return metaWorkModes;
     }
     return [];
-  }, [profile?.work_modes, user?.user_metadata?.work_modes]);
+  }, [profileWorkModes, metaWorkModes]);
   const [recommendedGroups, setRecommendedGroups] = useState<
     RecommendedCommunityGroup[]
   >([]);
@@ -867,7 +898,7 @@ export default function FullCandidateProfile() {
           setRecommendedGroups(data.recommended);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => controller.abort();
   }, [categoriesKey, locationsKey, workModesKey]);
@@ -881,9 +912,12 @@ export default function FullCandidateProfile() {
   // Active links list
   const activeLinks = useMemo(() => {
     const list: { label: string; href: string }[] = [];
-    if (portfolio) list.push({ label: "Portfolio", href: portfolio });
-    if (linkedin) list.push({ label: "LinkedIn", href: linkedin });
-    if (github) list.push({ label: "GitHub", href: github });
+    const safePortfolio = normalizeHttpUrl(portfolio);
+    const safeLinkedin = normalizeHttpUrl(linkedin);
+    const safeGithub = normalizeHttpUrl(github);
+    if (safePortfolio) list.push({ label: "Portfolio", href: safePortfolio });
+    if (safeLinkedin) list.push({ label: "LinkedIn", href: safeLinkedin });
+    if (safeGithub) list.push({ label: "GitHub", href: safeGithub });
     return list;
   }, [portfolio, linkedin, github]);
 
@@ -1114,7 +1148,7 @@ export default function FullCandidateProfile() {
 
               {resumeUrl ? (
                 <a
-                  href={resumeUrl}
+                  href="/api/profile/resume?download=1"
                   download={resumeName}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -1652,7 +1686,7 @@ export default function FullCandidateProfile() {
 
                   <div className="flex items-center gap-3">
                     <a
-                      href={resumeUrl}
+                      href="/api/profile/resume?download=1"
                       download={resumeName}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -1875,21 +1909,19 @@ export default function FullCandidateProfile() {
               <button
                 type="button"
                 onClick={() => setPreferencesTab("roles")}
-                className={`flex items-center justify-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                  preferencesTab === "roles"
-                    ? "bg-brand text-text-inverse shadow-subtle"
-                    : "text-text-secondary hover:text-text-primary"
-                }`}
+                className={`flex items-center justify-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${preferencesTab === "roles"
+                  ? "bg-brand text-text-inverse shadow-subtle"
+                  : "text-text-secondary hover:text-text-primary"
+                  }`}
               >
                 <Briefcase size={13} />
                 <span>Roles &amp; Categories</span>
                 {(targetRolesList.length > 0 || categoriesList.length > 0) && (
                   <span
-                    className={`rounded-pill px-1.5 py-0.2 text-[10px] font-bold ${
-                      preferencesTab === "roles"
-                        ? "bg-white/20 text-white"
-                        : "bg-surface-subtle text-text-muted"
-                    }`}
+                    className={`rounded-pill px-1.5 py-0.2 text-[10px] font-bold ${preferencesTab === "roles"
+                      ? "bg-white/20 text-white"
+                      : "bg-surface-subtle text-text-muted"
+                      }`}
                   >
                     {targetRolesList.length + categoriesList.length}
                   </span>
@@ -1898,21 +1930,19 @@ export default function FullCandidateProfile() {
               <button
                 type="button"
                 onClick={() => setPreferencesTab("location")}
-                className={`flex items-center justify-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                  preferencesTab === "location"
-                    ? "bg-brand text-text-inverse shadow-subtle"
-                    : "text-text-secondary hover:text-text-primary"
-                }`}
+                className={`flex items-center justify-center gap-2 rounded-control px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${preferencesTab === "location"
+                  ? "bg-brand text-text-inverse shadow-subtle"
+                  : "text-text-secondary hover:text-text-primary"
+                  }`}
               >
                 <MapPin size={13} />
                 <span>Location &amp; Work Mode</span>
                 {(targetLocationsList.length > 0 || workModesList.length > 0) && (
                   <span
-                    className={`rounded-pill px-1.5 py-0.2 text-[10px] font-bold ${
-                      preferencesTab === "location"
-                        ? "bg-white/20 text-white"
-                        : "bg-surface-subtle text-text-muted"
-                    }`}
+                    className={`rounded-pill px-1.5 py-0.2 text-[10px] font-bold ${preferencesTab === "location"
+                      ? "bg-white/20 text-white"
+                      : "bg-surface-subtle text-text-muted"
+                      }`}
                   >
                     {targetLocationsList.length + workModesList.length}
                   </span>
@@ -2073,11 +2103,10 @@ export default function FullCandidateProfile() {
                         return (
                           <span
                             key={loc}
-                            className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-medium ${
-                              isRemote
-                                ? "border-emerald-500/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-300"
-                                : "border-border-default bg-surface-card text-text-primary"
-                            }`}
+                            className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-medium ${isRemote
+                              ? "border-emerald-500/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-300"
+                              : "border-border-default bg-surface-card text-text-primary"
+                              }`}
                           >
                             {isRemote && <Laptop size={11} />}
                             <span>{loc}</span>
@@ -2154,11 +2183,10 @@ export default function FullCandidateProfile() {
                           key={mode}
                           type="button"
                           onClick={() => toggleWorkMode(mode)}
-                          className={`inline-flex cursor-pointer items-center gap-2 rounded-control px-4 py-2 text-xs font-semibold transition ${
-                            isSelected
-                              ? "bg-brand text-text-inverse shadow-subtle"
-                              : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
-                          }`}
+                          className={`inline-flex cursor-pointer items-center gap-2 rounded-control px-4 py-2 text-xs font-semibold transition ${isSelected
+                            ? "bg-brand text-text-inverse shadow-subtle"
+                            : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
+                            }`}
                         >
                           {isSelected ? <Check size={13} /> : <Plus size={13} />}
                           <span>{mode}</span>
@@ -2629,8 +2657,7 @@ export default function FullCandidateProfile() {
 
                 <div className="flex items-center gap-2 pt-2 border-t border-border-subtle">
                   <a
-                    href={form.resumeUrl}
-                    download={form.resumeName || "Resume.pdf"}
+                    href="/api/profile/resume"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex h-7.5 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-2xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
@@ -2677,11 +2704,10 @@ export default function FullCandidateProfile() {
                     resumeFileInputRef.current?.click();
                   }
                 }}
-                className={`relative cursor-pointer rounded-card border-2 border-dashed p-6 text-center transition ${
-                  isDraggingResume
-                    ? "border-brand bg-brand-soft/20 scale-[1.01]"
-                    : "border-border-strong hover:border-brand bg-surface-subtle/40 hover:bg-surface-subtle/70"
-                } ${isUploadingResume ? "pointer-events-none opacity-60" : ""}`}
+                className={`relative cursor-pointer rounded-card border-2 border-dashed p-6 text-center transition ${isDraggingResume
+                  ? "border-brand bg-brand-soft/20 scale-[1.01]"
+                  : "border-border-strong hover:border-brand bg-surface-subtle/40 hover:bg-surface-subtle/70"
+                  } ${isUploadingResume ? "pointer-events-none opacity-60" : ""}`}
               >
                 {isUploadingResume ? (
                   <div className="flex flex-col items-center justify-center py-4">

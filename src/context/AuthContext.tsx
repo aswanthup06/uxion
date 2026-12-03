@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { clearUserSwrCache } from "@/lib/swr/user";
 
 export type WorkExperience = {
   id: string;
@@ -254,6 +255,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setProfile(null);
           setNavHint(null);
           writeNavHint(null);
+          void clearUserSwrCache();
           setIsLoading(false);
           return;
         }
@@ -290,6 +292,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfile(null);
       setNavHint(null);
       writeNavHint(null);
+      await clearUserSwrCache();
       window.location.href = "/";
     } catch (err) {
       console.error("Sign out error:", err);

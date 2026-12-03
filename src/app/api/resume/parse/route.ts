@@ -1,48 +1,18 @@
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { sanitizeResumeData } from "@/lib/resume/validation";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import zlib from "zlib";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
-const RATE_WINDOW_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 10;
-
-const rateLimitStore = new Map<string, number[]>();
-
-function checkRateLimit(key: string): { allowed: boolean; retryAfterSec: number } {
-  const now = Date.now();
-  const windowStart = now - RATE_WINDOW_MS;
-  const timestamps = (rateLimitStore.get(key) || []).filter((ts) => ts > windowStart);
-
-  if (timestamps.length >= MAX_REQUESTS_PER_WINDOW) {
-    const oldest = timestamps[0] || now;
-    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_WINDOW_MS - now) / 1000));
-    rateLimitStore.set(key, timestamps);
-    return { allowed: false, retryAfterSec };
-  }
-
-  timestamps.push(now);
-  rateLimitStore.set(key, timestamps);
-
-  if (rateLimitStore.size > 1000) {
-    for (const [k, vals] of rateLimitStore.entries()) {
-      if (vals.every((v) => v <= windowStart)) {
-        rateLimitStore.delete(k);
-      }
-    }
-  }
-
-  return { allowed: true, retryAfterSec: 0 };
-}
-
-function getClientIdentifier(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  const ip = forwarded?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "anonymous";
-  return `ip:${ip}`;
-}
+const MAX_DOCX_XML_BYTES = 5 * 1024 * 1024; // 5 MB decompression bomb cap
+const RESUME_PARSE_RATE_LIMIT = {
+  windowMs: 60_000,
+  maxRequests: 10,
+};
 
 function humanizeGeminiError(error: unknown): string {
   if (!error) return "An unexpected error occurred while parsing the resume.";
@@ -96,7 +66,11 @@ function extractTextFromDocx(buffer: Buffer): string | null {
         if (filename === "word/document.xml") {
           const slice = buffer.subarray(dataOffset, dataOffset + compSize);
           const xml =
-            method === 8 ? zlib.inflateRawSync(slice).toString("utf8") : slice.toString("utf8");
+            method === 8
+              ? zlib
+                  .inflateRawSync(slice, { maxOutputLength: MAX_DOCX_XML_BYTES })
+                  .toString("utf8")
+              : slice.subarray(0, MAX_DOCX_XML_BYTES).toString("utf8");
 
           const text = xml
             .replace(/<w:tab[^>]*\/>/gi, "\t")
@@ -275,8 +249,8 @@ const resumeParseSchema: Schema = {
 
 export async function POST(request: NextRequest) {
   try {
-    const clientId = getClientIdentifier(request);
-    const limitCheck = checkRateLimit(clientId);
+    const clientIp = getClientIp(request);
+    const limitCheck = checkRateLimit("resume-parse", clientIp, RESUME_PARSE_RATE_LIMIT);
     if (!limitCheck.allowed) {
       return NextResponse.json(
         {

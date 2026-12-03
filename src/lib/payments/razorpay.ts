@@ -1,6 +1,6 @@
 import Razorpay from "razorpay";
 import crypto from "crypto";
-import { getServerSupabase, isSupabaseConfigured } from "@/lib/supabase/server";
+import { getServiceSupabase, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export const UNLOCK_PRICE_INR = 5;
 export const UNLOCK_PRICE_PAISE = UNLOCK_PRICE_INR * 100; // 500 paise = ₹5
@@ -57,15 +57,55 @@ export function verifyRazorpaySignature({
     throw new Error("RAZORPAY_KEY_SECRET is not configured for signature verification.");
   }
 
+  if (!orderId || !paymentId || !signature || typeof signature !== "string") {
+    return false;
+  }
+
   const generatedSignature = crypto
     .createHmac("sha256", keySecret)
     .update(`${orderId}|${paymentId}`)
     .digest("hex");
 
-  return crypto.timingSafeEqual(
-    Buffer.from(generatedSignature, "utf-8"),
-    Buffer.from(signature, "utf-8")
-  );
+  const expectedBuf = Buffer.from(generatedSignature, "utf-8");
+  const actualBuf = Buffer.from(signature.trim(), "utf-8");
+
+  if (expectedBuf.byteLength !== actualBuf.byteLength) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(expectedBuf, actualBuf);
+}
+
+/**
+ * Verifies Razorpay Webhook HMAC-SHA256 signature against the raw request body.
+ */
+export function verifyRazorpayWebhookSignature({
+  rawBody,
+  signature,
+  secret,
+}: {
+  rawBody: string;
+  signature: string | null | undefined;
+  secret?: string;
+}): boolean {
+  const webhookSecret = secret || process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
+  if (!webhookSecret || !signature || typeof rawBody !== "string") {
+    return false;
+  }
+
+  const expectedHex = crypto
+    .createHmac("sha256", webhookSecret)
+    .update(rawBody)
+    .digest("hex");
+
+  const expectedBuf = Buffer.from(expectedHex, "utf-8");
+  const actualBuf = Buffer.from(signature.trim(), "utf-8");
+
+  if (expectedBuf.byteLength !== actualBuf.byteLength) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(expectedBuf, actualBuf);
 }
 
 /**
@@ -89,7 +129,7 @@ export async function isJobEmailUnlocked(userId?: string | null, jobId?: string 
   }
 
   try {
-    const supabase = getServerSupabase();
+    const supabase = getServiceSupabase();
     const { data } = await supabase
       .from("unlocked_job_emails")
       .select("id")

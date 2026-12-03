@@ -18,6 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const jobs = await getAllJobs();
+  const now = Date.now();
+  const activeJobs = jobs.filter((job) => {
+    if (!job.validThrough) return true;
+    const expiry = new Date(job.validThrough);
+    return Number.isNaN(expiry.getTime()) || expiry.getTime() >= now;
+  });
 
   return [
     ...staticRoutes.map((route) => ({
@@ -26,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: route.changeFrequency,
       priority: route.priority,
     })),
-    ...jobs.map((job) => {
+    ...activeJobs.map((job) => {
       const parsed = job.postedDate ? new Date(job.postedDate) : null;
       const isValid = parsed !== null && !isNaN(parsed.getTime());
 

@@ -1,6 +1,7 @@
 // src/lib/referral/referral-service.ts
 // Core business logic for Zenoway Referral Program
 
+import crypto from "crypto";
 import { getServiceSupabase } from "@/lib/supabase/server";
 import {
   MIN_PAYOUT_PAISE,
@@ -51,7 +52,7 @@ export function generateRandomCode(): string {
   const chars = "abcdefghjkmnpqrstuvwxyz23456789";
   let code = "zen_";
   for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
+    code += chars.charAt(crypto.randomInt(0, chars.length));
   }
   return code;
 }
@@ -421,6 +422,43 @@ export async function requestPayout(
   }
 
   const supabase = getServiceSupabase();
+  const now = new Date();
+  const payoutMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+  // Prefer atomic transactional RPC when deployed
+  if (typeof (supabase as { rpc?: unknown }).rpc === "function") {
+    const { data: rpcResult, error: rpcErr } = await supabase.rpc(
+      "request_referral_payout",
+      {
+        p_user_id: userId,
+        p_upi_id: trimmedUpi,
+        p_min_payout_paise: MIN_PAYOUT_PAISE,
+        p_payout_month: payoutMonth,
+      }
+    );
+
+    if (!rpcErr && rpcResult && typeof rpcResult === "object") {
+      const resObj = rpcResult as {
+        success?: boolean;
+        error?: string;
+        payout_id?: string;
+      };
+      return {
+        success: Boolean(resObj.success),
+        error: resObj.error,
+        payoutId: resObj.payout_id,
+      };
+    }
+
+    if (rpcErr && !rpcErr.message.includes("Could not find the function")) {
+      console.error("Atomic payout RPC failed:", rpcErr);
+      return {
+        success: false,
+        error: "Unable to process payout request. Please try again later.",
+      };
+    }
+  }
+
   const dashboard = await getPartnerDashboardData(userId, origin);
 
   if (dashboard.available < MIN_PAYOUT_PAISE / 100) {
@@ -437,8 +475,6 @@ export async function requestPayout(
     .eq("id", userId);
 
   const amountPaise = Math.round(dashboard.available * 100);
-  const now = new Date();
-  const payoutMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
   const { data: created, error } = await supabase
     .from("referral_payouts")
@@ -524,12 +560,53 @@ export async function redeemReferralBalanceForJobUnlock(
   }
 
   const supabase = getServiceSupabase();
+  const unlockCostPaise = JOB_UNLOCK_PRICE_PAISE; // 500 paise = ₹5
+  const now = new Date();
+  const payoutMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-  // Run job check, existing unlock check, and balance calculation concurrently
+  // Prefer atomic PostgreSQL RPC when deployed to eliminate double-spend races
+  if (typeof (supabase as { rpc?: unknown }).rpc === "function") {
+    const { data: rpcResult, error: rpcErr } = await supabase.rpc(
+      "redeem_referral_balance_for_job_unlock",
+      {
+        p_user_id: userId,
+        p_job_id: jobId,
+        p_unlock_cost_paise: unlockCostPaise,
+        p_payout_month: payoutMonth,
+      }
+    );
+
+    if (!rpcErr && rpcResult && typeof rpcResult === "object") {
+      const resObj = rpcResult as {
+        success?: boolean;
+        error?: string;
+        already_unlocked?: boolean;
+        email?: string;
+        remaining_balance?: number;
+      };
+      return {
+        success: Boolean(resObj.success),
+        error: resObj.error,
+        alreadyUnlocked: resObj.already_unlocked,
+        email: resObj.email,
+        remainingBalance: resObj.remaining_balance,
+      };
+    }
+
+    if (rpcErr && !rpcErr.message.includes("Could not find the function")) {
+      console.error("Atomic referral balance unlock RPC failed:", rpcErr);
+      return {
+        success: false,
+        error: "Unable to process balance unlock right now. Please try again.",
+      };
+    }
+  }
+
+  // Fallback path (pre-migration / unit test mocks)
   const [jobRes, existingUnlockRes, availablePaise] = await Promise.all([
     supabase
       .from("jobs")
-      .select("id, title, company, mail")
+      .select("id, title, company, mail, status")
       .eq("id", jobId)
       .maybeSingle(),
     supabase
@@ -543,7 +620,7 @@ export async function redeemReferralBalanceForJobUnlock(
   ]);
 
   const job = jobRes.data;
-  if (jobRes.error || !job) {
+  if (jobRes.error || !job || (job.status && job.status !== "published")) {
     return { success: false, error: "Job opportunity not found." };
   }
 
@@ -560,7 +637,6 @@ export async function redeemReferralBalanceForJobUnlock(
   }
 
   // Verify available referral balance (minimum ₹5)
-  const unlockCostPaise = JOB_UNLOCK_PRICE_PAISE; // 500 paise = ₹5
   const unlockCostRupees = unlockCostPaise / 100;
   const availableRupees = availablePaise / 100;
 
@@ -570,9 +646,6 @@ export async function redeemReferralBalanceForJobUnlock(
       error: `Insufficient referral balance. You have ₹${availableRupees}, but ₹${unlockCostRupees} is required.`,
     };
   }
-
-  const now = new Date();
-  const payoutMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
   // Record balance deduction in referral_payouts (marked as paid immediately)
   const { data: payoutRecord, error: payoutErr } = await supabase
@@ -614,7 +687,9 @@ export async function redeemReferralBalanceForJobUnlock(
   );
 
   if (unlockErr) {
-    console.error("Failed to record unlocked job email:", unlockErr);
+    console.error("Failed to record unlocked job email; compensating deduction:", unlockErr);
+    // Compensating rollback of the deduction if unlock persistence failed
+    await supabase.from("referral_payouts").delete().eq("id", payoutRecord.id);
     return {
       success: false,
       error: "Failed to unlock contact email. Please contact support.",

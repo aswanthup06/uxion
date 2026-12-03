@@ -13,9 +13,11 @@ import {
   updateJob,
   deleteJob,
   getRecentJobCountByUser,
+  maskPublicJob,
 } from "@/lib/supabase/jobs";
 import type { Job } from "@/app/types/job";
 import { validateEmailDomain } from "@/lib/validation/email";
+import { normalizeHttpUrl } from "@/lib/validation/url";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import {
   createServerAuthClient,
@@ -117,11 +119,12 @@ export async function GET(req: NextRequest) {
     const idParam = searchParams.get("id");
 
     if (idParam) {
-      const job = await getJobById(idParam);
+      const isAdmin = await isAuthorizedAdminRequest(req);
+      const job = await getJobById(idParam, { includeUnpublished: isAdmin });
       if (!job) {
         return NextResponse.json({ error: "Job not found" }, { status: 404 });
       }
-      return NextResponse.json(job, { status: 200 });
+      return NextResponse.json(isAdmin ? job : maskPublicJob(job), { status: 200 });
     }
 
     const statusParam = searchParams.get("status");
@@ -227,17 +230,26 @@ export async function GET(req: NextRequest) {
     const pageParam = searchParams.get("page");
     const limitParam = searchParams.get("limit");
 
-    const page = pageParam ? Math.max(1, parseInt(pageParam, 10)) : undefined;
-    const limit = limitParam ? Math.max(1, parseInt(limitParam, 10)) : undefined;
+    const parsedPage = pageParam ? parseInt(pageParam, 10) : NaN;
+    const parsedLimit = limitParam ? parseInt(limitParam, 10) : NaN;
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : undefined;
+    const limit =
+      Number.isFinite(parsedLimit) && parsedLimit > 0
+        ? Math.min(parsedLimit, 100)
+        : undefined;
 
-    // Public request: only returns published jobs
+    const isAdmin = await isAuthorizedAdminRequest(req);
+
+    // Public request: only returns published jobs with recruiter emails masked
     const jobs = await getAllJobs({
       page,
       limit,
       status: "published",
     });
 
-    return NextResponse.json(jobs, {
+    const safeJobs = isAdmin ? jobs : jobs.map(maskPublicJob);
+
+    return NextResponse.json(safeJobs, {
       status: 200,
       headers: {
         "Cache-Control": "no-store, max-age=0",
@@ -381,6 +393,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    let normalizedCompanyLink = "";
+    if (body.companyLink && body.companyLink.trim()) {
+      const safeUrl = normalizeHttpUrl(body.companyLink);
+      if (!safeUrl) {
+        return NextResponse.json(
+          { error: "Company website must be a valid http/https URL." },
+          { status: 400 }
+        );
+      }
+      normalizedCompanyLink = safeUrl;
+    }
+
     const workMode = (body.workMode || "Onsite").trim();
     const isRemote = workMode.toLowerCase() === "remote";
     const isHybrid = workMode.toLowerCase() === "hybrid";
@@ -436,7 +460,7 @@ export async function POST(req: NextRequest) {
       salaryPeriod: body.salaryPeriod || "YEAR",
       salaryIsDisclosed: typeof body.salaryIsDisclosed === "boolean" ? body.salaryIsDisclosed : undefined,
       mail: body.mail?.trim() || "",
-      companyLink: body.companyLink?.trim() || "",
+      companyLink: normalizedCompanyLink,
       apply: "",
       experience: body.experience?.trim() || "Fresher",
       workMode: isRemote ? "Remote" : isHybrid ? "Hybrid" : "Onsite",
@@ -526,6 +550,23 @@ export async function PUT(req: NextRequest) {
       }
     }
 
+    let sanitizedCompanyLink: string | undefined = undefined;
+    if (body.companyLink !== undefined) {
+      const trimmedLink = body.companyLink.trim();
+      if (!trimmedLink) {
+        sanitizedCompanyLink = "";
+      } else {
+        const safeUrl = normalizeHttpUrl(trimmedLink);
+        if (!safeUrl) {
+          return NextResponse.json(
+            { error: "Company website must be a valid http/https URL." },
+            { status: 400 }
+          );
+        }
+        sanitizedCompanyLink = safeUrl;
+      }
+    }
+
     const updatedJob = await updateJob(body.id, {
       ...body,
       title: body.title?.trim(),
@@ -539,7 +580,7 @@ export async function PUT(req: NextRequest) {
       salaryPeriod: body.salaryPeriod,
       salaryIsDisclosed: typeof body.salaryIsDisclosed === "boolean" ? body.salaryIsDisclosed : undefined,
       mail: body.mail?.trim(),
-      companyLink: body.companyLink?.trim(),
+      companyLink: sanitizedCompanyLink,
       apply: "",
       experience: body.experience?.trim(),
       category: body.category?.trim(),

@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getServiceSupabase } from "@/lib/supabase/server";
+import { sanitizeRelativeRedirectPath } from "@/lib/validation/url";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const next = searchParams.get("next") ?? "/jobs";
 
-  // Prevent open redirect attacks by ensuring `next` is a relative path
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/jobs";
+  // Prevent open redirect attacks by ensuring `next` is a safe relative path
+  const safeNext = sanitizeRelativeRedirectPath(next, "/jobs");
 
   if (code) {
     const response = NextResponse.redirect(`${origin}${safeNext}`);
