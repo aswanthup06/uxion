@@ -39,6 +39,7 @@ import { JobDetailModal } from "./comp/JobDetailModal";
 import { JobCardItem } from "./comp/JobCardItem";
 import { JobFilterSidebar } from "./comp/JobFilterSidebar";
 import { JobLocationBar } from "./comp/JobLocationBar";
+import JobCardSkeleton from "@/app/components/JobCardSkeleton";
 import { useUserReferralCode } from "@/lib/referral/use-referral-code";
 import { toast } from "react-hot-toast";
 
@@ -530,35 +531,7 @@ function JobsViewContent({
           {loading ? (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="flex animate-pulse flex-col justify-between rounded-card bg-surface-card p-5 ring-1 ring-surface-muted"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="h-5 w-3/5 rounded-control bg-surface-muted" />
-                      <div className="h-4 w-4 shrink-0 rounded-control bg-surface-subtle" />
-                    </div>
-                    <div className="mt-2 flex items-center gap-2">
-                      <div className="h-3.5 w-24 rounded-control bg-surface-subtle" />
-                      <div className="h-1 w-1 rounded-full bg-surface-muted" />
-                      <div className="h-3.5 w-16 rounded-control bg-surface-subtle" />
-                      <div className="h-1 w-1 rounded-full bg-surface-muted" />
-                      <div className="h-3.5 w-12 rounded-control bg-surface-subtle" />
-                    </div>
-                    <div className="mt-3 flex items-center gap-2">
-                      <div className="h-3.5 w-14 rounded-control bg-surface-subtle" />
-                      <div className="h-1 w-1 rounded-full bg-surface-muted" />
-                      <div className="h-3.5 w-20 rounded-control bg-surface-subtle" />
-                      <div className="h-1 w-1 rounded-full bg-surface-muted" />
-                      <div className="h-3.5 w-16 rounded-control bg-surface-subtle" />
-                    </div>
-                  </div>
-                  <div className="mt-5 flex items-center justify-between gap-3 pt-1">
-                    <div className="h-4 w-28 rounded-control bg-surface-muted" />
-                    <div className="h-3.5 w-24 rounded-control bg-surface-subtle" />
-                  </div>
-                </div>
+                <JobCardSkeleton key={i} />
               ))}
             </div>
           ) : error ? (

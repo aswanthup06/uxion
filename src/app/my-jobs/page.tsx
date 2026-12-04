@@ -263,18 +263,25 @@ export default function MyPostedJobsPage() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="animate-pulse rounded-panel bg-surface-card p-5 ring-1 ring-surface-muted"
+                className="animate-pulse rounded-panel bg-surface-card p-5"
               >
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-2.5 flex-1">
-                    <div className="h-5 w-48 rounded-control bg-surface-muted" />
-                    <div className="h-3.5 w-64 max-w-full rounded-control bg-surface-subtle" />
+                    <div className="flex items-center gap-2.5">
+                      <div className="h-5 w-48 rounded-control bg-surface-muted" />
+                      <div className="h-4 w-20 rounded-control bg-brand-soft" />
+                    </div>
+                    <div className="h-3.5 w-32 rounded-control bg-surface-subtle" />
+                    <div className="flex flex-wrap gap-3 pt-1">
+                      <div className="h-3.5 w-24 rounded-control bg-surface-subtle" />
+                      <div className="h-3.5 w-20 rounded-control bg-surface-subtle" />
+                      <div className="h-3.5 w-24 rounded-control bg-surface-subtle" />
+                    </div>
                   </div>
-                  <div className="h-4 w-20 rounded-control bg-surface-subtle" />
-                </div>
-                <div className="mt-4 flex gap-3">
-                  <div className="h-3.5 w-20 rounded-control bg-surface-subtle" />
-                  <div className="h-3.5 w-24 rounded-control bg-surface-subtle" />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="h-8 w-16 rounded-control bg-surface-subtle" />
+                    <div className="h-8 w-16 rounded-control bg-surface-subtle" />
+                  </div>
                 </div>
               </div>
             ))}

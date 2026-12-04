@@ -5,7 +5,7 @@ export function ProfileSkeleton() {
     <div className="w-full px-4 py-8 antialiased sm:py-12 animate-pulse">
       <div className="mx-auto w-full max-w-sm space-y-6 text-center">
         {/* Avatar */}
-        <div className="mx-auto h-20 w-20 rounded-full bg-surface-muted ring-2 ring-surface-muted" />
+        <div className="mx-auto h-20 w-20 rounded-full bg-surface-muted" />
 
         {/* Name and Email */}
         <div className="space-y-2">
@@ -17,13 +17,13 @@ export function ProfileSkeleton() {
         <div className="mx-auto h-5 w-28 rounded-pill bg-surface-subtle" />
 
         {/* Action Card Box */}
-        <div className="rounded-card bg-surface-card p-5 ring-1 ring-surface-muted space-y-3">
+        <div className="rounded-card bg-surface-card p-5 space-y-3">
           <div className="h-10 w-full rounded-control bg-surface-subtle" />
           <div className="h-10 w-full rounded-control bg-surface-subtle" />
         </div>
 
         {/* Secondary Card Box */}
-        <div className="rounded-card bg-surface-card p-5 ring-1 ring-surface-muted space-y-2.5">
+        <div className="rounded-card bg-surface-card p-5 space-y-2.5">
           <div className="h-4 w-28 rounded-control bg-surface-muted" />
           <div className="h-3 w-40 rounded-control bg-surface-subtle" />
         </div>
