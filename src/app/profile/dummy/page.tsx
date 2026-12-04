@@ -65,6 +65,9 @@ const CANDIDATE = {
     {
       title: "Chroma Design System 2.0",
       category: "Multi-brand UI & token system",
+      role: "Lead Design Engineer",
+      year: "2025",
+      thumbnailUrl: "/projects/chroma-design-system.svg",
       description:
         "A scalable design system spanning 85+ accessible React components, automatic Figma-to-code token synchronization via GitHub Actions, and multi-brand dark/light themes.",
       impact: "Used by 60+ engineers · 42% faster sprint delivery · 0 regression bugs",
@@ -74,6 +77,9 @@ const CANDIDATE = {
     {
       title: "PulseAnalytics Enterprise Suite",
       category: "Real-time B2B financial dashboard",
+      role: "Lead Product Designer",
+      year: "2024",
+      thumbnailUrl: "/projects/pulse-analytics.svg",
       description:
         "Redesigned real-time financial transaction monitoring and anomaly detection interface, reducing cognitive visual load for fintech compliance analysts.",
       impact: "38% faster anomaly resolution · $1.8M ARR expansion · 4.8/5 CSAT",
@@ -83,6 +89,9 @@ const CANDIDATE = {
     {
       title: "SwiftPay Merchant POS & QR Flow",
       category: "Frictionless mobile payment UX",
+      role: "Senior UI/UX Designer",
+      year: "2023",
+      thumbnailUrl: "/projects/swiftpay-pos.svg",
       description:
         "Reimagined mobile settlement, instant soundbox notifications, and QR payment reconciliation for 120,000+ small retail shop owners across India.",
       impact: "65% faster payment reconciliation · 4.9 App Store rating",
@@ -212,6 +221,10 @@ function Heading({ children }: { children: React.ReactNode }) {
 export default function ProfileDesignPage() {
   const [avatarError, setAvatarError] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<
+    (typeof CANDIDATE.projects)[number] | null
+  >(null);
+  const [featuredProject, ...otherProjects] = CANDIDATE.projects;
 
   // --- TWO TIER STATUSES ---
   // Tier 1: Salary & Notice Period (FREE)
@@ -599,6 +612,78 @@ export default function ProfileDesignPage() {
       </div>
 
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-8 sm:pb-20">
+        {/* ---------- FEATURED PROJECT: TOP SHOWCASE UNDER HEADER ---------- */}
+        <section className="space-y-3.5 pb-8 pt-2 sm:pb-10">
+          <Heading>Featured project</Heading>
+
+          <article className="group grid gap-4 sm:grid-cols-[17rem_1fr] sm:items-start lg:gap-14">
+            <button
+              type="button"
+              onClick={() => setSelectedProject(featuredProject)}
+              className="relative aspect-[16/10] w-full overflow-hidden rounded-control bg-surface-subtle text-left ring-1 ring-black/[0.08] dark:ring-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              aria-label={`Preview ${featuredProject.title}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={featuredProject.thumbnailUrl}
+                alt={`${featuredProject.title} thumbnail`}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-pill bg-black/75 px-2 py-0.5 text-3xs font-semibold text-white opacity-90 backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                <Eye size={10} strokeWidth={2} />
+                Preview
+              </span>
+            </button>
+
+            <div className="min-w-0 space-y-2.5">
+              <div className="space-y-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="min-w-0 text-lg font-semibold leading-snug text-text-primary">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(featuredProject)}
+                      className="text-left transition hover:text-brand"
+                    >
+                      {featuredProject.title}
+                    </button>
+                  </h2>
+
+                  <div className="flex shrink-0 items-center gap-3.5">
+                    <a
+                      href={featuredProject.demoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-brand transition hover:text-brand-hover"
+                    >
+                      <span>Live</span>
+                      <ArrowUpRight size={12} strokeWidth={1.8} />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(featuredProject)}
+                      className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-text-secondary transition hover:text-brand"
+                    >
+                      <Eye size={12} strokeWidth={1.8} />
+                      <span>Details</span>
+                    </button>
+                  </div>
+                </div>
+                <p className="text-xs text-text-muted">
+                  {featuredProject.category} · {featuredProject.role} · {featuredProject.year}
+                </p>
+              </div>
+
+              <p className="text-sm leading-relaxed text-text-secondary">
+                {featuredProject.description}
+              </p>
+
+              <p className="text-xs font-semibold text-brand">{featuredProject.impact}</p>
+
+              <p className="text-xs text-text-muted">{featuredProject.tags.join(" · ")}</p>
+            </div>
+          </article>
+        </section>
+
         <div className="grid gap-6 pt-4 sm:gap-10 sm:pt-6 lg:grid-cols-[17rem_1fr] lg:gap-14">
 
           {/* ---------- LEFT: at-a-glance facts ---------- */}
@@ -728,30 +813,75 @@ export default function ProfileDesignPage() {
               ))}
             </section>
 
-            {/* Selected Work */}
+            {/* Projects */}
             <section className="space-y-6 py-6 sm:py-8">
-              <Heading>Selected work</Heading>
-              {CANDIDATE.projects.map((p) => (
-                <article key={p.title} className="space-y-1.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-semibold text-text-primary">{p.title}</h3>
-                    <a
-                      href={p.demoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex shrink-0 items-center gap-0.5 text-xs text-text-secondary transition hover:text-brand"
-                    >
-                      Prototype <ArrowUpRight size={12} strokeWidth={1.8} />
-                    </a>
-                  </div>
-                  <p className="text-xs text-text-muted">{p.category}</p>
-                  <p className="text-sm leading-relaxed text-text-secondary">
-                    {p.description}
-                  </p>
-                  <p className="text-xs font-semibold text-brand">{p.impact}</p>
-                  <p className="text-xs text-text-muted">{p.tags.join(" · ")}</p>
-                </article>
-              ))}
+              <div className="flex items-center justify-between gap-2">
+                <Heading>More projects</Heading>
+                <span className="text-2xs font-medium text-text-muted">
+                  {otherProjects.length} more
+                </span>
+              </div>
+
+              <div className="space-y-8">
+                {otherProjects.map((p) => (
+                  <article key={p.title} className="group space-y-3">
+                    <div className="grid gap-4 sm:grid-cols-[12rem_1fr] sm:items-start">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProject(p)}
+                        className="relative aspect-[16/10] w-full overflow-hidden rounded-control bg-surface-subtle text-left ring-1 ring-black/[0.08] dark:ring-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        aria-label={`Preview ${p.title}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={p.thumbnailUrl}
+                          alt={`${p.title} thumbnail`}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                        <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-pill bg-black/75 px-2 py-0.5 text-3xs font-semibold text-white opacity-90 backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                          <Eye size={10} strokeWidth={2} />
+                          Preview
+                        </span>
+                      </button>
+
+                      <div className="min-w-0 space-y-2">
+                        <div className="space-y-0.5">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <h3 className="min-w-0 font-semibold text-text-primary">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedProject(p)}
+                                className="text-left transition hover:text-brand"
+                              >
+                                {p.title}
+                              </button>
+                            </h3>
+                            <a
+                              href={p.demoUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-text-secondary transition hover:text-brand"
+                            >
+                              Prototype <ArrowUpRight size={12} strokeWidth={1.8} />
+                            </a>
+                          </div>
+                          <p className="text-xs text-text-muted">
+                            {p.category} · {p.role} · {p.year}
+                          </p>
+                        </div>
+
+                        <p className="text-xs font-semibold text-brand">{p.impact}</p>
+
+                        <p className="text-xs text-text-muted">{p.tags.join(" · ")}</p>
+                      </div>
+                    </div>
+
+                    <p className="text-sm leading-relaxed text-text-secondary">
+                      {p.description}
+                    </p>
+                  </article>
+                ))}
+              </div>
             </section>
 
             {/* Skills */}
@@ -958,11 +1088,10 @@ export default function ProfileDesignPage() {
           <button
             type="button"
             onClick={() => setActiveNotificationTab("candidate")}
-            className={`flex-1 pb-2.5 text-xs font-semibold transition ${
-              activeNotificationTab === "candidate"
-                ? "border-b-2 border-brand text-brand"
-                : "text-text-muted hover:text-text-primary"
-            }`}
+            className={`flex-1 pb-2.5 text-xs font-semibold transition ${activeNotificationTab === "candidate"
+              ? "border-b-2 border-brand text-brand"
+              : "text-text-muted hover:text-text-primary"
+              }`}
           >
             Candidate View (Aarav)
             {candidateNotifications.filter((n) => !n.read).length > 0 && (
@@ -975,11 +1104,10 @@ export default function ProfileDesignPage() {
           <button
             type="button"
             onClick={() => setActiveNotificationTab("hr")}
-            className={`flex-1 pb-2.5 text-xs font-semibold transition ${
-              activeNotificationTab === "hr"
-                ? "border-b-2 border-brand text-brand"
-                : "text-text-muted hover:text-text-primary"
-            }`}
+            className={`flex-1 pb-2.5 text-xs font-semibold transition ${activeNotificationTab === "hr"
+              ? "border-b-2 border-brand text-brand"
+              : "text-text-muted hover:text-text-primary"
+              }`}
           >
             HR Employee View (Sarah @ Stripe)
             {hrNotifications.filter((n) => !n.read).length > 0 && (
@@ -1165,6 +1293,72 @@ export default function ProfileDesignPage() {
             Get in touch
           </button>
         </div>
+      </Modal>
+
+      {/* PROJECT THUMBNAIL PREVIEW MODAL */}
+      <Modal
+        isOpen={Boolean(selectedProject)}
+        onClose={() => setSelectedProject(null)}
+        maxWidth="2xl"
+        variant="auto"
+        bodyClassName="p-5 sm:p-6"
+        title={selectedProject?.title ?? ""}
+        description={
+          selectedProject
+            ? `${selectedProject.category} · ${selectedProject.role} · ${selectedProject.year}`
+            : undefined
+        }
+      >
+        {selectedProject && (
+          <div className="space-y-4">
+            <div className="aspect-[16/10] w-full overflow-hidden rounded-card bg-surface-subtle ring-1 ring-black/[0.08] dark:ring-white/10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={selectedProject.thumbnailUrl}
+                alt={`${selectedProject.title} preview`}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <p className="text-sm leading-relaxed text-text-secondary">
+              {selectedProject.description}
+            </p>
+
+            <p className="text-xs font-semibold text-brand">
+              {selectedProject.impact}
+            </p>
+
+            <div className="flex flex-wrap gap-1.5">
+              {selectedProject.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-pill bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-border-subtle pt-4">
+              <button
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-base px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle"
+              >
+                Close
+              </button>
+              <a
+                href={selectedProject.demoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
+              >
+                <span>Open Prototype</span>
+                <ArrowUpRight size={13} strokeWidth={1.8} />
+              </a>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

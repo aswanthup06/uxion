@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="bg-chroma" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1410" />
+      <stop offset="100%" stop-color="#13261E" />
+    </linearGradient>
+    <radialGradient id="glow-chroma" cx="0.75" cy="0.25" r="0.65">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid-chroma" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="640" height="400" fill="url(#bg-chroma)" />
+  <rect width="640" height="400" fill="url(#grid-chroma)" />
+  <rect width="640" height="400" fill="url(#glow-chroma)" />
+
+  <!-- Top window bar -->
+  <rect x="36" y="28" width="568" height="344" rx="14" fill="#111C17" stroke="#263D32" stroke-width="1.2" />
+  <rect x="36" y="28" width="568" height="38" rx="14" fill="#16241E" />
+  <rect x="36" y="54" width="568" height="12" fill="#16241E" />
+  <circle cx="58" cy="47" r="4.5" fill="#EF4444" fill-opacity="0.8" />
+  <circle cx="73" cy="47" r="4.5" fill="#F59E0B" fill-opacity="0.8" />
+  <circle cx="88" cy="47" r="4.5" fill="#10B981" fill-opacity="0.8" />
+  <rect x="210" y="39" width="220" height="16" rx="8" fill="#0B1410" stroke="#263D32" />
+  <rect x="242" y="45" width="156" height="4" rx="2" fill="#4ADE80" fill-opacity="0.45" />
+
+  <!-- Left panel: Design Tokens -->
+  <rect x="56" y="84" width="184" height="268" rx="10" fill="#16241E" stroke="#253A30" />
+  <rect x="72" y="102" width="84" height="8" rx="4" fill="#A7F3D0" fill-opacity="0.85" />
+  <rect x="72" y="116" width="118" height="5" rx="2.5" fill="#6EE7B7" fill-opacity="0.3" />
+
+  <!-- Color swatches -->
+  <rect x="72" y="138" width="44" height="36" rx="6" fill="#087F50" />
+  <rect x="124" y="138" width="44" height="36" rx="6" fill="#10B981" />
+  <rect x="176" y="138" width="44" height="36" rx="6" fill="#6EE7B7" />
+
+  <rect x="72" y="184" width="44" height="36" rx="6" fill="#1E293B" stroke="#334155" />
+  <rect x="124" y="184" width="44" height="36" rx="6" fill="#F59E0B" />
+  <rect x="176" y="184" width="44" height="36" rx="6" fill="#EDF7F1" />
+
+  <!-- Typography scale rows -->
+  <rect x="72" y="238" width="148" height="26" rx="6" fill="#0F1915" />
+  <rect x="82" y="247" width="66" height="7" rx="3.5" fill="#E2E8F0" fill-opacity="0.85" />
+  <rect x="180" y="248" width="30" height="5" rx="2.5" fill="#10B981" />
+
+  <rect x="72" y="272" width="148" height="26" rx="6" fill="#0F1915" />
+  <rect x="82" y="281" width="90" height="6" rx="3" fill="#CBD5E1" fill-opacity="0.65" />
+  <rect x="180" y="282" width="30" height="5" rx="2.5" fill="#10B981" fill-opacity="0.7" />
+
+  <rect x="72" y="306" width="148" height="26" rx="6" fill="#0F1915" />
+  <rect x="82" y="315" width="54" height="6" rx="3" fill="#94A3B8" fill-opacity="0.6" />
+  <rect x="180" y="316" width="30" height="5" rx="2.5" fill="#10B981" fill-opacity="0.5" />
+
+  <!-- Right panel: Component Specimens -->
+  <rect x="256" y="84" width="328" height="126" rx="10" fill="#16241E" stroke="#253A30" />
+  <rect x="274" y="102" width="104" height="8" rx="4" fill="#F8FAFC" fill-opacity="0.9" />
+  <rect x="274" y="116" width="150" height="5" rx="2.5" fill="#94A3B8" fill-opacity="0.45" />
+
+  <!-- Buttons & toggles -->
+  <rect x="274" y="140" width="92" height="32" rx="7" fill="#10B981" />
+  <rect x="294" y="153" width="52" height="6" rx="3" fill="#052E16" />
+
+  <rect x="378" y="140" width="92" height="32" rx="7" fill="#0F1915" stroke="#34D399" stroke-opacity="0.5" />
+  <rect x="398" y="153" width="52" height="6" rx="3" fill="#6EE7B7" />
+
+  <rect x="484" y="146" width="44" height="22" rx="11" fill="#10B981" />
+  <circle cx="517" cy="157" r="7.5" fill="#FFFFFF" />
+
+  <rect x="536" y="146" width="30" height="22" rx="6" fill="#0F1915" stroke="#2D4639" />
+  <path d="M545 157 L550 162 L558 152" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Bottom right: Multi-brand theme cards -->
+  <rect x="256" y="226" width="156" height="126" rx="10" fill="#16241E" stroke="#253A30" />
+  <rect x="272" y="244" width="60" height="6" rx="3" fill="#6EE7B7" />
+  <rect x="272" y="262" width="124" height="36" rx="6" fill="#0F1915" />
+  <circle cx="290" cy="280" r="9" fill="#10B981" fill-opacity="0.25" />
+  <circle cx="290" cy="280" r="4" fill="#10B981" />
+  <rect x="308" y="274" width="68" height="5" rx="2.5" fill="#E2E8F0" />
+  <rect x="308" y="284" width="44" height="4" rx="2" fill="#64748B" />
+  <rect x="272" y="310" width="124" height="24" rx="6" fill="#087F50" fill-opacity="0.25" stroke="#10B981" stroke-opacity="0.35" />
+  <rect x="284" y="319" width="76" height="5" rx="2.5" fill="#A7F3D0" />
+
+  <rect x="428" y="226" width="156" height="126" rx="10" fill="#EDF7F1" />
+  <rect x="444" y="244" width="68" height="6" rx="3" fill="#066640" />
+  <rect x="444" y="262" width="124" height="36" rx="6" fill="#FFFFFF" />
+  <circle cx="462" cy="280" r="9" fill="#087F50" fill-opacity="0.15" />
+  <circle cx="462" cy="280" r="4" fill="#087F50" />
+  <rect x="480" y="274" width="68" height="5" rx="2.5" fill="#111A15" />
+  <rect x="480" y="284" width="44" height="4" rx="2" fill="#607366" />
+  <rect x="444" y="310" width="124" height="24" rx="6" fill="#087F50" />
+  <rect x="466" y="319" width="80" height="5" rx="2.5" fill="#FFFFFF" />
+</svg>
