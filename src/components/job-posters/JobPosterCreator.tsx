@@ -5,23 +5,23 @@ import Link from "next/link";
 import { toBlob, getFontEmbedCSS } from "html-to-image";
 import toast from "react-hot-toast";
 import {
-  AlertCircle,
-  ArrowRight,
-  ArrowUpRight,
-  BriefcaseBusiness,
-  Check,
-  Copy,
-  ImageDown,
-  Layers,
-  Loader2,
-  RectangleVertical,
-  RefreshCw,
-  RotateCcw,
-  Share2,
-  SlidersHorizontal,
-  Smartphone,
-  Square,
-} from "lucide-react";
+  RiArrowRightLine,
+  RiArrowRightUpLine,
+  RiBriefcase2Fill,
+  RiCheckboxBlankLine,
+  RiCheckLine,
+  RiEqualizerFill,
+  RiErrorWarningFill,
+  RiFileCopyFill,
+  RiImageAddFill,
+  RiLoader4Line,
+  RiRectangleFill,
+  RiRefreshLine,
+  RiRestartLine,
+  RiShareFill,
+  RiSmartphoneFill,
+  RiStackFill,
+} from "react-icons/ri";
 
 import type { Job } from "@/app/types/job";
 import { useUserReferralCode } from "@/lib/referral/use-referral-code";
@@ -476,7 +476,7 @@ export function JobPosterCreator({
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              <Layers size={13} strokeWidth={2.2} />
+              <RiStackFill size={13} />
               <span>Preview</span>
             </button>
             <button
@@ -488,7 +488,7 @@ export function JobPosterCreator({
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              <SlidersHorizontal size={13} strokeWidth={2.2} />
+              <RiEqualizerFill size={13} />
               <span>Customize</span>
             </button>
           </div>
@@ -504,7 +504,7 @@ export function JobPosterCreator({
                   className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-control bg-surface-card text-text-secondary hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
                   title="Copy job link"
                 >
-                  {linkCopied ? <Check size={13} className="text-brand stroke-[2.5]" /> : <Copy size={13} />}
+                  {linkCopied ? <RiCheckLine size={13} className="text-brand stroke-[2.5]" /> : <RiFileCopyFill size={13} />}
                 </button>
                 <button
                   type="button"
@@ -513,9 +513,9 @@ export function JobPosterCreator({
                   className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {exporting ? (
-                    <Loader2 size={14} className="animate-spin" />
+                    <RiLoader4Line size={14} className="animate-spin" />
                   ) : (
-                    <ImageDown size={14} strokeWidth={2} />
+                    <RiImageAddFill size={14} />
                   )}
                   <span>Download PNG</span>
                 </button>
@@ -527,7 +527,7 @@ export function JobPosterCreator({
                 className="inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-control bg-surface-card px-2.5 text-xs font-semibold text-brand transition-colors hover:bg-surface-subtle"
               >
                 <span>View Poster</span>
-                <ArrowRight size={12} strokeWidth={2} />
+                <RiArrowRightLine size={12} />
               </button>
             )}
           </div>
@@ -563,7 +563,7 @@ export function JobPosterCreator({
               role="status"
               className="mt-3 flex items-start gap-2 rounded-control border border-status-warning-border bg-status-warning-bg p-2.5 text-xs text-text-primary"
             >
-              <AlertCircle
+              <RiErrorWarningFill
                 size={14}
                 className="mt-0.5 shrink-0 text-status-warning"
               />
@@ -586,7 +586,7 @@ export function JobPosterCreator({
         {loadError && jobs.length === 0 ? (
           <div className="rounded-card border border-dashed border-status-error-border bg-surface-card p-6 text-center">
             <div className="mx-auto grid h-10 w-10 place-items-center rounded-pill bg-status-error-bg text-status-error">
-              <AlertCircle size={18} />
+              <RiErrorWarningFill size={16} />
             </div>
             <h2 className="mt-3 text-sm font-semibold text-text-primary">
               Unable to load job listings
@@ -601,9 +601,9 @@ export function JobPosterCreator({
               className="mt-4 inline-flex h-8 cursor-pointer items-center gap-2 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover disabled:opacity-60"
             >
               {retryingJobs ? (
-                <Loader2 size={14} className="animate-spin" />
+                <RiLoader4Line size={14} className="animate-spin" />
               ) : (
-                <RotateCcw size={14} />
+                <RiRestartLine size={14} />
               )}
               <span>{retryingJobs ? "Retrying..." : "Try again"}</span>
             </button>
@@ -611,7 +611,7 @@ export function JobPosterCreator({
         ) : jobs.length === 0 && !selectedJob ? (
           <div className="rounded-card border border-dashed border-border-default bg-surface-card p-6 text-center">
             <div className="mx-auto grid h-10 w-10 place-items-center rounded-pill bg-surface-muted text-text-muted">
-              <BriefcaseBusiness size={18} />
+              <RiBriefcase2Fill size={16} />
             </div>
             <h2 className="mt-3 text-sm font-semibold text-text-primary">
               No active jobs available
@@ -631,7 +631,7 @@ export function JobPosterCreator({
                 className="inline-flex h-8 items-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
               >
                 Post job
-                <ArrowUpRight size={13} />
+                <RiArrowRightUpLine size={13} />
               </Link>
             </div>
           </div>
@@ -704,9 +704,8 @@ export function JobPosterCreator({
                             {item.name}
                           </span>
                           {isActive && (
-                            <Check
+                            <RiCheckLine
                               size={13}
-                              strokeWidth={2.5}
                               className="shrink-0 text-brand"
                             />
                           )}
@@ -764,7 +763,7 @@ export function JobPosterCreator({
                         />
                         {isActive && (
                           <div className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-text-inverse shadow-md">
-                            <Check size={11} strokeWidth={3} />
+                            <RiCheckLine size={11} />
                           </div>
                         )}
                       </button>
@@ -801,10 +800,10 @@ export function JobPosterCreator({
                   const isActive = format === id;
                   const Icon =
                     id === "feed"
-                      ? RectangleVertical
+                      ? RiRectangleFill
                       : id === "square"
-                        ? Square
-                        : Smartphone;
+                        ? RiCheckboxBlankLine
+                        : RiSmartphoneFill;
                   return (
                     <button
                       key={id}
@@ -819,8 +818,7 @@ export function JobPosterCreator({
                     >
                       <div className="flex w-full items-center gap-1.5">
                         <Icon
-                          size={13}
-                          strokeWidth={1.9}
+                          size={12}
                           className={isActive ? "shrink-0 text-brand" : "shrink-0 text-text-muted"}
                         />
                         <span
@@ -985,7 +983,7 @@ export function JobPosterCreator({
                 disabled={!selectedJob || exporting}
                 className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RefreshCw size={14} strokeWidth={1.85} />
+                <RiRefreshLine size={14} />
                 <span>Shuffle template</span>
               </button>
             </section>
@@ -997,9 +995,9 @@ export function JobPosterCreator({
                 onClick={() => setMobileTab("preview")}
                 className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-bold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
               >
-                <Layers size={14} />
+                <RiStackFill size={14} />
                 <span>View Live Poster Preview ({formatSpec.label})</span>
-                <ArrowRight size={13} strokeWidth={2.5} />
+                <RiArrowRightLine size={13} />
               </button>
             </div>
           </div>
@@ -1020,7 +1018,7 @@ export function JobPosterCreator({
               id="preview-stage-heading"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-text-primary"
             >
-              <Layers size={14} className="text-brand" />
+              <RiStackFill size={14} className="text-brand" />
               Poster Preview
             </span>
             <span className="text-border-strong">·</span>
@@ -1045,12 +1043,12 @@ export function JobPosterCreator({
             >
               {linkCopied ? (
                 <>
-                  <Check size={14} className="text-brand stroke-[2.5]" />
+                  <RiCheckLine size={14} className="text-brand stroke-[2.5]" />
                   <span>Link Copied!</span>
                 </>
               ) : (
                 <>
-                  <Copy size={14} />
+                  <RiFileCopyFill size={14} />
                   <span>Copy Job Link</span>
                 </>
               )}
@@ -1064,12 +1062,12 @@ export function JobPosterCreator({
             >
               {exporting ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" />
+                  <RiLoader4Line size={14} className="animate-spin" />
                   <span>Exporting PNG...</span>
                 </>
               ) : (
                 <>
-                  <ImageDown size={14} strokeWidth={2} />
+                  <RiImageAddFill size={14} />
                   <span>Download Poster PNG</span>
                 </>
               )}
@@ -1117,7 +1115,7 @@ export function JobPosterCreator({
               disabled={!selectedJob || exporting}
               className="inline-flex items-center gap-1.5 rounded-control bg-surface-card px-2.5 py-1 text-2xs font-semibold text-text-primary hover:bg-surface-subtle disabled:opacity-50"
             >
-              <RefreshCw size={12} strokeWidth={2} />
+              <RiRefreshLine size={12} />
               <span>Shuffle</span>
             </button>
           </div>
@@ -1164,7 +1162,7 @@ export function JobPosterCreator({
             role="alert"
             className="mx-4 mt-3 shrink-0 flex items-start gap-2 rounded-control border border-status-error-border bg-status-error-bg px-3.5 py-2 text-xs text-status-error"
           >
-            <AlertCircle size={14} className="mt-0.5 shrink-0" />
+            <RiErrorWarningFill size={14} className="mt-0.5 shrink-0" />
             <span>{exportError}</span>
           </div>
         )}
@@ -1177,7 +1175,7 @@ export function JobPosterCreator({
           {!selectedJob ? (
             <div className="flex w-full max-w-md flex-col items-center justify-center rounded-card border border-dashed border-border-default bg-surface-card px-6 py-16 text-center">
               <div className="grid h-11 w-11 place-items-center rounded-pill bg-brand-soft text-brand">
-                <ImageDown size={19} />
+                <RiImageAddFill size={19} />
               </div>
               <h3 className="mt-3.5 text-sm font-semibold text-text-primary">
                 Select a job to preview its poster
@@ -1192,7 +1190,7 @@ export function JobPosterCreator({
                 className="mt-4 lg:hidden inline-flex items-center gap-1.5 rounded-control bg-brand px-3 py-1.5 text-xs font-semibold text-text-inverse shadow-subtle"
               >
                 <span>Select a job</span>
-                <ArrowRight size={12} />
+                <RiArrowRightLine size={12} />
               </button>
             </div>
           ) : previewScale <= 0 ? (
@@ -1254,7 +1252,7 @@ export function JobPosterCreator({
             className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline shrink-0"
           >
             <span>Edit fonts & options</span>
-            <ArrowRight size={12} strokeWidth={2} />
+            <RiArrowRightLine size={12} />
           </button>
         </div>
       </section>

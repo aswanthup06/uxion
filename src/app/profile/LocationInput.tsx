@@ -2,7 +2,12 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { MapPin, Loader2, X, Check } from "lucide-react";
+import {
+  RiCheckLine,
+  RiCloseLine,
+  RiLoader4Line,
+  RiMapPin2Fill,
+} from "react-icons/ri";
 import { findMatchingCanonicalCities } from "@/lib/supabase/locations-data";
 
 interface LocationItem {
@@ -307,7 +312,7 @@ export default function LocationInput({
         {/* Right action indicator */}
         <div className="absolute right-2.5 flex items-center gap-1">
           {isLoading ? (
-            <Loader2 size={13} className="animate-spin text-brand" />
+            <RiLoader4Line size={13} className="animate-spin text-brand" />
           ) : query ? (
             <button
               type="button"
@@ -315,11 +320,11 @@ export default function LocationInput({
               className="cursor-pointer text-text-muted hover:text-text-primary transition p-0.5 rounded"
               title="Clear location"
             >
-              <X size={13} />
+              <RiCloseLine size={13} />
             </button>
           ) : (
             <span className="pointer-events-none text-text-muted/70">
-              <MapPin size={13} strokeWidth={1.8} />
+              <RiMapPin2Fill size={13} />
             </span>
           )}
         </div>
@@ -389,7 +394,7 @@ export default function LocationInput({
                 }`}
               >
                 <span className="flex items-center gap-2 truncate">
-                  <MapPin size={13} className="shrink-0 text-text-muted" />
+                  <RiMapPin2Fill size={13} className="shrink-0 text-text-secondary" />
                   {isCustom ? (
                     <span className="truncate">
                       Use <span className="font-semibold text-brand">&quot;{opt}&quot;</span>
@@ -404,7 +409,12 @@ export default function LocationInput({
                   )}
                 </span>
                 {isSelected && (
-                  <Check size={13} className="shrink-0 text-brand ml-2" />
+                  <span
+                    aria-hidden="true"
+                    className="ml-2 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-text-inverse"
+                  >
+                    <RiCheckLine size={10} className="translate-y-[0.5px]" />
+                  </span>
                 )}
               </button>
             );

@@ -3,24 +3,25 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { FaWhatsapp } from "react-icons/fa";
-import { HiOutlineSpeakerphone } from "react-icons/hi";
-import { IoCheckmark, IoShareSocial } from "react-icons/io5";
-import { BiSolidCopy } from "react-icons/bi";
 import {
-  FiArrowRight,
-  FiArrowUpRight,
-  FiBell,
-  FiBriefcase,
-  FiMessageCircle,
-  FiCompass,
-  FiCheckCircle,
-  FiChevronDown,
-  FiMapPin,
-  FiSearch,
-  FiUsers,
-  FiX,
-} from "react-icons/fi";
+  RiArrowDownSLine,
+  RiArrowRightLine,
+  RiArrowRightUpLine,
+  RiBriefcase4Fill,
+  RiChat3Fill,
+  RiCheckLine,
+  RiCheckboxCircleFill,
+  RiCloseLine,
+  RiCompass3Fill,
+  RiFileCopyFill,
+  RiGroupFill,
+  RiMapPin2Fill,
+  RiMegaphoneFill,
+  RiNotification3Fill,
+  RiSearchLine,
+  RiShareFill,
+  RiWhatsappFill,
+} from "react-icons/ri";
 import type { CommunityCategoryItem } from "@/lib/community/constants";
 import SiteFooter from "../components/home/SiteFooter";
 
@@ -272,7 +273,7 @@ function FieldSelect({
             </span>
           )}
         </div>
-        <FiChevronDown
+        <RiArrowDownSLine
           className={`h-4 w-4 shrink-0 text-text-muted transition-transform duration-200 ${
             isMenuOpen ? "rotate-180 text-brand" : ""
           }`}
@@ -302,7 +303,7 @@ function FieldSelect({
                 {searchable && options.length > 5 && (
                   <div className="p-2 pb-1">
                     <div className="flex items-center gap-2 rounded-control bg-surface-subtle px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-brand/40">
-                      <FiSearch className="h-3.5 w-3.5 shrink-0 text-text-muted" />
+                      <RiSearchLine className="h-3.5 w-3.5 shrink-0 text-text-secondary" />
                       <input
                         ref={searchRef}
                         type="text"
@@ -324,7 +325,7 @@ function FieldSelect({
                           aria-label="Clear search"
                           className="grid h-4 w-4 shrink-0 cursor-pointer place-items-center rounded-pill text-text-muted hover:text-text-primary"
                         >
-                          <FiX className="h-3 w-3" />
+                          <RiCloseLine className="h-3 w-3" />
                         </button>
                       )}
                     </div>
@@ -383,7 +384,7 @@ function FieldSelect({
                             )}
                           </div>
                           {isSelected && (
-                            <IoCheckmark className="h-4 w-4 shrink-0 text-brand" />
+                            <RiCheckLine className="h-4 w-4 shrink-0 text-brand" />
                           )}
                         </button>
                       );
@@ -420,7 +421,7 @@ function GroupResult({
     >
       <div className="flex items-start gap-3">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-          <FaWhatsapp className="h-6 w-6" />
+          <RiWhatsappFill className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -447,8 +448,8 @@ function GroupResult({
         rel="noopener noreferrer"
         className="mt-4 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
       >
-        <FaWhatsapp className="h-4 w-4" /> Join WhatsApp group{" "}
-        <FiArrowUpRight className="h-4 w-4" />
+        <RiWhatsappFill className="h-3.5 w-3.5" /> Join WhatsApp group{" "}
+        <RiArrowRightUpLine className="h-3.5 w-3.5" />
       </a>
       <div className="mt-3 flex gap-2">
         <button
@@ -457,9 +458,9 @@ function GroupResult({
           className="flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand"
         >
           {copied ? (
-            <IoCheckmark className="h-4 w-4 text-brand" />
+            <RiCheckLine className="h-3.5 w-3.5 text-brand" />
           ) : (
-            <BiSolidCopy className="h-4 w-4" />
+            <RiFileCopyFill className="h-3.5 w-3.5" />
           )}
           {copied ? "Copied" : "Copy link"}
         </button>
@@ -468,7 +469,7 @@ function GroupResult({
           onClick={() => onShare(group)}
           className="flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand"
         >
-          <IoShareSocial className="h-4 w-4" /> Share
+          <RiShareFill className="h-3.5 w-3.5" /> Share
         </button>
       </div>
     </motion.article>
@@ -601,7 +602,7 @@ export default function CommunitiesClient({
             <div className="grid items-center gap-8 lg:min-h-[420px] lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
               <div className="relative z-10 min-w-0 py-3 lg:py-5">
                 <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
-                  <FiUsers className="h-3.5 w-3.5 text-brand" /> ZENOWAY COMMUNITY
+                  <RiGroupFill className="h-3.5 w-3.5 text-brand" /> ZENOWAY COMMUNITY
                 </span>
                 <h1 className="mt-4 max-w-[680px] text-[40px] font-medium leading-[1.12] tracking-[-0.045em] sm:text-[48px] lg:text-[54px] text-text-primary">
                   Your next opportunity starts{" "}
@@ -617,24 +618,24 @@ export default function CommunitiesClient({
                     onClick={openGroupModal}
                     className="group inline-flex h-9 cursor-pointer items-center justify-center gap-2 self-start rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
-                    <FaWhatsapp className="h-4 w-4" />
+                    <RiWhatsappFill className="h-3.5 w-3.5" />
                     <span>WhatsApp Groups</span>
-                    <FiArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <RiArrowRightLine className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setChannelModalOpen(true)}
                     className="group inline-flex h-9 cursor-pointer items-center justify-center gap-2 self-start rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
-                    <HiOutlineSpeakerphone className="h-4 w-4 text-brand" />
+                    <RiMegaphoneFill className="h-3.5 w-3.5 text-brand" />
                     <span>WhatsApp Channel</span>
-                    <FiArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    <RiArrowRightLine className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </button>
                 </div>
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-text-secondary">
-                  <span className="inline-flex items-center gap-2"><FiCheckCircle className="h-4 w-4 text-brand" /> Direct WhatsApp links</span>
-                  <span className="inline-flex items-center gap-2"><FiCheckCircle className="h-4 w-4 text-brand" /> Pick your field</span>
-                  <span className="inline-flex items-center gap-2"><FiCheckCircle className="h-4 w-4 text-brand" /> Easy to join</span>
+                  <span className="inline-flex items-center gap-2"><RiCheckboxCircleFill className="h-3.5 w-3.5 text-brand" /> Direct WhatsApp links</span>
+                  <span className="inline-flex items-center gap-2"><RiCheckboxCircleFill className="h-3.5 w-3.5 text-brand" /> Pick your field</span>
+                  <span className="inline-flex items-center gap-2"><RiCheckboxCircleFill className="h-3.5 w-3.5 text-brand" /> Easy to join</span>
                 </div>
               </div>
 
@@ -695,11 +696,11 @@ export default function CommunitiesClient({
                         </span>
                         Updates Channel
                       </span>
-                      <FiArrowUpRight className="h-3.5 w-3.5 text-text-muted transition-colors group-hover:text-brand" />
+                      <RiArrowRightUpLine className="h-3.5 w-3.5 text-text-muted transition-colors group-hover:text-brand" />
                     </div>
                     <div className="mt-2.5 flex items-center gap-2.5">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-                        <HiOutlineSpeakerphone className="h-4 w-4" />
+                        <RiMegaphoneFill className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-xs font-semibold text-text-primary">
@@ -721,7 +722,7 @@ export default function CommunitiesClient({
                     transition={{ duration: 0.35, delay: reduce ? 0 : 0.1, ease: EASE }}
                     className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-panel bg-brand p-3.5 text-left text-text-inverse shadow-[0_16px_36px_-22px_rgba(8,127,80,0.45)] transition-all hover:-translate-y-0.5 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring sm:col-span-4"
                   >
-                    <FaWhatsapp
+                    <RiWhatsappFill
                       aria-hidden="true"
                       className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-14 w-14 opacity-15 transition-transform duration-300 group-hover:scale-110"
                     />
@@ -755,7 +756,7 @@ export default function CommunitiesClient({
                         </p>
                       </div>
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-brand-soft px-2 py-0.5 text-3xs font-semibold text-brand">
-                        <FiMapPin className="h-3 w-3" />
+                        <RiMapPin2Fill className="h-3 w-3 text-text-secondary" />
                         India + Remote
                       </span>
                     </div>
@@ -779,7 +780,7 @@ export default function CommunitiesClient({
                               {cat.groups.length} groups
                             </span>
                           </div>
-                          <FiArrowUpRight className="h-3.5 w-3.5 shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
+                          <RiArrowRightUpLine className="h-3.5 w-3.5 shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
                         </button>
                       ))}
                     </div>
@@ -794,7 +795,7 @@ export default function CommunitiesClient({
                         className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-brand transition-colors hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       >
                         <span>All {categories.length} fields</span>
-                        <FiArrowRight className="h-3.5 w-3.5" />
+                        <RiArrowRightLine className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </motion.div>
@@ -817,15 +818,15 @@ export default function CommunitiesClient({
 
             <div className="mt-8 grid gap-7 border-y border-border-default py-7 sm:grid-cols-3 sm:gap-8">
               <div className="flex gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand"><FiBriefcase className="h-5 w-5" /></span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand"><RiBriefcase4Fill className="h-4 w-4" /></span>
                 <div><h3 className="text-sm font-semibold text-text-primary">Relevant opportunities</h3><p className="mt-1.5 text-sm leading-6 text-text-secondary">Explore job communities connected to your field and interests.</p></div>
               </div>
               <div className="flex gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand"><FiBell className="h-5 w-5" /></span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand"><RiNotification3Fill className="h-4 w-4" /></span>
                 <div><h3 className="text-sm font-semibold text-text-primary">Useful updates</h3><p className="mt-1.5 text-sm leading-6 text-text-secondary">Follow the channel for job alerts and important Zenoway announcements.</p></div>
               </div>
               <div className="flex gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand"><FiMessageCircle className="h-5 w-5" /></span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand"><RiChat3Fill className="h-4 w-4" /></span>
                 <div><h3 className="text-sm font-semibold text-text-primary">A focused community</h3><p className="mt-1.5 text-sm leading-6 text-text-secondary">Choose a group by category and state, then join directly on WhatsApp.</p></div>
               </div>
             </div>
@@ -840,7 +841,7 @@ export default function CommunitiesClient({
                 <p className="mt-3 text-sm leading-7 text-text-secondary sm:text-base">Start with a field that fits you. You can choose an available state or group next.</p>
               </div>
               <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex h-9 shrink-0 items-center justify-center gap-2 self-start rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand sm:self-auto">
-                View all communities <FiArrowUpRight className="h-4 w-4" />
+                View all communities <RiArrowRightUpLine className="h-3.5 w-3.5" />
               </button>
             </div>
 
@@ -862,11 +863,11 @@ export default function CommunitiesClient({
                         : "lg:px-4 lg:border-r"
                   }`}
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand transition-colors group-hover:bg-brand-soft-hover"><FiCompass className="h-5 w-5" /></span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand transition-colors group-hover:bg-brand-soft-hover"><RiCompass3Fill className="h-4 w-4" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-text-primary">{category.name}</span>
                     <span className="mt-1.5 block text-sm leading-6 text-text-secondary">{category.description || `Explore ${category.name.toLowerCase()} communities and available groups.`}</span>
-                    <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand">Explore community <FiArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand">Explore community <RiArrowRightLine className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
                   </span>
                 </button>
               ))}
@@ -883,14 +884,14 @@ export default function CommunitiesClient({
             </div>
             <div className="mt-7 grid gap-8 md:grid-cols-2 md:gap-12">
               <div>
-                <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-control bg-brand-soft text-brand"><FaWhatsapp className="h-5 w-5" /></span><h3 className="text-base font-semibold text-text-primary">Community groups</h3></div>
+                <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-control bg-brand-soft text-brand"><RiWhatsappFill className="h-4 w-4" /></span><h3 className="text-base font-semibold text-text-primary">Community groups</h3></div>
                 <p className="mt-3 text-sm leading-6 text-text-secondary">Best when you want to find a community for a particular job category or state.</p>
-                <button type="button" onClick={openGroupModal} className="cursor-pointer mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-hover">Find a group <FiArrowRight className="h-4 w-4" /></button>
+                <button type="button" onClick={openGroupModal} className="cursor-pointer mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-hover">Find a group <RiArrowRightLine className="h-3.5 w-3.5" /></button>
               </div>
               <div>
-                <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-control bg-brand-soft text-brand"><HiOutlineSpeakerphone className="h-6 w-6" /></span><h3 className="text-base font-semibold text-text-primary">Updates channel</h3></div>
+                <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-control bg-brand-soft text-brand"><RiMegaphoneFill className="h-5 w-5" /></span><h3 className="text-base font-semibold text-text-primary">Updates channel</h3></div>
                 <p className="mt-3 text-sm leading-6 text-text-secondary">Best for one-way job alerts, platform announcements, and new community updates without group chat noise.</p>
-                <button type="button" onClick={() => setChannelModalOpen(true)} className="cursor-pointer mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-hover">Explore the channel <FiArrowRight className="h-4 w-4" /></button>
+                <button type="button" onClick={() => setChannelModalOpen(true)} className="cursor-pointer mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-hover">Explore the channel <RiArrowRightLine className="h-3.5 w-3.5" /></button>
               </div>
             </div>
           </section>
@@ -916,7 +917,7 @@ export default function CommunitiesClient({
             </div>
             <div className="mt-8 flex flex-col gap-4 border-t border-border-default pt-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl text-sm leading-6 text-text-secondary">Ready to find your people? Explore the available groups and choose the one that fits.</p>
-              <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex h-9 items-center justify-center gap-2 self-start rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover">Find a community <FiArrowRight className="h-4 w-4" /></button>
+              <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex h-9 items-center justify-center gap-2 self-start rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover">Find a community <RiArrowRightLine className="h-3.5 w-3.5" /></button>
             </div>
           </section>
 
@@ -935,7 +936,7 @@ export default function CommunitiesClient({
         <div className="mx-auto max-w-md">
           <div className="flex items-center gap-3 pb-2 pr-10">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-              <FaWhatsapp className="h-6 w-6" />
+              <RiWhatsappFill className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <p className="text-3xs font-bold uppercase tracking-[0.14em] text-brand">Find your community</p>
@@ -993,7 +994,7 @@ export default function CommunitiesClient({
               {availableGroups.length > 0 ? (
                 <>
                   <p className="flex items-center gap-1.5 text-xs text-text-muted">
-                    <FiMapPin className="h-3.5 w-3.5 shrink-0 text-brand" />
+                    <RiMapPin2Fill className="h-3 w-3 shrink-0 text-brand" />
                     <span>Pick a region above or quick-select below:</span>
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -1026,7 +1027,7 @@ export default function CommunitiesClient({
       >
         <div className="mx-auto max-w-md text-center">
           <span className="mx-auto grid h-10 w-10 place-items-center rounded-pill bg-brand-soft text-brand">
-            <HiOutlineSpeakerphone className="h-8 w-8" />
+            <RiMegaphoneFill className="h-7 w-7" />
           </span>
           <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-brand">
             Stay in the loop
@@ -1046,15 +1047,15 @@ export default function CommunitiesClient({
             </p>
             <ul className="mt-3 space-y-2 text-sm text-text-secondary">
               <li className="flex gap-2">
-                <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{" "}
+                <RiCheckboxCircleFill className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />{" "}
                 Job alerts and announcements
               </li>
               <li className="flex gap-2">
-                <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{" "}
+                <RiCheckboxCircleFill className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />{" "}
                 New category and community updates
               </li>
               <li className="flex gap-2">
-                <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{" "}
+                <RiCheckboxCircleFill className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />{" "}
                 One-way updates without group chat noise
               </li>
             </ul>
@@ -1065,8 +1066,8 @@ export default function CommunitiesClient({
             rel="noopener noreferrer"
             className="mt-6 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
           >
-            <FaWhatsapp className="h-4 w-4" /> Join WhatsApp Channel{" "}
-            <FiArrowUpRight className="h-4 w-4" />
+            <RiWhatsappFill className="h-3.5 w-3.5" /> Join WhatsApp Channel{" "}
+            <RiArrowRightUpLine className="h-3.5 w-3.5" />
           </a>
         </div>
       </Modal>

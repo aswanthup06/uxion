@@ -3,21 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowUpRight,
-  Check,
-  Copy,
-  Mail,
-  X,
-  FileText,
-  Lock,
-  Unlock,
-  MailCheck,
-  ShieldCheck,
-  Loader2,
-  LogIn,
-  AlertCircle,
-} from "lucide-react";
-import { IoLogoWhatsapp } from "react-icons/io";
+  RiArrowRightUpLine,
+  RiCheckLine,
+  RiCloseLine,
+  RiErrorWarningFill,
+  RiFileCopyFill,
+  RiFileTextFill,
+  RiLoader4Line,
+  RiLockFill,
+  RiLockUnlockFill,
+  RiLoginBoxLine,
+  RiMailCheckFill,
+  RiMailFill,
+  RiShieldCheckFill,
+  RiWhatsappFill,
+} from "react-icons/ri";
 import toast from "react-hot-toast";
 import Modal from "@/app/components/Modal";
 import { Button } from "@/app/components/Button";
@@ -400,15 +400,15 @@ export default function ApplyModal({
             </p>
             {isUnlocked ? (
               <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-2xs font-semibold text-brand">
-                <Unlock size={11} /> Unlocked
+                <RiLockUnlockFill size={11} /> Unlocked
               </span>
             ) : isFreeMode ? (
               <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-2xs font-semibold text-brand">
-                <Unlock size={11} /> {user ? "Free Access" : "Free for Members"}
+                <RiLockUnlockFill size={11} /> {user ? "Free Access" : "Free for Members"}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-pill bg-amber-500/10 px-2 py-0.5 text-2xs font-medium text-amber-600 dark:text-amber-400">
-                <Lock size={11} /> ₹5 to Unlock
+                <RiLockFill size={11} /> ₹5 to Unlock
               </span>
             )}
           </div>
@@ -432,13 +432,13 @@ export default function ApplyModal({
           aria-label="Close modal"
           className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          <X size={18} />
+          <RiCloseLine size={18} />
         </button>
       </div>
 
       {payError && (
         <div className="mt-4 flex items-start gap-2.5 rounded-card border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-400">
-          <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <RiErrorWarningFill size={14} className="shrink-0 mt-0.5" />
           <span>{payError}</span>
         </div>
       )}
@@ -452,14 +452,14 @@ export default function ApplyModal({
             </p>
             {!isUnlocked && (
               <span className="text-2xs font-medium text-text-muted flex items-center gap-1">
-                <Lock size={12} className="text-amber-500" /> Hidden until unlocked
+                <RiLockFill size={12} className="text-amber-500" /> Hidden until unlocked
               </span>
             )}
           </div>
 
           <div className="mt-1.5 flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              <Mail size={16} className="shrink-0 text-brand" />
+              <RiMailFill size={14} className="shrink-0 text-brand" />
               <span
                 className={`min-w-0 flex-1 text-sm font-semibold ${
                   isUnlocked
@@ -478,7 +478,7 @@ export default function ApplyModal({
                 onClick={handleCopyEmail}
                 aria-label="Copy contact email"
                 className="text-brand hover:bg-brand-soft"
-                leftIcon={emailCopied ? <Check size={14} className="text-brand" /> : <Copy size={14} />}
+                leftIcon={emailCopied ? <RiCheckLine size={14} className="text-brand" /> : <RiFileCopyFill size={14} />}
               >
                 {emailCopied ? "Copied" : "Copy"}
               </Button>
@@ -492,7 +492,7 @@ export default function ApplyModal({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-text-primary flex items-center gap-1.5">
-                  <MailCheck size={16} className="text-brand" />
+                  <RiMailCheckFill size={14} className="text-brand" />
                   Unlock Verified HR Email
                 </h3>
                 <p className="mt-1 text-xs text-text-secondary leading-relaxed">
@@ -520,7 +520,7 @@ export default function ApplyModal({
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-2xs text-text-muted pt-1 border-t border-border-subtle/60">
               <span className="inline-flex items-center gap-1">
-                <ShieldCheck size={13} className="text-brand" /> Verified Email
+                <RiShieldCheckFill size={13} className="text-brand" /> Verified Email
               </span>
               <span>·</span>
               <span>{isFreeMode ? "Instant 1-click unlock" : "Instant UPI / QR payment"}</span>
@@ -535,7 +535,7 @@ export default function ApplyModal({
                   onClick={onClose}
                   className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover active:scale-[0.99]"
                 >
-                  <LogIn size={15} />
+                  <RiLoginBoxLine size={15} />
                   {isFreeMode ? "Sign in to Unlock Contact (Free)" : "Sign in to Unlock for ₹5"}
                 </Link>
                 <p className="text-center text-3xs text-text-muted leading-tight">
@@ -554,7 +554,7 @@ export default function ApplyModal({
                   className="w-full font-semibold"
                   leftIcon={
                     isUnlockingWithBalance ? (
-                      <Loader2 size={16} className="animate-spin" />
+                      <RiLoader4Line size={16} className="animate-spin" />
                     ) : undefined
                   }
                 >
@@ -585,7 +585,7 @@ export default function ApplyModal({
                   className="w-full font-semibold"
                   leftIcon={
                     isPaying ? (
-                      <Loader2 size={16} className="animate-spin" />
+                      <RiLoader4Line size={16} className="animate-spin" />
                     ) : undefined
                   }
                 >
@@ -632,7 +632,7 @@ export default function ApplyModal({
                   onClick={handleCopySubject}
                   aria-label="Copy subject line"
                   className="text-brand hover:bg-brand-soft"
-                  leftIcon={subjectCopied ? <Check size={14} className="text-brand" /> : <Copy size={14} />}
+                  leftIcon={subjectCopied ? <RiCheckLine size={14} className="text-brand" /> : <RiFileCopyFill size={14} />}
                 >
                   {subjectCopied ? "Copied" : "Copy"}
                 </Button>
@@ -645,7 +645,7 @@ export default function ApplyModal({
               size="lg"
               onClick={handleCopyEmail}
               className="w-full font-semibold"
-              leftIcon={emailCopied ? <Check size={16} /> : <Copy size={16} />}
+              leftIcon={emailCopied ? <RiCheckLine size={16} /> : <RiFileCopyFill size={14} />}
             >
               {emailCopied ? "Email copied to clipboard!" : "Copy email address"}
             </Button>
@@ -657,7 +657,7 @@ export default function ApplyModal({
                 className="inline-flex items-center gap-1 text-xs text-text-muted transition-colors hover:text-brand underline decoration-border-default underline-offset-2 hover:decoration-brand"
               >
                 <span>Or open in default mail app</span>
-                <ArrowUpRight size={13} />
+                <RiArrowRightUpLine size={13} />
               </a>
             </div>
           </div>
@@ -668,7 +668,7 @@ export default function ApplyModal({
       <div className="mt-5 border-t border-border-subtle pt-4">
         <div className="flex items-center justify-between text-xs text-text-muted">
           <span className="flex items-center gap-1.5">
-            <FileText size={14} className="text-brand" />
+            <RiFileTextFill size={14} className="text-brand" />
             Need email tips?
           </span>
           <Link
@@ -676,7 +676,7 @@ export default function ApplyModal({
             onClick={onClose}
             className="font-medium text-brand hover:underline inline-flex items-center gap-1"
           >
-            Read Email Guide <ArrowUpRight size={12} />
+            Read Email Guide <RiArrowRightUpLine size={12} />
           </Link>
         </div>
       </div>
@@ -688,9 +688,9 @@ export default function ApplyModal({
           onClick={onClose}
           className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
         >
-          <IoLogoWhatsapp size={16} className="text-brand" />
+          <RiWhatsappFill size={15} className="text-brand" />
           Join Zenoway Community
-          <ArrowUpRight size={14} />
+          <RiArrowRightUpLine size={14} />
         </Link>
       </div>
     </Modal>

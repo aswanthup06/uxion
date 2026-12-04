@@ -13,37 +13,37 @@ import {
 } from "@/lib/admin/swr";
 import { normalizeHttpUrl } from "@/lib/validation/url";
 import {
-  ArrowLeft,
-  CheckCircle2,
-  Mail,
-  MapPin,
-  Phone,
-  Globe,
-  Linkedin,
-  Github,
-  FileText,
-  ExternalLink,
-  Copy,
-  Check,
-  Calendar,
-  Clock,
-  ShieldCheck,
-  Trash2,
-  AlertTriangle,
-  User,
-  IndianRupee,
-  Unlock,
-  CreditCard,
-  Gift,
-  Coins,
-  Search,
-  Receipt,
-  BriefcaseBusiness,
-  Briefcase,
-  Laptop,
-  Building2,
-  ArrowUpRight,
-} from "lucide-react";
+  RiAlertFill,
+  RiArrowLeftLine,
+  RiArrowRightUpLine,
+  RiBankCardFill,
+  RiBillFill,
+  RiBriefcase2Fill,
+  RiBriefcase4Fill,
+  RiBuilding2Fill,
+  RiCalendarFill,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiCoinsFill,
+  RiComputerFill,
+  RiDeleteBin6Fill,
+  RiExternalLinkLine,
+  RiFileCopyFill,
+  RiFileTextFill,
+  RiGiftFill,
+  RiGithubFill,
+  RiGlobalFill,
+  RiLinkedinBoxFill,
+  RiLockUnlockFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiMoneyRupeeCircleFill,
+  RiPhoneFill,
+  RiSearchLine,
+  RiShieldCheckFill,
+  RiTimeFill,
+  RiUser3Fill,
+} from "react-icons/ri";
 import type { CandidateProfile } from "@/context/AuthContext";
 import AdminCandidateDetailSkeleton from "@/app/components/AdminCandidateDetailSkeleton";
 import Modal from "@/app/components/Modal";
@@ -280,7 +280,7 @@ export default function AdminCandidateDetailPage() {
       <div className="min-h-screen bg-surface-base px-4 py-12">
         <div className="mx-auto max-w-xl text-center">
           <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-status-error-bg text-status-error">
-            <AlertTriangle size={24} />
+            <RiAlertFill size={24} />
           </div>
           <h2 className="text-lg font-bold text-text-primary">
             {error || "Candidate not found"}
@@ -293,7 +293,7 @@ export default function AdminCandidateDetailPage() {
               href="/admin/candidates"
               className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
-              <ArrowLeft size={14} /> Back to Candidates
+              <RiArrowLeftLine size={14} /> Back to Candidates
             </Link>
             <button
               onClick={() => fetchCandidate()}
@@ -346,7 +346,7 @@ export default function AdminCandidateDetailPage() {
                   className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-text-inverse shadow-xs"
                   title="Google verified candidate"
                 >
-                  <CheckCircle2 size={14} />
+                  <RiCheckboxCircleFill size={14} />
                 </span>
               </div>
 
@@ -357,14 +357,14 @@ export default function AdminCandidateDetailPage() {
                     {name}
                   </h1>
                   <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-3xs font-bold uppercase tracking-wider text-brand">
-                    <ShieldCheck size={11} /> Google Verified
+                    <RiShieldCheckFill size={11} /> Google Verified
                   </span>
                   <span className="rounded-pill bg-surface-subtle px-2 py-0.5 text-3xs font-semibold text-text-muted capitalize">
                     {candidate.role || "Candidate"}
                   </span>
                   {referralData?.isPartner && (
                     <span className="inline-flex items-center gap-1 rounded-pill bg-brand px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-text-inverse">
-                      <IndianRupee size={10} /> Partner
+                      <RiMoneyRupeeCircleFill size={10} /> Partner
                     </span>
                   )}
                   {unlockActivity && unlockActivity.total > 0 && (
@@ -386,13 +386,13 @@ export default function AdminCandidateDetailPage() {
                     href={`mailto:${candidate.email}`}
                     className="inline-flex items-center gap-1.5 hover:text-brand hover:underline font-medium"
                   >
-                    <Mail size={13} className="text-text-muted" />
+                    <RiMailFill size={13} className="text-text-secondary" />
                     {candidate.email}
                   </a>
 
                   {candidate.location && (
                     <span className="inline-flex items-center gap-1.5">
-                      <MapPin size={13} className="text-text-muted" />
+                      <RiMapPin2Fill size={13} className="text-text-secondary" />
                       {candidate.location}
                     </span>
                   )}
@@ -402,7 +402,7 @@ export default function AdminCandidateDetailPage() {
                       href={`tel:${candidate.phone}`}
                       className="inline-flex items-center gap-1.5 hover:text-brand hover:underline"
                     >
-                      <Phone size={13} className="text-text-muted" />
+                      <RiPhoneFill size={13} className="text-text-secondary" />
                       {candidate.phone}
                     </a>
                   )}
@@ -416,7 +416,7 @@ export default function AdminCandidateDetailPage() {
                 onClick={() => setIsDeleteModalOpen(true)}
                 className="inline-flex h-8.5 items-center gap-1.5 rounded-control bg-status-error-bg/40 px-3 text-xs font-semibold text-status-error transition hover:bg-status-error-bg/70 cursor-pointer"
               >
-                <Trash2 size={13} />
+                <RiDeleteBin6Fill size={13} />
                 <span>Delete</span>
               </button>
             </div>
@@ -434,7 +434,7 @@ export default function AdminCandidateDetailPage() {
                 : "text-text-secondary hover:bg-surface-card/60 hover:text-text-primary"
             }`}
           >
-            <User size={14} />
+            <RiUser3Fill size={14} />
             <span>Profile Overview</span>
           </button>
 
@@ -447,7 +447,7 @@ export default function AdminCandidateDetailPage() {
                 : "text-text-secondary hover:bg-surface-card/60 hover:text-text-primary"
             }`}
           >
-            <Unlock size={14} />
+            <RiLockUnlockFill size={14} />
             <span>Contact Unlocks &amp; Activity</span>
             {unlockActivity && (
               <span
@@ -471,7 +471,7 @@ export default function AdminCandidateDetailPage() {
                 : "text-text-secondary hover:bg-surface-card/60 hover:text-text-primary"
             }`}
           >
-            <BriefcaseBusiness size={14} />
+            <RiBriefcase2Fill size={14} />
             <span>Posted Jobs</span>
             <span
               className={`rounded-pill px-2 py-0.2 text-3xs font-bold ${
@@ -493,7 +493,7 @@ export default function AdminCandidateDetailPage() {
                 : "text-text-secondary hover:bg-surface-card/60 hover:text-text-primary"
             }`}
           >
-            <IndianRupee size={14} />
+            <RiMoneyRupeeCircleFill size={14} />
             <span>Referral Partner</span>
             {referralData?.isPartner && (
               <span className="h-1.5 w-1.5 rounded-full bg-status-success animate-pulse" />
@@ -543,7 +543,7 @@ export default function AdminCandidateDetailPage() {
                               className="inline-flex items-center gap-0.5 transition hover:text-brand hover:underline"
                             >
                               <span>{exp.company}</span>
-                              <ArrowUpRight size={11} />
+                              <RiArrowRightUpLine size={11} />
                             </a>
                           ) : (
                             exp.company
@@ -601,7 +601,7 @@ export default function AdminCandidateDetailPage() {
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-card border border-border-subtle bg-surface-subtle/50 p-4">
                     <div className="flex items-center gap-3">
                       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-                        <FileText size={20} />
+                        <RiFileTextFill size={18} />
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-text-primary">
@@ -617,9 +617,9 @@ export default function AdminCandidateDetailPage() {
                       rel="noopener noreferrer"
                       className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-2xs transition hover:bg-brand-hover"
                     >
-                      <FileText size={13} />
+                      <RiFileTextFill size={13} />
                       <span>View Resume PDF</span>
-                      <ExternalLink size={12} />
+                      <RiExternalLinkLine size={12} />
                     </a>
                   </div>
                 ) : (
@@ -643,9 +643,9 @@ export default function AdminCandidateDetailPage() {
                       className="flex items-center justify-between rounded-card bg-surface-subtle/60 p-3 text-xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Globe size={14} className="text-text-muted" /> Portfolio
+                        <RiGlobalFill size={14} className="text-text-secondary" /> Portfolio
                       </span>
-                      <ExternalLink size={12} className="text-text-muted" />
+                      <RiExternalLinkLine size={12} className="text-text-muted" />
                     </a>
                   ) : (
                     <div className="rounded-card border border-dashed border-border-subtle p-3 text-2xs text-text-muted text-center">
@@ -661,9 +661,9 @@ export default function AdminCandidateDetailPage() {
                       className="flex items-center justify-between rounded-card bg-surface-subtle/60 p-3 text-xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Linkedin size={14} className="text-text-muted" /> LinkedIn
+                        <RiLinkedinBoxFill size={14} className="text-text-secondary" /> LinkedIn
                       </span>
-                      <ExternalLink size={12} className="text-text-muted" />
+                      <RiExternalLinkLine size={12} className="text-text-muted" />
                     </a>
                   ) : (
                     <div className="rounded-card border border-dashed border-border-subtle p-3 text-2xs text-text-muted text-center">
@@ -679,9 +679,9 @@ export default function AdminCandidateDetailPage() {
                       className="flex items-center justify-between rounded-card bg-surface-subtle/60 p-3 text-xs font-medium text-text-primary hover:bg-brand-soft hover:text-brand transition-colors"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Github size={14} className="text-text-muted" /> GitHub
+                        <RiGithubFill size={14} className="text-text-secondary" /> GitHub
                       </span>
-                      <ExternalLink size={12} className="text-text-muted" />
+                      <RiExternalLinkLine size={12} className="text-text-muted" />
                     </a>
                   ) : (
                     <div className="rounded-card border border-dashed border-border-subtle p-3 text-2xs text-text-muted text-center">
@@ -708,7 +708,7 @@ export default function AdminCandidateDetailPage() {
                     {candidate.categories && candidate.categories.length > 0 && (
                       <div>
                         <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
-                          <BriefcaseBusiness size={12} className="text-brand" />
+                          <RiBriefcase2Fill size={12} className="text-brand" />
                           Categories
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -727,7 +727,7 @@ export default function AdminCandidateDetailPage() {
                     {candidate.target_roles && candidate.target_roles.length > 0 && (
                       <div>
                         <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
-                          <Briefcase size={12} className="text-brand" />
+                          <RiBriefcase4Fill size={12} className="text-brand" />
                           Target Roles
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -746,7 +746,7 @@ export default function AdminCandidateDetailPage() {
                     {candidate.target_locations && candidate.target_locations.length > 0 && (
                       <div>
                         <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
-                          <MapPin size={12} className="text-brand" />
+                          <RiMapPin2Fill size={12} className="text-brand" />
                           Target Locations
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -761,7 +761,7 @@ export default function AdminCandidateDetailPage() {
                                     : "border-border-default bg-surface-subtle text-text-secondary"
                                 }`}
                               >
-                                {isRemote && <Laptop size={10} />}
+                                {isRemote && <RiComputerFill size={10} />}
                                 <span>{loc}</span>
                               </span>
                             );
@@ -773,7 +773,7 @@ export default function AdminCandidateDetailPage() {
                     {candidate.work_modes && candidate.work_modes.length > 0 && (
                       <div>
                         <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
-                          <Building2 size={12} className="text-brand" />
+                          <RiBuilding2Fill size={12} className="text-brand" />
                           Work Modes
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -817,9 +817,9 @@ export default function AdminCandidateDetailPage() {
                         title="Copy User ID"
                       >
                         {copiedId ? (
-                          <Check size={13} className="text-status-success" />
+                          <RiCheckLine size={13} className="text-status-success" />
                         ) : (
-                          <Copy size={13} />
+                          <RiFileCopyFill size={13} />
                         )}
                       </button>
                     </div>
@@ -829,7 +829,7 @@ export default function AdminCandidateDetailPage() {
                   <div>
                     <span className="text-2xs text-text-muted block">Authentication Provider</span>
                     <span className="mt-0.5 inline-flex items-center gap-1.5 font-semibold text-text-primary capitalize">
-                      <ShieldCheck size={13} className="text-brand" />
+                      <RiShieldCheckFill size={13} className="text-brand" />
                       {authMeta?.provider || "Google"}
                     </span>
                   </div>
@@ -838,7 +838,7 @@ export default function AdminCandidateDetailPage() {
                   <div>
                     <span className="text-2xs text-text-muted block">Registered On</span>
                     <span className="mt-0.5 inline-flex items-center gap-1.5 text-text-primary">
-                      <Calendar size={13} className="text-text-muted" />
+                      <RiCalendarFill size={13} className="text-text-secondary" />
                       {formatDate(authMeta?.created_at || candidate.created_at)}
                     </span>
                   </div>
@@ -847,7 +847,7 @@ export default function AdminCandidateDetailPage() {
                   <div>
                     <span className="text-2xs text-text-muted block">Last Sign-in</span>
                     <span className="mt-0.5 inline-flex items-center gap-1.5 text-text-primary">
-                      <Clock size={13} className="text-text-muted" />
+                      <RiTimeFill size={13} className="text-text-secondary" />
                       {formatDateTime(authMeta?.last_sign_in_at)}
                     </span>
                   </div>
@@ -873,7 +873,7 @@ export default function AdminCandidateDetailPage() {
                   href={`mailto:${candidate.email}`}
                   className="flex h-9 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-2xs transition hover:bg-brand-hover"
                 >
-                  <Mail size={13} /> Send Direct Email
+                  <RiMailFill size={13} /> Send Direct Email
                 </a>
 
                 <Link
@@ -882,7 +882,7 @@ export default function AdminCandidateDetailPage() {
                   rel="noopener noreferrer"
                   className="flex h-9 w-full items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
-                  <ExternalLink size={13} /> Preview Public Page
+                  <RiExternalLinkLine size={13} /> Preview Public Page
                 </Link>
               </div>
             </div>
@@ -901,7 +901,7 @@ export default function AdminCandidateDetailPage() {
                     Total Unlocks
                   </span>
                   <div className="grid h-8 w-8 place-items-center rounded-control bg-brand-soft text-brand">
-                    <Unlock size={16} />
+                    <RiLockUnlockFill size={14} />
                   </div>
                 </div>
                 <p className="mt-3 text-2xl font-bold text-text-primary">
@@ -919,7 +919,7 @@ export default function AdminCandidateDetailPage() {
                     Paid (Razorpay)
                   </span>
                   <div className="grid h-8 w-8 place-items-center rounded-control bg-status-success/10 text-status-success">
-                    <CreditCard size={16} />
+                    <RiBankCardFill size={14} />
                   </div>
                 </div>
                 <p className="mt-3 text-2xl font-bold text-text-primary">
@@ -937,7 +937,7 @@ export default function AdminCandidateDetailPage() {
                     Free Promo Unlocks
                   </span>
                   <div className="grid h-8 w-8 place-items-center rounded-control bg-sky-500/10 text-sky-600">
-                    <Gift size={16} />
+                    <RiGiftFill size={14} />
                   </div>
                 </div>
                 <p className="mt-3 text-2xl font-bold text-text-primary">
@@ -955,7 +955,7 @@ export default function AdminCandidateDetailPage() {
                     Referral Credits
                   </span>
                   <div className="grid h-8 w-8 place-items-center rounded-control bg-purple-500/10 text-purple-600">
-                    <Coins size={16} />
+                    <RiCoinsFill size={14} />
                   </div>
                 </div>
                 <p className="mt-3 text-2xl font-bold text-text-primary">
@@ -981,7 +981,7 @@ export default function AdminCandidateDetailPage() {
 
                 {/* Search */}
                 <div className="relative w-full sm:w-64">
-                  <Search
+                  <RiSearchLine
                     size={14}
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
                   />
@@ -1050,7 +1050,7 @@ export default function AdminCandidateDetailPage() {
               {filteredUnlocks.length === 0 ? (
                 <div className="rounded-card border border-dashed border-border-subtle p-10 text-center">
                   <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-surface-subtle text-text-muted">
-                    <Receipt size={18} />
+                    <RiBillFill size={16} />
                   </div>
                   <h3 className="text-sm font-semibold text-text-primary">
                     No unlock activity found
@@ -1081,7 +1081,7 @@ export default function AdminCandidateDetailPage() {
                           <td className="px-4 py-3.5">
                             <div className="flex items-center gap-2">
                               <div className="grid h-7 w-7 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-                                <BriefcaseBusiness size={14} />
+                                <RiBriefcase2Fill size={14} />
                               </div>
                               <div className="min-w-0">
                                 <Link
@@ -1090,7 +1090,7 @@ export default function AdminCandidateDetailPage() {
                                   className="font-semibold text-text-primary hover:text-brand hover:underline inline-flex items-center gap-1 truncate max-w-xs"
                                 >
                                   {u.jobTitle}
-                                  <ExternalLink size={10} className="shrink-0 text-text-muted" />
+                                  <RiExternalLinkLine size={10} className="shrink-0 text-text-muted" />
                                 </Link>
                                 <p className="text-2xs text-text-muted truncate">
                                   {u.jobCompany} • {u.jobLocation}
@@ -1103,15 +1103,15 @@ export default function AdminCandidateDetailPage() {
                           <td className="px-4 py-3.5">
                             {u.unlockType === "paid" ? (
                               <span className="inline-flex items-center gap-1 rounded-pill bg-status-success/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-status-success">
-                                <CreditCard size={10} /> Paid Unlock
+                                <RiBankCardFill size={10} /> Paid Unlock
                               </span>
                             ) : u.unlockType === "referral_balance" ? (
                               <span className="inline-flex items-center gap-1 rounded-pill bg-purple-500/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-purple-600">
-                                <Coins size={10} /> Referral Balance
+                                <RiCoinsFill size={10} /> Referral Balance
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 rounded-pill bg-sky-500/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-sky-600">
-                                <Gift size={10} /> Free Promo
+                                <RiGiftFill size={10} /> Free Promo
                               </span>
                             )}
                           </td>
@@ -1137,9 +1137,9 @@ export default function AdminCandidateDetailPage() {
                                   title="Copy reference ID"
                                 >
                                   {copiedPaymentId === (u.razorpayPaymentId || u.razorpayOrderId) ? (
-                                    <Check size={12} className="text-status-success" />
+                                    <RiCheckLine size={12} className="text-status-success" />
                                   ) : (
-                                    <Copy size={12} />
+                                    <RiFileCopyFill size={12} />
                                   )}
                                 </button>
                               )}
@@ -1149,7 +1149,7 @@ export default function AdminCandidateDetailPage() {
                           {/* Status */}
                           <td className="px-4 py-3.5">
                             <span className="inline-flex items-center gap-1 text-3xs font-semibold capitalize text-status-success">
-                              <CheckCircle2 size={11} /> {u.status}
+                              <RiCheckboxCircleFill size={11} /> {u.status}
                             </span>
                           </td>
 
@@ -1186,7 +1186,7 @@ export default function AdminCandidateDetailPage() {
 
             {postedJobs.length === 0 ? (
               <div className="py-10 text-center">
-                <BriefcaseBusiness size={24} className="mx-auto text-text-muted mb-2" />
+                <RiBriefcase2Fill size={24} className="mx-auto text-text-secondary mb-2" />
                 <p className="text-xs font-semibold text-text-primary">No posted jobs yet</p>
                 <p className="text-2xs text-text-muted mt-0.5">
                   This user has not submitted any job postings.
@@ -1254,7 +1254,7 @@ export default function AdminCandidateDetailPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                    <IndianRupee size={20} />
+                    <RiMoneyRupeeCircleFill size={18} />
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-text-primary">
@@ -1268,7 +1268,7 @@ export default function AdminCandidateDetailPage() {
 
                 {referralData?.isPartner ? (
                   <span className="inline-flex items-center gap-1.5 rounded-pill bg-brand-soft px-3 py-1 text-xs font-bold text-brand">
-                    <CheckCircle2 size={13} /> Active Affiliate Partner
+                    <RiCheckboxCircleFill size={13} /> Active Affiliate Partner
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-muted">
@@ -1334,7 +1334,7 @@ export default function AdminCandidateDetailPage() {
                           }}
                           className="text-text-muted hover:text-brand transition cursor-pointer"
                         >
-                          {copiedCode ? <Check size={14} className="text-status-success" /> : <Copy size={14} />}
+                          {copiedCode ? <RiCheckLine size={14} className="text-status-success" /> : <RiFileCopyFill size={14} />}
                         </button>
                       </div>
                     </div>
@@ -1356,7 +1356,7 @@ export default function AdminCandidateDetailPage() {
                             }}
                             className="text-text-muted hover:text-brand transition cursor-pointer"
                           >
-                            {copiedUpi ? <Check size={14} className="text-status-success" /> : <Copy size={14} />}
+                            {copiedUpi ? <RiCheckLine size={14} className="text-status-success" /> : <RiFileCopyFill size={14} />}
                           </button>
                         )}
                       </div>

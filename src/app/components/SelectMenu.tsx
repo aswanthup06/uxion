@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import {
+  RiArrowDownSLine,
+  RiCheckLine,
+  RiCloseLine,
+  RiSearchLine,
+} from "react-icons/ri";
 
 export interface SelectMenuOption {
   label: string;
@@ -225,7 +230,7 @@ export default function SelectMenu({
             </span>
           )}
         </div>
-        <ChevronDown
+        <RiArrowDownSLine
           size={14}
           className={`shrink-0 text-text-muted transition-transform duration-200 ${
             isMenuOpen ? "rotate-180 text-brand" : ""
@@ -256,7 +261,7 @@ export default function SelectMenu({
                 {searchable && options.length > 5 && (
                   <div className="p-2 pb-1">
                     <div className="flex items-center gap-2 rounded-control bg-surface-subtle px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-brand/40">
-                      <Search size={13} className="shrink-0 text-text-muted" />
+                      <RiSearchLine size={13} className="shrink-0 text-text-muted" />
                       <input
                         ref={searchRef}
                         type="text"
@@ -278,7 +283,7 @@ export default function SelectMenu({
                           aria-label="Clear search"
                           className="grid h-4 w-4 shrink-0 cursor-pointer place-items-center rounded-pill text-text-muted hover:text-text-primary"
                         >
-                          <X size={11} />
+                          <RiCloseLine size={11} />
                         </button>
                       )}
                     </div>
@@ -337,7 +342,7 @@ export default function SelectMenu({
                             )}
                           </div>
                           {isSelected && (
-                            <Check size={14} className="shrink-0 text-brand" />
+                            <RiCheckLine size={14} className="shrink-0 text-brand" />
                           )}
                         </button>
                       );

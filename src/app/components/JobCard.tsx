@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { RiMapPin2Fill } from "react-icons/ri";
 import { Job } from "../types/job";
 import { isDisclosedSalary } from "./jobs/jobs-utils";
 import { formatLocationLabel, normalizeWorkMode } from "@/lib/supabase/locations-data";
@@ -105,7 +105,7 @@ export default function JobCard({ job }: JobCardProps) {
         )}
 
         <span className="flex items-center gap-1 text-text-muted truncate max-w-[55%]" title={cleanLocation}>
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-brand" strokeWidth={1.75} />
+          <RiMapPin2Fill className="h-3 w-3 shrink-0 text-brand" />
           <span className="truncate font-medium text-text-secondary">{cleanLocation}</span>
         </span>
       </div>

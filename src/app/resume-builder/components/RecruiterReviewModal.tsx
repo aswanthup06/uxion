@@ -1,18 +1,18 @@
 "use client";
 
 import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowRight,
-  BookOpen,
-  Briefcase,
-  Check,
-  CheckCircle2,
-  Download,
-  FileText,
-  Loader2,
-  Target,
-} from "lucide-react";
+  RiAlertFill,
+  RiArrowRightLine,
+  RiBookOpenFill,
+  RiBriefcase4Fill,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiCrosshair2Fill,
+  RiDownloadLine,
+  RiErrorWarningFill,
+  RiFileTextFill,
+  RiLoader4Line,
+} from "react-icons/ri";
 import Modal from "@/app/components/Modal";
 import type { AtsAnalysisResult, AtsCheckAction } from "@/lib/resume/ats-checker";
 import type { ResumeSectionKey } from "@/lib/resume/types";
@@ -57,7 +57,7 @@ export default function RecruiterReviewModal({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-control border border-border-subtle bg-surface-card text-brand">
-                  <BookOpen size={12} />
+                  <RiBookOpenFill size={12} />
                 </span>
                 <span className="truncate text-xs font-bold text-text-primary">
                   Language &amp; Typos
@@ -85,7 +85,7 @@ export default function RecruiterReviewModal({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-control border border-border-subtle bg-surface-card text-brand">
-                  <Briefcase size={12} />
+                  <RiBriefcase4Fill size={12} />
                 </span>
                 <span className="truncate text-xs font-bold text-text-primary">
                   Impact &amp; Verbs
@@ -113,7 +113,7 @@ export default function RecruiterReviewModal({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-control border border-border-subtle bg-surface-card text-brand">
-                  <Target size={12} />
+                  <RiCrosshair2Fill size={12} />
                 </span>
                 <span className="truncate text-xs font-bold text-text-primary">
                   Target JD Match
@@ -143,7 +143,7 @@ export default function RecruiterReviewModal({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-control border border-border-subtle bg-surface-card text-brand">
-                  <FileText size={12} />
+                  <RiFileTextFill size={12} />
                 </span>
                 <span className="truncate text-xs font-bold text-text-primary">
                   PDF &amp; Spacing
@@ -175,7 +175,7 @@ export default function RecruiterReviewModal({
         {unresolvedErrors.length === 0 && unresolvedWarnings.length === 0 ? (
           <div className="rounded-card border border-status-success-border bg-status-success-bg p-4 text-xs text-brand">
             <p className="font-bold flex items-center gap-1.5">
-              <CheckCircle2 size={15} />
+              <RiCheckboxCircleFill size={14} />
               <span>All quality &amp; ATS checks passed!</span>
             </p>
             <p className="mt-1 text-[11.5px] leading-relaxed">
@@ -191,7 +191,7 @@ export default function RecruiterReviewModal({
                 className="rounded-card border border-status-error-border bg-surface-card p-3.5 text-xs shadow-2xs"
               >
                 <div className="flex items-start gap-2.5">
-                  <AlertCircle size={15} className="mt-0.5 shrink-0 text-status-error" />
+                  <RiErrorWarningFill size={14} className="mt-0.5 shrink-0 text-status-error" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-3xs font-bold uppercase text-status-error">
@@ -224,7 +224,7 @@ export default function RecruiterReviewModal({
                       onClick={() => onApplyCorrection(err.action!)}
                       className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-brand px-2.5 py-1 text-xs font-semibold text-text-inverse shadow-2xs hover:bg-brand-hover"
                     >
-                      <Check size={11} />
+                      <RiCheckLine size={11} />
                       <span>Accept fix</span>
                     </button>
                   )}
@@ -238,7 +238,7 @@ export default function RecruiterReviewModal({
                       className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 py-1 text-xs font-medium text-brand transition-colors hover:bg-brand-soft"
                     >
                       <span>Fix in Section</span>
-                      <ArrowRight size={11} />
+                      <RiArrowRightLine size={11} />
                     </button>
                   )}
                 </div>
@@ -252,7 +252,7 @@ export default function RecruiterReviewModal({
                 className="rounded-card border border-status-warning-border bg-surface-card p-3.5 text-xs shadow-2xs"
               >
                 <div className="flex items-start gap-2.5">
-                  <AlertTriangle size={15} className="mt-0.5 shrink-0 text-status-warning" />
+                  <RiAlertFill size={14} className="mt-0.5 shrink-0 text-status-warning" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-3xs font-bold uppercase text-status-warning">
@@ -279,7 +279,7 @@ export default function RecruiterReviewModal({
                       onClick={() => onApplyCorrection(warn.action!)}
                       className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-brand px-2.5 py-1 text-xs font-semibold text-text-inverse shadow-2xs hover:bg-brand-hover"
                     >
-                      <Check size={11} />
+                      <RiCheckLine size={11} />
                       <span>Accept fix</span>
                     </button>
                   )}
@@ -293,7 +293,7 @@ export default function RecruiterReviewModal({
                       className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 py-1 text-xs font-medium text-brand transition-colors hover:bg-brand-soft"
                     >
                       <span>Edit in Section</span>
-                      <ArrowRight size={11} />
+                      <RiArrowRightLine size={11} />
                     </button>
                   )}
                 </div>
@@ -325,12 +325,12 @@ export default function RecruiterReviewModal({
           >
             {isExportingPdf ? (
               <>
-                <Loader2 size={14} className="animate-spin" />
+                <RiLoader4Line size={14} className="animate-spin" />
                 <span>Generating PDF...</span>
               </>
             ) : (
               <>
-                <Download size={14} />
+                <RiDownloadLine size={14} />
                 <span>
                   {hasCriticalErrors
                     ? "Resolve critical errors to download"

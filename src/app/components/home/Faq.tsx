@@ -7,7 +7,7 @@ import {
   motion,
   useReducedMotion,
 } from "framer-motion";
-import { Plus, MessageCircle, ArrowRight } from "lucide-react";
+import { RiAddLine, RiArrowRightLine, RiChat3Fill } from "react-icons/ri";
 
 const ITEMS = [
   {
@@ -88,7 +88,7 @@ export default function Faq() {
             className="group mt-6 inline-flex cursor-pointer items-center gap-3 rounded-card border border-border-default bg-surface-card p-3 transition-colors hover:border-brand/40 hover:shadow-subtle"
           >
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-              <MessageCircle size={17} strokeWidth={1.8} />
+              <RiChat3Fill size={17} />
             </span>
 
             <span className="flex-1">
@@ -100,7 +100,7 @@ export default function Faq() {
               </span>
             </span>
 
-            <ArrowRight
+            <RiArrowRightLine
               size={15}
               className="text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
             />
@@ -157,7 +157,7 @@ export default function Faq() {
                             : "bg-surface-subtle text-text-muted"
                         }`}
                       >
-                        <Plus size={15} strokeWidth={1.8} />
+                        <RiAddLine size={15} />
                       </motion.span>
                     </button>
                   </h3>

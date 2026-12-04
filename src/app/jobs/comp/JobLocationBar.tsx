@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, MapPin, RotateCcw, Search, X } from "lucide-react";
+import {
+  RiCheckLine,
+  RiCloseLine,
+  RiMapPin2Fill,
+  RiRestartLine,
+  RiSearchLine,
+} from "react-icons/ri";
 import { resolveLocationAliases } from "@/lib/supabase/locations-data";
 import { POPULAR_LOCATIONS } from "./jobs-client-utils";
 
@@ -112,7 +118,7 @@ export function JobLocationBar({
       {/* Search Bar */}
       <div className="mt-4 grid grid-cols-1 rounded-control border border-border-default bg-surface-card transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-focus-ring sm:grid-cols-2">
         <label className="flex items-center gap-3 px-4 py-3.5">
-          <Search className="h-[18px] w-[18px] shrink-0 text-brand" strokeWidth={1.75} />
+          <RiSearchLine className="h-4 w-4 shrink-0 text-brand" />
           <span className="sr-only">Search job title, skill or company</span>
           <input
             value={search}
@@ -127,7 +133,7 @@ export function JobLocationBar({
               aria-label="Clear search"
               className="cursor-pointer rounded-full p-1 text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary"
             >
-              <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <RiCloseLine className="h-3.5 w-3.5" />
             </button>
           )}
         </label>
@@ -135,7 +141,7 @@ export function JobLocationBar({
         {/* Location Search Input with Custom Dropdown Popover */}
         <div ref={locDropdownRef} className="relative border-t border-border-default sm:border-l sm:border-t-0">
           <div className="flex h-full items-center gap-3 px-4 py-3.5">
-            <MapPin className="h-[18px] w-[18px] shrink-0 text-brand" strokeWidth={1.75} />
+            <RiMapPin2Fill className="h-4 w-4 shrink-0 text-brand" />
             <span className="sr-only">Location</span>
             <input
               ref={locInputRef}
@@ -165,7 +171,7 @@ export function JobLocationBar({
                 aria-label="Clear location"
                 className="cursor-pointer rounded-full p-1 text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary"
               >
-                <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <RiCloseLine className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
@@ -197,7 +203,7 @@ export function JobLocationBar({
                       className="flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-left text-sm text-brand transition-colors hover:bg-brand-soft/70"
                     >
                       <div className="flex items-center gap-2.5">
-                        <Search className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                        <RiSearchLine className="h-3.5 w-3.5 shrink-0" />
                         <span className="font-medium">Filter by &ldquo;{location.trim()}&rdquo;</span>
                       </div>
                       <span className="text-xs text-brand/80">Custom</span>
@@ -235,18 +241,17 @@ export function JobLocationBar({
                       aria-selected={isSelected}
                     >
                       <div className="flex items-center gap-2.5">
-                        <MapPin
-                          className={`h-4 w-4 shrink-0 ${
-                            isSelected ? "text-brand" : "text-text-muted"
+                        <RiMapPin2Fill
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            isSelected ? "text-brand" : "text-text-secondary"
                           }`}
-                          strokeWidth={1.75}
                         />
                         <span>{item.name}</span>
                       </div>
 
                       <div className="flex items-center gap-2">
                         {isSelected && (
-                          <Check className="h-3.5 w-3.5 text-brand" strokeWidth={2.2} />
+                          <RiCheckLine className="h-3.5 w-3.5 text-brand" />
                         )}
                         <span
                           className={`rounded-control px-2 py-0.5 text-xs font-semibold tabular-nums ${
@@ -276,7 +281,7 @@ export function JobLocationBar({
                     }}
                     className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control py-1 text-xs font-medium text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary"
                   >
-                    <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
+                    <RiRestartLine className="h-3 w-3" />
                     <span>Clear location</span>
                   </button>
                 </div>

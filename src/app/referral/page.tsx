@@ -12,18 +12,18 @@ import {
     useTransform,
 } from "framer-motion";
 import {
-    ArrowRight,
-    ArrowUpRight,
-    BriefcaseBusiness,
-    Check,
-    GraduationCap,
-    IndianRupee,
-    Megaphone,
-    MessageCircle,
-    Share2,
-    Users,
-    Wallet,
-} from "lucide-react";
+  RiArrowRightLine,
+  RiArrowRightUpLine,
+  RiBriefcase2Fill,
+  RiChat3Fill,
+  RiCheckLine,
+  RiGraduationCapFill,
+  RiGroupFill,
+  RiMegaphoneFill,
+  RiMoneyRupeeCircleFill,
+  RiShareFill,
+  RiWallet3Fill,
+} from "react-icons/ri";
 
 const WHATSAPP_GROUP_URL =
     "https://chat.whatsapp.com/G3KSb5pZE01BHFmxKwA9oa?s=cl&p=a&mlu=4&ilr=4";
@@ -37,32 +37,32 @@ const DAYS = 30;
 
 const STEPS = [
     {
-        icon: BriefcaseBusiness,
+        icon: RiBriefcase2Fill,
         title: "Choose a job",
         text: "Pick a Zenoway listing that suits the people in your network.",
     },
     {
-        icon: Share2,
+        icon: RiShareFill,
         title: "Share your link",
         text: "Post it in groups, LinkedIn, stories or personal chats with your referral tag.",
     },
     {
-        icon: Users,
+        icon: RiGroupFill,
         title: "Candidates unlock",
         text: "Job seekers view the job and make a verified ₹5 employer-contact unlock.",
     },
     {
-        icon: Wallet,
+        icon: RiWallet3Fill,
         title: "Earn rewards",
         text: "₹2 per eligible unlock (permanent rate). Monthly UPI payout.",
     },
 ];
 
 const CHANNELS = [
-    { icon: MessageCircle, title: "WhatsApp groups", text: "Job-seeker, locality and community groups." },
+    { icon: RiChat3Fill, title: "WhatsApp groups", text: "Job-seeker, locality and community groups." },
     { icon: LinkedInIcon, title: "LinkedIn", text: "Post jobs to your connections and followers." },
-    { icon: GraduationCap, title: "Campus & alumni", text: "Final-year students and recent graduates." },
-    { icon: Megaphone, title: "Social & friends", text: "Stories, channels and people you know." },
+    { icon: RiGraduationCapFill, title: "Campus & alumni", text: "Final-year students and recent graduates." },
+    { icon: RiMegaphoneFill, title: "Social & friends", text: "Stories, channels and people you know." },
 ];
 
 function LinkedInIcon({ size = 17 }: { size?: number }) {
@@ -166,7 +166,7 @@ export default function ZenowayReferralPage() {
                                     className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                                 >
                                     Preview Partner Dashboard
-                                    <ArrowRight
+                                    <RiArrowRightLine
                                         size={15}
                                         className="transition-transform group-hover:translate-x-0.5"
                                     />
@@ -178,7 +178,7 @@ export default function ZenowayReferralPage() {
                                     className="group inline-flex h-9 items-center gap-2 text-xs font-semibold text-text-secondary transition-colors hover:text-brand"
                                 >
                                     Join WhatsApp group
-                                    <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                    <RiArrowRightUpLine size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                                 </Link>
                             </motion.div>
 
@@ -186,7 +186,7 @@ export default function ZenowayReferralPage() {
                                 {["₹2 per verified unlock", "30-day attribution window", "Minimum payout ₹200 via UPI"].map(
                                     (item) => (
                                         <span key={item} className="flex items-center gap-1.5 text-xs text-text-secondary">
-                                            <Check size={13} className="text-brand" />
+                                            <RiCheckLine size={13} className="text-brand" />
                                             {item}
                                         </span>
                                     ),
@@ -250,7 +250,7 @@ export default function ZenowayReferralPage() {
                                         <h2 className="mt-2 text-xl font-medium tracking-tight">See your monthly income.</h2>
                                     </div>
                                     <div className="flex h-10 w-10 items-center justify-center rounded-control bg-brand-soft text-brand">
-                                        <IndianRupee size={19} />
+                                        <RiMoneyRupeeCircleFill size={19} />
                                     </div>
                                 </div>
 
@@ -334,7 +334,7 @@ export default function ZenowayReferralPage() {
                             >
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-7 w-7 items-center justify-center rounded-pill bg-brand-soft text-brand">
-                                        <Check size={14} />
+                                        <RiCheckLine size={14} />
                                     </span>
                                     <div>
                                         <p className="text-2xs font-medium">+₹2 per apply</p>
@@ -470,7 +470,7 @@ export default function ZenowayReferralPage() {
                                 className="group inline-flex h-9 items-center gap-3 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                             >
                                 Preview Partner Dashboard
-                                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+                                <RiArrowRightLine size={15} className="transition-transform group-hover:translate-x-0.5" />
                             </Link>
                             <Link
                                 href={WHATSAPP_GROUP_URL}
@@ -479,7 +479,7 @@ export default function ZenowayReferralPage() {
                                 className="group inline-flex h-9 items-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                             >
                                 WhatsApp group
-                                <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                <RiArrowRightUpLine size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                             </Link>
                         </div>
                     </div>

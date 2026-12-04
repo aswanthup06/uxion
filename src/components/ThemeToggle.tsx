@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
-import { Sun, Moon } from "lucide-react";
+import { RiMoonFill, RiSunFill } from "react-icons/ri";
 import { motion, AnimatePresence } from "framer-motion";
 
 const emptySubscribe = () => () => {};
@@ -54,7 +54,7 @@ export function ThemeToggle({ className = "", size = "md" }: ThemeToggleProps) {
             transition={{ duration: 0.16, ease: "easeOut" }}
             className="flex items-center justify-center"
           >
-            <Moon size={iconSize} strokeWidth={1.8} />
+            <RiMoonFill size={iconSize} />
           </motion.div>
         ) : (
           <motion.div
@@ -65,7 +65,7 @@ export function ThemeToggle({ className = "", size = "md" }: ThemeToggleProps) {
             transition={{ duration: 0.16, ease: "easeOut" }}
             className="flex items-center justify-center"
           >
-            <Sun size={iconSize} strokeWidth={1.8} />
+            <RiSunFill size={iconSize} />
           </motion.div>
         )}
       </AnimatePresence>

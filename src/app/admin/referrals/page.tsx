@@ -7,17 +7,17 @@ import useSWR from "swr";
 import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import toast from "react-hot-toast";
 import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  IndianRupee,
-  Users,
-  Copy,
-  Check,
-  RefreshCw,
-  ExternalLink,
-  Loader2,
-} from "lucide-react";
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiErrorWarningFill,
+  RiExternalLinkLine,
+  RiFileCopyFill,
+  RiGroupFill,
+  RiLoader4Line,
+  RiMoneyRupeeCircleFill,
+  RiRefreshLine,
+  RiTimeFill,
+} from "react-icons/ri";
 import ReferralsSkeleton from "@/app/components/ReferralsSkeleton";
 import SharedModal from "@/app/components/Modal";
 import type { DbReferralPayout, DbReferralPartner } from "@/lib/supabase/types";
@@ -143,14 +143,14 @@ export default function AdminReferralsPage() {
     return (
       <div className="min-h-screen bg-surface-base px-4 py-12 text-text-primary">
         <div className="mx-auto max-w-md rounded-card border border-status-error-border bg-status-error-bg p-6 text-center">
-          <AlertCircle className="mx-auto mb-2 text-status-error" size={24} />
+          <RiErrorWarningFill className="mx-auto mb-2 text-status-error" size={24} />
           <p className="text-sm font-semibold">{error}</p>
           <button
             type="button"
             onClick={() => void loadData()}
             className="mt-4 inline-flex items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
           >
-            <RefreshCw size={14} /> Retry
+            <RiRefreshLine size={14} /> Retry
           </button>
         </div>
       </div>
@@ -198,7 +198,7 @@ export default function AdminReferralsPage() {
             disabled={refreshing}
             className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50 sm:self-auto"
           >
-            <RefreshCw
+            <RiRefreshLine
               size={14}
               className={refreshing ? "animate-spin text-brand" : ""}
             />
@@ -208,7 +208,7 @@ export default function AdminReferralsPage() {
 
         {error && !data ? (
           <div className="rounded-panel bg-surface-card p-10 text-center ring-1 ring-surface-muted">
-            <AlertCircle className="mx-auto mb-2 h-6 w-6 text-status-error" />
+            <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6 text-status-error" />
             <p className="text-sm font-semibold text-status-error">{error}</p>
             <button
               type="button"
@@ -227,7 +227,7 @@ export default function AdminReferralsPage() {
                   <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                     Pending Payouts
                   </span>
-                  <Clock size={15} className="text-status-warning" />
+                  <RiTimeFill size={14} className="text-status-warning" />
                 </div>
                 <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
                   ₹{pendingAmount.toLocaleString("en-IN")}
@@ -242,7 +242,7 @@ export default function AdminReferralsPage() {
                   <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                     Active Partners
                   </span>
-                  <Users size={15} className="text-brand" />
+                  <RiGroupFill size={14} className="text-brand" />
                 </div>
                 <p className="mt-2 text-2xl font-bold tabular-nums text-brand">
                   {partners.length.toLocaleString("en-IN")}
@@ -257,7 +257,7 @@ export default function AdminReferralsPage() {
                   <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                     Attributed Unlocks
                   </span>
-                  <IndianRupee size={15} className="text-brand" />
+                  <RiMoneyRupeeCircleFill size={14} className="text-brand" />
                 </div>
                 <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
                   {(data?.totalConversions || 0).toLocaleString("en-IN")}
@@ -335,7 +335,7 @@ export default function AdminReferralsPage() {
                                   <span>
                                     {p.candidate?.full_name || refCode}
                                   </span>
-                                  <ExternalLink
+                                  <RiExternalLinkLine
                                     size={11}
                                     className="text-brand opacity-0 transition-opacity group-hover:opacity-100"
                                   />
@@ -367,9 +367,9 @@ export default function AdminReferralsPage() {
                                     title="Copy UPI ID"
                                   >
                                     {copiedUpi === p.upi_id ? (
-                                      <Check size={12} className="text-brand" />
+                                      <RiCheckLine size={12} className="text-brand" />
                                     ) : (
-                                      <Copy size={12} />
+                                      <RiFileCopyFill size={12} />
                                     )}
                                   </button>
                                 </div>
@@ -449,9 +449,9 @@ export default function AdminReferralsPage() {
                                 title="Copy UPI ID"
                               >
                                 {copiedUpi === p.upi_id ? (
-                                  <Check size={12} className="text-brand" />
+                                  <RiCheckLine size={12} className="text-brand" />
                                 ) : (
-                                  <Copy size={12} />
+                                  <RiFileCopyFill size={12} />
                                 )}
                               </button>
                             </div>
@@ -497,7 +497,7 @@ export default function AdminReferralsPage() {
             {/* Header */}
             <div className="flex items-center gap-2.5 border-b border-surface-muted pb-3 pr-8">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                <IndianRupee size={18} />
+                <RiMoneyRupeeCircleFill size={16} />
               </div>
               <div className="min-w-0 flex-1">
                 <h3
@@ -518,7 +518,7 @@ export default function AdminReferralsPage() {
                       {selectedPayout.candidate?.full_name ||
                         selectedPayout.partner_id.slice(0, 8)}
                     </span>
-                    <ExternalLink size={10} className="text-brand" />
+                    <RiExternalLinkLine size={10} className="text-brand" />
                   </Link>
                   {selectedPayout.candidate?.email && (
                     <span className="text-text-muted">
@@ -562,12 +562,12 @@ export default function AdminReferralsPage() {
                   >
                     {copiedUpi === selectedPayout.upi_id ? (
                       <>
-                        <Check size={11} className="stroke-[2.5] text-brand" />
+                        <RiCheckLine size={11} className="stroke-[2.5] text-brand" />
                         <span className="font-semibold text-brand">Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy size={11} />
+                        <RiFileCopyFill size={11} />
                         <span>Copy</span>
                       </>
                     )}
@@ -626,9 +626,9 @@ export default function AdminReferralsPage() {
                 className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover disabled:opacity-50"
               >
                 {isSettling ? (
-                  <Loader2 size={14} className="animate-spin" />
+                  <RiLoader4Line size={14} className="animate-spin" />
                 ) : (
-                  <CheckCircle2 size={13} />
+                  <RiCheckboxCircleFill size={13} />
                 )}
                 <span>{isSettling ? "Settling..." : "Confirm as Paid"}</span>
               </button>

@@ -7,13 +7,13 @@ import Link from "next/link";
 import logoImg from "../../../../public/logo.png";
 import { sanitizeRelativeRedirectPath } from "@/lib/validation/url";
 import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  ShieldCheck,
-  LockKeyhole,
-  Loader2,
-} from "lucide-react";
+  RiArrowRightLine,
+  RiEyeFill,
+  RiEyeOffFill,
+  RiLoader4Line,
+  RiLock2Fill,
+  RiShieldCheckFill,
+} from "react-icons/ri";
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
@@ -149,7 +149,7 @@ export default function AdminLoginPage() {
 
           <div className="mt-9 flex items-center gap-3 border-t border-text-primary/[0.08] pt-5 dark:border-white/[0.08]">
             <div className="flex h-9 w-9 items-center justify-center rounded-pill bg-surface-card text-brand shadow-subtle ring-1 ring-text-primary/[0.06] dark:ring-white/[0.08]">
-              <ShieldCheck size={17} strokeWidth={1.7} />
+              <RiShieldCheckFill size={17} />
             </div>
             <div>
               <p className="text-sm font-medium text-text-primary">Private admin access</p>
@@ -201,9 +201,8 @@ export default function AdminLoginPage() {
 
               <div className="group relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                  <LockKeyhole
-                    className="h-[17px] w-[17px] text-text-muted transition-colors group-focus-within:text-brand"
-                    strokeWidth={1.8}
+                  <RiLock2Fill
+                    className="h-3 w-3 text-text-secondary transition-colors group-focus-within:text-brand"
                   />
                 </div>
 
@@ -232,9 +231,9 @@ export default function AdminLoginPage() {
                   className="absolute inset-y-0 right-0 flex cursor-pointer items-center justify-center px-4 text-text-muted transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand disabled:cursor-not-allowed"
                 >
                   {showPassword ? (
-                    <EyeOff className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                    <RiEyeOffFill className="h-3 w-3" />
                   ) : (
-                    <Eye className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                    <RiEyeFill className="h-3 w-3" />
                   )}
                 </button>
               </div>
@@ -260,19 +259,19 @@ export default function AdminLoginPage() {
             >
               {loading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                  <RiLoader4Line className="h-4 w-4 animate-spin shrink-0" />
                   <span>Signing you in...</span>
                 </>
               ) : (
                 <>
                   Sign in to dashboard
-                  <ArrowRight className="h-4 w-4 transition-transform duration-normal group-hover:translate-x-1" />
+                  <RiArrowRightLine className="h-4 w-4 transition-transform duration-normal group-hover:translate-x-1" />
                 </>
               )}
             </button>
 
             <div className="flex items-center justify-center gap-2 pt-1 text-xs text-text-muted">
-              <ShieldCheck className="h-4 w-4 text-brand" strokeWidth={1.8} />
+              <RiShieldCheckFill className="h-3 w-3 text-brand" />
               Secure access · Authorized administrators only
             </div>
           </form>

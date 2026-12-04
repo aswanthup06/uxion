@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronRight } from "lucide-react";
+import { RiArrowRightSLine } from "react-icons/ri";
 
 interface FormattedDescriptionProps {
   content?: string | null;
@@ -63,9 +63,8 @@ export default function FormattedDescription({
               key={idx}
               className="flex items-start gap-2 text-sm sm:text-[14.5px] leading-relaxed text-text-secondary"
             >
-              <ChevronRight
+              <RiArrowRightSLine
                 className="mt-1 h-3.5 w-3.5 shrink-0 text-brand"
-                strokeWidth={2.4}
               />
               <span className="flex-1">{renderInlineFormatting(item)}</span>
             </li>

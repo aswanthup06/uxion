@@ -2,7 +2,12 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { Layers, ChevronDown, Check, Search } from "lucide-react";
+import {
+  RiArrowDownSLine,
+  RiCheckLine,
+  RiSearchLine,
+  RiStackFill,
+} from "react-icons/ri";
 import { JOB_CATEGORIES } from "@/data/categories";
 
 interface CategorySelectProps {
@@ -150,9 +155,9 @@ export default function CategorySelect({
             : "hover:bg-surface-subtle"
         }`}
       >
-        <Layers
+        <RiStackFill
           size={14}
-          className="pointer-events-none absolute left-3 text-text-muted"
+          className="pointer-events-none absolute left-3 text-text-secondary"
         />
         <span
           className={
@@ -163,7 +168,7 @@ export default function CategorySelect({
             ? `Maximum ${maxCategories} categories selected (click to adjust)`
             : "Select a category to add..."}
         </span>
-        <ChevronDown
+        <RiArrowDownSLine
           size={14}
           className={`shrink-0 text-text-muted transition-transform duration-150 ${
             isOpen ? "rotate-180 text-brand" : ""
@@ -190,7 +195,7 @@ export default function CategorySelect({
           >
             {/* Search bar inside dropdown */}
             <div className="flex items-center gap-2 border-b border-border-subtle px-2.5 py-2">
-              <Search size={13} className="shrink-0 text-text-muted" />
+              <RiSearchLine size={13} className="shrink-0 text-text-muted" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -248,13 +253,13 @@ export default function CategorySelect({
                           </span>
                         )}
                         <span
-                          className={`flex h-4 w-4 items-center justify-center rounded-sm border transition ${
+                          className={`inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors ${
                             isSelected
-                              ? "border-brand bg-brand text-text-inverse"
-                              : "border-border-default bg-surface-base"
+                              ? "bg-brand text-text-inverse"
+                              : "bg-surface-muted text-transparent"
                           }`}
                         >
-                          {isSelected && <Check size={11} strokeWidth={2.5} />}
+                          <RiCheckLine size={10} className="translate-y-[0.5px]" />
                         </span>
                       </span>
                     </button>

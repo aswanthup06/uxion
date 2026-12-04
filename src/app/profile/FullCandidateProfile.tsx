@@ -3,40 +3,39 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FaWhatsapp } from "react-icons/fa";
 import {
-  ArrowUpRight,
-  ExternalLink,
-  Github,
-  Globe,
-  Linkedin,
-  MapPin,
-  Pencil,
-  Plus,
-  Share2,
-  Trash2,
-  Lock,
-  FileText,
-  Download,
-  Loader2,
-  Check,
-  Eye,
-  EyeOff,
-  X,
-  Briefcase,
-  Laptop,
-  Building2,
-  Camera,
-  Upload,
-  Settings,
-  Layers,
-} from "lucide-react";
+  RiAddLine,
+  RiArrowRightUpLine,
+  RiBriefcase4Fill,
+  RiBuilding2Fill,
+  RiCameraFill,
+  RiCheckLine,
+  RiCloseLine,
+  RiComputerFill,
+  RiDeleteBin6Fill,
+  RiDownloadLine,
+  RiExternalLinkLine,
+  RiEyeFill,
+  RiFileTextFill,
+  RiGithubFill,
+  RiGlobalFill,
+  RiLinkedinBoxFill,
+  RiLoader4Line,
+  RiLockFill,
+  RiMapPin2Fill,
+  RiPencilFill,
+  RiSettings3Fill,
+  RiStackFill,
+  RiUpload2Line,
+  RiWhatsappFill,
+} from "react-icons/ri";
 import toast from "react-hot-toast";
 import { useAuth, type WorkExperience } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { type JobCategory } from "@/data/categories";
 import { getCategoryForRole } from "@/data/roles";
 import Modal from "@/app/components/Modal";
+import Checkbox from "@/app/components/Checkbox";
 import CandidateDetailSkeleton from "@/app/components/CandidateDetailSkeleton";
 import LocationInput from "./LocationInput";
 import RoleInput from "./RoleInput";
@@ -46,11 +45,16 @@ import ProfileProgress from "./ProfileProgress";
 import { isSupportedImageFile, formatBytes } from "@/lib/image-compression";
 import { normalizeHttpUrl } from "@/lib/validation/url";
 import type { RecommendedCommunityGroup } from "@/lib/community/constants";
+import {
+  extractCandidateViewData,
+  formatExperienceDescription,
+  formatExperienceMonth,
+} from "./profile-view-helpers";
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
-  Portfolio: <Globe size={13} strokeWidth={1.8} />,
-  LinkedIn: <Linkedin size={13} strokeWidth={1.8} />,
-  GitHub: <Github size={13} strokeWidth={1.8} />,
+  Portfolio: <RiGlobalFill size={13} />,
+  LinkedIn: <RiLinkedinBoxFill size={13} />,
+  GitHub: <RiGithubFill size={13} />,
 };
 
 function Heading({ children }: { children: React.ReactNode }) {
@@ -59,15 +63,6 @@ function Heading({ children }: { children: React.ReactNode }) {
       {children}
     </h2>
   );
-}
-
-function formatExperienceMonth(ym?: string | null): string {
-  if (!ym) return "";
-  const [year, month] = ym.split("-");
-  if (!year || !month) return ym;
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const mIdx = parseInt(month, 10) - 1;
-  return `${months[mIdx] || month} ${year}`;
 }
 
 export default function FullCandidateProfile() {
@@ -783,94 +778,29 @@ export default function FullCandidateProfile() {
   };
 
   // Profile data
-  const name =
-    profile?.full_name ||
-    user?.user_metadata?.full_name ||
-    user?.user_metadata?.name ||
-    user?.email?.split("@")[0] ||
-    "Candidate";
-
-  const initials =
-    name
-      .split(" ")
-      .map((n: string) => n[0])
-      .filter(Boolean)
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "C";
-
-  const avatarUrl =
-    profile?.avatar_url ||
-    user?.user_metadata?.avatar_url ||
-    user?.user_metadata?.picture ||
-    "";
-
-  const email = user?.email || profile?.email || "";
-  const headline = profile?.headline;
-  const location = profile?.location || "";
-  const phone = profile?.phone;
-  const summary = profile?.summary;
-  const resumeUrl = profile?.resume_url;
-  const resumeName = profile?.resume_name || "Candidate_Resume.pdf";
-  const profileSkills = profile?.skills;
-  const skills = useMemo(() => profileSkills || [], [profileSkills]);
-
-  const profileExperiences = profile?.experiences;
-  const metaExperiences = user?.user_metadata?.experiences;
-  const experiences: WorkExperience[] =
-    profileExperiences && profileExperiences.length > 0
-      ? profileExperiences
-      : Array.isArray(metaExperiences) && metaExperiences.length > 0
-        ? (metaExperiences as WorkExperience[])
-        : [];
-
-  const profileCategories = profile?.categories;
-  const metaCategories = user?.user_metadata?.categories;
-  const categories = useMemo(() => {
-    if (profileCategories && profileCategories.length > 0) {
-      return profileCategories;
-    }
-    if (Array.isArray(metaCategories) && metaCategories.length > 0) {
-      return metaCategories;
-    }
-    return [];
-  }, [profileCategories, metaCategories]);
-
-  const profileTargetRoles = profile?.target_roles;
-  const metaTargetRoles = user?.user_metadata?.target_roles;
-  const targetRoles = useMemo(() => {
-    if (profileTargetRoles && profileTargetRoles.length > 0) {
-      return profileTargetRoles;
-    }
-    if (Array.isArray(metaTargetRoles) && metaTargetRoles.length > 0) {
-      return metaTargetRoles;
-    }
-    return [];
-  }, [profileTargetRoles, metaTargetRoles]);
-
-  const profileTargetLocations = profile?.target_locations;
-  const metaTargetLocations = user?.user_metadata?.target_locations;
-  const targetLocations = useMemo(() => {
-    if (profileTargetLocations && profileTargetLocations.length > 0) {
-      return profileTargetLocations;
-    }
-    if (Array.isArray(metaTargetLocations) && metaTargetLocations.length > 0) {
-      return metaTargetLocations;
-    }
-    return [];
-  }, [profileTargetLocations, metaTargetLocations]);
-
-  const profileWorkModes = profile?.work_modes;
-  const metaWorkModes = user?.user_metadata?.work_modes;
-  const workModes = useMemo(() => {
-    if (profileWorkModes && profileWorkModes.length > 0) {
-      return profileWorkModes;
-    }
-    if (Array.isArray(metaWorkModes) && metaWorkModes.length > 0) {
-      return metaWorkModes;
-    }
-    return [];
-  }, [profileWorkModes, metaWorkModes]);
+  const viewData = useMemo(
+    () => extractCandidateViewData(profile, user),
+    [profile, user]
+  );
+  const {
+    name,
+    initials,
+    avatarUrl,
+    email,
+    headline,
+    location,
+    phone,
+    summary,
+    resumeUrl,
+    resumeName,
+    skills,
+    experiences,
+    categories,
+    targetRoles,
+    targetLocations,
+    workModes,
+    activeLinks,
+  } = viewData;
   const [recommendedGroups, setRecommendedGroups] = useState<
     RecommendedCommunityGroup[]
   >([]);
@@ -905,22 +835,6 @@ export default function FullCandidateProfile() {
 
   const visibleRecommendedGroups = categoriesKey ? recommendedGroups : [];
 
-  const linkedin = profile?.linkedin_url;
-  const github = profile?.github_url;
-  const portfolio = profile?.portfolio_url;
-
-  // Active links list
-  const activeLinks = useMemo(() => {
-    const list: { label: string; href: string }[] = [];
-    const safePortfolio = normalizeHttpUrl(portfolio);
-    const safeLinkedin = normalizeHttpUrl(linkedin);
-    const safeGithub = normalizeHttpUrl(github);
-    if (safePortfolio) list.push({ label: "Portfolio", href: safePortfolio });
-    if (safeLinkedin) list.push({ label: "LinkedIn", href: safeLinkedin });
-    if (safeGithub) list.push({ label: "GitHub", href: safeGithub });
-    return list;
-  }, [portfolio, linkedin, github]);
-
   if (isLoading || (user && !profile)) {
     return <CandidateDetailSkeleton />;
   }
@@ -930,7 +844,7 @@ export default function FullCandidateProfile() {
       <div className="flex min-h-[60vh] w-full items-center justify-center bg-surface-base px-4">
         <div className="w-full max-w-sm text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-subtle text-text-muted">
-            <Lock size={20} />
+            <RiLockFill size={18} />
           </div>
           <h2 className="mt-4 text-base font-semibold text-text-primary">
             Sign in to view your profile
@@ -1012,7 +926,14 @@ export default function FullCandidateProfile() {
                 disabled={isUploadingAvatar}
               />
 
-              <div className="relative group cursor-pointer inline-block">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploadingAvatar}
+                title="Change profile photo"
+                aria-label="Change profile photo"
+                className="relative group inline-block cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed"
+              >
                 {avatarUrl && !avatarError ? (
                   <Image
                     src={avatarUrl}
@@ -1031,41 +952,32 @@ export default function FullCandidateProfile() {
                 )}
 
                 {/* Hover Camera Overlay & Loading Indicator */}
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploadingAvatar}
-                  title="Change profile photo"
-                  className="absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-[2px] transition duration-200 group-hover:opacity-100 disabled:cursor-not-allowed"
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-[2px] transition duration-200 group-hover:opacity-100"
                 >
                   {isUploadingAvatar ? (
-                    <Loader2 size={22} className="animate-spin text-white" />
+                    <RiLoader4Line size={22} className="animate-spin text-white" />
                   ) : (
                     <>
-                      <Camera size={18} />
+                      <RiCameraFill size={16} />
                       <span className="mt-0.5 text-[10px] font-semibold tracking-wide">Photo</span>
                     </>
                   )}
-                </button>
+                </span>
 
-                {/* Floating Badge Button (always visible on bottom-right of avatar) */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    fileInputRef.current?.click();
-                  }}
-                  disabled={isUploadingAvatar}
-                  title="Change profile photo"
-                  className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 sm:h-7 sm:w-7 cursor-pointer items-center justify-center rounded-full bg-brand text-text-inverse shadow-md ring-2 ring-surface-base transition hover:bg-brand-hover hover:scale-105 active:scale-95 disabled:opacity-50"
+                {/* Floating Badge (always visible on bottom-right of avatar) */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-0.5 -right-0.5 z-20 flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-surface-card text-text-primary shadow-md ring-2 ring-surface-base transition group-hover:bg-brand group-hover:text-text-inverse dark:bg-surface-subtle"
                 >
                   {isUploadingAvatar ? (
-                    <Loader2 size={12} className="animate-spin" />
+                    <RiLoader4Line size={12} className="animate-spin" />
                   ) : (
-                    <Camera size={13} />
+                    <RiCameraFill size={13} />
                   )}
-                </button>
-              </div>
+                </span>
+              </button>
             </div>
 
             {/* Candidate Title & Headline */}
@@ -1093,7 +1005,7 @@ export default function FullCandidateProfile() {
             >
               {location ? (
                 <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
-                  <MapPin size={14} strokeWidth={1.8} className="text-brand" />
+                  <RiMapPin2Fill size={14} className="text-brand" />
                   {location}
                 </span>
               ) : (
@@ -1102,7 +1014,7 @@ export default function FullCandidateProfile() {
                   onClick={() => openModal("basics")}
                   className="inline-flex cursor-pointer items-center gap-1 text-text-muted hover:text-brand hover:underline"
                 >
-                  <MapPin size={13} />
+                  <RiMapPin2Fill size={13} />
                   <span>+ Add location</span>
                 </button>
               )}
@@ -1115,7 +1027,7 @@ export default function FullCandidateProfile() {
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-text-secondary transition hover:text-brand"
                 >
-                  {LINK_ICONS[l.label] || <ExternalLink size={13} />}
+                  {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
                   {l.label}
                 </a>
               ))}
@@ -1126,7 +1038,7 @@ export default function FullCandidateProfile() {
                   onClick={() => openModal("links")}
                   className="inline-flex cursor-pointer items-center gap-1 text-text-muted transition hover:text-brand hover:underline"
                 >
-                  <Plus size={12} />
+                  <RiAddLine size={12} />
                   <span>{activeLinks.length === 0 ? "Add links (Portfolio, LinkedIn, GitHub)" : "Add link"}</span>
                 </button>
               )}
@@ -1142,9 +1054,17 @@ export default function FullCandidateProfile() {
                 onClick={() => openModal("basics")}
                 className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover shadow-subtle active:scale-[0.98]"
               >
-                <Pencil size={13} />
+                <RiPencilFill size={13} />
                 <span>Edit Profile</span>
               </button>
+
+              <Link
+                href="/profile/preview"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+              >
+                <RiEyeFill size={13} />
+                <span>Preview</span>
+              </Link>
 
               {resumeUrl ? (
                 <a
@@ -1154,16 +1074,16 @@ export default function FullCandidateProfile() {
                   rel="noopener noreferrer"
                   className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
-                  <Download size={13} />
+                  <RiDownloadLine size={13} />
                   <span>Resume PDF</span>
                 </a>
               ) : (
                 <button
                   type="button"
                   onClick={() => openModal("resume")}
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control border border-dashed border-border-strong bg-surface-base px-3.5 text-xs font-semibold text-brand transition hover:border-brand hover:bg-brand-soft/30"
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
                 >
-                  <Upload size={13} />
+                  <RiUpload2Line size={13} />
                   <span>Upload Resume</span>
                 </button>
               )}
@@ -1174,10 +1094,10 @@ export default function FullCandidateProfile() {
 
       {/* MAIN CONTAINER: 2-COLUMN EDITORIAL (Sticky facts left + story right) */}
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-8 sm:pb-20">
-        <div className="grid gap-6 pt-4 sm:gap-10 sm:pt-6 lg:grid-cols-[17rem_1fr] lg:gap-14">
+        <div className="grid gap-6 pt-2 sm:gap-10 sm:pt-4 lg:grid-cols-[17rem_1fr] lg:gap-14">
 
           {/* ---------- LEFT: Recruiter Facts & Account Details ---------- */}
-          <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-8 lg:self-start lg:space-y-8">
+          <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-14 lg:self-start lg:space-y-7">
 
             {/* Profile completion progress */}
             <ProfileProgress
@@ -1187,26 +1107,19 @@ export default function FullCandidateProfile() {
             />
 
             {/* At a glance (Mobile responsive 2-column or desktop stack) */}
-            <section className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0">
-              <div className="flex items-center justify-between">
+            <section className="space-y-3 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
+              <div className="flex items-baseline justify-between gap-2">
                 <Heading>At a glance</Heading>
                 <button
                   type="button"
                   onClick={() => openModal("basics")}
-                  className="text-2xs font-semibold text-brand hover:underline lg:hidden"
+                  className="text-xs font-semibold text-brand hover:underline lg:hidden"
                 >
                   Edit
                 </button>
               </div>
 
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3.5 text-xs sm:text-sm lg:block lg:space-y-3.5">
-                <div className="min-w-0">
-                  <dt className="text-2xs text-text-muted">Account</dt>
-                  <dd className="mt-0.5 font-semibold text-text-primary truncate">
-                    Verified Candidate
-                  </dd>
-                </div>
-
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs sm:text-sm lg:block lg:space-y-3">
                 {headline && (
                   <div className="min-w-0">
                     <dt className="text-2xs text-text-muted">Role focus</dt>
@@ -1239,173 +1152,8 @@ export default function FullCandidateProfile() {
               </dl>
             </section>
 
-            {/* Job Preferences (Left Sidebar) */}
-            <section className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0">
-              <div className="flex items-center justify-between">
-                <Heading>Job Preferences</Heading>
-                <button
-                  type="button"
-                  onClick={() => openModal("preferences")}
-                  className="text-2xs font-semibold text-brand hover:underline cursor-pointer"
-                >
-                  {categories.length > 0 || targetRoles.length > 0 || targetLocations.length > 0 ? "Edit" : "+ Add"}
-                </button>
-              </div>
-
-              {categories.length > 0 || targetRoles.length > 0 || targetLocations.length > 0 || workModes.length > 0 ? (
-                <div className="space-y-3.5 text-xs">
-                  {/* Target Roles */}
-                  {targetRoles.length > 0 && (
-                    <div>
-                      <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
-                        <Briefcase size={12} className="text-brand" />
-                        Target Roles
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {targetRoles.map((role) => (
-                          <span
-                            key={role}
-                            className="inline-flex items-center rounded-pill border border-brand/20 bg-brand-soft/30 px-2.5 py-0.5 text-2xs font-medium text-brand"
-                          >
-                            {role}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Categories */}
-                  {categories.length > 0 && (
-                    <div>
-                      <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
-                        <Layers size={12} className="text-brand" />
-                        Categories
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {categories.map((cat, idx) => (
-                          <span
-                            key={cat}
-                            className="inline-flex items-center gap-1 rounded-pill border border-border-default bg-surface-base px-2.5 py-0.5 text-2xs font-medium text-text-primary"
-                          >
-                            <span>{cat}</span>
-                            {idx === 0 && categories.length > 1 && (
-                              <span className="text-[10px] font-semibold text-brand">Primary</span>
-                            )}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Target Locations */}
-                  {targetLocations.length > 0 && (
-                    <div>
-                      <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
-                        <MapPin size={12} className="text-brand" />
-                        Target Locations
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {targetLocations.map((loc) => {
-                          const isRemote = loc.toLowerCase().includes("remote");
-                          return (
-                            <span
-                              key={loc}
-                              className={`inline-flex items-center gap-1 rounded-pill border px-2.5 py-0.5 text-2xs font-medium ${isRemote
-                                ? "border-emerald-500/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-300"
-                                : "border-border-default bg-surface-base text-text-secondary"
-                                }`}
-                            >
-                              {isRemote && <Laptop size={10} />}
-                              <span>{loc}</span>
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Work Modes */}
-                  {workModes.length > 0 && (
-                    <div>
-                      <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5 mb-1.5">
-                        <Building2 size={12} className="text-brand" />
-                        Work Modes
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {workModes.map((mode) => (
-                          <span
-                            key={mode}
-                            className="inline-flex items-center rounded-control bg-surface-subtle px-2 py-0.5 text-2xs font-medium text-text-secondary"
-                          >
-                            {mode}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Recommended WhatsApp Communities */}
-                  {visibleRecommendedGroups.length > 0 && (
-                    <div className="pt-1">
-                      <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                          <FaWhatsapp size={12} className="text-brand" />
-                          Matching WhatsApp Groups
-                        </span>
-                        <Link
-                          href="/communities"
-                          className="text-3xs font-semibold text-brand hover:underline"
-                        >
-                          Browse all
-                        </Link>
-                      </div>
-                      <div className="space-y-1.5">
-                        {visibleRecommendedGroups.slice(0, 3).map((group) => (
-                          <a
-                            key={group.id}
-                            href={group.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex items-center justify-between gap-2 rounded-control bg-surface-subtle px-2.5 py-2 transition-colors hover:bg-brand-soft"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-2xs font-semibold text-text-primary group-hover:text-brand">
-                                {group.groupName}
-                              </p>
-                              <p className="truncate text-3xs text-text-muted">
-                                {group.isCommonFallback
-                                  ? "Zenoway General Community"
-                                  : group.category}
-                              </p>
-                            </div>
-                            <ArrowUpRight
-                              size={13}
-                              className="shrink-0 text-text-muted transition-colors group-hover:text-brand"
-                            />
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="rounded-card border border-dashed border-border-default bg-surface-base/50 p-3 text-center">
-                  <p className="text-2xs text-text-muted">
-                    No target roles or locations set yet.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => openModal("preferences")}
-                    className="mt-2 text-2xs font-semibold text-brand hover:underline cursor-pointer"
-                  >
-                    + Add Preferences
-                  </button>
-                </div>
-              )}
-            </section>
-
             {/* Contact Details */}
-            <section className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0">
+            <section className="space-y-2.5 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
               <Heading>Contact</Heading>
               <div className="space-y-1.5 text-xs sm:text-sm">
                 <a
@@ -1440,45 +1188,36 @@ export default function FullCandidateProfile() {
               </div>
             </section>
 
-            {/* Account & Security (Private Actions) */}
-            <section className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0">
-              <Heading>Account & Security</Heading>
+            {/* Account & Privacy */}
+            <section className="space-y-3 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
+              <Heading>Account &amp; Privacy</Heading>
               <div className="space-y-3 text-xs">
-                <div>
-                  <span className="text-3xs text-text-muted uppercase">Google Email</span>
-                  <p className="font-medium text-text-primary break-all">{email}</p>
-                </div>
-
-                {/* Profile Visibility Switch Row (Locked to Private) */}
-                <div className="flex items-center justify-between pt-1">
-                  <div className="min-w-0 pr-3">
-                    <span className="text-xs font-semibold text-text-primary block">
-                      Private Profile
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="block text-xs font-semibold text-text-primary">
+                      Profile visibility
                     </span>
-                    <p className="text-2xs text-text-muted leading-snug">
-                      Candidate profiles are currently private by default
+                    <p className="mt-0.5 text-2xs leading-relaxed text-text-muted">
+                      Public discovery is coming soon. Only you can view this page.
                     </p>
                   </div>
                   <button
                     type="button"
-                    role="switch"
-                    aria-checked={false}
                     onClick={toggleProfileVisibility}
-                    className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-surface-muted px-0.5 transition-colors duration-200 ease-in-out focus:outline-none"
-                    title="Click to check availability"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-surface-subtle px-2.5 py-1 text-2xs font-semibold text-text-secondary transition-colors hover:bg-surface-muted hover:text-brand"
+                    title="Click to check public profile availability"
                   >
-                    <span
-                      className="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out translate-x-0"
-                    />
+                    <RiLockFill size={11} />
+                    <span>Private</span>
                   </button>
                 </div>
 
-                <div className="pt-2">
+                <div>
                   <Link
                     href="/settings"
                     className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                   >
-                    <Settings size={13} />
+                    <RiSettings3Fill size={13} />
                     <span>Account Settings</span>
                   </Link>
                 </div>
@@ -1487,15 +1226,15 @@ export default function FullCandidateProfile() {
           </aside>
 
           {/* ---------- RIGHT: Editorial Story & Credentials ---------- */}
-          <main className="min-w-0 space-y-8 sm:space-y-10">
+          <div className="min-w-0 space-y-8 sm:space-y-10">
             {/* About / Summary Section */}
             <section className="space-y-3.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-baseline justify-between gap-2">
                 <Heading>About</Heading>
                 <button
                   type="button"
                   onClick={() => openModal("bio")}
-                  className="text-2xs font-semibold text-brand hover:underline"
+                  className="text-xs font-semibold text-brand hover:underline"
                 >
                   {summary ? "Edit summary" : "+ Add summary"}
                 </button>
@@ -1506,7 +1245,7 @@ export default function FullCandidateProfile() {
                   {summary}
                 </div>
               ) : (
-                <div className="rounded-card border border-dashed border-border-default bg-surface-card/40 p-5 text-center">
+                <div className="rounded-control bg-surface-card p-5 text-center">
                   <p className="text-xs text-text-muted">
                     No summary written yet. Describe your craft, accomplishments, and target roles to attract recruiters.
                   </p>
@@ -1515,7 +1254,7 @@ export default function FullCandidateProfile() {
                     onClick={() => openModal("bio")}
                     className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 py-1.5 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
                   >
-                    <Plus size={13} />
+                    <RiAddLine size={13} />
                     <span>Write Summary</span>
                   </button>
                 </div>
@@ -1524,12 +1263,12 @@ export default function FullCandidateProfile() {
 
             {/* Work Experience Timeline Section */}
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-baseline justify-between gap-2">
                 <Heading>Work Experience</Heading>
                 <button
                   type="button"
                   onClick={() => openExperienceModal()}
-                  className="text-2xs font-semibold text-brand hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-brand hover:underline cursor-pointer"
                 >
                   + Add experience
                 </button>
@@ -1553,7 +1292,7 @@ export default function FullCandidateProfile() {
                                 className="inline-flex items-center gap-0.5 transition hover:text-brand hover:underline"
                               >
                                 <span>{exp.company}</span>
-                                <ArrowUpRight size={11} />
+                                <RiArrowRightUpLine size={11} />
                               </a>
                             ) : (
                               exp.company
@@ -1566,37 +1305,39 @@ export default function FullCandidateProfile() {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => openExperienceModal(exp)}
-                            className="p-1 text-text-muted hover:text-brand cursor-pointer transition"
+                            className="p-1 text-text-muted hover:text-brand cursor-pointer transition-colors"
                             title="Edit experience"
+                            aria-label={`Edit ${exp.role}`}
                           >
-                            <Pencil size={13} />
+                            <RiPencilFill size={13} />
                           </button>
                           <button
                             type="button"
                             disabled={isSaving}
                             onClick={() => handleDeleteExperience(exp.id)}
-                            className="p-1 text-text-muted hover:text-status-error cursor-pointer transition disabled:opacity-40"
+                            className="p-1 text-text-muted hover:text-status-error cursor-pointer transition-colors disabled:opacity-40"
                             title="Delete experience"
+                            aria-label={`Delete ${exp.role}`}
                           >
-                            <Trash2 size={13} />
+                            <RiDeleteBin6Fill size={13} />
                           </button>
                         </div>
                       </div>
 
                       {exp.description && (
                         <p className="text-xs leading-relaxed text-text-secondary whitespace-pre-line pt-0.5">
-                          {exp.description}
+                          {formatExperienceDescription(exp.description)}
                         </p>
                       )}
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="rounded-card border border-dashed border-border-default bg-surface-card/40 p-5 text-center">
+                <div className="rounded-control bg-surface-card p-5 text-center">
                   <p className="text-xs text-text-muted">
                     No work experience added yet. Freshers can add internships, freelance work, or skip this section.
                   </p>
@@ -1605,41 +1346,161 @@ export default function FullCandidateProfile() {
                     onClick={() => openExperienceModal()}
                     className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 py-1.5 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
                   >
-                    <Plus size={13} />
+                    <RiAddLine size={13} />
                     <span>Add Experience</span>
                   </button>
                 </div>
               )}
             </section>
 
+            {/* Job Preferences & Matching Communities */}
+            <section className="space-y-5">
+              <div className="flex items-baseline justify-between gap-2">
+                <Heading>Job Preferences</Heading>
+                <button
+                  type="button"
+                  onClick={() => openModal("preferences")}
+                  className="text-xs font-semibold text-brand hover:underline cursor-pointer"
+                >
+                  {categories.length > 0 || targetRoles.length > 0 || targetLocations.length > 0 ? "Edit preferences" : "+ Add preferences"}
+                </button>
+              </div>
+
+              {categories.length > 0 || targetRoles.length > 0 || targetLocations.length > 0 || workModes.length > 0 ? (
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {/* Target Roles */}
+                  {targetRoles.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        <RiBriefcase4Fill size={12} className="text-brand" />
+                        Target Roles
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {targetRoles.map((role) => (
+                          <span
+                            key={role}
+                            className="inline-flex items-center rounded-pill bg-surface-card px-2.5 py-1 text-2xs font-medium text-text-secondary dark:bg-surface-subtle"
+                          >
+                            {role}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Categories */}
+                  {categories.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        <RiStackFill size={12} className="text-brand" />
+                        Categories
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {categories.map((cat, idx) => (
+                          <span
+                            key={cat}
+                            className="inline-flex items-center gap-1.5 rounded-pill bg-surface-card px-2.5 py-1 text-2xs font-medium text-text-secondary dark:bg-surface-subtle"
+                          >
+                            <span>{cat}</span>
+                            {idx === 0 && categories.length > 1 && (
+                              <span className="text-[10px] font-semibold text-brand">Primary</span>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Target Locations */}
+                  {targetLocations.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        <RiMapPin2Fill size={12} className="text-brand" />
+                        Target Locations
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {targetLocations.map((loc) => {
+                          const isRemote = loc.toLowerCase().includes("remote");
+                          return (
+                            <span
+                              key={loc}
+                              className={`inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-2xs font-medium ${isRemote
+                                  ? "bg-brand-soft text-brand"
+                                  : "bg-surface-card text-text-secondary dark:bg-surface-subtle"
+                                }`}
+                            >
+                              {isRemote && <RiComputerFill size={11} />}
+                              <span>{loc}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Work Modes */}
+                  {workModes.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        <RiBuilding2Fill size={12} className="text-brand" />
+                        Work Modes
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {workModes.map((mode) => (
+                          <span
+                            key={mode}
+                            className="inline-flex items-center rounded-pill bg-surface-card px-2.5 py-1 text-2xs font-medium text-text-secondary dark:bg-surface-subtle"
+                          >
+                            {mode}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-control bg-surface-card p-5 text-center">
+                  <p className="text-xs text-text-muted">
+                    No target roles, categories, or locations set yet.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openModal("preferences")}
+                    className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 py-1.5 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
+                  >
+                    <RiAddLine size={13} />
+                    <span>Add Preferences</span>
+                  </button>
+                </div>
+              )}
+            </section>
+
             {/* Skills Section */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
+            <section className="space-y-3.5">
+              <div className="flex items-baseline justify-between gap-2">
                 <Heading>Skills</Heading>
                 <button
                   type="button"
                   onClick={() => openModal("skills")}
-                  className="text-2xs font-semibold text-brand hover:underline"
+                  className="text-xs font-semibold text-brand hover:underline"
                 >
                   Edit skills
                 </button>
               </div>
 
               {skills.length > 0 ? (
-                <div className="space-y-3">
-                  <div className="flex flex-wrap gap-2">
-                    {skills.map((s) => (
-                      <span
-                        key={s}
-                        className="rounded-pill border border-border-default bg-surface-card px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:border-brand hover:text-brand"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-2">
+                  {skills.map((s) => (
+                    <span
+                      key={s}
+                      className="rounded-pill bg-surface-card px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand dark:bg-surface-subtle"
+                    >
+                      {s}
+                    </span>
+                  ))}
                 </div>
               ) : (
-                <div className="rounded-card border border-dashed border-border-default bg-surface-card/40 p-5 text-center">
+                <div className="rounded-control bg-surface-card p-5 text-center">
                   <p className="text-xs text-text-muted">
                     No skills added. Add tools like Figma, Next.js, Design Systems, React, or TypeScript.
                   </p>
@@ -1648,7 +1509,7 @@ export default function FullCandidateProfile() {
                     onClick={() => openModal("skills")}
                     className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 py-1.5 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
                   >
-                    <Plus size={13} />
+                    <RiAddLine size={13} />
                     <span>Add Skills</span>
                   </button>
                 </div>
@@ -1656,23 +1517,23 @@ export default function FullCandidateProfile() {
             </section>
 
             {/* Resume Section */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Heading>Resume & Documents</Heading>
+            <section className="space-y-3.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <Heading>Resume &amp; Documents</Heading>
                 <button
                   type="button"
                   onClick={() => openModal("resume")}
-                  className="text-2xs font-semibold text-brand hover:underline"
+                  className="text-xs font-semibold text-brand hover:underline"
                 >
                   {resumeUrl ? "Update resume" : "+ Upload resume"}
                 </button>
               </div>
 
               {resumeUrl ? (
-                <div className="flex flex-col gap-4 rounded-card border border-border-subtle bg-surface-card/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-4 rounded-control bg-surface-card p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-                      <FileText size={20} />
+                      <RiFileTextFill size={18} />
                     </span>
                     <div>
                       <h3 className="text-sm font-semibold text-text-primary truncate max-w-[220px] sm:max-w-xs">
@@ -1692,15 +1553,15 @@ export default function FullCandidateProfile() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand underline-offset-4 hover:underline"
                     >
-                      <Download size={13} />
+                      <RiDownloadLine size={13} />
                       <span>Download PDF ↓</span>
                     </a>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-card border border-dashed border-border-default bg-surface-card/40 p-5 text-center">
+                <div className="rounded-control bg-surface-card p-5 text-center">
                   <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-brand-soft text-brand">
-                    <FileText size={18} />
+                    <RiFileTextFill size={16} />
                   </span>
                   <p className="mt-2 text-xs font-semibold text-text-primary">
                     No resume uploaded yet
@@ -1713,7 +1574,7 @@ export default function FullCandidateProfile() {
                     onClick={() => openModal("resume")}
                     className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 py-1.5 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
                   >
-                    <Upload size={13} />
+                    <RiUpload2Line size={13} />
                     <span>Upload Resume (PDF)</span>
                   </button>
                 </div>
@@ -1721,13 +1582,13 @@ export default function FullCandidateProfile() {
             </section>
 
             {/* Portfolios & Online Links */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Heading>Online Portfolios & Links</Heading>
+            <section className="space-y-3.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <Heading>Online Portfolios &amp; Links</Heading>
                 <button
                   type="button"
                   onClick={() => openModal("links")}
-                  className="text-2xs font-semibold text-brand hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-brand hover:underline cursor-pointer"
                 >
                   {activeLinks.length > 0 ? "Edit links" : "+ Add links"}
                 </button>
@@ -1744,10 +1605,10 @@ export default function FullCandidateProfile() {
                       className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
                     >
                       <span className="flex items-center gap-2">
-                        {LINK_ICONS[l.label] || <ExternalLink size={13} />}
+                        {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
                         <span className="font-semibold">{l.label}</span>
                       </span>
-                      <ArrowUpRight size={13} />
+                      <RiArrowRightUpLine size={13} />
                     </a>
                   ))}
 
@@ -1756,15 +1617,15 @@ export default function FullCandidateProfile() {
                     <button
                       type="button"
                       onClick={() => openModal("links")}
-                      className="flex items-center justify-center gap-1.5 rounded-control border border-dashed border-border-default bg-surface-card/40 p-3 text-xs font-semibold text-text-muted transition hover:border-brand hover:bg-brand-soft/20 hover:text-brand cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 rounded-control bg-surface-subtle/70 p-3 text-xs font-semibold text-text-muted transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
                     >
-                      <Plus size={14} />
+                      <RiAddLine size={14} />
                       <span>Add more link</span>
                     </button>
                   )}
                 </div>
               ) : (
-                <div className="rounded-card border border-dashed border-border-default bg-surface-card/40 p-4 text-center">
+                <div className="rounded-control bg-surface-card p-4 text-center">
                   <p className="text-xs text-text-muted">
                     Connect your portfolio, GitHub, or LinkedIn to showcase your work.
                   </p>
@@ -1778,7 +1639,51 @@ export default function FullCandidateProfile() {
                 </div>
               )}
             </section>
-          </main>
+
+            {/* Matching WhatsApp Groups (Last Section) */}
+            {visibleRecommendedGroups.length > 0 && (
+              <section className="space-y-3.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <RiWhatsappFill size={13} className="text-brand" />
+                    <Heading>Matching WhatsApp Groups</Heading>
+                  </div>
+                  <Link
+                    href="/communities"
+                    className="text-xs font-semibold text-brand hover:underline"
+                  >
+                    Browse all
+                  </Link>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {visibleRecommendedGroups.slice(0, 3).map((group) => (
+                    <a
+                      key={group.id}
+                      href={group.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center justify-between gap-2 rounded-control bg-surface-card p-3 transition-colors hover:bg-brand-soft hover:text-brand"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold text-text-primary group-hover:text-brand">
+                          {group.groupName}
+                        </p>
+                        <p className="truncate text-3xs text-text-muted">
+                          {group.isCommonFallback
+                            ? "Zenoway General Community"
+                            : group.category}
+                        </p>
+                      </div>
+                      <RiArrowRightUpLine
+                        size={13}
+                        className="shrink-0 text-text-muted transition-colors group-hover:text-brand"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
         </div>
       </div>
 
@@ -1877,7 +1782,7 @@ export default function FullCandidateProfile() {
             >
               {isSaving ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" />
+                  <RiLoader4Line size={13} className="animate-spin" />
                   <span>Saving...</span>
                 </>
               ) : (
@@ -1914,7 +1819,7 @@ export default function FullCandidateProfile() {
                   : "text-text-secondary hover:text-text-primary"
                   }`}
               >
-                <Briefcase size={13} />
+                <RiBriefcase4Fill size={13} />
                 <span>Roles &amp; Categories</span>
                 {(targetRolesList.length > 0 || categoriesList.length > 0) && (
                   <span
@@ -1935,7 +1840,7 @@ export default function FullCandidateProfile() {
                   : "text-text-secondary hover:text-text-primary"
                   }`}
               >
-                <MapPin size={13} />
+                <RiMapPin2Fill size={13} />
                 <span>Location &amp; Work Mode</span>
                 {(targetLocationsList.length > 0 || workModesList.length > 0) && (
                   <span
@@ -1994,7 +1899,7 @@ export default function FullCandidateProfile() {
                             onClick={() => removeTargetRole(role)}
                             className="text-brand/60 hover:text-status-error transition cursor-pointer"
                           >
-                            <X size={12} />
+                            <RiCloseLine size={12} />
                           </button>
                         </span>
                       ))}
@@ -2053,7 +1958,7 @@ export default function FullCandidateProfile() {
                             className="text-brand/60 hover:text-status-error transition cursor-pointer"
                             aria-label={`Remove ${cat}`}
                           >
-                            <X size={12} />
+                            <RiCloseLine size={12} />
                           </button>
                         </span>
                       ))}
@@ -2108,14 +2013,14 @@ export default function FullCandidateProfile() {
                               : "border-border-default bg-surface-card text-text-primary"
                               }`}
                           >
-                            {isRemote && <Laptop size={11} />}
+                            {isRemote && <RiComputerFill size={11} />}
                             <span>{loc}</span>
                             <button
                               type="button"
                               onClick={() => removeTargetLocation(loc)}
                               className="text-text-muted hover:text-status-error transition cursor-pointer"
                             >
-                              <X size={12} />
+                              <RiCloseLine size={12} />
                             </button>
                           </span>
                         );
@@ -2137,7 +2042,7 @@ export default function FullCandidateProfile() {
                       onClick={() => addTargetLocation(newLocationInput)}
                       className="inline-flex h-9 shrink-0 items-center justify-center rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <Plus size={13} className="mr-1" />
+                      <RiAddLine size={13} className="mr-1" />
                       Add
                     </button>
                   </div>
@@ -2156,8 +2061,8 @@ export default function FullCandidateProfile() {
                           onClick={() => addTargetLocation(loc)}
                           className="inline-flex cursor-pointer items-center gap-1 rounded-pill border border-dashed border-emerald-500/40 bg-emerald-50/50 px-2.5 py-1 text-2xs text-emerald-700 transition hover:border-emerald-600 hover:bg-emerald-100/60 dark:border-emerald-500/30 dark:bg-emerald-950/20 dark:text-emerald-300"
                         >
-                          <Plus size={10} />
-                          <Laptop size={10} />
+                          <RiAddLine size={10} />
+                          <RiComputerFill size={10} />
                           <span>{loc}</span>
                         </button>
                       ))}
@@ -2188,7 +2093,7 @@ export default function FullCandidateProfile() {
                             : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
                             }`}
                         >
-                          {isSelected ? <Check size={13} /> : <Plus size={13} />}
+                          {isSelected ? <RiCheckLine size={13} /> : <RiAddLine size={13} />}
                           <span>{mode}</span>
                         </button>
                       );
@@ -2215,7 +2120,7 @@ export default function FullCandidateProfile() {
             >
               {isSaving ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" />
+                  <RiLoader4Line size={13} className="animate-spin" />
                   <span>Saving...</span>
                 </>
               ) : (
@@ -2276,7 +2181,7 @@ export default function FullCandidateProfile() {
             >
               {isSaving ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" />
+                  <RiLoader4Line size={13} className="animate-spin" />
                   <span>Saving...</span>
                 </>
               ) : (
@@ -2374,9 +2279,8 @@ export default function FullCandidateProfile() {
               </div>
             </div>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-text-primary">
-              <input
-                type="checkbox"
+            <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-text-primary select-none">
+              <Checkbox
                 checked={expForm.isCurrent}
                 onChange={(e) =>
                   setExpForm({
@@ -2385,7 +2289,6 @@ export default function FullCandidateProfile() {
                     endDate: e.target.checked ? "" : expForm.endDate,
                   })
                 }
-                className="h-4 w-4 rounded border-border-default text-brand focus:ring-brand"
               />
               <span>I currently work here</span>
             </label>
@@ -2413,7 +2316,7 @@ export default function FullCandidateProfile() {
                   onClick={() => handleDeleteExperience(expForm.id!)}
                   className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-control px-3 text-xs font-semibold text-status-error transition hover:bg-status-error/10 disabled:opacity-50"
                 >
-                  <Trash2 size={13} />
+                  <RiDeleteBin6Fill size={13} />
                   <span>Delete</span>
                 </button>
               )}
@@ -2441,7 +2344,7 @@ export default function FullCandidateProfile() {
               >
                 {isSaving ? (
                   <>
-                    <Loader2 size={13} className="animate-spin" />
+                    <RiLoader4Line size={13} className="animate-spin" />
                     <span>Saving...</span>
                   </>
                 ) : (
@@ -2496,7 +2399,7 @@ export default function FullCandidateProfile() {
                       onClick={() => removeSkill(skill)}
                       className="text-text-muted hover:text-status-error transition cursor-pointer"
                     >
-                      <X size={12} />
+                      <RiCloseLine size={12} />
                     </button>
                   </span>
                 ))}
@@ -2533,7 +2436,7 @@ export default function FullCandidateProfile() {
                   onClick={() => addSkill(newSkillInput)}
                   className="inline-flex h-9 shrink-0 items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-subtle disabled:hover:text-text-primary"
                 >
-                  <Plus size={13} className="mr-1" />
+                  <RiAddLine size={13} className="mr-1" />
                   Add
                 </button>
               </div>
@@ -2556,7 +2459,7 @@ export default function FullCandidateProfile() {
                       onClick={() => addSkill(s)}
                       className="inline-flex cursor-pointer items-center gap-1 rounded-pill border border-dashed border-border-default bg-surface-base px-2.5 py-1 text-2xs text-text-secondary transition hover:border-brand hover:bg-brand-soft/20 hover:text-brand"
                     >
-                      <Plus size={10} />
+                      <RiAddLine size={10} />
                       <span>{s}</span>
                     </button>
                   ))}
@@ -2580,7 +2483,7 @@ export default function FullCandidateProfile() {
             >
               {isSaving ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" />
+                  <RiLoader4Line size={13} className="animate-spin" />
                   <span>Saving...</span>
                 </>
               ) : (
@@ -2624,7 +2527,7 @@ export default function FullCandidateProfile() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-                      <FileText size={20} />
+                      <RiFileTextFill size={18} />
                     </span>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-text-primary truncate">
@@ -2643,12 +2546,12 @@ export default function FullCandidateProfile() {
                   >
                     {isDeletingResume ? (
                       <>
-                        <Loader2 size={11} className="animate-spin" />
+                        <RiLoader4Line size={11} className="animate-spin" />
                         <span>Removing...</span>
                       </>
                     ) : (
                       <>
-                        <Trash2 size={12} />
+                        <RiDeleteBin6Fill size={12} />
                         <span>Remove</span>
                       </>
                     )}
@@ -2662,7 +2565,7 @@ export default function FullCandidateProfile() {
                     rel="noopener noreferrer"
                     className="inline-flex h-7.5 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-2xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                   >
-                    <Download size={11} />
+                    <RiDownloadLine size={11} />
                     <span>Download / View</span>
                   </a>
                   <button
@@ -2673,12 +2576,12 @@ export default function FullCandidateProfile() {
                   >
                     {isUploadingResume ? (
                       <>
-                        <Loader2 size={11} className="animate-spin" />
+                        <RiLoader4Line size={11} className="animate-spin" />
                         <span>Replacing...</span>
                       </>
                     ) : (
                       <>
-                        <Upload size={11} />
+                        <RiUpload2Line size={11} />
                         <span>Replace PDF</span>
                       </>
                     )}
@@ -2711,7 +2614,7 @@ export default function FullCandidateProfile() {
               >
                 {isUploadingResume ? (
                   <div className="flex flex-col items-center justify-center py-4">
-                    <Loader2 size={26} className="animate-spin text-brand" />
+                    <RiLoader4Line size={26} className="animate-spin text-brand" />
                     <p className="mt-2 text-xs font-semibold text-text-primary">
                       Uploading & verifying PDF...
                     </p>
@@ -2722,7 +2625,7 @@ export default function FullCandidateProfile() {
                 ) : (
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <div className="grid h-10 w-10 place-items-center rounded-full bg-brand-soft text-brand">
-                      <Upload size={18} />
+                      <RiUpload2Line size={18} />
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-text-primary">
@@ -2776,7 +2679,7 @@ export default function FullCandidateProfile() {
           <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 max-h-[70vh]">
             <div>
               <label className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                <Globe size={12} />
+                <RiGlobalFill size={12} />
                 <span>Portfolio Website</span>
               </label>
               <input
@@ -2792,7 +2695,7 @@ export default function FullCandidateProfile() {
 
             <div>
               <label className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                <Linkedin size={12} />
+                <RiLinkedinBoxFill size={12} />
                 <span>LinkedIn Profile</span>
               </label>
               <input
@@ -2808,7 +2711,7 @@ export default function FullCandidateProfile() {
 
             <div>
               <label className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                <Github size={12} />
+                <RiGithubFill size={12} />
                 <span>GitHub Profile</span>
               </label>
               <input
@@ -2839,7 +2742,7 @@ export default function FullCandidateProfile() {
             >
               {isSaving ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" />
+                  <RiLoader4Line size={13} className="animate-spin" />
                   <span>Saving...</span>
                 </>
               ) : (

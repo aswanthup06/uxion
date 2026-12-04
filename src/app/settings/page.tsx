@@ -6,19 +6,19 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import useSWR from "swr";
 import {
-  Sun,
-  Moon,
-  Monitor,
-  EyeOff,
-  Wallet,
-  Check,
-  AlertTriangle,
-  Trash2,
-  Loader2,
-  ChevronDown,
-  ShieldCheck,
-  Palette,
-} from "lucide-react";
+  RiAlertFill,
+  RiArrowDownSLine,
+  RiCheckLine,
+  RiComputerFill,
+  RiDeleteBin6Fill,
+  RiEyeOffFill,
+  RiLoader4Line,
+  RiMoonFill,
+  RiPaletteFill,
+  RiShieldCheckFill,
+  RiSunFill,
+  RiWallet3Fill,
+} from "react-icons/ri";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
 import Modal from "@/app/components/Modal";
@@ -178,7 +178,7 @@ export default function SettingsPage() {
     return (
       <div className="flex min-h-[60dvh] items-center justify-center bg-surface-base">
         <div className="flex items-center gap-2.5 text-xs text-text-muted">
-          <Loader2 size={16} className="animate-spin text-brand" />
+          <RiLoader4Line size={16} className="animate-spin text-brand" />
           <span>Loading settings...</span>
         </div>
       </div>
@@ -211,7 +211,7 @@ export default function SettingsPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="theme-heading" className="text-sm font-semibold text-text-primary flex items-center gap-2">
-                  <Palette size={16} className="text-brand" />
+                  <RiPaletteFill size={14} className="text-brand" />
                   Theme &amp; Appearance
                 </h2>
                 <p className="mt-1 text-xs text-text-muted">
@@ -222,9 +222,9 @@ export default function SettingsPage() {
 
             <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
               {[
-                { key: "light", label: "Light", icon: Sun },
-                { key: "dark", label: "Dark", icon: Moon },
-                { key: "system", label: "System", icon: Monitor },
+                { key: "light", label: "Light", icon: RiSunFill },
+                { key: "dark", label: "Dark", icon: RiMoonFill },
+                { key: "system", label: "System", icon: RiComputerFill },
               ].map(({ key, label, icon: Icon }) => {
                 const isActive = mounted && theme === key;
                 return (
@@ -258,7 +258,7 @@ export default function SettingsPage() {
                     Public Profile Visibility
                   </h2>
                   <span className="inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-3xs font-semibold bg-surface-subtle text-text-muted border border-border-default">
-                    <EyeOff size={11} /> Private (Default)
+                    <RiEyeOffFill size={11} /> Private (Default)
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-text-muted leading-relaxed">
@@ -291,7 +291,7 @@ export default function SettingsPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="upi-heading" className="text-sm font-semibold text-text-primary flex items-center gap-2">
-                  <Wallet size={16} className="text-brand" />
+                  <RiWallet3Fill size={14} className="text-brand" />
                   Partner Payout UPI ID
                 </h2>
                 <p className="mt-1 text-xs text-text-muted leading-relaxed">
@@ -301,7 +301,7 @@ export default function SettingsPage() {
 
               {savedUpiId && (
                 <span className="hidden sm:inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-2xs font-semibold text-brand shrink-0">
-                  <ShieldCheck size={12} /> Active Payout Method
+                  <RiShieldCheckFill size={12} /> Active Payout Method
                 </span>
               )}
             </div>
@@ -324,9 +324,9 @@ export default function SettingsPage() {
                 disabled={isSavingUpi || upiId.trim() === savedUpiId}
                 leftIcon={
                   isSavingUpi ? (
-                    <Loader2 size={14} className="animate-spin" />
+                    <RiLoader4Line size={14} className="animate-spin" />
                   ) : savedUpiId && upiId.trim() === savedUpiId ? (
-                    <Check size={14} />
+                    <RiCheckLine size={14} />
                   ) : undefined
                 }
               >
@@ -352,7 +352,7 @@ export default function SettingsPage() {
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-8 w-8 items-center justify-center rounded-control bg-status-error-bg text-status-error shrink-0">
-                  <AlertTriangle size={16} />
+                  <RiAlertFill size={14} />
                 </div>
                 <div>
                   <h2 id="danger-zone-heading" className="text-sm font-semibold text-text-primary">
@@ -364,7 +364,7 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <ChevronDown
+              <RiArrowDownSLine
                 size={16}
                 className={`text-text-muted transition-transform duration-200 shrink-0 ${
                   isDangerZoneExpanded ? "rotate-180" : ""
@@ -392,7 +392,7 @@ export default function SettingsPage() {
                     setIsDeleteModalOpen(true);
                   }}
                   className="text-status-error hover:bg-status-error hover:text-white shrink-0 font-semibold"
-                  leftIcon={<Trash2 size={14} />}
+                  leftIcon={<RiDeleteBin6Fill size={14} />}
                 >
                   Delete Account
                 </Button>
@@ -418,7 +418,7 @@ export default function SettingsPage() {
       >
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-status-error-bg text-status-error ring-8 ring-status-error-bg/60">
-            <Trash2 className="h-5 w-5" />
+            <RiDeleteBin6Fill className="h-5 w-5" />
           </div>
 
           <h3 id="delete-modal-title" className="mt-4 text-base font-bold text-text-primary">
@@ -461,7 +461,7 @@ export default function SettingsPage() {
             >
               {isDeleting ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" />
+                  <RiLoader4Line size={13} className="animate-spin" />
                   <span>Deleting...</span>
                 </>
               ) : (

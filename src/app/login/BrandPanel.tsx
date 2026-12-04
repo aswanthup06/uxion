@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Compass, Leaf } from "lucide-react";
+import { RiArrowRightUpLine, RiCompass3Fill, RiLeafFill } from "react-icons/ri";
 
 export default function BrandPanel() {
   return (
@@ -25,7 +25,7 @@ export default function BrandPanel() {
         className="relative z-10 inline-flex w-fit items-center gap-2.5 text-xl font-semibold tracking-tight text-text-primary"
       >
         <span className="flex h-9 w-9 items-center justify-center rounded-control bg-surface-card text-brand shadow-subtle ring-1 ring-text-primary/[0.08] dark:ring-white/[0.08]">
-          <Leaf size={19} strokeWidth={1.8} />
+          <RiLeafFill size={19} />
         </span>
         zenoway
       </Link>
@@ -47,10 +47,10 @@ export default function BrandPanel() {
 
         <div className="mt-9 inline-flex items-center gap-3 border-t border-text-primary/[0.08] pt-5 text-sm font-medium text-text-primary dark:border-white/[0.08]">
           <span className="flex h-10 w-10 items-center justify-center rounded-control bg-surface-card text-brand shadow-subtle ring-1 ring-text-primary/[0.08] dark:ring-white/[0.08]">
-            <Compass size={19} strokeWidth={1.7} />
+            <RiCompass3Fill size={19} />
           </span>
           A clearer path to your next opportunity
-          <ArrowUpRight size={16} className="text-brand" />
+          <RiArrowRightUpLine size={16} className="text-brand" />
         </div>
       </div>
 

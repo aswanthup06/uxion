@@ -4,22 +4,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowUpRight,
-  Building2,
-  Compass,
-  ExternalLink,
-  Globe,
-  ImageDown,
-  MapPin,
-  Share2,
-  CheckCircle2,
-} from "lucide-react";
+  RiArrowRightUpLine,
+  RiBuilding2Fill,
+  RiCheckboxCircleFill,
+  RiCompass3Fill,
+  RiExternalLinkLine,
+  RiGlobalFill,
+  RiImageAddFill,
+  RiMapPin2Fill,
+  RiShareFill,
+  RiWhatsappFill,
+} from "react-icons/ri";
 
 import ApplyModal from "./ApplyModal";
 import { Button } from "@/app/components/Button";
 import SiteFooter from "@/app/components/home/SiteFooter";
 import JobCard from "@/app/components/JobCard";
-import { FaWhatsapp } from "react-icons/fa";
 import type { MatchedCommunityGroup } from "@/lib/community/match-group";
 import FormattedDescription from "@/app/components/jobs/FormattedDescription";
 import { isDisclosedSalary, formatLocationPreference } from "@/app/components/jobs/jobs-utils";
@@ -615,7 +615,7 @@ export default function JobDetailsClient({
                       className="inline-flex items-center gap-1 text-xs font-semibold text-brand transition-colors hover:underline"
                     >
                       <span>Website</span>
-                      <ExternalLink size={12} strokeWidth={2} />
+                      <RiExternalLinkLine size={12} />
                     </a>
                   </>
                 )}
@@ -660,11 +660,11 @@ export default function JobDetailsClient({
                 {/* Unified Work Mode & Location */}
                 <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
                   {isRemote ? (
-                    <Globe size={14} className="text-brand shrink-0" strokeWidth={1.8} />
+                    <RiGlobalFill size={14} className="text-brand shrink-0" />
                   ) : isHybrid ? (
-                    <Building2 size={14} className="text-brand shrink-0" strokeWidth={1.8} />
+                    <RiBuilding2Fill size={14} className="text-brand shrink-0" />
                   ) : (
-                    <MapPin size={14} className="text-brand shrink-0" strokeWidth={1.8} />
+                    <RiMapPin2Fill size={14} className="text-brand shrink-0" />
                   )}
                   <span>{locDetails.cleanLocationText}</span>
                 </span>
@@ -673,7 +673,7 @@ export default function JobDetailsClient({
               {/* Candidate Residency Requirement / Preference Note */}
               {locDetails.preferenceText && (
                 <div className="mt-2.5 flex items-center gap-1.5 text-xs text-text-secondary">
-                  <Compass size={13} className="shrink-0 text-brand" strokeWidth={2} />
+                  <RiCompass3Fill size={13} className="shrink-0 text-brand" />
                   <span>{locDetails.preferenceText}</span>
                 </div>
               )}
@@ -682,14 +682,14 @@ export default function JobDetailsClient({
             {/* Top Actions: Desktop Only (Beside title) */}
             <div className="hidden shrink-0 flex-wrap items-center gap-2.5 sm:flex">
               <ActionButton onClick={shareJob}>
-                <Share2 size={15} strokeWidth={1.75} />
+                <RiShareFill size={14} />
                 Share
               </ActionButton>
 
               {job.mail?.trim() ? (
                 <ActionButton primary onClick={() => setApplyOpen(true)}>
                   Apply now
-                  <ArrowUpRight size={16} strokeWidth={2} />
+                  <RiArrowRightUpLine size={16} />
                 </ActionButton>
               ) : (
                 <ActionButton primary disabled>
@@ -702,7 +702,7 @@ export default function JobDetailsClient({
           {/* Top Actions: Mobile Only (Below metadata - 50/50 Equal Split) */}
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:hidden">
             <ActionButton onClick={shareJob} className="w-full h-10 font-semibold">
-              <Share2 size={15} strokeWidth={1.75} />
+              <RiShareFill size={14} />
               <span>Share</span>
             </ActionButton>
 
@@ -713,7 +713,7 @@ export default function JobDetailsClient({
                 className="w-full h-10 font-semibold"
               >
                 <span>Apply now</span>
-                <ArrowUpRight size={16} strokeWidth={2} />
+                <RiArrowRightUpLine size={16} />
               </ActionButton>
             ) : (
               <ActionButton primary disabled className="w-full h-10 font-semibold">
@@ -745,7 +745,7 @@ export default function JobDetailsClient({
                   href={`/job-posters?jobId=${encodeURIComponent(job.id)}${userReferralCode ? `&ref=${encodeURIComponent(userReferralCode)}` : ""}`}
                   className="w-full sm:w-auto h-11 sm:h-9 text-xs font-semibold"
                 >
-                  <ImageDown size={15} strokeWidth={1.75} />
+                  <RiImageAddFill size={14} />
                   <span>Download Poster</span>
                 </ActionButton>
 
@@ -753,7 +753,7 @@ export default function JobDetailsClient({
                   onClick={shareJob}
                   className="w-full sm:w-auto h-11 sm:h-9 text-xs font-semibold"
                 >
-                  <Share2 size={15} strokeWidth={1.75} />
+                  <RiShareFill size={14} />
                   <span>Share</span>
                 </ActionButton>
               </div>
@@ -767,7 +767,7 @@ export default function JobDetailsClient({
                     className="w-full h-11 text-sm font-semibold"
                   >
                     <span>Apply now</span>
-                    <ArrowUpRight size={16} strokeWidth={2} />
+                    <RiArrowRightUpLine size={16} />
                   </ActionButton>
                 ) : (
                   <ActionButton
@@ -800,7 +800,7 @@ export default function JobDetailsClient({
                 {/* Eyebrow */}
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
-                    <FaWhatsapp size={14} className="shrink-0" />
+                    <RiWhatsappFill size={14} className="shrink-0" />
                     {matchedGroup.isCommonFallback
                       ? "Zenoway WhatsApp Community"
                       : "Verified WhatsApp Group"}
@@ -828,15 +828,15 @@ export default function JobDetailsClient({
                 {/* Benefits */}
                 <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-text-muted">
                   <span className="inline-flex items-center gap-1.5 text-[11.5px]">
-                    <CheckCircle2 size={13} className="text-brand shrink-0" />
+                    <RiCheckboxCircleFill size={13} className="text-brand shrink-0" />
                     Instant job notifications
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-[11.5px]">
-                    <CheckCircle2 size={13} className="text-brand shrink-0" />
+                    <RiCheckboxCircleFill size={13} className="text-brand shrink-0" />
                     Direct recruiter openings
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-[11.5px]">
-                    <CheckCircle2 size={13} className="text-brand shrink-0" />
+                    <RiCheckboxCircleFill size={13} className="text-brand shrink-0" />
                     Free to join
                   </span>
                 </div>
@@ -850,9 +850,9 @@ export default function JobDetailsClient({
                   rel="noopener noreferrer"
                   className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors duration-normal hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <FaWhatsapp size={16} />
+                  <RiWhatsappFill size={15} />
                   Join WhatsApp Group
-                  <ArrowUpRight size={14} strokeWidth={2} />
+                  <RiArrowRightUpLine size={14} />
                 </a>
 
                 <Link
@@ -887,7 +887,7 @@ export default function JobDetailsClient({
                 className="inline-flex items-center gap-1 text-xs font-semibold text-brand transition-colors hover:underline"
               >
                 <span>View all jobs</span>
-                <ArrowUpRight size={13} strokeWidth={2} />
+                <RiArrowRightUpLine size={13} />
               </Link>
             </div>
 

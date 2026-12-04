@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FileText, ZoomIn, ZoomOut } from "lucide-react";
+import { RiFileTextFill, RiZoomInLine, RiZoomOutLine } from "react-icons/ri";
 import type { ResumeData, ResumeFontFamily } from "@/lib/resume/types";
 import {
   A4_HEIGHT_PT,
@@ -61,7 +61,7 @@ export default function ResumePreview({ data, onFontChange }: ResumePreviewProps
       {/* Preview Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-default bg-surface-card px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs text-text-secondary">
-          <FileText size={14} className="text-brand" />
+          <RiFileTextFill size={14} className="text-brand" />
           <span className="font-semibold text-text-primary">A4 ATS Preview</span>
           <span className="text-border-strong">·</span>
           <span>
@@ -131,7 +131,7 @@ export default function ResumePreview({ data, onFontChange }: ResumePreviewProps
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
-            <ZoomOut size={11} />
+            <RiZoomOutLine size={11} />
             75%
           </button>
           <button
@@ -143,7 +143,7 @@ export default function ResumePreview({ data, onFontChange }: ResumePreviewProps
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
-            <ZoomIn size={11} />
+            <RiZoomInLine size={11} />
             100%
           </button>
           </div>

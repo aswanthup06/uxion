@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import {
-  ArrowUpRight,
-  Globe,
-  Instagram,
-  Mail,
-  MessageCircle,
-} from "lucide-react";
+  RiArrowRightUpLine,
+  RiChat3Fill,
+  RiGlobalFill,
+  RiInstagramFill,
+  RiMailFill,
+} from "react-icons/ri";
 import Link from "next/link";
 import SiteFooter from "@/app/components/home/SiteFooter";
 
@@ -24,7 +24,7 @@ const contactOptions = [
     description: "Questions, support, or partnership enquiries.",
     detail: "support@zenoway.online",
     href: "mailto:support@zenoway.online",
-    icon: Mail,
+    icon: RiMailFill,
     external: false,
   },
   {
@@ -32,7 +32,7 @@ const contactOptions = [
     description: "Explore career opportunities on Zenoway.",
     detail: "www.zenoway.online",
     href: "https://www.zenoway.online",
-    icon: Globe,
+    icon: RiGlobalFill,
     external: true,
   },
   {
@@ -40,7 +40,7 @@ const contactOptions = [
     description: "Follow us for career updates and opportunities.",
     detail: "@zenoway_career",
     href: "https://www.instagram.com/zenoway_career/",
-    icon: Instagram,
+    icon: RiInstagramFill,
     external: true,
   },
 ];
@@ -98,7 +98,7 @@ export default function ContactPage() {
                   className="group flex items-center gap-4 py-6 transition-colors sm:gap-6 sm:py-7"
                 >
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
-                    <Icon size={19} strokeWidth={1.7} />
+                    <Icon size={17} />
                   </div>
 
                   <div className="min-w-0 flex-1">
@@ -115,9 +115,8 @@ export default function ContactPage() {
                     </p>
                   </div>
 
-                  <ArrowUpRight
+                  <RiArrowRightUpLine
                     size={18}
-                    strokeWidth={1.7}
                     aria-hidden="true"
                     className="shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand"
                   />
@@ -132,7 +131,7 @@ export default function ContactPage() {
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <MessageCircle size={19} strokeWidth={1.7} />
+                <RiChat3Fill size={19} />
               </div>
 
               <div>
@@ -152,7 +151,7 @@ export default function ContactPage() {
               className="inline-flex h-9 w-fit items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               Join the community
-              <ArrowUpRight size={15} strokeWidth={1.8} />
+              <RiArrowRightUpLine size={15} />
             </Link>
           </div>
         </section>

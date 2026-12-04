@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { CheckCircle2, Circle } from "lucide-react";
+import { RiCheckLine } from "react-icons/ri";
 import { type CandidateProfile } from "@/context/AuthContext";
 import { type User } from "@supabase/supabase-js";
 
@@ -142,13 +142,18 @@ export default function ProfileProgress({
   // All complete — show a small celebration banner
   if (pct === 100) {
     return (
-      <section className="rounded-lg border border-brand/30 bg-brand-soft/20 p-4 sm:p-5">
-        <div className="flex items-center gap-2.5">
-          <CheckCircle2 size={18} className="shrink-0 text-brand" />
-          <div>
+      <section className="rounded-control bg-brand-soft/30 p-3.5">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-text-inverse"
+          >
+            <RiCheckLine size={12} className="translate-y-[0.5px]" />
+          </span>
+          <div className="min-w-0">
             <p className="text-xs font-semibold text-text-primary">Profile complete</p>
-            <p className="text-2xs text-text-muted mt-0.5">
-              All {total} steps done — you&apos;re fully visible to recruiters.
+            <p className="mt-0.5 text-2xs leading-relaxed text-text-muted">
+              All {total} steps done — your profile is complete and ready.
             </p>
           </div>
         </div>
@@ -157,12 +162,12 @@ export default function ProfileProgress({
   }
 
   return (
-    <section className="rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border lg:bg-surface-card/60">
+    <section className="rounded-control bg-surface-card p-3.5">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 mb-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-text-primary">Profile strength</p>
-          <p className="text-2xs text-text-muted mt-0.5">
+          <p className="mt-0.5 text-2xs text-text-muted">
             {completed}/{total} steps completed
           </p>
         </div>
@@ -178,7 +183,7 @@ export default function ProfileProgress({
       </div>
 
       {/* Progress bar */}
-      <div className="h-1.5 w-full rounded-full bg-surface-base overflow-hidden mb-4">
+      <div className="mb-3.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
         <div
           className={`h-full rounded-full transition-all duration-700 ${barColor}`}
           style={{ width: `${pct}%` }}
@@ -186,7 +191,7 @@ export default function ProfileProgress({
       </div>
 
       {/* Incomplete steps — clickable to open modal */}
-      <ul className="space-y-1.5">
+      <ul className="space-y-1">
         {incomplete.map((step) => (
           <li key={step.id}>
             <button
@@ -194,10 +199,12 @@ export default function ProfileProgress({
               onClick={() => onOpenModal(step.modal)}
               className="group flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left text-xs text-text-muted transition hover:bg-surface-subtle hover:text-text-primary"
             >
-              <Circle
-                size={14}
-                className="shrink-0 text-border-strong group-hover:text-brand transition-colors"
-              />
+              <span
+                aria-hidden="true"
+                className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-surface-subtle transition-colors group-hover:bg-brand-soft"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-text-muted/50 transition-colors group-hover:bg-brand" />
+              </span>
               <span>{step.label}</span>
             </button>
           </li>
@@ -208,7 +215,12 @@ export default function ProfileProgress({
       {completed > 0 && (
         <details className="mt-3 group">
           <summary className="cursor-pointer select-none text-2xs font-semibold text-text-muted hover:text-text-primary flex items-center gap-1.5 list-none">
-            <CheckCircle2 size={12} className="text-brand shrink-0" />
+            <span
+              aria-hidden="true"
+              className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand"
+            >
+              <RiCheckLine size={10} className="translate-y-[0.5px]" />
+            </span>
             {completed} completed
           </summary>
           <ul className="mt-2 space-y-1">
@@ -217,7 +229,12 @@ export default function ProfileProgress({
                 key={step.id}
                 className="flex items-center gap-2.5 px-2 py-1 text-xs text-text-muted"
               >
-                <CheckCircle2 size={13} className="shrink-0 text-brand" />
+                <span
+                  aria-hidden="true"
+                  className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"
+                >
+                  <RiCheckLine size={10} />
+                </span>
                 <span className="line-through opacity-60">{step.label}</span>
               </li>
             ))}

@@ -7,25 +7,25 @@ import logoImg from "../../../public/logo.png";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ChevronDown,
-  ArrowUpRight,
-  Palette,
-  Code2,
-  Database,
-  Mail,
-  BriefcaseBusiness,
-  LayoutDashboard,
-  LogOut,
-  X,
-  UserRound,
-  Users,
-  Inbox,
-  Plus,
-  Sparkles,
-  Wallet,
-  Settings,
-  ImageDown,
-} from "lucide-react";
+  RiAddLine,
+  RiArrowDownSLine,
+  RiArrowRightUpLine,
+  RiBriefcase2Fill,
+  RiCloseLine,
+  RiCodeSSlashLine,
+  RiDashboardFill,
+  RiDatabase2Fill,
+  RiGroupFill,
+  RiImageAddFill,
+  RiInboxFill,
+  RiLogoutBoxRLine,
+  RiMailFill,
+  RiPaletteFill,
+  RiSettings3Fill,
+  RiSparklingFill,
+  RiUser3Fill,
+  RiWallet3Fill,
+} from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { clearAdminSwrCache } from "@/lib/admin/swr";
@@ -41,27 +41,27 @@ const categories = [
   {
     label: "UI/UX & Product Design",
     href: `${JOBS}?category=${encodeURIComponent("UI/UX & Product Design")}`,
-    icon: Palette,
+    icon: RiPaletteFill,
   },
   {
     label: "Frontend & UI Engineering",
     href: `${JOBS}?category=${encodeURIComponent("Frontend & UI Engineering")}`,
-    icon: Code2,
+    icon: RiCodeSSlashLine,
   },
   {
     label: "Full Stack Development",
     href: `${JOBS}?category=${encodeURIComponent("Full Stack Development")}`,
-    icon: Database,
+    icon: RiDatabase2Fill,
   },
   {
     label: "Graphic & Visual Design",
     href: `${JOBS}?category=${encodeURIComponent("Graphic & Visual Design")}`,
-    icon: Sparkles,
+    icon: RiSparklingFill,
   },
   {
     label: "Marketing, SEO & Growth",
     href: `${JOBS}?category=${encodeURIComponent("Marketing, SEO & Growth")}`,
-    icon: ArrowUpRight,
+    icon: RiArrowRightUpLine,
   },
 ];
 
@@ -343,9 +343,8 @@ export default function Navbar() {
                     }`}
                 >
                   For Job Seekers
-                  <ChevronDown
+                  <RiArrowDownSLine
                     size={15}
-                    strokeWidth={1.8}
                     className={`${iconClass} transition-transform duration-200 ${dropdown === "jobs" ? "rotate-180" : ""
                       }`}
                   />
@@ -374,7 +373,7 @@ export default function Navbar() {
                                   className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 transition-colors duration-150"
                                 >
                                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                                    <Icon size={16} strokeWidth={1.8} />
+                                    <Icon size={15} />
                                   </span>
                                   <span className="text-xs-compact font-medium text-text-primary transition-colors group-hover:text-brand">
                                     {label}
@@ -397,7 +396,7 @@ export default function Navbar() {
                                   className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-colors duration-150"
                                 >
                                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                                    <UserRound size={16} strokeWidth={1.8} />
+                                    <RiUser3Fill size={14} />
                                   </span>
                                   <span className="min-w-0 flex-1">
                                     <span className="block text-xs-compact font-medium text-text-primary transition-colors group-hover:text-brand">
@@ -425,7 +424,7 @@ export default function Navbar() {
                                   className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-colors duration-150"
                                 >
                                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                                    <Mail size={16} strokeWidth={1.8} />
+                                    <RiMailFill size={14} />
                                   </span>
                                   <span className="min-w-0 flex-1">
                                     <span className="block text-xs-compact font-medium text-text-primary transition-colors group-hover:text-brand">
@@ -443,7 +442,7 @@ export default function Navbar() {
                                   className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-colors duration-150"
                                 >
                                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                                    <Users size={16} strokeWidth={1.8} />
+                                    <RiGroupFill size={14} />
                                   </span>
                                   <span className="min-w-0 flex-1">
                                     <span className="block text-xs-compact font-medium text-text-primary transition-colors group-hover:text-brand">
@@ -480,7 +479,7 @@ export default function Navbar() {
                               <span className="h-1.5 w-1.5 rounded-full bg-brand" />
                               <span>Browse all active jobs on Zenoway</span>
                             </span>
-                            <ArrowUpRight
+                            <RiArrowRightUpLine
                               size={14}
                               className="text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand"
                             />
@@ -506,9 +505,8 @@ export default function Navbar() {
                     }`}
                 >
                   For Employers
-                  <ChevronDown
+                  <RiArrowDownSLine
                     size={15}
-                    strokeWidth={1.8}
                     className={`${iconClass} transition-transform duration-200 ${dropdown === "employers" ? "rotate-180" : ""
                       }`}
                   />
@@ -528,7 +526,7 @@ export default function Navbar() {
                           className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2.5 transition-colors duration-150"
                         >
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                            <BriefcaseBusiness size={17} strokeWidth={1.8} />
+                            <RiBriefcase2Fill size={17} />
                           </span>
                           <span>
                             <span className="block text-xs-compact font-semibold text-text-primary transition-colors group-hover:text-brand">
@@ -546,7 +544,7 @@ export default function Navbar() {
                           className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2.5 transition-colors duration-150"
                         >
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                            <ImageDown size={17} strokeWidth={1.8} />
+                            <RiImageAddFill size={17} />
                           </span>
                           <span>
                             <span className="block text-xs-compact font-semibold text-text-primary transition-colors group-hover:text-brand">
@@ -647,7 +645,7 @@ export default function Navbar() {
               onClick={closeMenus}
               className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-3.5 text-xs font-semibold text-text-inverse shadow-subtle transition-all duration-200 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
-              <Plus size={14} />
+              <RiAddLine size={14} />
               <span>Post Job</span>
             </Link>
 
@@ -714,7 +712,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
                           >
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                              <UserRound size={14} strokeWidth={1.8} />
+                              <RiUser3Fill size={14} />
                             </span>
                             <span>My Profile</span>
                           </Link>
@@ -725,7 +723,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
                           >
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                              <BriefcaseBusiness size={14} strokeWidth={1.8} />
+                              <RiBriefcase2Fill size={14} />
                             </span>
                             <span>My Posted Jobs</span>
                           </Link>
@@ -736,7 +734,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
                           >
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                              <Wallet size={14} strokeWidth={1.8} />
+                              <RiWallet3Fill size={14} />
                             </span>
                             <span className="flex-1">Partner Program</span>
                             <span className="rounded-pill bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
@@ -750,7 +748,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
                           >
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                              <Settings size={14} strokeWidth={1.8} />
+                              <RiSettings3Fill size={14} />
                             </span>
                             <span>Settings</span>
                           </Link>
@@ -764,7 +762,7 @@ export default function Navbar() {
                             className="group flex w-full cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-left text-xs font-medium text-status-error transition-all duration-150 hover:bg-status-error-bg"
                           >
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-status-error-bg text-status-error transition-colors">
-                              <LogOut size={14} strokeWidth={1.8} />
+                              <RiLogoutBoxRLine size={14} />
                             </span>
                             <span>Sign out</span>
                           </button>
@@ -795,7 +793,7 @@ export default function Navbar() {
               title="Log out of admin"
               className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-status-error-bg hover:text-status-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <LogOut size={14} className={iconClass} />
+              <RiLogoutBoxRLine size={14} className={iconClass} />
               <span>{loggingOut ? "Logging out..." : "Log out"}</span>
             </button>
 
@@ -803,7 +801,7 @@ export default function Navbar() {
               href="/admin/jobs/add"
               className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-3.5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors duration-200 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
-              <Plus size={14} />
+              <RiAddLine size={14} />
               <span>Post Job</span>
             </Link>
           </div>
@@ -819,7 +817,7 @@ export default function Navbar() {
               onClick={closeMenus}
               className="hidden sm:inline-flex h-9 cursor-pointer items-center justify-center gap-1 rounded-control bg-brand px-2.5 sm:px-3 text-xs font-semibold text-text-inverse shadow-subtle transition-colors duration-200 hover:bg-brand-hover"
             >
-              <Plus size={13} />
+              <RiAddLine size={13} />
               <span>Post Job</span>
             </Link>
           )}
@@ -835,9 +833,8 @@ export default function Navbar() {
             className="group grid h-10 w-10 shrink-0 cursor-pointer place-items-center bg-transparent text-brand transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
           >
             {mobileOpen ? (
-              <X
+              <RiCloseLine
                 size={21}
-                strokeWidth={1.9}
                 className={`${iconClass} transition-transform duration-200 group-hover:rotate-90`}
                 aria-hidden="true"
               />
@@ -920,9 +917,8 @@ export default function Navbar() {
                     className="flex w-full cursor-pointer items-center justify-between py-4 text-left text-sm font-medium text-text-primary"
                   >
                     For Job Seekers
-                    <ChevronDown
+                    <RiArrowDownSLine
                       size={17}
-                      strokeWidth={1.8}
                       className={`${iconClass} transition-transform duration-200 ${dropdown === "jobs" ? "rotate-180" : ""
                         }`}
                     />
@@ -950,7 +946,7 @@ export default function Navbar() {
                               className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
                             >
                               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
-                                <Icon size={16} strokeWidth={1.8} />
+                                <Icon size={15} />
                               </span>
                               <span className="font-medium text-text-primary group-hover:text-brand">{label}</span>
                             </Link>
@@ -968,7 +964,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-surface-subtle"
                           >
                             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
-                              <UserRound size={16} strokeWidth={1.8} />
+                              <RiUser3Fill size={14} />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block font-medium text-text-primary group-hover:text-brand">
@@ -996,7 +992,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-surface-subtle"
                           >
                             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
-                              <Mail size={16} strokeWidth={1.8} />
+                              <RiMailFill size={14} />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block font-medium text-text-primary group-hover:text-brand">
@@ -1014,7 +1010,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-surface-subtle"
                           >
                             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
-                              <Users size={16} strokeWidth={1.8} />
+                              <RiGroupFill size={14} />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block font-medium text-text-primary group-hover:text-brand">
@@ -1032,7 +1028,7 @@ export default function Navbar() {
                             className="mt-2 flex cursor-pointer items-center justify-between rounded-control bg-brand-soft px-3.5 py-2.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover"
                           >
                             <span>Browse all active jobs on Zenoway</span>
-                            <ArrowUpRight size={14} className={iconClass} />
+                            <RiArrowRightUpLine size={14} className={iconClass} />
                           </Link>
                         </div>
                       </motion.div>
@@ -1047,9 +1043,8 @@ export default function Navbar() {
                     className="flex w-full cursor-pointer items-center justify-between py-4 text-left text-sm font-medium text-text-primary"
                   >
                     For Employers
-                    <ChevronDown
+                    <RiArrowDownSLine
                       size={17}
-                      strokeWidth={1.8}
                       className={`${iconClass} transition-transform duration-200 ${dropdown === "employers" ? "rotate-180" : ""
                         }`}
                     />
@@ -1072,7 +1067,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
                           >
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
-                              <BriefcaseBusiness size={16} strokeWidth={1.8} />
+                              <RiBriefcase2Fill size={14} />
                             </span>
                             <span className="font-medium text-text-primary group-hover:text-brand">Learn about posting</span>
                           </Link>
@@ -1083,7 +1078,7 @@ export default function Navbar() {
                             className="group flex cursor-pointer items-center gap-3 rounded-card px-2.5 py-2 text-sm text-text-secondary transition-all duration-150 hover:bg-surface-subtle hover:text-brand"
                           >
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-all duration-150 group-hover:bg-brand-soft group-hover:text-brand">
-                              <ImageDown size={16} strokeWidth={1.8} />
+                              <RiImageAddFill size={14} />
                             </span>
                             <span className="font-medium text-text-primary group-hover:text-brand">Poster Studio</span>
                           </Link>
@@ -1139,7 +1134,7 @@ export default function Navbar() {
                             className="h-5 w-5 rounded-full object-cover"
                           />
                         ) : (
-                          <UserRound size={15} />
+                          <RiUser3Fill size={14} />
                         )}
                         My Profile
                       </Link>
@@ -1159,7 +1154,7 @@ export default function Navbar() {
                       className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
                     >
                       Post a job
-                      <ArrowUpRight size={14} className={iconClass} />
+                      <RiArrowRightUpLine size={14} className={iconClass} />
                     </Link>
                   </div>
 
@@ -1170,7 +1165,7 @@ export default function Navbar() {
                         onClick={closeMenus}
                         className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
-                        <BriefcaseBusiness size={15} />
+                        <RiBriefcase2Fill size={14} />
                         My Posted Jobs
                       </Link>
 
@@ -1179,7 +1174,7 @@ export default function Navbar() {
                         onClick={closeMenus}
                         className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
-                        <Wallet size={15} />
+                        <RiWallet3Fill size={14} />
                         Partner Program
                       </Link>
 
@@ -1188,7 +1183,7 @@ export default function Navbar() {
                         onClick={closeMenus}
                         className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
-                        <Settings size={15} />
+                        <RiSettings3Fill size={14} />
                         Settings
                       </Link>
                     </>
@@ -1203,7 +1198,7 @@ export default function Navbar() {
                       }}
                       className="mt-2.5 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-status-error-bg/40 text-xs font-semibold text-status-error transition-colors hover:bg-status-error-bg/70"
                     >
-                      <LogOut size={15} />
+                      <RiLogoutBoxRLine size={15} />
                       Sign out
                     </button>
                   )}
@@ -1219,7 +1214,7 @@ export default function Navbar() {
                     onClick={closeMenus}
                     className="flex cursor-pointer items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle"
                   >
-                    <LayoutDashboard size={18} className={iconClass} />
+                    <RiDashboardFill size={16} className={iconClass} />
                     Dashboard
                   </Link>
 
@@ -1228,7 +1223,7 @@ export default function Navbar() {
                     onClick={closeMenus}
                     className="flex cursor-pointer items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle"
                   >
-                    <BriefcaseBusiness size={18} className={iconClass} />
+                    <RiBriefcase2Fill size={16} className={iconClass} />
                     Manage jobs
                   </Link>
 
@@ -1237,7 +1232,7 @@ export default function Navbar() {
                     onClick={closeMenus}
                     className="flex cursor-pointer items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle"
                   >
-                    <Inbox size={18} className={iconClass} />
+                    <RiInboxFill size={16} className={iconClass} />
                     Submissions
                   </Link>
 
@@ -1246,7 +1241,7 @@ export default function Navbar() {
                     onClick={closeMenus}
                     className="flex cursor-pointer items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle"
                   >
-                    <Users size={18} className={iconClass} />
+                    <RiGroupFill size={16} className={iconClass} />
                     Communities
                   </Link>
 
@@ -1255,7 +1250,7 @@ export default function Navbar() {
                     onClick={closeMenus}
                     className="flex cursor-pointer items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-text-secondary hover:bg-surface-subtle"
                   >
-                    <Users size={18} className={iconClass} />
+                    <RiGroupFill size={16} className={iconClass} />
                     Candidates
                   </Link>
 
@@ -1266,7 +1261,7 @@ export default function Navbar() {
                       onClick={handleAdminLogout}
                       className="mb-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-status-error-bg hover:text-status-error disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <LogOut size={15} className={iconClass} />
+                      <RiLogoutBoxRLine size={15} className={iconClass} />
                       {loggingOut ? "Logging out..." : "Log out"}
                     </button>
 
@@ -1275,7 +1270,7 @@ export default function Navbar() {
                       onClick={closeMenus}
                       className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover shadow-subtle"
                     >
-                      <Plus size={15} />
+                      <RiAddLine size={15} />
                       Post Job
                     </Link>
                   </div>

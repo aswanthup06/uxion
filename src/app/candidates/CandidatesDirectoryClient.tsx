@@ -4,17 +4,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Bookmark,
-  Check,
-  ChevronDown,
-  MapPin,
-  PlaneTakeoff,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  Users,
-  X,
-} from "lucide-react";
+  RiArrowDownSLine,
+  RiBookmarkFill,
+  RiCheckLine,
+  RiCloseLine,
+  RiEqualizerFill,
+  RiFlightTakeoffFill,
+  RiGroupFill,
+  RiMapPin2Fill,
+  RiRestartLine,
+  RiSearchLine,
+} from "react-icons/ri";
 import {
   CANONICAL_CITIES,
   findMatchingCanonicalCities,
@@ -221,9 +221,8 @@ function CandidateCardItem({
                 : "text-text-muted hover:text-text-primary"
             }`}
           >
-            <Bookmark
-              className={`h-4 w-4 ${isShortlisted ? "fill-brand" : ""}`}
-              strokeWidth={1.75}
+            <RiBookmarkFill
+              className={`h-3 w-3 ${isShortlisted ? "fill-brand" : ""}`}
             />
           </button>
         </div>
@@ -288,7 +287,7 @@ function CandidateCardItem({
           className="flex max-w-[58%] items-center gap-1 truncate text-text-muted"
           title={`Current location: ${candidate.location}`}
         >
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-brand" strokeWidth={1.75} />
+          <RiMapPin2Fill className="h-3 w-3 shrink-0 text-brand" />
           <span
             className={`truncate font-medium ${
               matchTier === 1 ? "text-brand" : "text-text-secondary"
@@ -499,7 +498,7 @@ export default function CandidatesDirectoryClient() {
               aria-label="Close filters"
               className="rounded-control p-1.5 text-text-muted hover:bg-surface-subtle"
             >
-              <X className="h-4 w-4" strokeWidth={1.75} />
+              <RiCloseLine className="h-4 w-4" />
             </button>
           </div>
 
@@ -512,7 +511,7 @@ export default function CandidatesDirectoryClient() {
               }}
               className={navCls(!shortlistedOnly)}
             >
-              <Users className="h-4 w-4" strokeWidth={1.75} /> All talents{" "}
+              <RiGroupFill className="h-3 w-3" /> All talents{" "}
               <span className="ml-auto text-xs opacity-60">
                 {DEMO_CANDIDATES.length}
               </span>
@@ -525,7 +524,7 @@ export default function CandidatesDirectoryClient() {
               }}
               className={navCls(shortlistedOnly)}
             >
-              <Bookmark className="h-4 w-4" strokeWidth={1.75} /> Shortlisted{" "}
+              <RiBookmarkFill className="h-3 w-3" /> Shortlisted{" "}
               <span className="ml-auto text-xs opacity-60">
                 {shortlistedIds.length}
               </span>
@@ -548,7 +547,7 @@ export default function CandidatesDirectoryClient() {
                   }`}
                 >
                   <span className="inline-flex items-center gap-2">
-                    <PlaneTakeoff className="h-3.5 w-3.5" strokeWidth={1.8} />
+                    <RiFlightTakeoffFill className="h-3 w-3" />
                     Open to relocate
                   </span>
                   <span className="text-[11px] opacity-75">{relocateCount}</span>
@@ -649,7 +648,7 @@ export default function CandidatesDirectoryClient() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 mt-1 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <RiArrowDownSLine className="pointer-events-none absolute right-3 top-1/2 mt-1 h-4 w-4 -translate-y-1/2 text-text-muted" />
               </div>
             </label>
           </div>
@@ -660,7 +659,7 @@ export default function CandidatesDirectoryClient() {
             disabled={!hasActiveCriteria}
             className="mt-2 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-5 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:bg-surface-subtle/50 disabled:text-text-muted"
           >
-            <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            <RiRestartLine className="h-3.5 w-3.5 shrink-0" />
             <span>Reset filters</span>
             {activeFilters > 0 && (
               <span className="grid h-5 min-w-5 place-items-center rounded-pill bg-surface-muted px-1.5 text-2xs font-semibold tabular-nums text-text-secondary">
@@ -697,7 +696,7 @@ export default function CandidatesDirectoryClient() {
                 : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <RiEqualizerFill className="h-3 w-3" />
             <span>Filters</span>
             {activeFilters > 0 && (
               <span className="grid h-4 min-w-4 place-items-center rounded-pill bg-brand-dark px-1 text-3xs text-white">
@@ -710,9 +709,8 @@ export default function CandidatesDirectoryClient() {
         {/* Search & Location Bar */}
         <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_330px]">
           <div className="relative">
-            <Search
+            <RiSearchLine
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-              strokeWidth={1.75}
             />
             <input
               type="text"
@@ -728,16 +726,15 @@ export default function CandidatesDirectoryClient() {
                 aria-label="Clear search"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-control p-1 text-text-muted hover:bg-surface-subtle hover:text-text-primary"
               >
-                <X className="h-3.5 w-3.5" />
+                <RiCloseLine className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
           <div ref={locDropdownRef} className="relative">
             <div className="flex h-10.5 w-full items-center rounded-control border border-border-default bg-surface-card pl-3.5 pr-1.5 transition-colors focus-within:border-brand focus-within:ring-1 focus-within:ring-brand">
-              <MapPin
-                className="mr-2.5 h-4 w-4 shrink-0 text-text-muted"
-                strokeWidth={1.75}
+              <RiMapPin2Fill
+                className="mr-2.5 h-3 w-3 shrink-0 text-text-secondary"
               />
               <input
                 type="text"
@@ -760,7 +757,7 @@ export default function CandidatesDirectoryClient() {
                   aria-label="Clear location"
                   className="mr-1 shrink-0 cursor-pointer rounded-control p-1 text-text-muted hover:bg-surface-subtle hover:text-text-primary"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <RiCloseLine className="h-3.5 w-3.5" />
                 </button>
               )}
 
@@ -778,7 +775,7 @@ export default function CandidatesDirectoryClient() {
                   <option value="preferred">Preferred</option>
                   <option value="exact">Exact</option>
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
+                <RiArrowDownSLine className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
               </div>
             </div>
 
@@ -807,12 +804,12 @@ export default function CandidatesDirectoryClient() {
                       }`}
                     >
                       <span className="flex items-center gap-2 truncate">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-text-muted" />
+                        <RiMapPin2Fill className="h-3 w-3 shrink-0 text-text-secondary" />
                         <span className="truncate">{item.name}</span>
                       </span>
                       <span className="flex items-center gap-1.5 text-[11px] text-text-muted">
                         {item.count > 0 && <span>{item.count}</span>}
-                        {selected && <Check className="h-3.5 w-3.5 text-brand" />}
+                        {selected && <RiCheckLine className="h-3.5 w-3.5 text-brand" />}
                       </span>
                     </button>
                   );
@@ -840,7 +837,7 @@ export default function CandidatesDirectoryClient() {
           {filteredCandidates.length === 0 ? (
             <div className="rounded-panel border border-dashed border-border-default bg-surface-card px-5 py-16 text-center">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-pill bg-surface-muted text-text-muted">
-                <Users className="h-5 w-5" strokeWidth={1.75} />
+                <RiGroupFill className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-text-primary">
                 No matching talents
@@ -853,7 +850,7 @@ export default function CandidatesDirectoryClient() {
                 onClick={clearFilters}
                 className="mt-5 inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors duration-200 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <RiRestartLine className="h-3.5 w-3.5" />
                 Reset filters
               </button>
             </div>

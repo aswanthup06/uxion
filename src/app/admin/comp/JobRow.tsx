@@ -10,16 +10,16 @@ import {
   isJobPending,
 } from "./jobTableHelpers";
 import {
-  CalendarDays,
-  CheckCircle2,
-  ExternalLink,
-  Eye,
-  ImageDown,
-  MapPin,
-  Pencil,
-  Trash2,
-  User,
-} from "lucide-react";
+  RiCalendar2Fill,
+  RiCheckboxCircleFill,
+  RiDeleteBin6Fill,
+  RiExternalLinkLine,
+  RiEyeFill,
+  RiImageAddFill,
+  RiMapPin2Fill,
+  RiPencilFill,
+  RiUser3Fill,
+} from "react-icons/ri";
 
 type Props = {
   job: Job;
@@ -47,14 +47,14 @@ export default function JobRow({
     {
       label: "View details",
       href: `/admin/jobs/${job.id}`,
-      icon: <ExternalLink size={13} />,
+      icon: <RiExternalLinkLine size={13} />,
     },
     ...(pending && onApprove
       ? [
           {
             label: "Edit job",
             href: `/admin/jobs/${job.id}/edit`,
-            icon: <Pencil size={13} />,
+            icon: <RiPencilFill size={13} />,
           },
         ]
       : []),
@@ -62,18 +62,18 @@ export default function JobRow({
       ? {
           label: "Job Poster",
           onClick: () => onViewPoster(job),
-          icon: <ImageDown size={13} className="text-brand" />,
+          icon: <RiImageAddFill size={13} className="text-brand" />,
         }
       : {
           label: "Job Poster",
           href: `/job-posters?jobId=${encodeURIComponent(job.id)}`,
           external: true,
-          icon: <ImageDown size={13} className="text-brand" />,
+          icon: <RiImageAddFill size={13} className="text-brand" />,
         },
     {
       label: "Delete",
       onClick: () => onDelete(job),
-      icon: <Trash2 size={13} />,
+      icon: <RiDeleteBin6Fill size={13} />,
       tone: "danger",
       dividerBefore: true,
     },
@@ -116,7 +116,7 @@ export default function JobRow({
       {/* Location */}
       <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
         <span className="inline-flex items-center gap-1.5">
-          <MapPin size={13} className="shrink-0 text-text-muted" />
+          <RiMapPin2Fill size={13} className="shrink-0 text-text-secondary" />
           <span className="max-w-[160px] truncate">{job.location || "—"}</span>
         </span>
       </td>
@@ -144,7 +144,7 @@ export default function JobRow({
                 className="h-5 w-5 shrink-0 rounded-full object-cover"
               />
             ) : (
-              <User size={13} className="shrink-0 text-text-muted" />
+              <RiUser3Fill size={13} className="shrink-0 text-text-secondary" />
             )}
             <span className="max-w-[160px] truncate">
               {job.uploadedBy || `User (${job.userId.slice(0, 8)})`}
@@ -155,7 +155,7 @@ export default function JobRow({
             className="inline-flex items-center gap-1.5 text-xs text-text-muted"
             title="Posted by Admin"
           >
-            <User size={13} className="shrink-0 text-text-muted" />
+            <RiUser3Fill size={13} className="shrink-0 text-text-secondary" />
             <span>Admin</span>
           </span>
         )}
@@ -164,7 +164,7 @@ export default function JobRow({
       {/* Date Posted */}
       <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
         <span className="inline-flex items-center gap-1.5">
-          <CalendarDays size={13} className="shrink-0 text-text-muted" />
+          <RiCalendar2Fill size={13} className="shrink-0 text-text-secondary" />
           {formatJobDate(job.postedDate)}
         </span>
       </td>
@@ -175,7 +175,7 @@ export default function JobRow({
           title="Page views"
           className="inline-flex items-center justify-center gap-1 text-xs font-medium tabular-nums text-text-secondary"
         >
-          <Eye size={12} className="text-text-muted" />
+          <RiEyeFill size={12} className="text-text-secondary" />
           {(job.views || 0).toLocaleString()}
         </span>
       </td>
@@ -203,14 +203,14 @@ export default function JobRow({
               ? {
                   label: approving ? "Approving..." : "Approve",
                   onClick: () => onApprove(job),
-                  icon: <CheckCircle2 size={12} />,
+                  icon: <RiCheckboxCircleFill size={12} />,
                   tone: "brand",
                   disabled: approving,
                 }
               : {
                   label: "Edit",
                   href: `/admin/jobs/${job.id}/edit`,
-                  icon: <Pencil size={12} />,
+                  icon: <RiPencilFill size={12} />,
                   ariaLabel: `Edit ${job.title}`,
                 }
           }

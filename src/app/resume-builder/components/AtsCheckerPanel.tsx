@@ -2,19 +2,19 @@
 
 import { useState } from "react";
 import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowRight,
-  BookOpen,
-  Briefcase,
-  Check,
-  CheckCircle2,
-  FileText,
-  Info,
-  Loader2,
-  Sparkles,
-  Target,
-} from "lucide-react";
+  RiAlertFill,
+  RiArrowRightLine,
+  RiBookOpenFill,
+  RiBriefcase4Fill,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiCrosshair2Fill,
+  RiErrorWarningFill,
+  RiFileTextFill,
+  RiInformationFill,
+  RiLoader4Line,
+  RiSparklingFill,
+} from "react-icons/ri";
 import type {
   AtsAnalysisResult,
   AtsCheckAction,
@@ -97,18 +97,18 @@ export default function AtsCheckerPanel({
             </div>
             {analysis.counts.errors > 0 && (
               <span className="inline-flex items-center gap-1 rounded-pill border border-status-error-border bg-status-error-bg px-2.5 py-1 text-2xs font-semibold text-status-error">
-                <AlertCircle size={12} />
+                <RiErrorWarningFill size={12} />
                 {analysis.counts.errors} to fix
               </span>
             )}
             {analysis.counts.warnings > 0 && (
               <span className="inline-flex items-center gap-1 rounded-pill border border-status-warning-border bg-status-warning-bg px-2.5 py-1 text-2xs font-semibold text-status-warning">
-                <AlertTriangle size={12} />
+                <RiAlertFill size={12} />
                 {analysis.counts.warnings} suggestions
               </span>
             )}
             <span className="inline-flex items-center gap-1 rounded-pill border border-status-success-border bg-status-success-bg px-2.5 py-1 text-2xs font-semibold text-brand">
-              <CheckCircle2 size={12} />
+              <RiCheckboxCircleFill size={12} />
               {analysis.counts.passes} passed
             </span>
           </div>
@@ -122,7 +122,7 @@ export default function AtsCheckerPanel({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-control border border-border-subtle bg-surface-card text-brand">
-                    <BookOpen size={13} />
+                    <RiBookOpenFill size={13} />
                   </span>
                   <span className="truncate text-xs font-bold text-text-primary">
                     Language &amp; Typos
@@ -150,7 +150,7 @@ export default function AtsCheckerPanel({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-control border border-border-subtle bg-surface-card text-brand">
-                    <Briefcase size={13} />
+                    <RiBriefcase4Fill size={13} />
                   </span>
                   <span className="truncate text-xs font-bold text-text-primary">
                     Impact &amp; Verbs
@@ -178,7 +178,7 @@ export default function AtsCheckerPanel({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-control border border-border-subtle bg-surface-card text-brand">
-                    <Target size={13} />
+                    <RiCrosshair2Fill size={13} />
                   </span>
                   <span className="truncate text-xs font-bold text-text-primary">
                     Target JD Match
@@ -208,7 +208,7 @@ export default function AtsCheckerPanel({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-control border border-border-subtle bg-surface-card text-brand">
-                    <FileText size={13} />
+                    <RiFileTextFill size={13} />
                   </span>
                   <span className="truncate text-xs font-bold text-text-primary">
                     PDF &amp; Spacing
@@ -232,7 +232,7 @@ export default function AtsCheckerPanel({
         </div>
 
         <div className="mt-3.5 flex items-start gap-2.5 rounded-control border border-border-subtle bg-surface-subtle/70 p-3 text-2xs leading-relaxed text-text-muted">
-          <Info size={14} className="mt-0.5 shrink-0 text-brand" />
+          <RiInformationFill size={14} className="mt-0.5 shrink-0 text-brand" />
           <span>{analysis.disclaimer}</span>
         </div>
       </div>
@@ -286,9 +286,9 @@ export default function AtsCheckerPanel({
               className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {aiLoading ? (
-                <Loader2 size={14} className="animate-spin" />
+                <RiLoader4Line size={14} className="animate-spin" />
               ) : (
-                <Sparkles size={14} />
+                <RiSparklingFill size={14} />
               )}
               <span>Tailor bullets &amp; summary with Gemini AI</span>
             </button>
@@ -448,7 +448,7 @@ export default function AtsCheckerPanel({
 
         {filteredChecks.length === 0 ? (
           <div className="rounded-panel border border-border-default bg-surface-card p-6 text-center text-xs text-text-muted">
-            <CheckCircle2 size={24} className="mx-auto mb-2 text-brand" />
+            <RiCheckboxCircleFill size={24} className="mx-auto mb-2 text-brand" />
             <p className="font-semibold text-text-primary">No issues found in this category.</p>
             <p className="mt-1">Your resume content adheres to recruiter standards here.</p>
           </div>
@@ -488,11 +488,11 @@ export default function AtsCheckerPanel({
                     className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-control ${badgeClass}`}
                   >
                     {isError ? (
-                      <AlertCircle size={14} />
+                      <RiErrorWarningFill size={14} />
                     ) : isWarn ? (
-                      <AlertTriangle size={14} />
+                      <RiAlertFill size={14} />
                     ) : (
-                      <CheckCircle2 size={14} />
+                      <RiCheckboxCircleFill size={14} />
                     )}
                   </span>
 
@@ -570,7 +570,7 @@ export default function AtsCheckerPanel({
                         className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         <span>Edit in Section</span>
-                        <ArrowRight size={11} />
+                        <RiArrowRightLine size={11} />
                       </button>
                     )}
 
@@ -580,7 +580,7 @@ export default function AtsCheckerPanel({
                         onClick={() => onApplyCorrection(check.action!)}
                         className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-brand px-3 py-1 text-xs font-semibold text-text-inverse shadow-2xs hover:bg-brand-hover"
                       >
-                        <Check size={12} />
+                        <RiCheckLine size={12} />
                         <span>Accept correction</span>
                       </button>
                     )}

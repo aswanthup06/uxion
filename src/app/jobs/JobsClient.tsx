@@ -10,15 +10,15 @@ import {
 } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  Building2,
-  Globe,
-  MapPin,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  Unlock,
-  WifiOff,
-} from "lucide-react";
+  RiBuilding2Fill,
+  RiEqualizerFill,
+  RiGlobalFill,
+  RiLockUnlockFill,
+  RiMapPin2Fill,
+  RiRestartLine,
+  RiSearchLine,
+  RiWifiOffLine,
+} from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import { useAuth } from "@/context/AuthContext";
 import { getJobCategory, parseExperience } from "@/app/components/jobs/jobs-utils";
@@ -467,9 +467,9 @@ function JobsViewContent({
           <div className="flex h-9.5 min-w-0 flex-1 sm:flex-initial items-center gap-1 overflow-x-auto overscroll-x-contain rounded-control border border-border-default bg-surface-card p-1 shadow-xs no-scrollbar">
             {[
               { id: "All work modes", label: "All" },
-              { id: "Remote", label: "Remote", icon: Globe },
-              { id: "Hybrid", label: "Hybrid", icon: Building2 },
-              { id: "On-site", label: "On-site", icon: MapPin },
+              { id: "Remote", label: "Remote", icon: RiGlobalFill },
+              { id: "Hybrid", label: "Hybrid", icon: RiBuilding2Fill },
+              { id: "On-site", label: "On-site", icon: RiMapPin2Fill },
             ].map(({ id, label, icon: Icon }) => {
               const isActive = mode === id;
               return (
@@ -485,10 +485,9 @@ function JobsViewContent({
                 >
                   {Icon && (
                     <Icon
-                      className={`h-3.5 w-3.5 shrink-0 ${
-                        isActive ? "text-text-inverse" : "text-text-muted"
+                      className={`h-3 w-3 shrink-0 ${
+                        isActive ? "text-text-inverse" : "text-text-secondary"
                       }`}
-                      strokeWidth={1.8}
                     />
                   )}
                   <span>{label}</span>
@@ -507,7 +506,7 @@ function JobsViewContent({
                 : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <RiEqualizerFill className="h-3 w-3" />
             <span>Filters</span>
             {activeFilters > 0 && (
               <span className="grid h-4 min-w-4 place-items-center rounded-pill bg-brand-dark px-1 text-3xs text-text-inverse">
@@ -537,7 +536,7 @@ function JobsViewContent({
           ) : error ? (
             <div className="rounded-panel border border-dashed border-status-error/40 bg-surface-card px-5 py-16 text-center">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-pill bg-status-error-bg text-status-error">
-                <WifiOff className="h-5 w-5" strokeWidth={1.75} />
+                <RiWifiOffLine className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-text-primary">
                 Failed to load jobs
@@ -550,13 +549,13 @@ function JobsViewContent({
                 onClick={loadJobs}
                 className="mt-5 inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors duration-200 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} /> Try again
+                <RiRestartLine className="h-3.5 w-3.5" /> Try again
               </button>
             </div>
           ) : filteredJobs.length === 0 ? (
             <div className="rounded-panel border border-dashed border-border-default bg-surface-card px-5 py-16 text-center">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-pill bg-surface-muted text-text-muted">
-                {noUnlockedYet ? <Unlock className="h-5 w-5" strokeWidth={1.75} /> : <Search className="h-5 w-5" strokeWidth={1.75} />}
+                {noUnlockedYet ? <RiLockUnlockFill className="h-5 w-5" /> : <RiSearchLine className="h-5 w-5" />}
               </div>
               <h3 className="mt-4 text-base font-semibold text-text-primary">
                 {noUnlockedYet ? "No unlocked roles yet" : "No matching jobs found"}
@@ -571,7 +570,7 @@ function JobsViewContent({
                 onClick={noUnlockedYet ? () => setUnlockedOnly(false) : clearFilters}
                 className="mt-5 inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-brand-soft hover:text-brand"
               >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <RiRestartLine className="h-3.5 w-3.5" />
                 {noUnlockedYet ? "Browse all jobs" : "Reset search and filters"}
               </button>
             </div>

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import {
-  AlertTriangle,
-  FilePlus2,
-  FileText,
-  Loader2,
-  LogIn,
-  Trash2,
-  Upload,
-} from "lucide-react";
+  RiAlertFill,
+  RiDeleteBin6Fill,
+  RiFileAddFill,
+  RiFileTextFill,
+  RiLoader4Line,
+  RiLoginBoxLine,
+  RiUpload2Line,
+} from "react-icons/ri";
 import Modal from "@/app/components/Modal";
 import Spinner from "@/app/components/Spinner";
 import type { SavedResumeRecord } from "@/lib/resume/types";
@@ -89,7 +89,7 @@ export default function SavedResumesModal({
               href="/login?redirect=/resume-builder"
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
             >
-              <LogIn size={14} />
+              <RiLoginBoxLine size={14} />
               Sign in with Google
             </Link>
           </div>
@@ -110,7 +110,7 @@ export default function SavedResumesModal({
                   }}
                   className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
-                  <Upload size={13} />
+                  <RiUpload2Line size={13} />
                   Upload resume
                 </button>
               )}
@@ -122,7 +122,7 @@ export default function SavedResumesModal({
                 }}
                 className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover"
               >
-                <FilePlus2 size={13} />
+                <RiFileAddFill size={13} />
                 New blank resume
               </button>
             </div>
@@ -130,7 +130,7 @@ export default function SavedResumesModal({
 
           {migrationRequired && (
             <div className="flex items-start gap-2.5 rounded-card border border-status-warning-border bg-status-warning-bg p-3.5 text-xs text-text-primary">
-              <AlertTriangle size={15} className="mt-0.5 shrink-0 text-status-warning" />
+              <RiAlertFill size={14} className="mt-0.5 shrink-0 text-status-warning" />
               <div>
                 <p className="font-semibold">Cloud table migration pending</p>
                 <p className="mt-1 text-text-secondary">
@@ -156,7 +156,7 @@ export default function SavedResumesModal({
             <Spinner size="md" label="Loading saved resumes..." className="py-10" />
           ) : resumes.length === 0 ? (
             <div className="rounded-card border border-dashed border-border-default bg-surface-subtle p-8 text-center">
-              <FileText size={20} className="mx-auto text-text-muted" />
+              <RiFileTextFill size={18} className="mx-auto text-text-secondary" />
               <p className="mt-2 text-xs font-semibold text-text-primary">
                 No saved resumes yet
               </p>
@@ -214,9 +214,9 @@ export default function SavedResumesModal({
                         className="inline-flex h-8 cursor-pointer items-center justify-center rounded-control bg-status-error-bg/50 px-2.5 text-xs font-medium text-status-error transition-colors hover:bg-status-error-bg disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isDeleting ? (
-                          <Loader2 size={13} className="animate-spin" />
+                          <RiLoader4Line size={13} className="animate-spin" />
                         ) : (
-                          <Trash2 size={13} />
+                          <RiDeleteBin6Fill size={13} />
                         )}
                       </button>
                     </div>

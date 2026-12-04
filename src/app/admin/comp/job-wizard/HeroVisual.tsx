@@ -2,13 +2,13 @@
 
 import React from "react";
 import {
-  BriefcaseBusiness,
-  CheckCircle2,
-  Clock,
-  IndianRupee,
-  Mail,
-  MapPin,
-} from "lucide-react";
+  RiBriefcase2Fill,
+  RiCheckboxCircleFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiMoneyRupeeCircleFill,
+  RiTimeFill,
+} from "react-icons/ri";
 
 export function HeroVisual() {
   return (
@@ -18,7 +18,7 @@ export function HeroVisual() {
         {/* Top bar */}
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider text-brand">
-            <CheckCircle2 size={12} />
+            <RiCheckboxCircleFill size={12} />
             Live Listing Preview
           </span>
           <span className="text-2xs font-medium text-text-muted">
@@ -29,7 +29,7 @@ export function HeroVisual() {
         {/* Role & Company */}
         <div className="flex items-start gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-border-default bg-brand-soft text-brand">
-            <BriefcaseBusiness size={20} />
+            <RiBriefcase2Fill size={18} />
           </div>
           <div className="min-w-0">
             <h2 className="text-base font-bold tracking-tight text-text-primary">
@@ -44,11 +44,11 @@ export function HeroVisual() {
         {/* Metadata pills */}
         <div className="flex flex-wrap gap-2 text-2xs font-medium text-text-secondary">
           <span className="inline-flex items-center gap-1.5 rounded-control border border-border-subtle bg-surface-subtle px-2.5 py-1">
-            <MapPin size={12} className="text-brand" />
+            <RiMapPin2Fill size={12} className="text-brand" />
             Bengaluru · Hybrid
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-control border border-border-subtle bg-surface-subtle px-2.5 py-1">
-            <IndianRupee size={12} className="text-brand" />
+            <RiMoneyRupeeCircleFill size={12} className="text-brand" />
             ₹18–24 LPA
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-control border border-border-subtle bg-surface-subtle px-2.5 py-1">
@@ -66,7 +66,7 @@ export function HeroVisual() {
         {/* Direct Apply CTA preview */}
         <div className="flex items-center justify-between gap-3 rounded-control border border-border-subtle bg-surface-subtle px-3.5 py-2.5">
           <div className="flex items-center gap-2 text-xs text-text-secondary">
-            <Mail size={14} className="shrink-0 text-brand" />
+            <RiMailFill size={14} className="shrink-0 text-brand" />
             <span className="truncate font-medium">hiring@yourcompany.com</span>
           </div>
           <span className="shrink-0 rounded-control bg-brand px-2.5 py-1 text-3xs font-semibold text-text-inverse">
@@ -78,7 +78,7 @@ export function HeroVisual() {
       {/* Single subtle floating badge */}
       <div className="mt-3 flex items-center gap-2 rounded-card border border-border-default bg-surface-card px-3.5 py-2.5 text-2xs font-semibold text-text-primary shadow-subtle sm:mt-0 sm:absolute sm:-bottom-1 sm:-left-4 sm:z-20">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-pill bg-brand-soft text-brand">
-          <Clock size={13} />
+          <RiTimeFill size={13} />
         </span>
         <span>Reviewed &amp; approved within 24h</span>
       </div>

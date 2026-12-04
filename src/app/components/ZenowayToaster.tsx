@@ -1,7 +1,13 @@
 "use client";
 
 import toast, { Toaster, resolveValue } from "react-hot-toast";
-import { CheckCircle2, AlertCircle, Loader2, Info, X } from "lucide-react";
+import {
+  RiCheckboxCircleFill,
+  RiCloseLine,
+  RiErrorWarningFill,
+  RiInformationFill,
+  RiLoader4Line,
+} from "react-icons/ri";
 
 export default function ZenowayToaster() {
   return (
@@ -36,17 +42,17 @@ export default function ZenowayToaster() {
             <div className="shrink-0">
               {isSuccess && (
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-soft text-brand">
-                  <CheckCircle2 size={16} strokeWidth={2.2} />
+                  <RiCheckboxCircleFill size={14} />
                 </div>
               )}
               {isError && (
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-status-error-bg text-status-error">
-                  <AlertCircle size={16} strokeWidth={2.2} />
+                  <RiErrorWarningFill size={14} />
                 </div>
               )}
               {isLoading && (
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-soft text-brand">
-                  <Loader2 size={16} strokeWidth={2.2} className="animate-spin" />
+                  <RiLoader4Line size={16} className="animate-spin" />
                 </div>
               )}
               {!isSuccess && !isError && !isLoading && (
@@ -54,7 +60,7 @@ export default function ZenowayToaster() {
                   {t.icon ? (
                     <span className="text-sm">{t.icon}</span>
                   ) : (
-                    <Info size={16} strokeWidth={2.2} />
+                    <RiInformationFill size={14} />
                   )}
                 </div>
               )}
@@ -75,7 +81,7 @@ export default function ZenowayToaster() {
                 aria-label="Dismiss notification"
                 className="shrink-0 cursor-pointer rounded-control p-1 text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
               >
-                <X size={14} />
+                <RiCloseLine size={14} />
               </button>
             )}
           </div>

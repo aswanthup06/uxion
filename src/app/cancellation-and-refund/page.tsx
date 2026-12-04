@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Mail, RefreshCcw, ShieldCheck } from "lucide-react";
+import { RiMailFill, RiRefreshLine, RiShieldCheckFill } from "react-icons/ri";
 import SiteFooter from "@/app/components/home/SiteFooter";
 
 export const metadata: Metadata = {
@@ -42,7 +42,7 @@ export default function CancellationRefundPage() {
         {/* Header */}
         <header className="mb-12 max-w-2xl sm:mb-16">
           <div className="mb-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-            <RefreshCcw size={14} strokeWidth={1.8} />
+            <RiRefreshLine size={14} />
             Policy &amp; Compliance
           </div>
 
@@ -85,7 +85,7 @@ export default function CancellationRefundPage() {
         <section className="mt-10 border-t border-border-default pt-8 sm:mt-12 sm:pt-10">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
-              <Mail size={19} strokeWidth={1.7} />
+              <RiMailFill size={19} />
             </div>
 
             <div>

@@ -5,23 +5,23 @@ import Link from "next/link";
 import useSWR from "swr";
 import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import {
-  ArrowUpRight,
-  BriefcaseBusiness,
-  CalendarDays,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Eye,
-  ImageDown,
-  MapPin,
-  Pencil,
-  Plus,
-  Search,
-  AlertCircle,
-  Unlock,
-  Users,
-  ExternalLink,
-} from "lucide-react";
+  RiAddLine,
+  RiArrowDownSLine,
+  RiArrowRightSLine,
+  RiArrowRightUpLine,
+  RiBriefcase2Fill,
+  RiCalendar2Fill,
+  RiCheckLine,
+  RiErrorWarningFill,
+  RiExternalLinkLine,
+  RiEyeFill,
+  RiGroupFill,
+  RiImageAddFill,
+  RiLockUnlockFill,
+  RiMapPin2Fill,
+  RiPencilFill,
+  RiSearchLine,
+} from "react-icons/ri";
 import TableSkeleton from "@/app/components/TableSkeleton";
 import RowActionMenu from "./comp/RowActionMenu";
 
@@ -220,7 +220,7 @@ function StatCard({
   label: string;
   value: number | string;
   subtext: React.ReactNode;
-  icon: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
   loading: boolean;
   href?: string;
 }) {
@@ -238,8 +238,7 @@ function StatCard({
             {label}
           </span>
           <Icon
-            size={16}
-            strokeWidth={1.8}
+            size={15}
             className="shrink-0 text-brand"
           />
         </div>
@@ -258,7 +257,7 @@ function StatCard({
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-surface-muted pt-3 text-xs text-text-muted">
         <div className="truncate">{subtext}</div>
         {href && (
-          <ChevronRight
+          <RiArrowRightSLine
             size={14}
             className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
           />
@@ -540,7 +539,7 @@ export default function AdminDashboard() {
                   : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
               }`}
             >
-              <CalendarDays size={14} className="shrink-0 text-brand" />
+              <RiCalendar2Fill size={14} className="shrink-0 text-brand" />
               <span className="font-normal text-text-muted">Range:</span>
               <span className="font-semibold text-text-primary">
                 {activeTimeframeLabel}
@@ -548,7 +547,7 @@ export default function AdminDashboard() {
               <span className="rounded-control bg-surface-subtle px-1.5 py-0.5 text-3xs font-semibold text-text-muted">
                 {timeframeCounts[timeframe]}
               </span>
-              <ChevronDown
+              <RiArrowDownSLine
                 size={14}
                 className={`text-text-muted transition-transform duration-200 ${
                   isDropdownOpen ? "rotate-180 text-brand" : ""
@@ -591,7 +590,7 @@ export default function AdminDashboard() {
                             ({timeframeCounts[opt.value]})
                           </span>
                         </span>
-                        {isSelected && <Check size={14} className="shrink-0 text-brand" />}
+                        {isSelected && <RiCheckLine size={14} className="shrink-0 text-brand" />}
                       </button>
                     );
                   })}
@@ -608,7 +607,7 @@ export default function AdminDashboard() {
             className="flex flex-col gap-3 rounded-card border border-status-error-border bg-status-error-bg p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-start gap-3">
-              <AlertCircle
+              <RiErrorWarningFill
                 size={19}
                 className="mt-0.5 shrink-0 text-status-error"
               />
@@ -635,7 +634,7 @@ export default function AdminDashboard() {
           <div className="flex flex-col items-start justify-between gap-3 rounded-card border border-status-warning-border bg-status-warning-bg p-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-status-warning/15 text-status-warning">
-                <AlertCircle size={17} />
+                <RiErrorWarningFill size={17} />
               </span>
               <div>
                 <p className="text-sm font-semibold text-text-primary">
@@ -653,7 +652,7 @@ export default function AdminDashboard() {
               className="inline-flex h-8 items-center gap-1.5 rounded-control bg-amber-600 px-3.5 text-xs font-semibold text-white shadow-2xs hover:bg-amber-700 transition"
             >
               <span>Review now</span>
-              <ArrowUpRight size={13} />
+              <RiArrowRightUpLine size={13} />
             </Link>
           </div>
         )}
@@ -670,7 +669,7 @@ export default function AdminDashboard() {
                   ? "All published listings"
                   : `All-time: ${periodData.totalJobsCount.toLocaleString("en-IN")}`
               }
-              icon={BriefcaseBusiness}
+              icon={RiBriefcase2Fill}
               loading={loading}
               href="/admin/jobs"
             />
@@ -688,7 +687,7 @@ export default function AdminDashboard() {
                   ? "Registered candidate profiles"
                   : `All-time: ${periodData.totalCandidatesCount.toLocaleString("en-IN")}`
               }
-              icon={Users}
+              icon={RiGroupFill}
               loading={loading}
               href="/admin/candidates"
             />
@@ -702,7 +701,7 @@ export default function AdminDashboard() {
                   ? "Cumulative impressions"
                   : `All-time: ${periodData.totalViews.toLocaleString("en-IN")}`
               }
-              icon={Eye}
+              icon={RiEyeFill}
               loading={loading}
             />
 
@@ -728,7 +727,7 @@ export default function AdminDashboard() {
                     ` · All: ${periodData.totalUnlocksCount.toLocaleString("en-IN")}`}
                 </span>
               }
-              icon={Unlock}
+              icon={RiLockUnlockFill}
               loading={loading}
               href="/admin/unlocks"
             />
@@ -744,7 +743,7 @@ export default function AdminDashboard() {
           <div className="flex flex-col justify-between gap-4 border-b border-surface-muted bg-surface-card p-5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-brand-soft font-semibold text-brand">
-                <BriefcaseBusiness size={17} />
+                <RiBriefcase2Fill size={17} />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -767,7 +766,7 @@ export default function AdminDashboard() {
             {/* Search & Full view */}
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative min-w-[220px] flex-1 sm:flex-none">
-                <Search
+                <RiSearchLine
                   size={15}
                   className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
                 />
@@ -785,7 +784,7 @@ export default function AdminDashboard() {
                 className="group inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98]"
               >
                 <span>Full view</span>
-                <ArrowUpRight size={13} className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <RiArrowRightUpLine size={13} className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </div>
           </div>
@@ -801,7 +800,7 @@ export default function AdminDashboard() {
             ) : filteredJobs.length === 0 ? (
               <div className="py-14 text-center">
                 <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-control bg-brand-soft text-brand">
-                  {search ? <Search size={20} /> : <BriefcaseBusiness size={20} />}
+                  {search ? <RiSearchLine size={20} /> : <RiBriefcase2Fill size={18} />}
                 </div>
 
                 <h3 className="mt-4 text-sm font-semibold text-text-primary">
@@ -835,7 +834,7 @@ export default function AdminDashboard() {
                     href="/admin/jobs/add"
                     className="mt-4 inline-flex items-center gap-1.5 rounded-control bg-brand px-3.5 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
                   >
-                    <Plus size={14} />
+                    <RiAddLine size={14} />
                     <span>Add your first job</span>
                   </Link>
                 )}
@@ -891,7 +890,7 @@ export default function AdminDashboard() {
                             {/* Location */}
                             <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
                               <span className="inline-flex items-center gap-1.5">
-                                <MapPin size={13} className="shrink-0 text-text-muted" />
+                                <RiMapPin2Fill size={13} className="shrink-0 text-text-secondary" />
                                 <span className="max-w-[160px] truncate">
                                   {job.location || "—"}
                                 </span>
@@ -901,7 +900,7 @@ export default function AdminDashboard() {
                             {/* Date Posted */}
                             <td className="whitespace-nowrap px-4 py-4 text-xs text-text-secondary">
                               <span className="inline-flex items-center gap-1.5">
-                                <CalendarDays size={13} className="shrink-0 text-text-muted" />
+                                <RiCalendar2Fill size={13} className="shrink-0 text-text-secondary" />
                                 {formatDate(job.postedDate)}
                               </span>
                             </td>
@@ -912,7 +911,7 @@ export default function AdminDashboard() {
                                 title="Page views"
                                 className="inline-flex items-center justify-center gap-1 text-xs font-medium tabular-nums text-text-secondary"
                               >
-                                <Eye size={12} className="text-text-muted" />
+                                <RiEyeFill size={12} className="text-text-secondary" />
                                 {(job.views || 0).toLocaleString()}
                               </span>
                             </td>
@@ -938,20 +937,20 @@ export default function AdminDashboard() {
                                 primary={{
                                   label: "Edit",
                                   href: `/admin/jobs/${job.id}/edit`,
-                                  icon: <Pencil size={12} />,
+                                  icon: <RiPencilFill size={12} />,
                                   ariaLabel: `Edit ${job.title}`,
                                 }}
                                 items={[
                                   {
                                     label: "View details",
                                     href: `/admin/jobs/${job.id}`,
-                                    icon: <ExternalLink size={13} />,
+                                    icon: <RiExternalLinkLine size={13} />,
                                   },
                                   {
                                     label: "Job Poster",
                                     href: `/job-posters?jobId=${encodeURIComponent(job.id)}`,
                                     external: true,
-                                    icon: <ImageDown size={13} className="text-brand" />,
+                                    icon: <RiImageAddFill size={13} className="text-brand" />,
                                   },
                                 ]}
                               />
@@ -984,15 +983,15 @@ export default function AdminDashboard() {
 
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-3xs text-text-muted">
                           <span className="inline-flex items-center gap-1">
-                            <MapPin size={11} />
+                            <RiMapPin2Fill size={11} />
                             {job.location || "—"}
                           </span>
                           <span className="inline-flex items-center gap-1">
-                            <CalendarDays size={11} />
+                            <RiCalendar2Fill size={11} />
                             {formatDate(job.postedDate)}
                           </span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Eye size={11} /> {(job.views || 0).toLocaleString()} views
+                            <RiEyeFill size={11} /> {(job.views || 0).toLocaleString()} views
                           </span>
                           <span className="tabular-nums">
                             {unlockCount.toLocaleString()} unlocks
@@ -1007,7 +1006,7 @@ export default function AdminDashboard() {
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 font-medium text-text-secondary hover:text-brand"
                             >
-                              <ImageDown size={12} className="text-brand" />
+                              <RiImageAddFill size={12} className="text-brand" />
                               Poster
                             </a>
 
@@ -1015,7 +1014,7 @@ export default function AdminDashboard() {
                               href={`/admin/jobs/${job.id}/edit`}
                               className="inline-flex items-center gap-1 font-medium text-text-secondary hover:text-brand"
                             >
-                              <Pencil size={12} />
+                              <RiPencilFill size={12} />
                               Edit
                             </Link>
                           </div>
@@ -1024,7 +1023,7 @@ export default function AdminDashboard() {
                             href={`/admin/jobs/${job.id}`}
                             className="inline-flex items-center gap-1 font-semibold text-text-primary hover:text-brand"
                           >
-                            View <ExternalLink size={11} />
+                            View <RiExternalLinkLine size={11} />
                           </Link>
                         </div>
                       </div>
@@ -1054,7 +1053,7 @@ export default function AdminDashboard() {
                     className="inline-flex items-center gap-1 font-semibold text-brand hover:text-brand-hover"
                   >
                     <span>Manage all listings in full view</span>
-                    <ChevronRight size={14} />
+                    <RiArrowRightSLine size={14} />
                   </Link>
                 </div>
               </>
@@ -1072,7 +1071,7 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-between border-b border-surface-muted px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-control bg-brand-soft text-brand">
-                  <Users size={15} />
+                  <RiGroupFill size={14} />
                 </span>
                 <div>
                   <h3 className="text-sm font-semibold text-text-primary">
@@ -1090,7 +1089,7 @@ export default function AdminDashboard() {
                 className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
               >
                 <span>All candidates</span>
-                <ArrowUpRight size={13} />
+                <RiArrowRightUpLine size={13} />
               </Link>
             </div>
 
@@ -1136,7 +1135,7 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-between border-b border-surface-muted px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-control bg-brand-soft text-brand">
-                  <Unlock size={15} />
+                  <RiLockUnlockFill size={14} />
                 </span>
                 <div>
                   <h3 className="text-sm font-semibold text-text-primary">
@@ -1154,7 +1153,7 @@ export default function AdminDashboard() {
                 className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
               >
                 <span>All unlocks</span>
-                <ArrowUpRight size={13} />
+                <RiArrowRightUpLine size={13} />
               </Link>
             </div>
 

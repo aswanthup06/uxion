@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Job } from "@/app/types/job";
-import { ArrowUpRight, ImageDown, MapPin } from "lucide-react";
+import { RiArrowRightUpLine, RiImageAddFill, RiMapPin2Fill } from "react-icons/ri";
 
 interface JobListProps {
   jobs: Job[];
@@ -54,7 +54,7 @@ export default function JobList({ jobs }: JobListProps) {
 
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin size={13} />
+                <RiMapPin2Fill size={13} />
                 {job.location || "Location not specified"}
               </span>
 
@@ -71,7 +71,7 @@ export default function JobList({ jobs }: JobListProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs font-medium text-text-secondary transition hover:text-brand"
             >
-              <ImageDown size={14} className="text-brand" />
+              <RiImageAddFill size={14} className="text-brand" />
               <span>Poster</span>
             </a>
 
@@ -80,7 +80,7 @@ export default function JobList({ jobs }: JobListProps) {
               className="inline-flex w-fit shrink-0 items-center gap-1.5 text-sm font-medium text-brand transition-colors hover:text-brand-hover"
             >
               Edit job
-              <ArrowUpRight size={15} />
+              <RiArrowRightUpLine size={15} />
             </Link>
           </div>
         </div>

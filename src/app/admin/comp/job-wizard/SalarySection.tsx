@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useId, useCallback, useEffect } from "react";
-import { Banknote, Eye, EyeOff, Plus, Sparkles } from "lucide-react";
+import {
+  RiAddLine,
+  RiEyeFill,
+  RiEyeOffFill,
+  RiMoneyDollarBoxFill,
+  RiSparklingFill,
+} from "react-icons/ri";
 import type { JobFormState, SalaryPeriod, SalaryType } from "./types";
 import {
   formatSalaryBadge,
@@ -145,7 +151,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-control bg-brand/10 text-brand">
-            <Banknote size={18} />
+            <RiMoneyDollarBoxFill size={16} />
           </div>
           <div>
             <h4 className="text-sm font-semibold text-text-primary">Compensation & Salary</h4>
@@ -188,7 +194,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
       {!isDisclosed ? (
         <div className="mt-4 flex flex-col gap-3 rounded-control border border-dashed border-border-default bg-surface-subtle/50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 text-xs text-text-muted">
-            <EyeOff size={16} className="shrink-0 text-text-muted/80" />
+            <RiEyeOffFill size={14} className="shrink-0 text-text-muted/80" />
             <span>
               Salary is currently set to <strong className="font-semibold text-text-primary">Not Disclosed</strong> on candidate job cards.
             </span>
@@ -198,7 +204,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
             onClick={() => handleToggleDisclosed(true)}
             className="inline-flex items-center justify-center gap-1.5 rounded-control bg-brand px-3.5 py-1.5 text-xs font-semibold text-text-inverse shadow-subtle hover:bg-brand-hover transition shrink-0"
           >
-            <Plus size={14} />
+            <RiAddLine size={14} />
             <span>Add / Disclose Salary</span>
           </button>
         </div>
@@ -312,7 +318,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
           {isLpa && salaryType === "RANGE" && (
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               <span className="flex items-center gap-1 text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                <Sparkles size={11} className="text-brand" /> Quick LPA:
+                <RiSparklingFill size={11} className="text-brand" /> Quick LPA:
               </span>
               {LPA_PRESETS.map((p) => {
                 const isSelected = form.salaryMin === p.min && form.salaryMax === p.max;
@@ -444,7 +450,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
             <div className="flex items-center gap-2">
               <span className="text-text-muted">Candidate Card Badge:</span>
               <span className="inline-flex items-center gap-1.5 rounded-control bg-brand/10 px-2.5 py-1 font-semibold text-brand">
-                <Banknote size={13} className="text-brand shrink-0" />
+                <RiMoneyDollarBoxFill size={13} className="text-brand shrink-0" />
                 <span>{form.salary || "Not Disclosed"}</span>
               </span>
             </div>

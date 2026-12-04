@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import JobCard from "./JobCard";
 import JobCardSkeleton from "./JobCardSkeleton";
 import Link from "next/link";
-import { ArrowUpRight, BellPlus } from "lucide-react";
+import { RiArrowRightUpLine, RiNotificationBadgeFill } from "react-icons/ri";
 import { Job } from "../types/job";
 import { usePathname } from "next/navigation";
 
@@ -48,7 +48,7 @@ export default function LatestJobs() {
       {/* Section Header */}
       <div className="flex justify-between items-center mb-6 mt-6">
         <h2 className="text-md font-normal  flex items-center gap-2">
-          <BellPlus size={16} strokeWidth={1.6} />
+          <RiNotificationBadgeFill size={14} />
           Latest <span className="text-[#F97316]">Jobs</span>
         </h2>
         <Link
@@ -57,7 +57,7 @@ export default function LatestJobs() {
           className="text-xs h-8 rounded-control flex items-center justify-center gap-2 transition"
         >
           All jobs{" "}
-          <ArrowUpRight size={16} strokeWidth={1.5} className="" />
+          <RiArrowRightUpLine size={16} className="" />
         </Link>
       </div>
 

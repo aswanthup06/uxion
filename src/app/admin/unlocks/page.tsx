@@ -5,18 +5,18 @@ import Link from "next/link";
 import useSWR from "swr";
 import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import {
-  AlertCircle,
-  BriefcaseBusiness,
-  Coins,
-  CreditCard,
-  ExternalLink,
-  Gift,
-  IndianRupee,
-  RefreshCw,
-  Search,
-  Unlock,
-  User,
-} from "lucide-react";
+  RiBankCardFill,
+  RiBriefcase2Fill,
+  RiCoinsFill,
+  RiErrorWarningFill,
+  RiExternalLinkLine,
+  RiGiftFill,
+  RiLockUnlockFill,
+  RiMoneyRupeeCircleFill,
+  RiRefreshLine,
+  RiSearchLine,
+  RiUser3Fill,
+} from "react-icons/ri";
 import TableSkeleton from "@/app/components/TableSkeleton";
 
 type UnlockItem = {
@@ -54,20 +54,20 @@ function UnlockTypeLabel({ type }: { type: UnlockItem["unlockType"] }) {
   if (type === "paid") {
     return (
       <span className="inline-flex items-center gap-1 text-2xs font-semibold text-status-success">
-        <CreditCard size={12} /> Paid
+        <RiBankCardFill size={12} /> Paid
       </span>
     );
   }
   if (type === "referral_balance") {
     return (
       <span className="inline-flex items-center gap-1 text-2xs font-semibold text-brand">
-        <Coins size={12} /> Referral
+        <RiCoinsFill size={12} /> Referral
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 text-2xs font-medium text-text-secondary">
-      <Gift size={12} className="text-text-muted" /> Free
+      <RiGiftFill size={12} className="text-text-secondary" /> Free
     </span>
   );
 }
@@ -167,7 +167,7 @@ export default function AdminUnlocksPage() {
             aria-label="Refresh contact unlocks"
             className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50 sm:self-auto"
           >
-            <RefreshCw
+            <RiRefreshLine
               size={14}
               className={refreshing ? "animate-spin text-brand" : ""}
             />
@@ -182,7 +182,7 @@ export default function AdminUnlocksPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Total Unlocks
               </span>
-              <Unlock size={15} className="text-brand" />
+              <RiLockUnlockFill size={14} className="text-brand" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
               {loading ? "—" : counts.total.toLocaleString("en-IN")}
@@ -194,7 +194,7 @@ export default function AdminUnlocksPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Net Earnings
               </span>
-              <IndianRupee size={15} className="text-brand" />
+              <RiMoneyRupeeCircleFill size={14} className="text-brand" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-brand">
               {loading ? "—" : `₹${totalEarningsInr.toLocaleString("en-IN")}`}
@@ -212,7 +212,7 @@ export default function AdminUnlocksPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Paid (Razorpay)
               </span>
-              <CreditCard size={15} className="text-brand" />
+              <RiBankCardFill size={14} className="text-brand" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
               {loading ? "—" : counts.paid.toLocaleString("en-IN")}
@@ -224,7 +224,7 @@ export default function AdminUnlocksPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Free / Referral
               </span>
-              <Gift size={15} className="text-text-muted" />
+              <RiGiftFill size={14} className="text-text-secondary" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
               {loading
@@ -265,7 +265,7 @@ export default function AdminUnlocksPage() {
             </div>
 
             <div className="relative w-full sm:w-72">
-              <Search
+              <RiSearchLine
                 size={14}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
               />
@@ -285,7 +285,7 @@ export default function AdminUnlocksPage() {
             </div>
           ) : error ? (
             <div className="p-10 text-center">
-              <AlertCircle className="mx-auto mb-2 h-6 w-6 text-status-error" />
+              <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6 text-status-error" />
               <p className="text-sm font-semibold text-status-error">{error}</p>
               <button
                 type="button"
@@ -297,7 +297,7 @@ export default function AdminUnlocksPage() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="py-16 text-center">
-              <Unlock size={24} className="mx-auto mb-2 text-text-muted" />
+              <RiLockUnlockFill size={24} className="mx-auto mb-2 text-text-secondary" />
               <p className="text-sm font-semibold text-text-primary">
                 No unlocks found
               </p>
@@ -336,7 +336,7 @@ export default function AdminUnlocksPage() {
                             className="group inline-flex items-center gap-2.5"
                           >
                             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
-                              <User size={13} />
+                              <RiUser3Fill size={13} />
                             </span>
                             <div className="min-w-0">
                               <p className="truncate font-semibold text-text-primary group-hover:text-brand group-hover:underline">
@@ -356,14 +356,14 @@ export default function AdminUnlocksPage() {
                             href={`/admin/jobs/${u.jobId}`}
                             className="group inline-flex items-center gap-1.5 font-medium text-text-primary hover:text-brand hover:underline"
                           >
-                            <BriefcaseBusiness
+                            <RiBriefcase2Fill
                               size={13}
-                              className="shrink-0 text-text-muted"
+                              className="shrink-0 text-text-secondary"
                             />
                             <span className="max-w-[220px] truncate">
                               {u.jobTitle}
                             </span>
-                            <ExternalLink
+                            <RiExternalLinkLine
                               size={10}
                               className="shrink-0 text-text-muted"
                             />

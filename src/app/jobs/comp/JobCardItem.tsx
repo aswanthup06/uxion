@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { MailCheck, MapPin } from "lucide-react";
+import { RiMailCheckFill, RiMapPin2Fill } from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import { timeAgo, isDisclosedSalary } from "@/app/components/jobs/jobs-utils";
 import { parseCardLocation, getJobType } from "./jobs-client-utils";
@@ -53,7 +53,7 @@ export function JobCardItem({
               title="Employer recruitment email unlocked"
               aria-label="Email Unlocked"
             >
-              <MailCheck className="h-4 w-4" strokeWidth={1.75} />
+              <RiMailCheckFill className="h-3.5 w-3.5" />
             </span>
           )}
         </div>
@@ -97,7 +97,7 @@ export function JobCardItem({
           className="flex items-center gap-1 text-text-muted truncate max-w-[55%]"
           title={locInfo.officeLabel}
         >
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-brand" strokeWidth={1.75} />
+          <RiMapPin2Fill className="h-3 w-3 shrink-0 text-brand" />
           <span className="truncate font-medium text-text-secondary">
             {locInfo.officeLabel.replace(/^(Remote|Hybrid)\s*[·-]\s*/i, "")}
           </span>

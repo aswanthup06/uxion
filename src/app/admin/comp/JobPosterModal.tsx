@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { toBlob, getFontEmbedCSS } from "html-to-image";
 import toast from "react-hot-toast";
 import {
-  Download,
-  ExternalLink,
-  Loader2,
-  Sparkles,
-} from "lucide-react";
+  RiDownloadLine,
+  RiExternalLinkLine,
+  RiLoader4Line,
+  RiSparklingFill,
+} from "react-icons/ri";
 
 import Modal from "@/app/components/Modal";
 import Spinner from "@/app/components/Spinner";
@@ -300,7 +300,7 @@ export default function JobPosterModal({
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:pr-6">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
-              <Sparkles size={14} />
+              <RiSparklingFill size={14} />
             </span>
             <span className="text-base font-bold text-text-primary">
               Job Poster
@@ -465,7 +465,7 @@ export default function JobPosterModal({
               className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-brand transition-colors"
             >
               <span>Full Studio</span>
-              <ExternalLink size={12} className="text-text-muted" />
+              <RiExternalLinkLine size={12} className="text-text-muted" />
             </a>
           </div>
 
@@ -486,12 +486,12 @@ export default function JobPosterModal({
             >
               {exporting ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" />
+                  <RiLoader4Line size={14} className="animate-spin" />
                   <span>Generating PNG...</span>
                 </>
               ) : (
                 <>
-                  <Download size={14} />
+                  <RiDownloadLine size={14} />
                   <span>Download Poster PNG</span>
                 </>
               )}

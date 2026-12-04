@@ -11,15 +11,15 @@ import { isJobArchived, isJobPending } from "../comp/jobTableHelpers";
 import { Job } from "../../types/job";
 import toast from "react-hot-toast";
 import {
-  AlertCircle,
-  ArrowUpRight,
-  BriefcaseBusiness,
-  CheckCircle2,
-  Clock3,
-  ImageDown,
-  Plus,
-  RefreshCw,
-} from "lucide-react";
+  RiAddLine,
+  RiArrowRightUpLine,
+  RiBriefcase2Fill,
+  RiCheckboxCircleFill,
+  RiErrorWarningFill,
+  RiImageAddFill,
+  RiRefreshLine,
+  RiTimeFill,
+} from "react-icons/ri";
 
 type UnlockMap = Record<string, { count: number; earningsInr: number }>;
 
@@ -198,7 +198,7 @@ export default function JobListPage() {
               aria-label="Refresh job listings"
               className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50"
             >
-              <RefreshCw
+              <RiRefreshLine
                 size={14}
                 className={refreshing ? "animate-spin text-brand" : ""}
               />
@@ -211,16 +211,16 @@ export default function JobListPage() {
               rel="noopener noreferrer"
               className="group inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98]"
             >
-              <ImageDown size={14} className="text-brand" />
+              <RiImageAddFill size={14} className="text-brand" />
               <span>Job Posters</span>
-              <ArrowUpRight size={13} className="text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand" />
+              <RiArrowRightUpLine size={13} className="text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand" />
             </a>
 
             <Link
               href="/admin/jobs/add"
               className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition-all duration-150 hover:bg-brand-hover hover:shadow-card-hover active:scale-[0.98]"
             >
-              <Plus size={14} />
+              <RiAddLine size={14} />
               <span>Add Job</span>
             </Link>
           </div>
@@ -233,7 +233,7 @@ export default function JobListPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Total Jobs
               </span>
-              <BriefcaseBusiness size={15} className="text-brand" />
+              <RiBriefcase2Fill size={14} className="text-brand" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
               {loading ? "—" : kpi.total.toLocaleString("en-IN")}
@@ -245,7 +245,7 @@ export default function JobListPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Published
               </span>
-              <CheckCircle2 size={15} className="text-brand" />
+              <RiCheckboxCircleFill size={14} className="text-brand" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-brand">
               {loading ? "—" : kpi.published.toLocaleString("en-IN")}
@@ -257,7 +257,7 @@ export default function JobListPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Pending Review
               </span>
-              <Clock3 size={15} className="text-status-warning" />
+              <RiTimeFill size={14} className="text-status-warning" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
               {loading ? "—" : kpi.pending.toLocaleString("en-IN")}
@@ -272,7 +272,7 @@ export default function JobListPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Total Unlocks
               </span>
-              <ArrowUpRight
+              <RiArrowRightUpLine
                 size={15}
                 className="text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand"
               />
@@ -298,7 +298,7 @@ export default function JobListPage() {
             </div>
           ) : error ? (
             <div className="rounded-panel bg-surface-card p-10 text-center ring-1 ring-surface-muted">
-              <AlertCircle className="mx-auto mb-2 h-6 w-6 text-status-error" />
+              <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6 text-status-error" />
               <p className="text-sm font-semibold text-status-error">{error}</p>
               <button
                 type="button"
@@ -320,7 +320,7 @@ export default function JobListPage() {
           ) : (
             <div className="rounded-panel bg-surface-card py-16 text-center ring-1 ring-surface-muted">
               <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <BriefcaseBusiness size={20} strokeWidth={1.7} />
+                <RiBriefcase2Fill size={18} />
               </span>
 
               <h2 className="mt-4 text-base font-semibold text-text-primary">
@@ -336,7 +336,7 @@ export default function JobListPage() {
                 href="/admin/jobs/add"
                 className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
               >
-                <Plus size={14} />
+                <RiAddLine size={14} />
                 <span>Add your first job</span>
               </Link>
             </div>

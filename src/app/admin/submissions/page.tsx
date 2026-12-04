@@ -6,20 +6,20 @@ import useSWR from "swr";
 import { ADMIN_SWR_KEYS, revalidateAdminJobs } from "@/lib/admin/swr";
 import toast from "react-hot-toast";
 import {
-  AlertCircle,
-  CheckCircle2,
-  XCircle,
-  Pencil,
-  RefreshCw,
-  Clock,
-  Building2,
-  MapPin,
-  Mail,
-  Globe,
-  ChevronDown,
-  ChevronUp,
-  Inbox,
-} from "lucide-react";
+  RiArrowDownSLine,
+  RiArrowUpSLine,
+  RiBuilding2Fill,
+  RiCheckboxCircleFill,
+  RiCloseCircleFill,
+  RiErrorWarningFill,
+  RiGlobalFill,
+  RiInboxFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiPencilFill,
+  RiRefreshLine,
+  RiTimeFill,
+} from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import { Button } from "@/app/components/Button";
 import TableSkeleton from "@/app/components/TableSkeleton";
@@ -174,7 +174,7 @@ export default function SubmissionsPage() {
               aria-label="Refresh submissions"
               className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50"
             >
-              <RefreshCw
+              <RiRefreshLine
                 size={14}
                 className={refreshing ? "animate-spin text-brand" : ""}
               />
@@ -191,7 +191,7 @@ export default function SubmissionsPage() {
             </div>
           ) : error ? (
             <div className="rounded-panel bg-surface-card p-10 text-center ring-1 ring-surface-muted">
-              <AlertCircle className="mx-auto mb-2 h-6 w-6 text-status-error" />
+              <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6 text-status-error" />
               <p className="text-sm font-semibold text-status-error">{error}</p>
               <button
                 type="button"
@@ -204,7 +204,7 @@ export default function SubmissionsPage() {
           ) : submissions.length === 0 ? (
             <div className="rounded-panel bg-surface-card py-16 text-center ring-1 ring-surface-muted">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <Inbox size={22} strokeWidth={1.8} />
+                <RiInboxFill size={22} />
               </span>
               <h2 className="mt-4 text-base font-semibold text-text-primary">
                 No pending submissions
@@ -265,15 +265,15 @@ export default function SubmissionsPage() {
 
                           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-secondary">
                             <span className="flex items-center gap-1 font-semibold text-text-primary">
-                              <Building2 size={13} className="text-text-muted" />
+                              <RiBuilding2Fill size={13} className="text-text-secondary" />
                               {job.company}
                             </span>
                             <span className="flex items-center gap-1">
-                              <MapPin size={13} className="text-text-muted" />
+                              <RiMapPin2Fill size={13} className="text-text-secondary" />
                               {job.location}
                             </span>
                             <span className="flex items-center gap-1">
-                              <Clock size={13} className="text-text-muted" />
+                              <RiTimeFill size={13} className="text-text-secondary" />
                               Submitted {formatDate(job.postedDate)}
                             </span>
                           </div>
@@ -288,7 +288,7 @@ export default function SubmissionsPage() {
                             disabled={isBusy}
                             loading={isBusy}
                             leftIcon={
-                              !isBusy ? <CheckCircle2 size={14} /> : undefined
+                              !isBusy ? <RiCheckboxCircleFill size={14} /> : undefined
                             }
                             onClick={() => void handleApprove(job.id, job.title)}
                           >
@@ -299,7 +299,7 @@ export default function SubmissionsPage() {
                             href={`/admin/jobs/${job.id}/edit`}
                             variant="secondary"
                             size="sm"
-                            leftIcon={<Pencil size={13} />}
+                            leftIcon={<RiPencilFill size={13} />}
                           >
                             Edit
                           </Button>
@@ -309,7 +309,7 @@ export default function SubmissionsPage() {
                             variant="danger"
                             size="sm"
                             disabled={isBusy}
-                            leftIcon={<XCircle size={13} />}
+                            leftIcon={<RiCloseCircleFill size={13} />}
                             onClick={() => setPendingRejectJob(job)}
                           >
                             Reject
@@ -346,7 +346,7 @@ export default function SubmissionsPage() {
                               href={`mailto:${job.mail}`}
                               className="mt-0.5 flex items-center gap-1 truncate font-medium text-brand hover:underline"
                             >
-                              <Mail size={12} className="shrink-0" />
+                              <RiMailFill size={12} className="shrink-0" />
                               <span className="truncate">{job.mail}</span>
                             </a>
                           ) : (
@@ -371,7 +371,7 @@ export default function SubmissionsPage() {
                               rel="noreferrer"
                               className="mt-0.5 flex items-center gap-1 truncate font-medium text-brand hover:underline"
                             >
-                              <Globe size={12} className="shrink-0" />
+                              <RiGlobalFill size={12} className="shrink-0" />
                               <span className="truncate">
                                 {job.companyLink}
                               </span>
@@ -399,9 +399,9 @@ export default function SubmissionsPage() {
                               : "Read Full Description & Requirements"}
                           </span>
                           {isExpanded ? (
-                            <ChevronUp size={13} />
+                            <RiArrowUpSLine size={13} />
                           ) : (
-                            <ChevronDown size={13} />
+                            <RiArrowDownSLine size={13} />
                           )}
                         </button>
 

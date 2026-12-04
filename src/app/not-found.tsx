@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight } from "lucide-react";
+import { RiArrowLeftLine, RiArrowRightDownLine, RiArrowRightUpLine } from "react-icons/ri";
 
 export default function NotFound() {
   return (
@@ -62,9 +62,8 @@ export default function NotFound() {
               href="/"
               className="group inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4"
             >
-              <ArrowLeft
+              <RiArrowLeftLine
                 size={17}
-                strokeWidth={1.7}
                 className="transition-transform duration-normal group-hover:-translate-x-1"
               />
               Back to home
@@ -75,9 +74,8 @@ export default function NotFound() {
               className="group inline-flex cursor-pointer items-center gap-2 border-b border-border-default pb-1.5 text-sm font-medium text-text-secondary transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4"
             >
               Explore jobs
-              <ArrowUpRight
+              <RiArrowRightUpLine
                 size={15}
-                strokeWidth={1.7}
                 className="transition-transform duration-normal group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
             </Link>
@@ -86,7 +84,7 @@ export default function NotFound() {
 
         {/* Small side marker */}
         <div className="absolute bottom-6 right-6 hidden items-center gap-2 text-3xs uppercase tracking-[0.15em] text-text-muted sm:flex sm:right-10">
-          <ArrowDownRight size={13} />
+          <RiArrowRightDownLine size={13} />
           Keep moving forward
         </div>
       </section>

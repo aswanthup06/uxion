@@ -7,7 +7,7 @@ import Script from "next/script";
 import logoImg from "../../../public/logo.png";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FcGoogle } from "react-icons/fc";
-import { ArrowUpRight, AlertCircle, Loader2 } from "lucide-react";
+import { RiArrowRightUpLine, RiErrorWarningFill, RiLoader4Line } from "react-icons/ri";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "next-themes";
@@ -368,7 +368,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
                 href="/"
                 className="ml-auto inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-text-muted transition hover:text-brand"
               >
-                Home <ArrowUpRight size={14} />
+                Home <RiArrowRightUpLine size={14} />
               </Link>
             </header>
 
@@ -389,7 +389,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
 
               {errorMessage && (
                 <div className="mb-5 flex items-start gap-2.5 rounded-control border border-status-error/30 bg-status-error-bg p-3 text-xs text-status-error">
-                  <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                  <RiErrorWarningFill size={14} className="mt-0.5 shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
               )}
@@ -412,7 +412,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
                   >
                     {isLoading ? (
                       <>
-                        <Loader2 size={18} className="animate-spin text-brand" />
+                        <RiLoader4Line size={18} className="animate-spin text-brand" />
                         <span>Signing you in...</span>
                       </>
                     ) : (

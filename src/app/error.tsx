@@ -2,7 +2,12 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, RotateCcw, AlertTriangle } from "lucide-react";
+import {
+  RiAlertFill,
+  RiArrowLeftLine,
+  RiArrowRightUpLine,
+  RiRestartLine,
+} from "react-icons/ri";
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -52,7 +57,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
           <div className="mb-6 flex items-center gap-3">
             <span className="h-px w-8 bg-brand" />
             <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.18em] text-brand">
-              <AlertTriangle size={14} className="text-brand" />
+              <RiAlertFill size={14} className="text-brand" />
               Temporary Glitch
             </span>
           </div>
@@ -81,7 +86,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
               onClick={() => reset()}
               className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-5 text-xs font-medium text-text-inverse transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
-              <RotateCcw size={15} strokeWidth={2} />
+              <RiRestartLine size={15} />
               Try again
             </button>
 
@@ -90,16 +95,15 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
               className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-subtle px-5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               Explore jobs
-              <ArrowUpRight size={15} strokeWidth={1.8} />
+              <RiArrowRightUpLine size={15} />
             </Link>
 
             <Link
               href="/"
               className="group inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
             >
-              <ArrowLeft
+              <RiArrowLeftLine
                 size={16}
-                strokeWidth={1.8}
                 className="transition-transform duration-normal group-hover:-translate-x-1"
               />
               Back to home

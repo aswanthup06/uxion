@@ -9,7 +9,7 @@ import {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { Building2, Plus } from "lucide-react";
+import { RiAddLine, RiBuilding2Fill } from "react-icons/ri";
 import { CANONICAL_CITIES } from "@/lib/supabase/locations-data";
 import type { OfficeLocation } from "./types";
 import { fetchCscCities, resolveOfficeState, cleanCityName, inputClass } from "./wizard-utils";
@@ -229,9 +229,8 @@ export const CompanyCitySelector = forwardRef<
   return (
     <div ref={containerRef} className="relative">
       <div className="relative">
-        <Building2
-          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-          strokeWidth={1.8}
+        <RiBuilding2Fill
+          className="pointer-events-none absolute left-3.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-secondary"
         />
         <input
           type="text"
@@ -290,7 +289,7 @@ export const CompanyCitySelector = forwardRef<
                   : "text-brand hover:bg-brand-soft"
               }`}
             >
-              <Plus size={13} />
+              <RiAddLine size={13} />
               <span>Add &quot;{query.trim()}&quot; as custom city</span>
             </button>
           )}

@@ -7,30 +7,30 @@ import toast from "react-hot-toast";
 import { revalidateAdminJobs } from "@/lib/admin/swr";
 import { revalidateUserMyJobs } from "@/lib/swr/user";
 import {
-  BriefcaseBusiness,
-  Building2,
-  CalendarDays,
-  Mail,
-  Globe,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  X,
-  Check,
-  Sparkles,
-  Wand2,
-  ChevronDown,
-  Zap,
-  MapPin,
-  RotateCcw,
-  Pencil,
-  Eye,
-  LogIn,
-  UserRound,
-  Eraser,
-  ArrowDown,
-  ArrowUpRight,
-} from "lucide-react";
+  RiArrowDownLine,
+  RiArrowDownSLine,
+  RiArrowRightUpLine,
+  RiBriefcase2Fill,
+  RiBuilding2Fill,
+  RiCalendar2Fill,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiCloseLine,
+  RiEraserFill,
+  RiErrorWarningFill,
+  RiEyeFill,
+  RiFlashlightFill,
+  RiGlobalFill,
+  RiLoader4Line,
+  RiLoginBoxLine,
+  RiMagicFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiPencilFill,
+  RiRestartLine,
+  RiSparklingFill,
+  RiUser3Fill,
+} from "react-icons/ri";
 import FormattedDescription from "@/app/components/jobs/FormattedDescription";
 import Modal from "@/app/components/Modal";
 import { useAuth } from "@/context/AuthContext";
@@ -1859,7 +1859,7 @@ export default function JobFormWizard({
                       className="group inline-flex h-9 items-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                     >
                       <span>Start Posting</span>
-                      <ArrowDown
+                      <RiArrowDownLine
                         size={15}
                         className="transition-transform group-hover:translate-y-0.5"
                       />
@@ -1870,7 +1870,7 @@ export default function JobFormWizard({
                       className="group inline-flex h-9 items-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
                     >
                       <span>How it works</span>
-                      <ArrowUpRight
+                      <RiArrowRightUpLine
                         size={14}
                         className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                       />
@@ -1884,7 +1884,7 @@ export default function JobFormWizard({
                         key={item}
                         className="flex items-center gap-1.5 text-xs text-text-secondary"
                       >
-                        <Check size={13} className="text-brand" />
+                        <RiCheckLine size={13} className="text-brand" />
                         {item}
                       </span>
                     ))}
@@ -1897,17 +1897,17 @@ export default function JobFormWizard({
               {/* Feature row, full width with clean responsive card styling */}
               <dl className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-0 lg:divide-x lg:divide-border-default/40 border-t border-border-default/40 pt-8">
                 {[
-                  { icon: Mail, title: "Direct applications", body: "Resumes land directly in your official HR email." },
-                  { icon: Sparkles, title: "AI auto-fill", body: "Paste a draft JD and Gemini fills every step." },
-                  { icon: MapPin, title: "Pan-India & remote", body: "Target Bengaluru, NCR, Kochi, or go remote." },
-                  { icon: Zap, title: "Approved within 24 hours", body: "Every submission is reviewed and published within 24 hours." },
+                  { icon: RiMailFill, title: "Direct applications", body: "Resumes land directly in your official HR email." },
+                  { icon: RiSparklingFill, title: "AI auto-fill", body: "Paste a draft JD and Gemini fills every step." },
+                  { icon: RiMapPin2Fill, title: "Pan-India & remote", body: "Target Bengaluru, NCR, Kochi, or go remote." },
+                  { icon: RiFlashlightFill, title: "Approved within 24 hours", body: "Every submission is reviewed and published within 24 hours." },
                 ].map(({ icon: Icon, title, body }) => (
                   <div
                     key={title}
                     className="rounded-card border border-border-default/60 bg-surface-card/60 p-4 sm:p-5 lg:rounded-none lg:border-none lg:bg-transparent lg:p-0 lg:px-6 lg:first:pl-0 lg:last:pr-0"
                   >
                     <dt className="flex items-center gap-2 text-xs font-semibold text-text-primary sm:text-sm sm:font-medium">
-                      <Icon size={16} strokeWidth={1.75} className="shrink-0 text-brand" />
+                      <Icon size={15} className="shrink-0 text-brand" />
                       {title}
                     </dt>
                     <dd className="mt-1.5 text-xs leading-relaxed text-text-muted">{body}</dd>
@@ -1960,7 +1960,7 @@ export default function JobFormWizard({
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-control border border-border-default bg-surface-card p-3.5 sm:px-4 shadow-subtle">
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <UserRound size={15} />
+                <RiUser3Fill size={14} />
               </span>
               <p className="text-xs text-text-secondary leading-normal">
                 You can fill out all job details now. Please{" "}
@@ -1979,7 +1979,7 @@ export default function JobFormWizard({
               onClick={handleSaveDraftAndRedirectToLogin}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-control bg-surface-subtle px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
             >
-              <LogIn size={14} className="text-brand" />
+              <RiLoginBoxLine size={14} className="text-brand" />
               <span>Log in</span>
             </button>
           </div>
@@ -1990,7 +1990,7 @@ export default function JobFormWizard({
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-control border border-amber-500/30 bg-amber-500/10 p-3.5 sm:px-4 shadow-subtle">
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-amber-500/20 text-amber-600">
-                <AlertCircle size={15} />
+                <RiErrorWarningFill size={14} />
               </span>
               <p className="text-xs text-text-secondary leading-normal">
                 <strong className="font-semibold text-text-primary">Daily posting limit reached:</strong> You have submitted {userLimitInfo.dailyLimit}/{userLimitInfo.dailyLimit} jobs today. You can prepare drafts now, but new submissions will reopen tomorrow.
@@ -2005,7 +2005,7 @@ export default function JobFormWizard({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start sm:items-center gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-brand text-text-inverse shadow-subtle">
-                  <Sparkles size={17} fill="currentColor" />
+                  <RiSparklingFill size={17} fill="currentColor" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -2036,7 +2036,7 @@ export default function JobFormWizard({
                     onClick={handleToggleAiModal}
                     className="inline-flex items-center justify-center gap-2 rounded-control bg-brand px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-text-inverse shadow-subtle transition hover:bg-brand-hover shrink-0 cursor-pointer"
                   >
-                    <Wand2 size={14} fill="currentColor" />
+                    <RiMagicFill size={14} fill="currentColor" />
                     <span>Paste Draft with AI</span>
                   </button>
                 </div>
@@ -2124,12 +2124,12 @@ export default function JobFormWizard({
                     >
                       {isParsingAi ? (
                         <>
-                          <Loader2 size={14} className="animate-spin" />
+                          <RiLoader4Line size={14} className="animate-spin" />
                           <span>Extracting & Auto-Filling...</span>
                         </>
                       ) : (
                         <>
-                          <Sparkles size={14} fill="currentColor" />
+                          <RiSparklingFill size={14} fill="currentColor" />
                           <span>Auto-Fill All Steps</span>
                         </>
                       )}
@@ -2229,7 +2229,7 @@ export default function JobFormWizard({
                       {/* Right side tick mark for completed tasks */}
                       {isPast ? (
                         <div className="flex h-5 w-5 shrink-0 items-center justify-center text-brand">
-                          <Check size={14} className="stroke-[2.5]" />
+                          <RiCheckLine size={14} className="stroke-[2.5]" />
                         </div>
                       ) : isActive ? (
                         <div className="flex h-5 w-5 shrink-0 items-center justify-center">
@@ -2250,7 +2250,7 @@ export default function JobFormWizard({
             <form ref={formRef} onSubmit={handleSubmit} onKeyDown={handleFormKeyDown} noValidate>
               {error && (
                 <div className="mb-6 flex items-start gap-2.5 rounded-control border border-status-error/30 bg-status-error/10 p-3.5 text-xs text-status-error">
-                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <RiErrorWarningFill size={14} className="mt-0.5 shrink-0" />
                   <p className="font-medium">{error}</p>
                 </div>
               )}
@@ -2265,7 +2265,7 @@ export default function JobFormWizard({
                       value={form.title}
                       onChange={handleChange}
                       placeholder="e.g. Senior Frontend Engineer"
-                      icon={BriefcaseBusiness}
+                      icon={RiBriefcase2Fill}
                       error={fieldErrors.title}
                       required
                     />
@@ -2276,7 +2276,7 @@ export default function JobFormWizard({
                       value={form.company}
                       onChange={handleChange}
                       placeholder="e.g. Acme Inc."
-                      icon={Building2}
+                      icon={RiBuilding2Fill}
                       error={fieldErrors.company}
                       required
                     />
@@ -2303,9 +2303,8 @@ export default function JobFormWizard({
                             </option>
                           ))}
                         </select>
-                        <ChevronDown
+                        <RiArrowDownSLine
                           size={15}
-                          strokeWidth={1.8}
                           className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-text-muted transition-colors group-focus-within:text-brand"
                         />
                       </div>
@@ -2317,7 +2316,7 @@ export default function JobFormWizard({
                       value={form.companyLink}
                       onChange={handleChange}
                       placeholder="https://company.com"
-                      icon={Globe}
+                      icon={RiGlobalFill}
                       type="url"
                     />
                   </div>
@@ -2485,9 +2484,9 @@ export default function JobFormWizard({
                               : "bg-surface-subtle/70 text-text-secondary hover:bg-surface-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-brand/30"
                               }`}
                           >
-                            {modeOption === "Onsite" && <Building2 size={13} />}
-                            {modeOption === "Hybrid" && <Building2 size={13} />}
-                            {modeOption === "Remote" && <Globe size={13} />}
+                            {modeOption === "Onsite" && <RiBuilding2Fill size={13} />}
+                            {modeOption === "Hybrid" && <RiBuilding2Fill size={13} />}
+                            {modeOption === "Remote" && <RiGlobalFill size={13} />}
                             <span>{modeOption === "Onsite" ? "On-site" : modeOption}</span>
                           </button>
                         );
@@ -2509,7 +2508,7 @@ export default function JobFormWizard({
                     />
                     {fieldErrors.selectedOffices && (
                       <p className="mt-1.5 flex items-center gap-1 text-2xs font-medium text-status-error animate-in fade-in duration-150">
-                        <AlertCircle size={12} className="shrink-0" />
+                        <RiErrorWarningFill size={12} className="shrink-0" />
                         <span>{fieldErrors.selectedOffices}</span>
                       </p>
                     )}
@@ -2540,7 +2539,7 @@ export default function JobFormWizard({
                                 className="ml-1 text-text-muted hover:text-status-error"
                                 aria-label={`Remove ${displayCity}`}
                               >
-                                <X size={12} />
+                                <RiCloseLine size={12} />
                               </button>
                             </span>
                           );
@@ -2669,7 +2668,7 @@ export default function JobFormWizard({
                                 >
                                   {pref.title}
                                 </span>
-                                {isSelected && <Check size={14} className="text-brand" />}
+                                {isSelected && <RiCheckLine size={14} className="text-brand" />}
                               </div>
                               <span className="mt-1 text-2xs leading-4 text-text-muted">
                                 {pref.desc}
@@ -2688,7 +2687,7 @@ export default function JobFormWizard({
                           if (states.length > 0) {
                             return (
                               <span className="flex items-center gap-1.5">
-                                <CheckCircle2 size={13} className="shrink-0 text-brand" />
+                                <RiCheckboxCircleFill size={13} className="shrink-0 text-brand" />
                                 <span>
                                   Candidates residing in <strong className="text-text-primary">{states.join(", ")}</strong> will be eligible to apply.
                                 </span>
@@ -2709,7 +2708,7 @@ export default function JobFormWizard({
                       <div className="rounded-control border border-border-default/60 bg-surface-subtle/50 px-3 py-2 text-xs text-text-secondary">
                         {form.selectedOffices.length > 0 ? (
                           <span className="flex items-center gap-1.5">
-                            <CheckCircle2 size={13} className="shrink-0 text-brand" />
+                            <RiCheckboxCircleFill size={13} className="shrink-0 text-brand" />
                             <span>
                               Only candidates residing in <strong className="text-text-primary">{form.selectedOffices.map((o) => o.city).join(", ")}</strong> will be eligible to apply.
                             </span>
@@ -2735,7 +2734,7 @@ export default function JobFormWizard({
                         />
                         {fieldErrors.preferredTargets && (
                           <p className="mt-1.5 flex items-center gap-1 text-2xs font-medium text-status-error animate-in fade-in duration-150">
-                            <AlertCircle size={12} className="shrink-0" />
+                            <RiErrorWarningFill size={12} className="shrink-0" />
                             <span>{fieldErrors.preferredTargets}</span>
                           </p>
                         )}
@@ -2756,7 +2755,7 @@ export default function JobFormWizard({
                                   onClick={() => handleRemovePreferredTarget(target.name)}
                                   className="ml-1 text-text-muted hover:text-status-error"
                                 >
-                                  <X size={11} />
+                                  <RiCloseLine size={11} />
                                 </button>
                               </span>
                             ))}
@@ -2849,7 +2848,7 @@ export default function JobFormWizard({
                         onChange={handleChange}
                         onBlur={handleEmailBlur}
                         placeholder="careers@company.com"
-                        icon={Mail}
+                        icon={RiMailFill}
                         type="email"
                         error={fieldErrors.mail}
                         required
@@ -2857,13 +2856,13 @@ export default function JobFormWizard({
                       <div className="min-h-[22px]">
                         {isValidatingEmail && (
                           <p className="mt-1.5 flex items-center gap-1.5 text-2xs font-medium text-text-muted animate-in fade-in duration-150">
-                            <Loader2 size={12} className="animate-spin text-brand shrink-0" />
+                            <RiLoader4Line size={12} className="animate-spin text-brand shrink-0" />
                             <span>Verifying mail server & MX records...</span>
                           </p>
                         )}
                         {!isValidatingEmail && !fieldErrors.mail && emailVerifiedDomain && (
                           <p className="mt-1.5 flex items-center gap-1.5 text-2xs font-medium text-text-muted animate-in fade-in duration-150">
-                            <CheckCircle2 size={12} className="shrink-0 text-brand" />
+                            <RiCheckboxCircleFill size={12} className="shrink-0 text-brand" />
                             <span>Active email domain (@{emailVerifiedDomain})</span>
                           </p>
                         )}
@@ -2878,7 +2877,7 @@ export default function JobFormWizard({
                         onChange={handleChange}
                         placeholder="YYYY-MM-DD"
                         type="date"
-                        icon={CalendarDays}
+                        icon={RiCalendar2Fill}
                         required
                       />
                     </div>
@@ -2908,7 +2907,7 @@ export default function JobFormWizard({
                     >
                       {isCheckingNext ? (
                         <>
-                          <Loader2 size={14} className="animate-spin" />
+                          <RiLoader4Line size={14} className="animate-spin" />
                           <span>Verifying & Continuing...</span>
                         </>
                       ) : (
@@ -2941,7 +2940,7 @@ export default function JobFormWizard({
                             title="Revert to previous description"
                             className="inline-flex items-center gap-2 rounded-control bg-surface-subtle px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
                           >
-                            <RotateCcw size={14} />
+                            <RiRestartLine size={14} />
                             <span>Revert</span>
                           </button>
                         )}
@@ -2953,7 +2952,7 @@ export default function JobFormWizard({
                           title="Remove icons, emojis, and raw markdown (*, #) without changing your words"
                           className="inline-flex items-center gap-2 rounded-control bg-surface-subtle px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-40 cursor-pointer"
                         >
-                          <Eraser size={14} />
+                          <RiEraserFill size={14} />
                           <span>Clean Text</span>
                         </button>
 
@@ -2965,7 +2964,7 @@ export default function JobFormWizard({
                             : "bg-brand-soft/60 text-brand hover:bg-brand-soft"
                             }`}
                         >
-                          <Sparkles size={14} fill="currentColor" />
+                          <RiSparklingFill size={14} fill="currentColor" />
                           <span>AI Assistant & Prompt</span>
                         </button>
                       </div>
@@ -2977,7 +2976,7 @@ export default function JobFormWizard({
                         <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-brand/15">
                           <div className="flex items-center gap-2">
                             <span className="flex h-5 w-5 items-center justify-center rounded-control bg-brand text-text-inverse">
-                              <Sparkles size={11} fill="currentColor" />
+                              <RiSparklingFill size={11} fill="currentColor" />
                             </span>
                             <span className="text-xs font-bold text-text-primary">
                               AI Description Assistant
@@ -2992,7 +2991,7 @@ export default function JobFormWizard({
                             className="text-text-muted hover:text-text-primary transition p-0.5 cursor-pointer"
                             title="Close AI Assistant"
                           >
-                            <X size={14} />
+                            <RiCloseLine size={14} />
                           </button>
                         </div>
 
@@ -3039,12 +3038,12 @@ export default function JobFormWizard({
                             >
                               {isGeneratingDesc ? (
                                 <>
-                                  <Loader2 size={14} className="animate-spin" />
+                                  <RiLoader4Line size={14} className="animate-spin" />
                                   <span>Generating...</span>
                                 </>
                               ) : (
                                 <>
-                                  <Sparkles size={14} fill="currentColor" />
+                                  <RiSparklingFill size={14} fill="currentColor" />
                                   <span>Generate From Title</span>
                                 </>
                               )}
@@ -3058,12 +3057,12 @@ export default function JobFormWizard({
                             >
                               {isEnhancingDesc ? (
                                 <>
-                                  <Loader2 size={14} className="animate-spin" />
+                                  <RiLoader4Line size={14} className="animate-spin" />
                                   <span>Processing...</span>
                                 </>
                               ) : (
                                 <>
-                                  <Wand2 size={14} fill="currentColor" />
+                                  <RiMagicFill size={14} fill="currentColor" />
                                   <span>
                                     {aiCustomInstruction.trim()
                                       ? "Apply Custom Instructions"
@@ -3111,7 +3110,7 @@ export default function JobFormWizard({
                               : "text-text-muted hover:text-text-primary"
                               }`}
                           >
-                            <Pencil size={12} />
+                            <RiPencilFill size={12} />
                             <span>Edit</span>
                           </button>
                           <span className="text-border-default/60 text-xs select-none">/</span>
@@ -3123,7 +3122,7 @@ export default function JobFormWizard({
                               : "text-text-muted hover:text-text-primary"
                               }`}
                           >
-                            <Eye size={12} />
+                            <RiEyeFill size={12} />
                             <span>Preview</span>
                           </button>
                         </div>
@@ -3173,7 +3172,7 @@ export default function JobFormWizard({
                     </div>
                     {fieldErrors.description && (
                       <p className="mt-1.5 flex items-center gap-1 text-2xs font-medium text-status-error animate-in fade-in duration-150">
-                        <AlertCircle size={12} className="shrink-0" />
+                        <RiErrorWarningFill size={12} className="shrink-0" />
                         <span>{fieldErrors.description}</span>
                       </p>
                     )}
@@ -3249,7 +3248,7 @@ export default function JobFormWizard({
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-start gap-3">
                           <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-brand text-text-inverse shadow-subtle">
-                            <LogIn size={16} />
+                            <RiLoginBoxLine size={16} />
                           </span>
                           <div>
                             <h4 className="text-sm font-bold text-text-primary">
@@ -3265,7 +3264,7 @@ export default function JobFormWizard({
                           onClick={handleSaveDraftAndRedirectToLogin}
                           className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control bg-brand px-4 py-2 text-xs font-medium text-text-inverse shadow-subtle transition hover:bg-brand-hover cursor-pointer"
                         >
-                          <LogIn size={14} />
+                          <RiLoginBoxLine size={14} />
                           <span>Log in to Post Job</span>
                         </button>
                       </div>
@@ -3276,7 +3275,7 @@ export default function JobFormWizard({
                   {mode === "public" && user && userLimitInfo && userLimitInfo.remaining <= 0 && (
                     <div className="mt-4 rounded-control border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-700">
                       <div className="flex items-start gap-3">
-                        <AlertCircle size={16} className="mt-0.5 shrink-0 text-amber-600" />
+                        <RiErrorWarningFill size={14} className="mt-0.5 shrink-0 text-amber-600" />
                         <div>
                           <p className="font-semibold text-text-primary">
                             Daily posting limit reached (20/20 jobs posted today)
@@ -3308,7 +3307,7 @@ export default function JobFormWizard({
                         className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-subtle transition-all duration-200 hover:bg-brand-hover cursor-pointer"
                         title="Log in to submit your job listing"
                       >
-                        <LogIn size={15} />
+                        <RiLoginBoxLine size={15} />
                         <span>Log In to Post Job</span>
                       </button>
                     ) : (
@@ -3331,7 +3330,7 @@ export default function JobFormWizard({
                       >
                         {isSubmitting ? (
                           <>
-                            <Loader2 size={14} className="animate-spin" />
+                            <RiLoader4Line size={14} className="animate-spin" />
                             <span>
                               {mode === "edit"
                                 ? "Saving..."
@@ -3342,7 +3341,7 @@ export default function JobFormWizard({
                           </>
                         ) : (
                           <>
-                            <CheckCircle2 size={16} />
+                            <RiCheckboxCircleFill size={14} />
                             <span>
                               {mode === "edit"
                                 ? "Save Changes"
@@ -3442,20 +3441,20 @@ export default function JobFormWizard({
             {/* Key Advantages Banner */}
             <div className="rounded-control border border-brand/20 bg-brand-soft/40 p-3">
               <h4 className="text-xs font-bold text-text-primary mb-1.5 flex items-center gap-2">
-                <Sparkles size={13} className="text-brand" />
+                <RiSparklingFill size={13} className="text-brand" />
                 <span>Direct Employer Benefits</span>
               </h4>
               <div className="grid gap-2 text-2xs text-text-secondary sm:grid-cols-3">
                 <div className="flex items-center gap-1.5">
-                  <Check size={12} className="text-brand shrink-0" />
+                  <RiCheckLine size={12} className="text-brand shrink-0" />
                   <span>Direct to your HR email</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Check size={12} className="text-brand shrink-0" />
+                  <RiCheckLine size={12} className="text-brand shrink-0" />
                   <span>₹0 Commission & no hidden fees</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Check size={12} className="text-brand shrink-0" />
+                  <RiCheckLine size={12} className="text-brand shrink-0" />
                   <span>Top tech & design talent</span>
                 </div>
               </div>

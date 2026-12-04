@@ -3,11 +3,11 @@
 
 import Link from "next/link";
 import {
-  Mail,
-  Check,
-  AlertTriangle,
-  ArrowUpRight,
-} from "lucide-react";
+  RiAlertFill,
+  RiArrowRightUpLine,
+  RiCheckLine,
+  RiMailFill,
+} from "react-icons/ri";
 import SiteFooter from "../components/home/SiteFooter";
 
 const subjectLines = [
@@ -83,7 +83,7 @@ function CheckItem({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3 text-sm leading-6 text-text-secondary">
       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
-        <Check size={12} strokeWidth={2.5} />
+        <RiCheckLine size={12} />
       </span>
       <span>{children}</span>
     </li>
@@ -98,7 +98,7 @@ export default function EmailGuidePage() {
         {/* Hero */}
         <header className="mb-16 max-w-3xl sm:mb-20">
           <div className="mb-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-            <Mail size={17} strokeWidth={1.8} />
+            <RiMailFill size={17} />
             <span>Zenoway Career Guide</span>
           </div>
 
@@ -167,7 +167,7 @@ export default function EmailGuidePage() {
                           key={subject}
                           className="flex items-start gap-3 text-sm leading-6 text-text-secondary"
                         >
-                          <Check
+                          <RiCheckLine
                             size={16}
                             className="mt-1 shrink-0 text-brand"
                           />
@@ -192,7 +192,7 @@ export default function EmailGuidePage() {
                       {documents.map((document) => (
                         <div key={document.title} className="min-w-0">
                           <div className="flex items-center gap-2 text-sm font-medium text-text-primary">
-                            <Check
+                            <RiCheckLine
                               size={16}
                               className="shrink-0 text-brand"
                             />
@@ -246,9 +246,8 @@ export default function EmailGuidePage() {
           <div className="overflow-hidden rounded-panel border border-border-default bg-surface-card">
             {/* Email header */}
             <div className="flex items-center gap-3 border-b border-border-subtle bg-surface-subtle px-5 py-4 sm:px-7">
-              <Mail
+              <RiMailFill
                 size={17}
-                strokeWidth={1.7}
                 className="text-brand"
               />
               <span className="text-sm font-medium text-text-secondary">
@@ -339,7 +338,7 @@ export default function EmailGuidePage() {
         >
           <div className="flex items-start gap-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
-              <AlertTriangle size={19} strokeWidth={1.7} />
+              <RiAlertFill size={19} />
             </span>
 
             <div className="min-w-0">
@@ -381,7 +380,7 @@ export default function EmailGuidePage() {
             className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand transition-colors hover:text-brand-hover"
           >
             Explore job opportunities
-            <ArrowUpRight size={16} />
+            <RiArrowRightUpLine size={16} />
           </Link>
 
           <p className="mt-8 text-xs text-text-muted">

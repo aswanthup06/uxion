@@ -4,16 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  HiOutlineSquares2X2,
-  HiSquares2X2,
-  HiOutlineBriefcase,
-  HiBriefcase,
-  HiPlus,
-  HiOutlineUserGroup,
-  HiUserGroup,
-  HiOutlineUser,
-  HiUser,
-} from "react-icons/hi2";
+  RiAddLine,
+  RiBriefcase4Fill,
+  RiBriefcase4Line,
+  RiGroupFill,
+  RiGroupLine,
+  RiLayoutGridFill,
+  RiLayoutGridLine,
+  RiUser3Fill,
+  RiUser3Line,
+} from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
 
 export default function BottomNavbar() {
@@ -57,9 +57,9 @@ export default function BottomNavbar() {
           }`}
         >
           {isHome ? (
-            <HiSquares2X2 size={22} className="text-brand transition-transform scale-105" />
+            <RiLayoutGridFill size={20} className="text-brand transition-transform scale-105" />
           ) : (
-            <HiOutlineSquares2X2 size={22} className="transition-transform group-hover:scale-105" />
+            <RiLayoutGridLine size={20} className="transition-transform group-hover:scale-105" />
           )}
           <span
             className={`mt-1 text-[10px] tracking-tight leading-none ${
@@ -83,9 +83,9 @@ export default function BottomNavbar() {
           }`}
         >
           {isJobs ? (
-            <HiBriefcase size={22} className="text-brand transition-transform scale-105" />
+            <RiBriefcase4Fill size={20} className="text-brand transition-transform scale-105" />
           ) : (
-            <HiOutlineBriefcase size={22} className="transition-transform group-hover:scale-105" />
+            <RiBriefcase4Line size={20} className="transition-transform group-hover:scale-105" />
           )}
           <span
             className={`mt-1 text-[10px] tracking-tight leading-none ${
@@ -106,7 +106,7 @@ export default function BottomNavbar() {
             aria-current={isPostJob ? "page" : undefined}
             className="group flex h-10 w-10 items-center justify-center rounded-full bg-brand text-text-inverse shadow-subtle transition-all duration-200 active:scale-95 hover:bg-brand-hover"
           >
-            <HiPlus
+            <RiAddLine
               size={20}
               className="transition-transform duration-200 group-hover:rotate-90"
             />
@@ -126,9 +126,9 @@ export default function BottomNavbar() {
           }`}
         >
           {isCommunity ? (
-            <HiUserGroup size={22} className="text-brand transition-transform scale-105" />
+            <RiGroupFill size={20} className="text-brand transition-transform scale-105" />
           ) : (
-            <HiOutlineUserGroup size={22} className="transition-transform group-hover:scale-105" />
+            <RiGroupLine size={20} className="transition-transform group-hover:scale-105" />
           )}
           <span
             className={`mt-1 text-[10px] tracking-tight leading-none ${
@@ -154,9 +154,9 @@ export default function BottomNavbar() {
               }`}
             >
               {isProfile ? (
-                <HiUser size={22} className="text-brand transition-transform scale-105" />
+                <RiUser3Fill size={20} className="text-brand transition-transform scale-105" />
               ) : (
-                <HiOutlineUser size={22} className="transition-transform group-hover:scale-105" />
+                <RiUser3Line size={20} className="transition-transform group-hover:scale-105" />
               )}
               <span
                 aria-hidden="true"
@@ -175,9 +175,9 @@ export default function BottomNavbar() {
               }`}
             >
               {isProfile ? (
-                <HiUser size={22} className="text-brand transition-transform scale-105" />
+                <RiUser3Fill size={20} className="text-brand transition-transform scale-105" />
               ) : (
-                <HiOutlineUser size={22} className="transition-transform group-hover:scale-105" />
+                <RiUser3Line size={20} className="transition-transform group-hover:scale-105" />
               )}
               <span
                 className={`mt-1 text-[10px] tracking-tight leading-none ${
@@ -201,9 +201,9 @@ export default function BottomNavbar() {
             }`}
           >
             {isProfile ? (
-              <HiUser size={22} className="text-brand transition-transform scale-105" />
+              <RiUser3Fill size={20} className="text-brand transition-transform scale-105" />
             ) : (
-              <HiOutlineUser size={22} className="transition-transform group-hover:scale-105" />
+              <RiUser3Line size={20} className="transition-transform group-hover:scale-105" />
             )}
             <span
               className={`mt-1 text-[10px] tracking-tight leading-none ${

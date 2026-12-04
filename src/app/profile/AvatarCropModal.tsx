@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Minus, Plus, RotateCcw, Loader2 } from "lucide-react";
+import {
+  RiAddLine,
+  RiLoader4Line,
+  RiRestartLine,
+  RiSubtractLine,
+} from "react-icons/ri";
 import Modal from "@/app/components/Modal";
 import { compressAvatarImage } from "@/lib/image-compression";
 
@@ -280,7 +285,7 @@ export default function AvatarCropModal({
             className="grid h-6 w-6 shrink-0 place-items-center rounded text-text-muted transition hover:text-text-primary disabled:opacity-35 cursor-pointer"
             aria-label="Zoom out"
           >
-            <Minus size={13} />
+            <RiSubtractLine size={13} />
           </button>
 
           <input
@@ -304,7 +309,7 @@ export default function AvatarCropModal({
             className="grid h-6 w-6 shrink-0 place-items-center rounded text-text-muted transition hover:text-text-primary disabled:opacity-35 cursor-pointer"
             aria-label="Zoom in"
           >
-            <Plus size={13} />
+            <RiAddLine size={13} />
           </button>
         </div>
       </div>
@@ -321,7 +326,7 @@ export default function AvatarCropModal({
               }}
               className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-control px-2.5 text-xs font-medium text-text-muted transition hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40"
             >
-              <RotateCcw size={12} />
+              <RiRestartLine size={12} />
               <span>Reset</span>
             </button>
           )}
@@ -344,7 +349,7 @@ export default function AvatarCropModal({
           >
             {isBusy ? (
               <>
-                <Loader2 size={13} className="animate-spin" />
+                <RiLoader4Line size={13} className="animate-spin" />
                 <span>Saving...</span>
               </>
             ) : (

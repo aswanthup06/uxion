@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Lock } from "lucide-react";
+import { RiCheckLine, RiLockFill } from "react-icons/ri";
 import { MIN_PAYOUT_PAISE, COMMISSION_PAISE } from "@/lib/referral/constants";
 
 const RATE = COMMISSION_PAISE / 100; // ₹2
@@ -51,7 +51,7 @@ export default function EarningsSlider() {
                             : "bg-surface-muted text-text-secondary"
                             }`}
                     >
-                        {unlocked ? <Check className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                        {unlocked ? <RiCheckLine className="h-3 w-3" /> : <RiLockFill className="h-3 w-3" />}
                         {unlocked ? "Cash-out ready" : "Below ₹200"}
                     </span>
                 </div>

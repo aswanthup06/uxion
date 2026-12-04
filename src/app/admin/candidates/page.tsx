@@ -6,19 +6,19 @@ import Link from "next/link";
 import useSWR from "swr";
 import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import {
-  AlertCircle,
-  ArrowUpRight,
-  CalendarDays,
-  CheckCircle2,
-  ExternalLink,
-  FileText,
-  Mail,
-  MapPin,
-  RefreshCw,
-  Search,
-  UserCheck,
-  Users,
-} from "lucide-react";
+  RiArrowRightUpLine,
+  RiCalendar2Fill,
+  RiCheckboxCircleFill,
+  RiErrorWarningFill,
+  RiExternalLinkLine,
+  RiFileTextFill,
+  RiGroupFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiRefreshLine,
+  RiSearchLine,
+  RiUserFollowFill,
+} from "react-icons/ri";
 import type { CandidateProfile } from "@/context/AuthContext";
 import SelectMenu from "@/app/components/SelectMenu";
 import TableSkeleton from "@/app/components/TableSkeleton";
@@ -328,7 +328,7 @@ export default function AdminCandidatesPage() {
             aria-label="Refresh candidates"
             className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50 sm:self-auto"
           >
-            <RefreshCw
+            <RiRefreshLine
               size={14}
               className={refreshing ? "animate-spin text-brand" : ""}
             />
@@ -343,7 +343,7 @@ export default function AdminCandidatesPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Total Candidates
               </span>
-              <Users size={15} className="text-brand" />
+              <RiGroupFill size={14} className="text-brand" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
               {loading ? "—" : summary.total.toLocaleString("en-IN")}
@@ -355,7 +355,7 @@ export default function AdminCandidatesPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Profile Started
               </span>
-              <CheckCircle2 size={15} className="text-brand" />
+              <RiCheckboxCircleFill size={14} className="text-brand" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-brand">
               {loading ? "—" : summary.activeProfiles.toLocaleString("en-IN")}
@@ -367,7 +367,7 @@ export default function AdminCandidatesPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Signed In Only
               </span>
-              <UserCheck size={15} className="text-text-muted" />
+              <RiUserFollowFill size={14} className="text-text-secondary" />
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
               {loading ? "—" : summary.signedInOnly.toLocaleString("en-IN")}
@@ -382,7 +382,7 @@ export default function AdminCandidatesPage() {
               <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Total Unlocks
               </span>
-              <ArrowUpRight
+              <RiArrowRightUpLine
                 size={15}
                 className="text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand"
               />
@@ -399,7 +399,7 @@ export default function AdminCandidatesPage() {
           <div className="space-y-3 border-b border-surface-muted p-4 sm:p-5">
             <div className="grid gap-3 md:grid-cols-[1.2fr_220px]">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
                 <input
                   type="search"
                   value={searchQuery}
@@ -466,7 +466,7 @@ export default function AdminCandidatesPage() {
             </div>
           ) : error ? (
             <div className="p-8 text-center text-status-error">
-              <AlertCircle className="mx-auto mb-2 h-6 w-6" />
+              <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6" />
               <p className="text-sm font-semibold">{error}</p>
               <p className="mt-1 text-xs text-text-muted">
                 Make sure the profiles table is created in Supabase.
@@ -482,7 +482,7 @@ export default function AdminCandidatesPage() {
           ) : filteredAndSorted.length === 0 ? (
             <div className="p-12 text-center">
               <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-control bg-brand-soft text-brand">
-                <Users size={22} />
+                <RiGroupFill size={22} />
               </div>
               <h3 className="text-base font-semibold text-text-primary">
                 No candidates found
@@ -534,12 +534,12 @@ export default function AdminCandidatesPage() {
                                     href={`mailto:${candidate.email}`}
                                     className="inline-flex items-center gap-1 truncate hover:text-brand hover:underline"
                                   >
-                                    <Mail size={10} />
+                                    <RiMailFill size={10} />
                                     {candidate.email}
                                   </a>
                                   <span>·</span>
                                   <span className="inline-flex items-center gap-1">
-                                    <CalendarDays size={10} />
+                                    <RiCalendar2Fill size={10} />
                                     {formatJoinedDate(candidate.created_at)}
                                   </span>
                                 </div>
@@ -560,7 +560,7 @@ export default function AdminCandidatesPage() {
                               )}
                             </p>
                             <p className="mt-0.5 flex items-center gap-1 truncate text-3xs text-text-muted">
-                              <MapPin size={10} className="shrink-0" />
+                              <RiMapPin2Fill size={10} className="shrink-0" />
                               <span>{candidate.location || "No location"}</span>
                             </p>
                           </td>
@@ -573,7 +573,7 @@ export default function AdminCandidatesPage() {
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 font-medium text-brand hover:underline"
                               >
-                                <FileText size={13} />
+                                <RiFileTextFill size={13} />
                                 <span>View PDF</span>
                               </a>
                             ) : (
@@ -606,7 +606,7 @@ export default function AdminCandidatesPage() {
                               primary={{
                                 label: "View",
                                 href: `/admin/candidates/${candidate.id}`,
-                                icon: <ExternalLink size={11} />,
+                                icon: <RiExternalLinkLine size={11} />,
                               }}
                               items={[
                                 ...(candidate.resume_url
@@ -615,7 +615,7 @@ export default function AdminCandidatesPage() {
                                         label: "View Resume PDF",
                                         href: `/api/profile/resume?userId=${encodeURIComponent(candidate.id)}`,
                                         external: true,
-                                        icon: <FileText size={13} className="text-brand" />,
+                                        icon: <RiFileTextFill size={13} className="text-brand" />,
                                       } satisfies RowActionItem,
                                     ]
                                   : []),
@@ -625,7 +625,7 @@ export default function AdminCandidatesPage() {
                                         label: "Email candidate",
                                         href: `mailto:${candidate.email}`,
                                         external: true,
-                                        icon: <Mail size={13} />,
+                                        icon: <RiMailFill size={13} />,
                                       } satisfies RowActionItem,
                                     ]
                                   : []),
@@ -685,7 +685,7 @@ export default function AdminCandidatesPage() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 font-medium text-brand"
                           >
-                            <FileText size={13} /> View PDF
+                            <RiFileTextFill size={13} /> View PDF
                           </a>
                         ) : (
                           <span className="text-2xs text-text-muted">
@@ -697,7 +697,7 @@ export default function AdminCandidatesPage() {
                           href={`/admin/candidates/${candidate.id}`}
                           className="inline-flex items-center gap-1 text-2xs font-semibold text-text-primary transition hover:text-brand"
                         >
-                          View Profile <ExternalLink size={11} />
+                          View Profile <RiExternalLinkLine size={11} />
                         </Link>
                       </div>
                     </div>

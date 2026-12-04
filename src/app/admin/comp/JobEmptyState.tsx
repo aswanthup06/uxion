@@ -1,11 +1,11 @@
-import { ArrowUpRight, BriefcaseBusiness } from "lucide-react";
+import { RiArrowRightUpLine, RiBriefcase2Fill } from "react-icons/ri";
 import { Button } from "@/app/components/Button";
 
 export default function JobEmptyState() {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
       <div className="flex h-12 w-12 items-center justify-center rounded-control bg-brand-soft text-brand">
-        <BriefcaseBusiness size={22} strokeWidth={1.5} />
+        <RiBriefcase2Fill size={22} />
       </div>
 
       <h3 className="mt-5 text-base font-semibold tracking-tight text-text-primary">
@@ -21,7 +21,7 @@ export default function JobEmptyState() {
         variant="primary"
         size="md"
         className="mt-6"
-        rightIcon={<ArrowUpRight size={16} />}
+        rightIcon={<RiArrowRightUpLine size={16} />}
       >
         Add a job
       </Button>

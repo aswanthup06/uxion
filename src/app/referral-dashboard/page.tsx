@@ -4,23 +4,23 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import {
-    ArrowRight,
-    ArrowUpRight,
-    BadgeCheck,
-    Check,
-    CheckCircle2,
-    Clock,
-    Copy,
-    FileText,
-    IndianRupee,
-    Link2,
-    Loader2,
-    LogIn,
-    MessageCircle,
-    TrendingUp,
-    Users,
-    Wallet,
-} from "lucide-react";
+  RiArrowRightLine,
+  RiArrowRightUpLine,
+  RiChat3Fill,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiFileCopyFill,
+  RiFileTextFill,
+  RiGroupFill,
+  RiLineChartFill,
+  RiLinkM,
+  RiLoader4Line,
+  RiLoginBoxLine,
+  RiMoneyRupeeCircleFill,
+  RiTimeFill,
+  RiVerifiedBadgeFill,
+  RiWallet3Fill,
+} from "react-icons/ri";
 import toast from "react-hot-toast";
 import useSWR from "swr";
 import { useAuth } from "@/context/AuthContext";
@@ -176,7 +176,7 @@ export default function ReferralDashboardPage() {
             <main className="flex min-h-[60vh] w-full items-center justify-center bg-surface-base px-4">
                 <div className="w-full max-w-md rounded-panel border border-border-default bg-surface-card p-6 text-center shadow-card sm:p-8">
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand">
-                        <Wallet size={24} />
+                        <RiWallet3Fill size={24} />
                     </div>
                     <h1 className="mt-4 text-xl font-bold text-text-primary">
                         Sign in to your Partner Dashboard
@@ -189,7 +189,7 @@ export default function ReferralDashboardPage() {
                             href="/login?redirect=/referral-dashboard"
                             className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-control bg-brand text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
                         >
-                            <LogIn size={14} />
+                            <RiLoginBoxLine size={14} />
                             Sign in to get started
                         </Link>
                         <Link
@@ -234,10 +234,10 @@ export default function ReferralDashboardPage() {
     const linkedinShare = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(d.referralLink)}`;
 
     const stats = [
-        { label: "Total earned", value: d.totalEarned, prefix: "₹", icon: IndianRupee, tone: "brand" },
-        { label: "Available to withdraw", value: available, prefix: "₹", icon: Wallet, tone: "default" },
-        { label: "Total withdrawn", value: d.totalPaidOut, prefix: "₹", icon: CheckCircle2, tone: "muted" },
-        { label: "Total verified unlocks", value: d.totalUnlocks, prefix: "", icon: Users, tone: "default" },
+        { label: "Total earned", value: d.totalEarned, prefix: "₹", icon: RiMoneyRupeeCircleFill, tone: "brand" },
+        { label: "Available to withdraw", value: available, prefix: "₹", icon: RiWallet3Fill, tone: "default" },
+        { label: "Total withdrawn", value: d.totalPaidOut, prefix: "₹", icon: RiCheckboxCircleFill, tone: "muted" },
+        { label: "Total verified unlocks", value: d.totalUnlocks, prefix: "", icon: RiGroupFill, tone: "default" },
     ] as const;
 
     return (
@@ -258,7 +258,7 @@ export default function ReferralDashboardPage() {
                             </span>
                             {isLoading && !data && (
                                 <span className="inline-flex items-center gap-1 text-3xs font-medium text-text-muted">
-                                    <Loader2 size={12} className="animate-spin text-brand" />
+                                    <RiLoader4Line size={12} className="animate-spin text-brand" />
                                     Syncing
                                 </span>
                             )}
@@ -276,14 +276,14 @@ export default function ReferralDashboardPage() {
                             className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                         >
                             <span>Program rules &amp; FAQs</span>
-                            <ArrowRight size={13} />
+                            <RiArrowRightLine size={13} />
                         </Link>
                         <Link
                             href="/jobs"
                             className="group inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
                         >
                             Browse jobs to share
-                            <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                            <RiArrowRightUpLine size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                         </Link>
                     </div>
                 </motion.div>
@@ -349,7 +349,7 @@ export default function ReferralDashboardPage() {
                                     className={`inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-2xs font-medium ${change >= 0 ? "bg-brand-soft text-brand" : "bg-status-error-bg text-status-error"
                                         }`}
                                 >
-                                    <TrendingUp size={11} className={change < 0 ? "rotate-180" : ""} />
+                                    <RiLineChartFill size={11} className={change < 0 ? "rotate-180" : ""} />
                                     {change >= 0 ? "+" : ""}
                                     {change}%
                                 </span>
@@ -426,7 +426,7 @@ export default function ReferralDashboardPage() {
                                                                 title="Referral links are coming soon"
                                                                 className="inline-flex h-6 shrink-0 cursor-not-allowed items-center gap-1 rounded-control bg-surface-subtle px-2 text-3xs font-semibold text-text-muted opacity-70"
                                                             >
-                                                                <Copy size={10} />
+                                                                <RiFileCopyFill size={10} />
                                                                 <span>Soon</span>
                                                             </button>
                                                         </div>
@@ -463,7 +463,7 @@ export default function ReferralDashboardPage() {
                                         <li key={p.id} className="flex items-center gap-3 py-3">
                                             <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${p.status === "Paid" ? "bg-brand-soft text-brand" : "bg-surface-subtle text-text-secondary"
                                                 }`}>
-                                                {p.status === "Paid" ? <Check size={14} /> : <Clock size={14} />}
+                                                {p.status === "Paid" ? <RiCheckLine size={14} /> : <RiTimeFill size={14} />}
                                             </span>
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-xs-compact font-medium">₹{fmt(p.amount)}</p>
@@ -524,7 +524,7 @@ export default function ReferralDashboardPage() {
 
                             {/* Clean Link Input with Coming Soon state */}
                             <div className="mt-4 flex items-center gap-2 rounded-control border border-border-default bg-surface-subtle p-1.5 pl-3 opacity-80">
-                                <Link2 size={15} className="shrink-0 text-text-muted" />
+                                <RiLinkM size={15} className="shrink-0 text-text-muted" />
                                 <span className="min-w-0 flex-1 truncate font-mono text-xs text-text-muted">
                                     Coming soon — referral links are paused
                                 </span>
@@ -533,7 +533,7 @@ export default function ReferralDashboardPage() {
                                     disabled
                                     className="inline-flex h-8 shrink-0 cursor-not-allowed items-center gap-1.5 rounded-control bg-surface-card px-3 text-xs font-semibold text-text-muted opacity-70"
                                 >
-                                    <Copy size={13} />
+                                    <RiFileCopyFill size={13} />
                                     <span>Coming soon</span>
                                 </button>
                             </div>
@@ -544,7 +544,7 @@ export default function ReferralDashboardPage() {
                                     disabled
                                     className="inline-flex h-9 cursor-not-allowed items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-muted opacity-70"
                                 >
-                                    <MessageCircle size={14} className="shrink-0" />
+                                    <RiChat3Fill size={14} className="shrink-0" />
                                     <span className="truncate">WhatsApp</span>
                                 </button>
                                 <button
@@ -578,7 +578,7 @@ export default function ReferralDashboardPage() {
                                 ))}
                             </dl>
                             <p className="mt-3 flex items-start gap-2 text-2xs leading-5 text-text-muted">
-                                <BadgeCheck size={14} className="mt-0.5 shrink-0 text-brand" />
+                                <RiVerifiedBadgeFill size={14} className="mt-0.5 shrink-0 text-brand" />
                                 <span>
                                     Rewards apply strictly to verified ₹5 employer-contact unlocks. You can withdraw to UPI once you reach ₹{MIN_PAYOUT}, or use ₹5 of your balance anytime to unlock recruiter emails directly.
                                 </span>
@@ -589,7 +589,7 @@ export default function ReferralDashboardPage() {
                         <Card delay={0.4} className="bg-brand-soft p-4 sm:p-6">
                             <div className="flex items-start gap-3">
                                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface-card text-brand">
-                                    <FileText size={16} />
+                                    <RiFileTextFill size={14} />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <h2 className="text-xs-compact font-medium">Questions about earnings?</h2>
@@ -603,7 +603,7 @@ export default function ReferralDashboardPage() {
                                         className="group mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand-hover"
                                     >
                                         Open WhatsApp group
-                                        <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                        <RiArrowRightUpLine size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                                     </Link>
                                 </div>
                             </div>
@@ -665,7 +665,7 @@ export default function ReferralDashboardPage() {
                                 disabled={isSubmittingPayout || !upiInput.trim()}
                                 className="inline-flex h-8 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse hover:bg-brand-hover disabled:opacity-50"
                             >
-                                {isSubmittingPayout && <Loader2 size={14} className="animate-spin" />}
+                                {isSubmittingPayout && <RiLoader4Line size={14} className="animate-spin" />}
                                 Submit request
                             </button>
                         </div>

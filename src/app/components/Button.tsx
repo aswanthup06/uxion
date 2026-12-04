@@ -1,7 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+import { RiLoader4Line } from "react-icons/ri";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
@@ -83,7 +83,7 @@ export const Button = React.forwardRef<
   const content = (
     <>
       {loading ? (
-        <Loader2 className="animate-spin shrink-0 size-3.5" />
+        <RiLoader4Line className="animate-spin shrink-0 size-3.5" />
       ) : (
         leftIcon
       )}

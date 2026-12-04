@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowRight,
-  Check,
-  CheckCircle2,
-  Clock,
-  FileText,
-  Mail,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+  RiArrowRightLine,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiFileTextFill,
+  RiFlashlightFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiShieldCheckFill,
+  RiSparklingFill,
+  RiTimeFill,
+} from "react-icons/ri";
 import { HeroVisual } from "@/app/admin/comp/job-wizard/HeroVisual";
 import SiteFooter from "@/app/components/home/SiteFooter";
 
@@ -86,7 +86,7 @@ export default function PostingGuidePage() {
                   className="group inline-flex h-10 items-center gap-2.5 rounded-control bg-brand px-6 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   <span>Start Posting</span>
-                  <ArrowRight
+                  <RiArrowRightLine
                     size={15}
                     className="transition-transform group-hover:translate-x-0.5"
                   />
@@ -102,7 +102,7 @@ export default function PostingGuidePage() {
                     key={item}
                     className="flex items-center gap-1.5 text-xs text-text-secondary"
                   >
-                    <Check size={13} className="text-brand" />
+                    <RiCheckLine size={13} className="text-brand" />
                     {item}
                   </span>
                 ))}
@@ -116,22 +116,22 @@ export default function PostingGuidePage() {
           <dl className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-0 lg:divide-x lg:divide-border-default/40 border-t border-border-default/40 pt-8">
             {[
               {
-                icon: Mail,
+                icon: RiMailFill,
                 title: "Direct applications",
                 body: "Resumes land directly in your official HR email.",
               },
               {
-                icon: Sparkles,
+                icon: RiSparklingFill,
                 title: "AI auto-fill",
                 body: "Paste a draft JD and Gemini fills every step.",
               },
               {
-                icon: MapPin,
+                icon: RiMapPin2Fill,
                 title: "Pan-India & remote",
                 body: "Target Bengaluru, NCR, Kochi, or go remote.",
               },
               {
-                icon: Zap,
+                icon: RiFlashlightFill,
                 title: "Approved within 24 hours",
                 body: "Every submission is reviewed and published within 24 hours.",
               },
@@ -141,7 +141,7 @@ export default function PostingGuidePage() {
                 className="rounded-card border border-border-default/60 bg-surface-card/60 p-4 sm:p-5 lg:rounded-none lg:border-none lg:bg-transparent lg:p-0 lg:px-6 lg:first:pl-0 lg:last:pr-0"
               >
                 <dt className="flex items-center gap-2 text-xs font-semibold text-text-primary sm:text-sm sm:font-medium">
-                  <Icon size={16} strokeWidth={1.75} className="shrink-0 text-brand" />
+                  <Icon size={15} className="shrink-0 text-brand" />
                   {title}
                 </dt>
                 <dd className="mt-1.5 text-xs leading-relaxed text-text-muted">{body}</dd>
@@ -155,7 +155,7 @@ export default function PostingGuidePage() {
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl space-y-2.5">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
-                <Mail size={15} />
+                <RiMailFill size={14} />
                 <span>Mandatory Requirement</span>
               </div>
               <h2 className="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">
@@ -168,11 +168,11 @@ export default function PostingGuidePage() {
 
             <div className="grid shrink-0 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:w-[340px] lg:grid-cols-1">
               <div className="flex items-center gap-2.5 rounded-control border border-border-default bg-surface-card px-3.5 py-2.5 text-xs font-medium text-text-primary">
-                <ShieldCheck size={15} className="shrink-0 text-brand" />
+                <RiShieldCheckFill size={14} className="shrink-0 text-brand" />
                 <span>Domain &amp; MX records checked on submit</span>
               </div>
               <div className="flex items-center gap-2.5 rounded-control border border-border-default bg-surface-card px-3.5 py-2.5 text-xs font-medium text-text-primary">
-                <Mail size={15} className="shrink-0 text-brand" />
+                <RiMailFill size={14} className="shrink-0 text-brand" />
                 <span>Use official HR / careers email when possible</span>
               </div>
             </div>
@@ -214,7 +214,7 @@ export default function PostingGuidePage() {
           <div className="rounded-panel border border-border-default bg-surface-card p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <CheckCircle2 size={18} />
+                <RiCheckboxCircleFill size={16} />
               </div>
               <div>
                 <h2 className="text-base font-bold text-text-primary">
@@ -232,7 +232,7 @@ export default function PostingGuidePage() {
                   key={item}
                   className="flex items-start gap-2.5 text-xs leading-relaxed text-text-secondary"
                 >
-                  <Check size={14} className="mt-0.5 shrink-0 text-brand" />
+                  <RiCheckLine size={14} className="mt-0.5 shrink-0 text-brand" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -243,7 +243,7 @@ export default function PostingGuidePage() {
             <div className="space-y-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-control bg-brand-soft text-brand">
-                  <FileText size={18} />
+                  <RiFileTextFill size={16} />
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-text-primary">
@@ -265,13 +265,13 @@ export default function PostingGuidePage() {
                 className="inline-flex h-9 items-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
               >
                 <span>Start Posting</span>
-                <ArrowRight size={14} />
+                <RiArrowRightLine size={14} />
               </Link>
               <Link
                 href="/my-jobs"
                 className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
-                <Clock size={13} />
+                <RiTimeFill size={13} />
                 <span>My Posted Jobs</span>
               </Link>
             </div>

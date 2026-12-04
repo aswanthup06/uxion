@@ -3,36 +3,36 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowUpRight,
-  Bell,
-  Building2,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  Coins,
-  Download,
-  ExternalLink,
-  Eye,
-  FileText,
-  Github,
-  Globe,
-  Info,
-  Linkedin,
-  Lock,
-  Mail,
-  MapPin,
-  Phone,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
-  Twitter,
-  Unlock,
-  User,
-  Wallet,
-  X,
-  XCircle,
-} from "lucide-react";
+  RiArrowDownSLine,
+  RiArrowRightUpLine,
+  RiBuilding2Fill,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiCloseCircleFill,
+  RiCloseLine,
+  RiCoinsFill,
+  RiDownloadLine,
+  RiExternalLinkLine,
+  RiEyeFill,
+  RiFileTextFill,
+  RiGithubFill,
+  RiGlobalFill,
+  RiInformationFill,
+  RiLinkedinBoxFill,
+  RiLockFill,
+  RiLockUnlockFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiNotification3Fill,
+  RiPhoneFill,
+  RiRestartLine,
+  RiShieldCheckFill,
+  RiSparklingFill,
+  RiTimeFill,
+  RiTwitterXFill,
+  RiUser3Fill,
+  RiWallet3Fill,
+} from "react-icons/ri";
 import toast from "react-hot-toast";
 import Modal from "@/app/components/Modal";
 
@@ -182,11 +182,11 @@ const CANDIDATE = {
 };
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
-  Portfolio: <Globe size={13} strokeWidth={1.8} />,
-  LinkedIn: <Linkedin size={13} strokeWidth={1.8} />,
-  GitHub: <Github size={13} strokeWidth={1.8} />,
-  Dribbble: <ArrowUpRight size={13} strokeWidth={1.8} />,
-  "X / Twitter": <Twitter size={13} strokeWidth={1.8} />,
+  Portfolio: <RiGlobalFill size={13} />,
+  LinkedIn: <RiLinkedinBoxFill size={13} />,
+  GitHub: <RiGithubFill size={13} />,
+  Dribbble: <RiArrowRightUpLine size={13} />,
+  "X / Twitter": <RiTwitterXFill size={13} />,
 };
 
 // HR Profile (HR is also an employee on the platform!)
@@ -436,7 +436,7 @@ export default function ProfileDesignPage() {
             {/* Rollover Credit Indicator (Shows if candidate previously didn't reply) */}
             {availableCredits > 0 && (
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                <Sparkles size={12} />
+                <RiSparklingFill size={12} />
                 <span>{availableCredits} Rollover Credit Available</span>
               </div>
             )}
@@ -447,7 +447,7 @@ export default function ProfileDesignPage() {
               className="relative inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-default bg-surface-card px-2.5 text-xs font-semibold text-text-secondary transition hover:border-brand hover:text-brand"
               title="Open Notifications Page"
             >
-              <Bell size={14} />
+              <RiNotification3Fill size={14} />
               <span className="hidden sm:inline">Notifications</span>
               {unreadCount > 0 && (
                 <span className="text-3xs font-bold text-brand">
@@ -543,7 +543,7 @@ export default function ProfileDesignPage() {
               style={{ "--d": "320ms" } as React.CSSProperties}
             >
               <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
-                <MapPin size={14} strokeWidth={1.8} className="text-brand" />
+                <RiMapPin2Fill size={14} className="text-brand" />
                 {CANDIDATE.location}
               </span>
               {CANDIDATE.links.map((l) => (
@@ -582,7 +582,7 @@ export default function ProfileDesignPage() {
                   onClick={() => setIsAccessModalOpen(true)}
                   className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-amber-500/30 bg-amber-500/10 px-4 text-xs font-semibold text-amber-700 dark:text-amber-400 sm:flex-initial"
                 >
-                  <Clock size={13} />
+                  <RiTimeFill size={13} />
                   <span>Request Pending</span>
                 </button>
               )}
@@ -593,7 +593,7 @@ export default function ProfileDesignPage() {
                   download={CANDIDATE.resumeName}
                   className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover sm:flex-initial"
                 >
-                  <Download size={13} />
+                  <RiDownloadLine size={13} />
                   <span>Download Resume PDF</span>
                 </a>
               )}
@@ -630,7 +630,7 @@ export default function ProfileDesignPage() {
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
               <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-pill bg-black/75 px-2 py-0.5 text-3xs font-semibold text-white opacity-90 backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
-                <Eye size={10} strokeWidth={2} />
+                <RiEyeFill size={10} />
                 Preview
               </span>
             </button>
@@ -656,14 +656,14 @@ export default function ProfileDesignPage() {
                       className="inline-flex items-center gap-1 text-xs font-medium text-brand transition hover:text-brand-hover"
                     >
                       <span>Live</span>
-                      <ArrowUpRight size={12} strokeWidth={1.8} />
+                      <RiArrowRightUpLine size={12} />
                     </a>
                     <button
                       type="button"
                       onClick={() => setSelectedProject(featuredProject)}
                       className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-text-secondary transition hover:text-brand"
                     >
-                      <Eye size={12} strokeWidth={1.8} />
+                      <RiEyeFill size={12} />
                       <span>Details</span>
                     </button>
                   </div>
@@ -744,7 +744,7 @@ export default function ProfileDesignPage() {
                 <Heading>Contact Info</Heading>
                 <div className="space-y-2 text-xs">
                   <div className="inline-flex items-center gap-1 text-2xs font-semibold text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 size={13} />
+                    <RiCheckboxCircleFill size={13} />
                     <span>Unlocked for Sarah (HR @ Stripe)</span>
                   </div>
                   <div className="space-y-1 font-medium">
@@ -815,9 +815,9 @@ export default function ProfileDesignPage() {
 
             {/* Projects */}
             <section className="space-y-6 py-6 sm:py-8">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-baseline justify-between gap-2">
                 <Heading>More projects</Heading>
-                <span className="text-2xs font-medium text-text-muted">
+                <span className="text-xs font-medium text-text-muted">
                   {otherProjects.length} more
                 </span>
               </div>
@@ -839,7 +839,7 @@ export default function ProfileDesignPage() {
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                         <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-pill bg-black/75 px-2 py-0.5 text-3xs font-semibold text-white opacity-90 backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
-                          <Eye size={10} strokeWidth={2} />
+                          <RiEyeFill size={10} />
                           Preview
                         </span>
                       </button>
@@ -862,7 +862,7 @@ export default function ProfileDesignPage() {
                               rel="noreferrer"
                               className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-text-secondary transition hover:text-brand"
                             >
-                              Prototype <ArrowUpRight size={12} strokeWidth={1.8} />
+                              Prototype <RiArrowRightUpLine size={12} />
                             </a>
                           </div>
                           <p className="text-xs text-text-muted">
@@ -969,7 +969,7 @@ export default function ProfileDesignPage() {
             <div className="mt-6 border-t border-border-subtle pt-4">
               {tier2Status === "approved" ? (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 size={13} /> Unlocked with Contact
+                  <RiCheckboxCircleFill size={13} /> Unlocked with Contact
                 </span>
               ) : tier1Status === "locked" ? (
                 <button
@@ -984,11 +984,11 @@ export default function ProfileDesignPage() {
                 </button>
               ) : tier1Status === "pending" ? (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  <Clock size={13} /> Request Sent (Waiting for Aarav)
+                  <RiTimeFill size={13} /> Request Sent (Waiting for Aarav)
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 size={13} /> Unlocked on Profile
+                  <RiCheckboxCircleFill size={13} /> Unlocked on Profile
                 </span>
               )}
             </div>
@@ -1018,15 +1018,15 @@ export default function ProfileDesignPage() {
 
               <ul className="mt-4 space-y-2.5 text-xs text-text-primary">
                 <li className="flex items-center gap-2">
-                  <Check size={13} strokeWidth={2.5} className="text-brand shrink-0" />
+                  <RiCheckLine size={13} className="text-brand shrink-0" />
                   <span>Verified Phone &amp; Personal Email</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={13} strokeWidth={2.5} className="text-brand shrink-0" />
+                  <RiCheckLine size={13} className="text-brand shrink-0" />
                   <span>Full ATS Resume PDF Download</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check size={13} strokeWidth={2.5} className="text-brand shrink-0" />
+                  <RiCheckLine size={13} className="text-brand shrink-0" />
                   <span>Includes Expected CTC &amp; Notice Period</span>
                 </li>
               </ul>
@@ -1048,7 +1048,7 @@ export default function ProfileDesignPage() {
                 >
                   {availableCredits > 0 ? (
                     <>
-                      <Sparkles size={13} />
+                      <RiSparklingFill size={13} />
                       Unlock Contact (1 Credit)
                     </>
                   ) : (
@@ -1059,13 +1059,13 @@ export default function ProfileDesignPage() {
 
               {tier2Status === "pending" && (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  <Clock size={13} /> Request Sent (Waiting for Aarav)
+                  <RiTimeFill size={13} /> Request Sent (Waiting for Aarav)
                 </span>
               )}
 
               {tier2Status === "approved" && (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 size={13} /> Unlocked on Profile
+                  <RiCheckboxCircleFill size={13} /> Unlocked on Profile
                 </span>
               )}
             </div>
@@ -1354,7 +1354,7 @@ export default function ProfileDesignPage() {
                 className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
               >
                 <span>Open Prototype</span>
-                <ArrowUpRight size={13} strokeWidth={1.8} />
+                <RiArrowRightUpLine size={13} />
               </a>
             </div>
           </div>

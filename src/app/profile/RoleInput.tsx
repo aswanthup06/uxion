@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { Briefcase, Plus, X } from "lucide-react";
+import { RiAddLine, RiBriefcase4Fill, RiCloseLine } from "react-icons/ri";
 import {
   searchCanonicalRoles,
   getCategoryForRole,
@@ -169,9 +169,9 @@ export default function RoleInput({
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <div className="relative flex items-center">
-        <Briefcase
+        <RiBriefcase4Fill
           size={14}
-          className="pointer-events-none absolute left-3 text-text-muted"
+          className="pointer-events-none absolute left-3 text-text-secondary"
         />
         <input
           ref={inputRef}
@@ -202,7 +202,7 @@ export default function RoleInput({
             className="absolute right-2.5 text-text-muted hover:text-text-primary transition cursor-pointer"
             aria-label="Clear role search"
           >
-            <X size={13} />
+            <RiCloseLine size={13} />
           </button>
         )}
       </div>
@@ -269,7 +269,7 @@ export default function RoleInput({
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5 font-semibold truncate">
-                  <Plus size={12} />
+                  <RiAddLine size={12} />
                   Add &quot;{trimmedQuery}&quot;
                 </span>
                 <span className="shrink-0 rounded-pill border border-brand/20 bg-brand-soft/30 px-2 py-0.5 text-[10px] font-medium text-brand">

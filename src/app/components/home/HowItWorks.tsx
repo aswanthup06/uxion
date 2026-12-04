@@ -8,7 +8,7 @@ import {
   useInView,
   useReducedMotion,
 } from "framer-motion";
-import { ArrowRight, Check, Search } from "lucide-react";
+import { RiArrowRightLine, RiCheckLine, RiSearchLine } from "react-icons/ri";
 
 const STEPS = [
   {
@@ -128,7 +128,7 @@ export default function HowItWorks() {
                       </AnimatePresence>
                     </span>
 
-                    <ArrowRight
+                    <RiArrowRightLine
                       size={15}
                       className={`mt-0.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${
                         selected ? "text-brand" : "text-text-muted"
@@ -144,7 +144,7 @@ export default function HowItWorks() {
               className="mt-5 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-brand-hover"
             >
               Browse all jobs
-              <ArrowRight size={15} />
+              <RiArrowRightLine size={15} />
             </Link>
           </div>
 
@@ -179,7 +179,7 @@ export default function HowItWorks() {
                   {active === 0 && (
                     <div>
                       <div className="flex items-center gap-2 rounded-control border border-border-default bg-surface-card px-3 py-2.5">
-                        <Search
+                        <RiSearchLine
                           size={15}
                           className="shrink-0 text-text-muted"
                         />
@@ -261,7 +261,7 @@ export default function HowItWorks() {
                       </div>
 
                       <div className="mt-5 flex items-center gap-2 border-t border-border-subtle pt-4 text-sm text-text-secondary">
-                        <Check
+                        <RiCheckLine
                           size={15}
                           className="shrink-0 text-brand-accent"
                         />
@@ -311,7 +311,7 @@ export default function HowItWorks() {
                       </div>
 
                       <div className="mt-3 flex items-center gap-2 border-t border-border-subtle pt-4 text-sm font-medium text-brand">
-                        <Check size={15} className="shrink-0" />
+                        <RiCheckLine size={15} className="shrink-0" />
                         Ready to contact the employer
                       </div>
                     </div>

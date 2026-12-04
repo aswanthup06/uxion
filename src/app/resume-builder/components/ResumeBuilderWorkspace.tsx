@@ -3,26 +3,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  AlertCircle,
-  Check,
-  Cloud,
-  Download,
-  Eye,
-  FileText,
-  FolderOpen,
-  HardDrive,
-  Loader2,
-  PenLine,
-  RefreshCw,
-  RotateCcw,
-  Save,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  Upload,
-  UserCheck,
-  X,
-} from "lucide-react";
+  RiCheckLine,
+  RiCloseLine,
+  RiCloudFill,
+  RiDeleteBin6Fill,
+  RiDownloadLine,
+  RiErrorWarningFill,
+  RiEyeFill,
+  RiFileTextFill,
+  RiFolderOpenFill,
+  RiHardDrive2Fill,
+  RiLoader4Line,
+  RiPenNibFill,
+  RiRefreshLine,
+  RiRestartLine,
+  RiSaveFill,
+  RiShieldCheckFill,
+  RiSparklingFill,
+  RiUpload2Line,
+  RiUserFollowFill,
+} from "react-icons/ri";
 import toast from "react-hot-toast";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -841,7 +841,7 @@ export default function ResumeBuilderWorkspace() {
           <div className="flex min-w-0 flex-wrap items-center gap-3">
             <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-                <FileText size={16} />
+                <RiFileTextFill size={14} />
               </span>
               <input
                 type="text"
@@ -864,31 +864,31 @@ export default function ResumeBuilderWorkspace() {
                   className="zw-auth-authed h-6 w-32 animate-pulse rounded-pill bg-surface-subtle"
                 />
                 <span className="zw-auth-guest inline-flex items-center gap-1.5 rounded-pill border border-border-default bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
-                  <HardDrive size={12} />
+                  <RiHardDrive2Fill size={12} />
                   Saved in this browser
                 </span>
               </>
             ) : user ? (
               migrationRequired ? (
                 <span className="inline-flex items-center gap-1.5 rounded-pill border border-status-warning-border bg-status-warning-bg px-2.5 py-1 text-2xs font-medium text-status-warning">
-                  <HardDrive size={12} />
+                  <RiHardDrive2Fill size={12} />
                   Local draft (DB migration pending)
                 </span>
               ) : activeResumeId && !isDirty ? (
                 <span className="inline-flex items-center gap-1.5 rounded-pill border border-status-success-border bg-status-success-bg px-2.5 py-1 text-2xs font-medium text-brand">
-                  <Cloud size={12} />
+                  <RiCloudFill size={12} />
                   Saved to account
                   {lastCloudSavedAt ? "" : ""}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-pill border border-border-default bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
-                  <HardDrive size={12} />
+                  <RiHardDrive2Fill size={12} />
                   {activeResumeId ? "Unsaved changes (local backup)" : "Local draft · not synced"}
                 </span>
               )
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-pill border border-border-default bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
-                <HardDrive size={12} />
+                <RiHardDrive2Fill size={12} />
                 Saved in this browser
               </span>
             )}
@@ -901,7 +901,7 @@ export default function ResumeBuilderWorkspace() {
               onClick={() => setIsUploadModalOpen(true)}
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
-              <Upload size={13} className="text-brand" />
+              <RiUpload2Line size={13} className="text-brand" />
               <span className="hidden sm:inline">Upload Resume</span>
               <span className="sm:hidden">Upload</span>
             </button>
@@ -912,7 +912,7 @@ export default function ResumeBuilderWorkspace() {
                 onClick={handlePrefillFromProfile}
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
-                <UserCheck size={13} className="text-brand" />
+                <RiUserFollowFill size={13} className="text-brand" />
                 <span className="hidden sm:inline">Import Profile</span>
                 <span className="sm:hidden">Profile</span>
               </button>
@@ -923,7 +923,7 @@ export default function ResumeBuilderWorkspace() {
               onClick={() => setIsSavedModalOpen(true)}
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
-              <FolderOpen size={13} />
+              <RiFolderOpenFill size={13} />
               <span>
                 Saved{user && savedResumes.length > 0 ? ` (${savedResumes.length})` : ""}
               </span>
@@ -939,7 +939,7 @@ export default function ResumeBuilderWorkspace() {
                   href="/login?redirect=/resume-builder"
                   className="zw-auth-guest inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
-                  <Cloud size={13} />
+                  <RiCloudFill size={13} />
                   <span>Sign in to save</span>
                 </Link>
               </>
@@ -951,9 +951,9 @@ export default function ResumeBuilderWorkspace() {
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSavingCloud ? (
-                  <Loader2 size={14} className="animate-spin" />
+                  <RiLoader4Line size={14} className="animate-spin" />
                 ) : (
-                  <Save size={14} />
+                  <RiSaveFill size={14} />
                 )}
                 <span>{activeResumeId ? "Save" : "Save to Account"}</span>
               </button>
@@ -962,7 +962,7 @@ export default function ResumeBuilderWorkspace() {
                 href="/login?redirect=/resume-builder"
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
-                <Cloud size={13} />
+                <RiCloudFill size={13} />
                 <span>Sign in to save</span>
               </Link>
             )}
@@ -975,7 +975,7 @@ export default function ResumeBuilderWorkspace() {
                 aria-label="Delete active saved resume"
                 className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-status-error-bg hover:text-status-error disabled:opacity-50"
               >
-                <Trash2 size={13} />
+                <RiDeleteBin6Fill size={13} />
                 <span className="hidden xl:inline">Delete</span>
               </button>
             ) : (
@@ -985,7 +985,7 @@ export default function ResumeBuilderWorkspace() {
                 aria-label="Reset draft"
                 className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
-                <RotateCcw size={13} />
+                <RiRestartLine size={13} />
                 <span className="hidden xl:inline">Reset</span>
               </button>
             )}
@@ -997,7 +997,7 @@ export default function ResumeBuilderWorkspace() {
               title="Recheck resume for spelling, dates, impact and layout"
               className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
-              <RefreshCw size={14} className={isRecheckingAudit ? "animate-spin text-brand" : ""} />
+              <RiRefreshLine size={14} className={isRecheckingAudit ? "animate-spin text-brand" : ""} />
               <span className="hidden xl:inline">Recheck</span>
             </button>
 
@@ -1011,7 +1011,7 @@ export default function ResumeBuilderWorkspace() {
               }`}
               title="Toggle AI Sidekick, 1-Click Fixes & ATS Analysis"
             >
-              <Sparkles size={14} className="text-brand" />
+              <RiSparklingFill size={14} className="text-brand" />
               <span className="hidden sm:inline">AI Sidekick</span>
               <span className="sm:hidden">Sidekick</span>
               <span className="rounded-pill bg-brand-soft px-1.5 py-0.5 text-3xs font-bold text-brand">
@@ -1031,9 +1031,9 @@ export default function ResumeBuilderWorkspace() {
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isExportingPdf ? (
-                <Loader2 size={14} className="animate-spin" />
+                <RiLoader4Line size={14} className="animate-spin" />
               ) : (
-                <Download size={14} />
+                <RiDownloadLine size={14} />
               )}
               <span>{isExportingPdf ? "Exporting..." : "Download PDF"}</span>
             </button>
@@ -1051,7 +1051,7 @@ export default function ResumeBuilderWorkspace() {
                 : "text-text-secondary"
             }`}
           >
-            <PenLine size={13} />
+            <RiPenNibFill size={13} />
             <span>Edit</span>
           </button>
           <button
@@ -1063,7 +1063,7 @@ export default function ResumeBuilderWorkspace() {
                 : "text-text-secondary"
             }`}
           >
-            <ShieldCheck size={13} />
+            <RiShieldCheckFill size={13} />
             <span>ATS ({atsAnalysis.overallScore}%)</span>
           </button>
           <button
@@ -1075,7 +1075,7 @@ export default function ResumeBuilderWorkspace() {
                 : "text-text-secondary"
             }`}
           >
-            <Eye size={13} />
+            <RiEyeFill size={13} />
             <span>Preview</span>
           </button>
         </div>
@@ -1103,7 +1103,7 @@ export default function ResumeBuilderWorkspace() {
                       : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
-                  <PenLine size={13} />
+                  <RiPenNibFill size={13} />
                   Resume Editor
                 </button>
                 <button
@@ -1115,7 +1115,7 @@ export default function ResumeBuilderWorkspace() {
                       : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
-                  <ShieldCheck size={13} />
+                  <RiShieldCheckFill size={13} />
                   Recruiter Review &amp; ATS
                   <span className="rounded-pill bg-brand-soft px-1.5 py-0.5 text-3xs font-bold text-brand">
                     {atsAnalysis.overallScore}%
@@ -1231,7 +1231,7 @@ export default function ResumeBuilderWorkspace() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-3">
                       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand text-text-inverse shadow-2xs">
-                        <Upload size={18} />
+                        <RiUpload2Line size={18} />
                       </div>
                       <div>
                         <h3 className="text-sm font-bold text-text-primary">
@@ -1247,7 +1247,7 @@ export default function ResumeBuilderWorkspace() {
                       onClick={() => setIsUploadModalOpen(true)}
                       className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle hover:bg-brand-hover transition-colors"
                     >
-                      <Upload size={14} />
+                      <RiUpload2Line size={14} />
                       <span>Upload Resume</span>
                     </button>
                   </div>
@@ -1262,8 +1262,8 @@ export default function ResumeBuilderWorkspace() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2">
-                      <AlertCircle
-                        size={15}
+                      <RiErrorWarningFill
+                        size={14}
                         className="mt-0.5 shrink-0 text-status-error"
                       />
                       <div>
@@ -1292,7 +1292,7 @@ export default function ResumeBuilderWorkspace() {
                       aria-label="Dismiss validation notice"
                       className="cursor-pointer text-text-muted hover:text-text-primary"
                     >
-                      <X size={14} />
+                      <RiCloseLine size={14} />
                     </button>
                   </div>
                 </div>
@@ -1305,7 +1305,7 @@ export default function ResumeBuilderWorkspace() {
                   className="flex items-start justify-between gap-2 rounded-panel border border-status-error-border bg-status-error-bg p-3.5 text-xs text-status-error"
                 >
                   <div className="flex items-start gap-2">
-                    <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                    <RiErrorWarningFill size={14} className="mt-0.5 shrink-0" />
                     <span>{aiError}</span>
                   </div>
                   <button
@@ -1314,7 +1314,7 @@ export default function ResumeBuilderWorkspace() {
                     aria-label="Dismiss AI error"
                     className="cursor-pointer"
                   >
-                    <X size={14} />
+                    <RiCloseLine size={14} />
                   </button>
                 </div>
               )}
@@ -1384,7 +1384,7 @@ export default function ResumeBuilderWorkspace() {
                 <div className="space-y-4">
                   {/* Privacy & AI Disclosure */}
                   <div className="flex items-start gap-2.5 rounded-card border border-border-subtle bg-surface-subtle px-3.5 py-2.5 text-2xs leading-relaxed text-text-secondary">
-                    <Sparkles size={13} className="mt-0.5 shrink-0 text-brand" />
+                    <RiSparklingFill size={13} className="mt-0.5 shrink-0 text-brand" />
                     <span>
                       {aiConfigured ? (
                         <>
@@ -1562,7 +1562,7 @@ export default function ResumeBuilderWorkspace() {
             }}
             className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-status-error px-4 text-xs font-semibold text-white hover:bg-red-700"
           >
-            <Check size={13} />
+            <RiCheckLine size={13} />
             Reset draft
           </button>
         </div>

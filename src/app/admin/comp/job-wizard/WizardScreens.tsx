@@ -2,7 +2,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, ArrowLeft, ArrowUpRight } from "lucide-react";
+import {
+  RiArrowLeftLine,
+  RiArrowRightUpLine,
+  RiCheckboxCircleFill,
+  RiErrorWarningFill,
+} from "react-icons/ri";
 import Spinner from "@/app/components/Spinner";
 import type { Job } from "@/app/types/job";
 import type { JobFormState } from "./types";
@@ -27,7 +32,7 @@ export function WizardErrorScreen({
   return (
     <div className="mx-auto max-w-lg py-20 text-center">
       <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-control bg-status-error/10 text-status-error">
-        <AlertCircle size={20} />
+        <RiErrorWarningFill size={18} />
       </div>
       <h2 className="mt-3 text-base font-semibold text-text-primary">Unable to load job</h2>
       <p className="mt-1 text-xs text-text-muted">{error}</p>
@@ -35,7 +40,7 @@ export function WizardErrorScreen({
         href={backHref}
         className="mt-5 inline-flex items-center gap-1.5 rounded-control bg-brand px-3.5 py-2 text-xs font-medium text-text-inverse"
       >
-        <ArrowLeft size={13} />
+        <RiArrowLeftLine size={13} />
         {backLabel}
       </Link>
     </div>
@@ -59,7 +64,7 @@ export function WizardSuccessScreen({
     <main className="min-h-full bg-surface-base text-text-primary">
       <div className="mx-auto max-w-2xl px-5 py-16 text-center sm:px-8">
         <div className="mx-auto flex items-center justify-center text-brand">
-          <CheckCircle2 size={40} strokeWidth={2} />
+          <RiCheckboxCircleFill size={40} />
         </div>
 
         <div className="mt-4 flex justify-center">
@@ -117,7 +122,7 @@ export function WizardSuccessScreen({
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-subtle transition hover:bg-brand-hover"
           >
             <span>Browse Job Listings</span>
-            <ArrowUpRight size={14} />
+            <RiArrowRightUpLine size={14} />
           </Link>
           <button
             type="button"

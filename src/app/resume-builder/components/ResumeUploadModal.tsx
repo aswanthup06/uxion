@@ -2,26 +2,26 @@
 
 import { useState, useRef, DragEvent, ChangeEvent } from "react";
 import {
-  AlertCircle,
-  ArrowRight,
-  Briefcase,
-  Check,
-  FileCheck2,
-  FileCode,
-  FileText,
-  FileUp,
-  GraduationCap,
-  Link2,
-  Loader2,
-  Mail,
-  Phone,
-  RefreshCw,
-  Sparkles,
-  Upload,
-  User,
-  Wrench,
-  X,
-} from "lucide-react";
+  RiArrowRightLine,
+  RiBriefcase4Fill,
+  RiCheckLine,
+  RiCloseLine,
+  RiErrorWarningFill,
+  RiFileCheckFill,
+  RiFileCodeFill,
+  RiFileTextFill,
+  RiFileUploadFill,
+  RiGraduationCapFill,
+  RiLinkM,
+  RiLoader4Line,
+  RiMailFill,
+  RiPhoneFill,
+  RiRefreshLine,
+  RiSparklingFill,
+  RiToolsFill,
+  RiUpload2Line,
+  RiUser3Fill,
+} from "react-icons/ri";
 import Modal from "@/app/components/Modal";
 import type { ResumeData } from "@/lib/resume/types";
 
@@ -90,10 +90,10 @@ function formatFileSize(bytes: number): string {
 
 function getFileIcon(name: string) {
   const lower = name.toLowerCase();
-  if (lower.endsWith(".pdf")) return <FileText className="text-red-500" size={20} />;
-  if (lower.endsWith(".docx")) return <FileText className="text-blue-500" size={20} />;
-  if (lower.endsWith(".json")) return <FileCode className="text-amber-500" size={20} />;
-  return <FileText className="text-brand" size={20} />;
+  if (lower.endsWith(".pdf")) return <RiFileTextFill className="text-red-500" size={18} />;
+  if (lower.endsWith(".docx")) return <RiFileTextFill className="text-blue-500" size={18} />;
+  if (lower.endsWith(".json")) return <RiFileCodeFill className="text-amber-500" size={18} />;
+  return <RiFileTextFill className="text-brand" size={18} />;
 }
 
 export default function ResumeUploadModal({
@@ -282,7 +282,7 @@ export default function ResumeUploadModal({
                     : "border-transparent text-text-muted hover:text-text-primary"
                 }`}
               >
-                <FileUp size={14} />
+                <RiFileUploadFill size={14} />
                 <span>Upload Document</span>
               </button>
 
@@ -299,7 +299,7 @@ export default function ResumeUploadModal({
                     : "border-transparent text-text-muted hover:text-text-primary"
                 }`}
               >
-                <FileText size={14} />
+                <RiFileTextFill size={14} />
                 <span>Paste Resume Text</span>
               </button>
             </div>
@@ -330,7 +330,7 @@ export default function ResumeUploadModal({
                     }`}
                   >
                     <div className="grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand">
-                      <Upload size={22} />
+                      <RiUpload2Line size={22} />
                     </div>
                     <p className="mt-3 text-sm font-semibold text-text-primary">
                       Drag & drop your resume here, or{" "}
@@ -381,7 +381,7 @@ export default function ResumeUploadModal({
                       aria-label="Remove file"
                       className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-text-muted hover:bg-surface-subtle hover:text-text-primary"
                     >
-                      <X size={16} />
+                      <RiCloseLine size={16} />
                     </button>
                   </div>
                 )}
@@ -465,7 +465,7 @@ export default function ResumeUploadModal({
                 className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-control border border-status-error-border bg-status-error-bg p-3 text-xs text-status-error"
               >
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                  <RiErrorWarningFill size={14} className="mt-0.5 shrink-0" />
                   <span className="leading-relaxed">{errorMessage}</span>
                 </div>
                 <button
@@ -474,7 +474,7 @@ export default function ResumeUploadModal({
                   disabled={isProcessing}
                   className="shrink-0 inline-flex items-center gap-1 font-semibold underline hover:no-underline cursor-pointer"
                 >
-                  <RefreshCw size={12} />
+                  <RiRefreshLine size={12} />
                   <span>Try again</span>
                 </button>
               </div>
@@ -503,12 +503,12 @@ export default function ResumeUploadModal({
               >
                 {isProcessing ? (
                   <>
-                    <Loader2 size={14} className="animate-spin" />
+                    <RiLoader4Line size={14} className="animate-spin" />
                     <span>{processingStep || "Extracting resume..."}</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles size={14} />
+                    <RiSparklingFill size={14} />
                     <span>Extract &amp; Auto-Fill</span>
                   </>
                 )}
@@ -519,7 +519,7 @@ export default function ResumeUploadModal({
           /* Step 2: Extraction Preview & Confirmation */
           <div className="space-y-4">
             <div className="flex items-center gap-2 rounded-control border border-status-success-border bg-status-success-bg p-3 text-xs text-brand">
-              <FileCheck2 size={18} className="shrink-0" />
+              <RiFileCheckFill size={16} className="shrink-0" />
               <span className="font-semibold">
                 Resume successfully parsed! Review extracted details below before importing.
               </span>
@@ -530,7 +530,7 @@ export default function ResumeUploadModal({
               <div className="flex items-start justify-between gap-3 border-b border-border-subtle pb-3">
                 <div className="flex items-center gap-2.5">
                   <div className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-                    <User size={18} />
+                    <RiUser3Fill size={16} />
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-text-primary">
@@ -555,19 +555,19 @@ export default function ResumeUploadModal({
               <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary">
                 {parsedPayload.data.personal.email && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Mail size={12} className="text-text-muted" />
+                    <RiMailFill size={12} className="text-text-secondary" />
                     <span>{parsedPayload.data.personal.email}</span>
                   </span>
                 )}
                 {parsedPayload.data.personal.phone && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Phone size={12} className="text-text-muted" />
+                    <RiPhoneFill size={12} className="text-text-secondary" />
                     <span>{parsedPayload.data.personal.phone}</span>
                   </span>
                 )}
                 {parsedPayload.data.personal.links.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Link2 size={12} className="text-text-muted" />
+                    <RiLinkM size={12} className="text-text-muted" />
                     <span>
                       {parsedPayload.data.personal.links.length} web{" "}
                       {parsedPayload.data.personal.links.length === 1 ? "link" : "links"}
@@ -580,7 +580,7 @@ export default function ResumeUploadModal({
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 pt-1">
                 <div className="rounded-control border border-border-subtle bg-surface-subtle p-2.5">
                   <div className="flex items-center gap-1.5 text-text-muted text-2xs font-medium uppercase">
-                    <Briefcase size={12} className="text-brand" />
+                    <RiBriefcase4Fill size={12} className="text-brand" />
                     <span>Experience</span>
                   </div>
                   <p className="mt-1 text-sm font-semibold text-text-primary">
@@ -593,7 +593,7 @@ export default function ResumeUploadModal({
 
                 <div className="rounded-control border border-border-subtle bg-surface-subtle p-2.5">
                   <div className="flex items-center gap-1.5 text-text-muted text-2xs font-medium uppercase">
-                    <GraduationCap size={12} className="text-brand" />
+                    <RiGraduationCapFill size={12} className="text-brand" />
                     <span>Education</span>
                   </div>
                   <p className="mt-1 text-sm font-semibold text-text-primary">
@@ -606,7 +606,7 @@ export default function ResumeUploadModal({
 
                 <div className="rounded-control border border-border-subtle bg-surface-subtle p-2.5">
                   <div className="flex items-center gap-1.5 text-text-muted text-2xs font-medium uppercase">
-                    <Wrench size={12} className="text-brand" />
+                    <RiToolsFill size={12} className="text-brand" />
                     <span>Skills</span>
                   </div>
                   <p className="mt-1 text-sm font-semibold text-text-primary">
@@ -617,7 +617,7 @@ export default function ResumeUploadModal({
 
                 <div className="rounded-control border border-border-subtle bg-surface-subtle p-2.5">
                   <div className="flex items-center gap-1.5 text-text-muted text-2xs font-medium uppercase">
-                    <Sparkles size={12} className="text-brand" />
+                    <RiSparklingFill size={12} className="text-brand" />
                     <span>Projects/Certs</span>
                   </div>
                   <p className="mt-1 text-sm font-semibold text-text-primary">
@@ -661,7 +661,7 @@ export default function ResumeUploadModal({
                 onClick={() => setParsedPayload(null)}
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
-                <RefreshCw size={13} />
+                <RiRefreshLine size={13} />
                 <span>Upload Another</span>
               </button>
 
@@ -670,9 +670,9 @@ export default function ResumeUploadModal({
                 onClick={handleConfirmApply}
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                <Check size={14} />
+                <RiCheckLine size={14} />
                 <span>Apply to Resume Builder</span>
-                <ArrowRight size={13} />
+                <RiArrowRightLine size={13} />
               </button>
             </div>
           </div>

@@ -9,7 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { MoreHorizontal } from "lucide-react";
+import { RiMoreFill } from "react-icons/ri";
 
 export interface RowActionItem {
   label: string;
@@ -163,7 +163,7 @@ export default function RowActionMenu({
               : "text-text-muted group-hover:text-text-secondary hover:bg-brand-soft hover:text-brand"
           }`}
         >
-          <MoreHorizontal size={15} />
+          <RiMoreFill size={14} />
         </button>
       )}
 

@@ -1,7 +1,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Linkedin, Instagram } from "lucide-react";
+import { RiInstagramFill, RiLinkedinBoxFill } from "react-icons/ri";
 import logoImg from "../../../../public/logo.png";
 
 const COLUMNS = [
@@ -36,12 +36,12 @@ const SOCIALS = [
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/company/zenoway",
-    Icon: Linkedin,
+    Icon: RiLinkedinBoxFill,
   },
   {
     label: "Instagram",
     href: "https://www.instagram.com/zenoway_career/",
-    Icon: Instagram,
+    Icon: RiInstagramFill,
   },
 ];
 
@@ -75,7 +75,7 @@ export default function SiteFooter() {
             </p>
 
             {/* Social links */}
-            <div className="mt-4 flex items-center gap-3">
+            <div className="mt-5 flex items-center gap-4">
               {SOCIALS.map(({ label, href, Icon }) => (
                 <a
                   key={label}
@@ -83,9 +83,9 @@ export default function SiteFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Visit Zenoway on ${label}`}
-                  className="flex h-9 w-9 items-center justify-center rounded-control text-text-muted transition-colors hover:bg-surface-subtle hover:text-brand"
+                  className="inline-flex items-center justify-center py-1 text-text-secondary transition-colors hover:text-brand"
                 >
-                  <Icon size={18} strokeWidth={1.7} />
+                  <Icon size={16} />
                 </a>
               ))}
             </div>

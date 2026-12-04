@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { RiLoader4Line } from "react-icons/ri";
 import { cn } from "@/lib/utils";
 
 export interface SpinnerProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -43,7 +43,7 @@ export function Spinner({
         className={cn("inline-flex items-center justify-center shrink-0", className)}
         {...props}
       >
-        <Loader2 size={pixelSize} className={cn("animate-spin", colorClass)} />
+        <RiLoader4Line size={pixelSize} className={cn("animate-spin", colorClass)} />
       </div>
     );
   }
@@ -55,7 +55,7 @@ export function Spinner({
       className={cn("flex flex-col items-center justify-center gap-3 w-full", className)}
       {...props}
     >
-      <Loader2 size={pixelSize} className={cn("animate-spin shrink-0", colorClass)} />
+      <RiLoader4Line size={pixelSize} className={cn("animate-spin shrink-0", colorClass)} />
       <p className={cn("text-xs font-medium tracking-wide text-text-muted", labelClassName)}>
         {label}
       </p>

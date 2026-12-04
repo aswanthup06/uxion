@@ -9,7 +9,7 @@ import {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { Compass } from "lucide-react";
+import { RiCompass3Fill } from "react-icons/ri";
 import { CANONICAL_CITIES, INDIAN_STATES } from "@/lib/supabase/locations-data";
 import type { PreferredTarget } from "./types";
 import { inputClass } from "./wizard-utils";
@@ -162,9 +162,8 @@ export const CandidateScopeSelector = forwardRef<
   return (
     <div ref={containerRef} className="relative">
       <div className="relative">
-        <Compass
-          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-          strokeWidth={1.8}
+        <RiCompass3Fill
+          className="pointer-events-none absolute left-3.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-secondary"
         />
         <input
           type="text"

@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 import {
-  ArrowUpRight,
-  Building2,
-  Check,
-  Compass,
-  ExternalLink,
-  Globe,
-  ImageDown,
-  MapPin,
-  Share2,
-  Unlock,
-  X,
-} from "lucide-react";
+  RiArrowRightUpLine,
+  RiBuilding2Fill,
+  RiCheckLine,
+  RiCloseLine,
+  RiCompass3Fill,
+  RiExternalLinkLine,
+  RiGlobalFill,
+  RiImageAddFill,
+  RiLockUnlockFill,
+  RiMapPin2Fill,
+  RiShareFill,
+} from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import Modal from "@/app/components/Modal";
 import { Button } from "@/app/components/Button";
@@ -81,7 +81,7 @@ export function JobDetailModal({
                 <>
                   <span className="text-border-strong select-none">·</span>
                   <span className="inline-flex items-center gap-1 rounded-full border border-brand/20 bg-brand-soft px-2 py-0.5 text-2xs font-semibold text-brand">
-                    <Unlock className="h-3 w-3" strokeWidth={2} />
+                    <RiLockUnlockFill className="h-3 w-3" />
                     <span>Unlocked</span>
                   </span>
                 </>
@@ -94,7 +94,7 @@ export function JobDetailModal({
               onClick={onClose}
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand active:scale-95"
             >
-              <X className="h-4 w-4" strokeWidth={1.75} />
+              <RiCloseLine className="h-4 w-4" />
             </button>
           </div>
 
@@ -117,7 +117,7 @@ export function JobDetailModal({
                   className="inline-flex items-center gap-1 text-xs font-semibold text-brand transition-colors hover:underline"
                 >
                   <span>Website</span>
-                  <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
+                  <RiExternalLinkLine className="h-3 w-3" />
                 </a>
               </>
             )}
@@ -150,11 +150,11 @@ export function JobDetailModal({
 
             <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
               {modalLocInfo.workMode === "Remote" ? (
-                <Globe size={14} className="text-brand shrink-0" strokeWidth={1.8} />
+                <RiGlobalFill size={13} className="text-brand shrink-0" />
               ) : modalLocInfo.workMode === "Hybrid" ? (
-                <Building2 size={14} className="text-brand shrink-0" strokeWidth={1.8} />
+                <RiBuilding2Fill size={13} className="text-brand shrink-0" />
               ) : (
-                <MapPin size={14} className="text-brand shrink-0" strokeWidth={1.8} />
+                <RiMapPin2Fill size={13} className="text-brand shrink-0" />
               )}
               <span>{modalLocInfo.officeLabel}</span>
             </span>
@@ -166,7 +166,7 @@ export function JobDetailModal({
             if (!cleanNote) return null;
             return (
               <div className="mt-2.5 flex items-center gap-1.5 text-xs text-text-secondary">
-                <Compass size={14} className="text-brand shrink-0" strokeWidth={2} />
+                <RiCompass3Fill size={13} className="text-brand shrink-0" />
                 <span>{cleanNote}</span>
               </div>
             );
@@ -195,7 +195,7 @@ export function JobDetailModal({
                 href={`/job-posters?jobId=${encodeURIComponent(currentJob.id)}${userReferralCode ? `&ref=${encodeURIComponent(userReferralCode)}` : ""}`}
                 className="w-full sm:w-auto h-9 text-xs font-semibold"
               >
-                <ImageDown className="h-4 w-4" strokeWidth={1.75} />
+                <RiImageAddFill className="h-3.5 w-3.5" />
                 <span>Poster</span>
               </Button>
 
@@ -206,9 +206,9 @@ export function JobDetailModal({
                 className="w-full sm:w-auto h-9 text-xs font-semibold"
               >
                 {shareCopied ? (
-                  <Check className="h-4 w-4 text-brand" strokeWidth={1.75} />
+                  <RiCheckLine className="h-3.5 w-3.5 text-brand" />
                 ) : (
-                  <Share2 className="h-4 w-4" strokeWidth={1.75} />
+                  <RiShareFill className="h-3.5 w-3.5" />
                 )}
                 <span>{shareCopied ? "Copied" : "Share"}</span>
               </Button>
@@ -223,7 +223,7 @@ export function JobDetailModal({
                 className="w-full sm:w-auto h-9 text-xs font-semibold shadow-subtle"
               >
                 <span>Open Full Page & Apply</span>
-                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+                <RiArrowRightUpLine className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>

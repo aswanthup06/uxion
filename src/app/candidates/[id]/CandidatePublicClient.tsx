@@ -3,28 +3,28 @@
 import { useState } from "react";
 import Image from "next/image";
 import {
-  ArrowUpRight,
-  ChevronDown,
-  ExternalLink,
-  FileText,
-  Github,
-  Globe,
-  Linkedin,
-  Mail,
-  MapPin,
-  Share2,
-  Check,
-  Twitter,
-} from "lucide-react";
+  RiArrowDownSLine,
+  RiArrowRightUpLine,
+  RiCheckLine,
+  RiExternalLinkLine,
+  RiFileTextFill,
+  RiGithubFill,
+  RiGlobalFill,
+  RiLinkedinBoxFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiShareFill,
+  RiTwitterXFill,
+} from "react-icons/ri";
 import toast from "react-hot-toast";
 import Modal from "@/app/components/Modal";
 import type { CandidateProfile } from "@/context/AuthContext";
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
-  Portfolio: <Globe size={13} strokeWidth={1.8} />,
-  LinkedIn: <Linkedin size={13} strokeWidth={1.8} />,
-  GitHub: <Github size={13} strokeWidth={1.8} />,
-  "X / Twitter": <Twitter size={13} strokeWidth={1.8} />,
+  Portfolio: <RiGlobalFill size={13} />,
+  LinkedIn: <RiLinkedinBoxFill size={13} />,
+  GitHub: <RiGithubFill size={13} />,
+  "X / Twitter": <RiTwitterXFill size={13} />,
 };
 
 const OFFER_TYPES = [
@@ -157,9 +157,9 @@ export default function CandidatePublicClient({
             className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-text-secondary transition hover:text-brand"
           >
             {copiedLink ? (
-              <Check size={13} className="text-status-success" />
+              <RiCheckLine size={13} className="text-status-success" />
             ) : (
-              <Share2 size={13} />
+              <RiShareFill size={13} />
             )}
             <span>{copiedLink ? "Link copied" : "Share profile"}</span>
           </button>
@@ -255,7 +255,7 @@ export default function CandidatePublicClient({
               >
                 {location && (
                   <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
-                    <MapPin size={14} strokeWidth={1.8} className="text-brand" />
+                    <RiMapPin2Fill size={14} className="text-brand" />
                     {location}
                   </span>
                 )}
@@ -268,7 +268,7 @@ export default function CandidatePublicClient({
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 text-text-secondary transition hover:text-brand"
                   >
-                    {LINK_ICONS[l.label] || <ExternalLink size={13} />}
+                    {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
                     {l.label}
                   </a>
                 ))}
@@ -426,7 +426,7 @@ export default function CandidatePublicClient({
                 <div className="flex flex-col gap-4 rounded-card border border-border-subtle bg-surface-card/40 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-                      <FileText size={20} />
+                      <RiFileTextFill size={18} />
                     </span>
                     <div>
                       <h3 className="text-sm font-semibold text-text-primary truncate max-w-[220px] sm:max-w-xs">
@@ -474,10 +474,10 @@ export default function CandidatePublicClient({
                       className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
                     >
                       <span className="flex items-center gap-2">
-                        {LINK_ICONS[l.label] || <ExternalLink size={13} />}
+                        {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
                         <span className="font-semibold">{l.label}</span>
                       </span>
-                      <ArrowUpRight size={13} />
+                      <RiArrowRightUpLine size={13} />
                     </a>
                   ))}
                 </div>
@@ -494,7 +494,7 @@ export default function CandidatePublicClient({
                   onClick={() => setIsContactOpen(true)}
                   className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
                 >
-                  <Mail size={13} />
+                  <RiMailFill size={13} />
                   <span>Reach out via email</span>
                 </button>
               </section>
@@ -562,7 +562,7 @@ export default function CandidatePublicClient({
                     <option key={o}>{o}</option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <RiArrowDownSLine className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
               </div>
             </label>
           </div>
@@ -589,7 +589,7 @@ export default function CandidatePublicClient({
               type="submit"
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-5 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
             >
-              <Mail size={13} />
+              <RiMailFill size={13} />
               <span>Send Message</span>
             </button>
           </div>

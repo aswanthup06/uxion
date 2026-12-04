@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Loader2, MapPin, Plus, X } from "lucide-react";
+import {
+  RiAddLine,
+  RiCloseLine,
+  RiLoader4Line,
+  RiMapPin2Fill,
+} from "react-icons/ri";
 import {
   findMatchingCanonicalCities,
   getStatesForCountry,
@@ -255,7 +260,7 @@ export default function LocationTagInput({
               aria-label={`Remove ${val}`}
               className="grid h-3.5 w-3.5 cursor-pointer place-items-center rounded-pill hover:bg-brand hover:text-text-inverse"
             >
-              <X size={10} />
+              <RiCloseLine size={10} />
             </button>
           </span>
         ))}
@@ -279,7 +284,7 @@ export default function LocationTagInput({
         />
 
         {loading && (
-          <Loader2 size={13} className="shrink-0 animate-spin text-brand" />
+          <RiLoader4Line size={13} className="shrink-0 animate-spin text-brand" />
         )}
       </div>
 
@@ -307,7 +312,7 @@ export default function LocationTagInput({
                   onClick={() => addTag(query)}
                   className="flex w-full cursor-pointer items-center gap-2 rounded-card px-2.5 py-2 text-left text-xs font-medium text-brand hover:bg-brand-soft"
                 >
-                  <Plus size={13} />
+                  <RiAddLine size={13} />
                   <span>Add &ldquo;{query.trim()}&rdquo;</span>
                 </button>
               ) : (
@@ -330,7 +335,7 @@ export default function LocationTagInput({
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <MapPin size={12} className="shrink-0 text-brand" />
+                      <RiMapPin2Fill size={12} className="shrink-0 text-brand" />
                       <span className="truncate text-xs font-medium">
                         {item.label}
                       </span>
@@ -349,7 +354,7 @@ export default function LocationTagInput({
                       onClick={() => addTag(query)}
                       className="mt-0.5 flex w-full cursor-pointer items-center gap-2 rounded-card px-2.5 py-2 text-left text-xs font-medium text-brand hover:bg-brand-soft"
                     >
-                      <Plus size={13} />
+                      <RiAddLine size={13} />
                       <span>Add custom &ldquo;{query.trim()}&rdquo;</span>
                     </button>
                   )}

@@ -6,23 +6,24 @@ import useSWR from "swr";
 import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import toast from "react-hot-toast";
 import {
-  AlertTriangle,
-  BriefcaseBusiness,
-  Check,
-  ExternalLink,
-  Link2,
-  MapPin,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Save,
-  Sparkles,
-  Trash2,
-  Users,
-  X,
-} from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+  RiAddLine,
+  RiAlertFill,
+  RiBriefcase2Fill,
+  RiCheckLine,
+  RiCloseLine,
+  RiDeleteBin6Fill,
+  RiExternalLinkLine,
+  RiGroupFill,
+  RiLinkM,
+  RiMapPin2Fill,
+  RiPencilFill,
+  RiRefreshLine,
+  RiSaveFill,
+  RiSparklingFill,
+  RiWhatsappFill,
+} from "react-icons/ri";
 import Modal from "@/app/components/Modal";
+import Checkbox from "@/app/components/Checkbox";
 import SelectMenu from "@/app/components/SelectMenu";
 import LocationTagInput from "@/app/components/LocationTagInput";
 import TableSkeleton from "@/app/components/TableSkeleton";
@@ -534,7 +535,7 @@ export default function AdminCommunitiesPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <span className="grid h-9 w-9 place-items-center rounded-control bg-brand-soft text-brand">
-                <FaWhatsapp className="h-5 w-5" />
+                <RiWhatsappFill className="h-4 w-4" />
               </span>
               <div>
                 <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
@@ -554,7 +555,7 @@ export default function AdminCommunitiesPage() {
               className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <span>View Public Page</span>
-              <ExternalLink size={13} />
+              <RiExternalLinkLine size={13} />
             </Link>
             <button
               type="button"
@@ -562,7 +563,7 @@ export default function AdminCommunitiesPage() {
               disabled={refreshing}
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
             >
-              <RefreshCw
+              <RiRefreshLine
                 size={13}
                 className={refreshing ? "animate-spin text-brand" : ""}
               />
@@ -574,7 +575,7 @@ export default function AdminCommunitiesPage() {
               disabled={tableMissing}
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-brand px-3.5 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover disabled:opacity-50"
             >
-              <Plus size={14} />
+              <RiAddLine size={14} />
               <span>Add Group</span>
             </button>
           </div>
@@ -584,8 +585,8 @@ export default function AdminCommunitiesPage() {
         {tableMissing && (
           <div className="flex flex-col gap-3 rounded-card border border-status-warning-border bg-status-warning-bg p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <AlertTriangle
-                size={18}
+              <RiAlertFill
+                size={16}
                 className="mt-0.5 shrink-0 text-status-warning"
               />
               <div>
@@ -658,7 +659,7 @@ export default function AdminCommunitiesPage() {
                 disabled={seeding}
                 className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-control bg-brand-soft px-3 text-xs font-semibold text-brand transition hover:bg-brand-soft-hover disabled:opacity-50"
               >
-                <Sparkles size={13} />
+                <RiSparklingFill size={13} />
                 <span>{seeding ? "Syncing..." : "Restore Missing Groups"}</span>
               </button>
             )}
@@ -701,7 +702,7 @@ export default function AdminCommunitiesPage() {
               disabled={!settingsDirty || savingSettings || tableMissing}
               className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <Save size={13} />
+              <RiSaveFill size={13} />
               <span>{savingSettings ? "Saving..." : "Save Links"}</span>
             </button>
           </form>
@@ -711,8 +712,8 @@ export default function AdminCommunitiesPage() {
         <section className="rounded-card bg-surface-card p-5 shadow-2xs space-y-4">
           <div className="grid gap-3 md:grid-cols-[1.2fr_1fr_auto]">
             <div ref={locBoxRef} className="relative">
-              <MapPin
-                size={15}
+              <RiMapPin2Fill
+                size={14}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-brand"
               />
               <input
@@ -781,7 +782,7 @@ export default function AdminCommunitiesPage() {
                   aria-label="Clear location search"
                   className="absolute right-2 top-1/2 grid h-5 w-5 -translate-y-1/2 cursor-pointer place-items-center rounded-pill text-text-muted transition hover:bg-surface-muted hover:text-text-primary"
                 >
-                  <X size={12} />
+                  <RiCloseLine size={12} />
                 </button>
               )}
 
@@ -828,12 +829,12 @@ export default function AdminCommunitiesPage() {
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-2">
-                              <MapPin
+                              <RiMapPin2Fill
                                 size={13}
                                 className={
                                   isSelected
                                     ? "shrink-0 text-brand"
-                                    : "shrink-0 text-text-muted"
+                                    : "shrink-0 text-text-secondary"
                                 }
                               />
                               <span className="min-w-0">
@@ -848,7 +849,7 @@ export default function AdminCommunitiesPage() {
                               </span>
                             </span>
                             {isSelected && (
-                              <Check size={13} className="shrink-0 text-brand" />
+                              <RiCheckLine size={13} className="shrink-0 text-brand" />
                             )}
                           </button>
                         );
@@ -910,11 +911,11 @@ export default function AdminCommunitiesPage() {
                 {categoryFilter}
               </span>
               <span className="inline-flex items-center gap-1.5 text-text-secondary">
-                <BriefcaseBusiness size={13} className="text-brand" />
+                <RiBriefcase2Fill size={13} className="text-brand" />
                 {jobCounts[categoryFilter] || 0} live jobs
               </span>
               <span className="inline-flex items-center gap-1.5 text-text-secondary">
-                <Users size={13} className="text-brand" />
+                <RiGroupFill size={13} className="text-brand" />
                 {candidateCounts[categoryFilter] || 0} candidate profiles
               </span>
             </div>
@@ -994,7 +995,7 @@ export default function AdminCommunitiesPage() {
                     {/* Inline link editor + actions */}
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:w-[480px]">
                       <div className="relative flex-1">
-                        <Link2
+                        <RiLinkM
                           size={13}
                           className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted"
                         />
@@ -1019,7 +1020,7 @@ export default function AdminCommunitiesPage() {
                           onClick={() => void handleSaveInlineLink(group)}
                           className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control bg-brand px-2.5 text-2xs font-semibold text-text-inverse transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                          <Check size={12} />
+                          <RiCheckLine size={12} />
                           <span>Save</span>
                         </button>
 
@@ -1040,7 +1041,7 @@ export default function AdminCommunitiesPage() {
                           aria-label={`Edit ${group.groupName}`}
                           className="grid h-8 w-8 cursor-pointer place-items-center rounded-control bg-surface-card text-text-secondary transition hover:text-brand"
                         >
-                          <Pencil size={13} />
+                          <RiPencilFill size={13} />
                         </button>
                       </div>
                     </div>
@@ -1071,11 +1072,9 @@ export default function AdminCommunitiesPage() {
                   Creates this region across every category in one click
                 </span>
               </span>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={formApplyAllCategories}
                 onChange={(e) => setFormApplyAllCategories(e.target.checked)}
-                className="h-4 w-4 accent-brand"
               />
             </label>
           )}
@@ -1178,29 +1177,23 @@ export default function AdminCommunitiesPage() {
 
           <div className="flex flex-wrap gap-4 pt-1 text-xs">
             <label className="inline-flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={formIsRemote}
                 onChange={(e) => setFormIsRemote(e.target.checked)}
-                className="accent-brand"
               />
               <span>Remote group</span>
             </label>
             <label className="inline-flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={formIsOtherStates}
                 onChange={(e) => setFormIsOtherStates(e.target.checked)}
-                className="accent-brand"
               />
               <span>Other-states catch-all</span>
             </label>
             <label className="inline-flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={formIsActive}
                 onChange={(e) => setFormIsActive(e.target.checked)}
-                className="accent-brand"
               />
               <span>Active (publicly visible)</span>
             </label>
@@ -1214,7 +1207,7 @@ export default function AdminCommunitiesPage() {
                 onClick={() => void handleDeleteGroup(editingGroup)}
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control px-3 text-xs font-semibold text-status-error transition hover:bg-status-error-bg disabled:opacity-50"
               >
-                <Trash2 size={13} />
+                <RiDeleteBin6Fill size={13} />
                 <span>Delete Group</span>
               </button>
             ) : (

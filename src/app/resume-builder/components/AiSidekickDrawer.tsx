@@ -2,19 +2,19 @@
 
 import { useState, useRef, useEffect, useCallback, KeyboardEvent } from "react";
 import {
-  ArrowRight,
-  Check,
-  CheckCircle2,
-  Download,
-  Loader2,
-  MessageSquare,
-  Send,
-  Sparkles,
-  Target,
-  Wand2,
-  X,
-  Zap,
-} from "lucide-react";
+  RiArrowRightLine,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiCloseLine,
+  RiCrosshair2Fill,
+  RiDownloadLine,
+  RiFlashlightFill,
+  RiLoader4Line,
+  RiMagicFill,
+  RiMessage2Fill,
+  RiSendPlaneFill,
+  RiSparklingFill,
+} from "react-icons/ri";
 import type { ResumeData, ResumeSectionKey } from "@/lib/resume/types";
 import type {
   AtsAnalysisResult,
@@ -218,7 +218,7 @@ export default function AiSidekickDrawer({
       <div className="flex shrink-0 items-center justify-between border-b border-border-subtle bg-surface-card px-4 py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="grid h-8 w-8 place-items-center rounded-control bg-brand-soft text-brand">
-            <Sparkles size={16} />
+            <RiSparklingFill size={14} />
           </span>
           <div>
             <h2 className="text-sm font-bold text-text-primary">
@@ -236,7 +236,7 @@ export default function AiSidekickDrawer({
           aria-label="Close sidekick drawer"
           className="grid h-8 w-8 cursor-pointer place-items-center rounded-control text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary"
         >
-          <X size={16} />
+          <RiCloseLine size={16} />
         </button>
       </div>
 
@@ -255,9 +255,9 @@ export default function AiSidekickDrawer({
             className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-brand px-2.5 text-2xs font-semibold text-text-inverse hover:bg-brand-hover shadow-2xs transition-colors shrink-0 disabled:opacity-60"
           >
             {isExportingPdf ? (
-              <Loader2 size={11} className="animate-spin" />
+              <RiLoader4Line size={11} className="animate-spin" />
             ) : (
-              <Download size={11} />
+              <RiDownloadLine size={11} />
             )}
             <span>{isExportingPdf ? "Exporting..." : "Download PDF"}</span>
           </button>
@@ -275,7 +275,7 @@ export default function AiSidekickDrawer({
               : "border-transparent text-text-secondary hover:text-text-primary"
           }`}
         >
-          <Zap size={13} />
+          <RiFlashlightFill size={13} />
           <span>Quick Fixes</span>
           {autoFixableChecks.length > 0 && (
             <span className="rounded-pill bg-brand-soft px-1.5 py-0.5 text-3xs font-bold text-brand">
@@ -293,7 +293,7 @@ export default function AiSidekickDrawer({
               : "border-transparent text-text-secondary hover:text-text-primary"
           }`}
         >
-          <MessageSquare size={13} />
+          <RiMessage2Fill size={13} />
           <span>Co-Pilot Chat</span>
         </button>
 
@@ -306,7 +306,7 @@ export default function AiSidekickDrawer({
               : "border-transparent text-text-secondary hover:text-text-primary"
           }`}
         >
-          <Target size={13} />
+          <RiCrosshair2Fill size={13} />
           <span>JD Match</span>
           {atsAnalysis.keywordAnalysis.hasJobDescription && (
             <span className="rounded-pill bg-surface-card px-1.5 py-0.5 text-3xs font-semibold text-text-primary">
@@ -325,7 +325,7 @@ export default function AiSidekickDrawer({
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-2.5">
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-control bg-brand text-text-inverse">
-                    <Zap size={13} />
+                    <RiFlashlightFill size={13} />
                   </span>
                   <div>
                     <h3 className="text-xs font-bold text-text-primary">
@@ -347,7 +347,7 @@ export default function AiSidekickDrawer({
                   onClick={handleFixAll}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-3 py-1.5 text-xs font-semibold text-text-inverse shadow-subtle hover:bg-brand-hover transition-colors"
                 >
-                  <Check size={13} />
+                  <RiCheckLine size={13} />
                   <span>Fix All {autoFixableChecks.length} Issue{autoFixableChecks.length > 1 ? "s" : ""}</span>
                 </button>
               </div>
@@ -355,7 +355,7 @@ export default function AiSidekickDrawer({
           ) : (
             <div className="rounded-card border border-status-success-border bg-status-success-bg p-3.5 text-center">
               <div className="mx-auto grid h-8 w-8 place-items-center rounded-full bg-status-success-bg text-brand">
-                <CheckCircle2 size={18} />
+                <RiCheckboxCircleFill size={16} />
               </div>
               <h3 className="mt-2 text-xs font-bold text-text-primary">
                 Spelling &amp; Formatting Clean!
@@ -391,7 +391,7 @@ export default function AiSidekickDrawer({
                       <span className="text-text-muted line-through truncate max-w-[120px]">
                         {check.action?.currentText || "Original"}
                       </span>
-                      <ArrowRight size={11} className="shrink-0 text-text-muted" />
+                      <RiArrowRightLine size={11} className="shrink-0 text-text-muted" />
                       <span className="font-semibold text-brand truncate">
                         {check.suggestedCorrection}
                       </span>
@@ -412,7 +412,7 @@ export default function AiSidekickDrawer({
                         onClick={() => onApplyCorrection(check.action!)}
                         className="inline-flex cursor-pointer items-center gap-1 rounded bg-brand px-2 py-0.5 text-2xs font-semibold text-text-inverse hover:bg-brand-hover"
                       >
-                        <Check size={11} />
+                        <RiCheckLine size={11} />
                         <span>Apply</span>
                       </button>
                     )}
@@ -522,7 +522,7 @@ export default function AiSidekickDrawer({
                       </span>
                       {msg.applied ? (
                         <span className="inline-flex items-center gap-1 text-2xs font-bold text-brand">
-                          <Check size={12} /> Applied
+                          <RiCheckLine size={12} /> Applied
                         </span>
                       ) : (
                         <button
@@ -530,7 +530,7 @@ export default function AiSidekickDrawer({
                           onClick={() => handleApplySummary(msg.id, msg.proposedSummary!)}
                           className="inline-flex cursor-pointer items-center gap-1 rounded bg-brand px-2.5 py-1 text-2xs font-semibold text-text-inverse hover:bg-brand-hover shadow-subtle"
                         >
-                          <Check size={12} /> Apply to Resume
+                          <RiCheckLine size={12} /> Apply to Resume
                         </button>
                       )}
                     </div>
@@ -549,7 +549,7 @@ export default function AiSidekickDrawer({
                       </span>
                       {msg.applied ? (
                         <span className="inline-flex items-center gap-1 text-2xs font-bold text-brand">
-                          <Check size={12} /> Applied
+                          <RiCheckLine size={12} /> Applied
                         </span>
                       ) : (
                         <button
@@ -563,7 +563,7 @@ export default function AiSidekickDrawer({
                           }
                           className="inline-flex cursor-pointer items-center gap-1 rounded bg-brand px-2.5 py-1 text-2xs font-semibold text-text-inverse hover:bg-brand-hover shadow-subtle"
                         >
-                          <Check size={12} /> Apply to Resume
+                          <RiCheckLine size={12} /> Apply to Resume
                         </button>
                       )}
                     </div>
@@ -596,7 +596,7 @@ export default function AiSidekickDrawer({
 
             {isAiLoading && (
               <div className="flex items-center gap-2 text-xs text-text-muted">
-                <Loader2 size={14} className="animate-spin text-brand" />
+                <RiLoader4Line size={14} className="animate-spin text-brand" />
                 <span>Thinking &amp; reviewing facts...</span>
               </div>
             )}
@@ -623,9 +623,9 @@ export default function AiSidekickDrawer({
                 className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-control bg-brand text-text-inverse transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isAiLoading ? (
-                  <Loader2 size={14} className="animate-spin" />
+                  <RiLoader4Line size={14} className="animate-spin" />
                 ) : (
-                  <Send size={14} />
+                  <RiSendPlaneFill size={14} />
                 )}
               </button>
             </div>
@@ -678,7 +678,7 @@ export default function AiSidekickDrawer({
                   }}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-3 py-1.5 text-xs font-semibold text-text-inverse hover:bg-brand-hover shadow-subtle"
                 >
-                  <Wand2 size={12} />
+                  <RiMagicFill size={12} />
                   <span>Tailor with AI</span>
                 </button>
               </div>

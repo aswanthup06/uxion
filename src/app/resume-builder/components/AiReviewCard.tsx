@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Check, Sparkles, X } from "lucide-react";
+import {
+  RiCheckLine,
+  RiCloseLine,
+  RiErrorWarningFill,
+  RiSparklingFill,
+} from "react-icons/ri";
 
 export type AiPendingSuggestion =
   | {
@@ -70,7 +75,7 @@ export default function AiReviewCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-control bg-brand text-text-inverse">
-            <Sparkles size={14} />
+            <RiSparklingFill size={14} />
           </span>
           <div>
             <p className="text-xs font-semibold text-text-primary">
@@ -95,7 +100,7 @@ export default function AiReviewCard({
           aria-label="Dismiss AI suggestion"
           className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-control text-text-muted transition-colors hover:bg-surface-card hover:text-text-primary"
         >
-          <X size={14} />
+          <RiCloseLine size={14} />
         </button>
       </div>
 
@@ -117,7 +122,7 @@ export default function AiReviewCard({
               }}
               className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
             >
-              <Check size={13} />
+              <RiCheckLine size={13} />
               Apply summary
             </button>
             <button
@@ -153,7 +158,7 @@ export default function AiReviewCard({
               <ul className="space-y-1 text-2xs">
                 {suggestion.contextPrompts.map((cp, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
-                    <Sparkles size={11} className="text-brand shrink-0 mt-0.5" />
+                    <RiSparklingFill size={11} className="text-brand shrink-0 mt-0.5" />
                     <span>{cp}</span>
                   </li>
                 ))}
@@ -169,7 +174,7 @@ export default function AiReviewCard({
               }}
               className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
             >
-              <Check size={13} />
+              <RiCheckLine size={13} />
               Replace bullets with suggestion
             </button>
             <button
@@ -208,7 +213,7 @@ export default function AiReviewCard({
                           : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
                       }`}
                     >
-                      {checked && <Check size={11} />}
+                      {checked && <RiCheckLine size={11} />}
                       <span>{skill}</span>
                     </button>
                   );
@@ -227,7 +232,7 @@ export default function AiReviewCard({
                   }}
                   className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <Check size={13} />
+                  <RiCheckLine size={13} />
                   Add {selectedSkills.length} selected skill
                   {selectedSkills.length === 1 ? "" : "s"}
                 </button>
@@ -262,7 +267,7 @@ export default function AiReviewCard({
                   }}
                   className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-control bg-brand px-2.5 text-2xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover disabled:bg-brand-soft disabled:text-brand"
                 >
-                  <Check size={12} />
+                  <RiCheckLine size={12} />
                   {summaryApplied ? "Applied" : "Apply"}
                 </button>
               </div>
@@ -295,7 +300,7 @@ export default function AiReviewCard({
                     }}
                     className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-control bg-brand px-2.5 text-2xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover disabled:bg-brand-soft disabled:text-brand"
                   >
-                    <Check size={12} />
+                    <RiCheckLine size={12} />
                     {isApplied ? "Applied" : "Apply bullets"}
                   </button>
                 </div>
@@ -327,7 +332,7 @@ export default function AiReviewCard({
           {suggestion.missingRequirementsToVerify.length > 0 && (
             <div className="rounded-control border border-status-warning-border bg-status-warning-bg p-3">
               <p className="flex items-center gap-1.5 text-2xs font-semibold text-status-warning">
-                <AlertCircle size={13} />
+                <RiErrorWarningFill size={13} />
                 Job requirements not currently evidenced in your resume
               </p>
               <p className="mt-1 text-2xs text-text-secondary">

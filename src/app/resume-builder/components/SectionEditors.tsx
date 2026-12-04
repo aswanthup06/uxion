@@ -2,16 +2,17 @@
 
 import { useState, type ReactNode } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
-  Check,
-  ChevronDown,
-  Loader2,
-  Plus,
-  Sparkles,
-  Trash2,
-  X,
-} from "lucide-react";
+  RiAddLine,
+  RiArrowDownLine,
+  RiArrowDownSLine,
+  RiArrowUpLine,
+  RiCheckLine,
+  RiCloseLine,
+  RiDeleteBin6Fill,
+  RiLoader4Line,
+  RiSparklingFill,
+} from "react-icons/ri";
+import Checkbox from "@/app/components/Checkbox";
 import {
   type ResumeCertificationItem,
   type ResumeData,
@@ -127,7 +128,7 @@ function EntryControls({
         title="Move up"
         className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-card text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <ArrowUp size={12} />
+        <RiArrowUpLine size={12} />
       </button>
       <button
         type="button"
@@ -137,7 +138,7 @@ function EntryControls({
         title="Move down"
         className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-card text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <ArrowDown size={12} />
+        <RiArrowDownLine size={12} />
       </button>
       <button
         type="button"
@@ -146,7 +147,7 @@ function EntryControls({
         title="Remove entry"
         className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-card text-text-muted transition-colors hover:bg-status-error-bg hover:text-status-error"
       >
-        <Trash2 size={12} />
+        <RiDeleteBin6Fill size={12} />
       </button>
     </div>
   );
@@ -187,7 +188,7 @@ function SectionWrapper({
           aria-expanded={isOpen}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
         >
-          <ChevronDown
+          <RiArrowDownSLine
             size={15}
             className={`shrink-0 text-text-muted transition-transform duration-150 ${isOpen ? "" : "-rotate-90"
               }`}
@@ -217,7 +218,7 @@ function SectionWrapper({
                 title="Move section up"
                 className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-subtle text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35"
               >
-                <ArrowUp size={12} />
+                <RiArrowUpLine size={12} />
               </button>
               <button
                 type="button"
@@ -227,7 +228,7 @@ function SectionWrapper({
                 title="Move section down"
                 className="grid h-7 w-7 cursor-pointer place-items-center rounded-control bg-surface-subtle text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35"
               >
-                <ArrowDown size={12} />
+                <RiArrowDownLine size={12} />
               </button>
             </div>
           )}
@@ -387,7 +388,7 @@ export function PersonalSectionEditor({
                 onClick={() => addLink(preset)}
                 className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2 py-1 text-2xs font-medium text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
               >
-                <Plus size={11} />
+                <RiAddLine size={11} />
                 {preset}
               </button>
             ))}
@@ -396,7 +397,7 @@ export function PersonalSectionEditor({
               onClick={() => addLink("")}
               className="inline-flex cursor-pointer items-center gap-1 rounded-control bg-surface-card px-2 py-1 text-2xs font-medium text-brand transition-colors hover:bg-brand-soft"
             >
-              <Plus size={11} />
+              <RiAddLine size={11} />
               Custom link
             </button>
           </div>
@@ -533,9 +534,9 @@ export function SummarySectionEditor({
             className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-brand-soft px-2.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {aiLoading ? (
-              <Loader2 size={12} className="animate-spin" />
+              <RiLoader4Line size={12} className="animate-spin" />
             ) : (
-              <Sparkles size={12} />
+              <RiSparklingFill size={12} />
             )}
             <span>Improve summary with AI</span>
           </button>
@@ -569,7 +570,7 @@ export function SummarySectionEditor({
               className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-control bg-amber-500/10 px-2.5 text-2xs font-semibold text-amber-700 hover:bg-amber-500/20 transition-colors dark:text-amber-300"
               title={summaryFixes.map((c) => c.action?.label || c.title).join(" · ")}
             >
-              <Check size={11} />
+              <RiCheckLine size={11} />
               <span>Fix spelling / phrasing</span>
             </button>
           )}
@@ -757,8 +758,7 @@ export function ExperienceSectionEditor({
                   />
                   <div className="flex items-end pb-1">
                     <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-text-secondary">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={exp.isCurrent}
                         onChange={(e) =>
                           updateExp(exp.id, {
@@ -766,7 +766,6 @@ export function ExperienceSectionEditor({
                             endDate: e.target.checked ? "" : exp.endDate,
                           })
                         }
-                        className="h-4 w-4 cursor-pointer accent-brand"
                       />
                       I currently work here
                     </label>
@@ -817,9 +816,9 @@ export function ExperienceSectionEditor({
                         className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-control bg-brand-soft px-2.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isAiLoading ? (
-                          <Loader2 size={12} className="animate-spin" />
+                          <RiLoader4Line size={12} className="animate-spin" />
                         ) : (
-                          <Sparkles size={12} />
+                          <RiSparklingFill size={12} />
                         )}
                         <span>Rewrite bullets with AI</span>
                       </button>
@@ -866,7 +865,7 @@ export function ExperienceSectionEditor({
                                   title={bulletFixes.map((c) => c.action?.label || c.title).join(" · ")}
                                   className="grid h-6 w-6 cursor-pointer place-items-center rounded-control bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 shadow-2xs dark:text-amber-300"
                                 >
-                                  <Check size={11} />
+                                  <RiCheckLine size={11} />
                                 </button>
                               )}
                               {aiConfigured && (
@@ -886,9 +885,9 @@ export function ExperienceSectionEditor({
                                 >
                                   {polishingBullet?.id === exp.id &&
                                     polishingBullet?.idx === bIdx ? (
-                                    <Loader2 size={11} className="animate-spin" />
+                                    <RiLoader4Line size={11} className="animate-spin" />
                                   ) : (
-                                    <Sparkles size={11} />
+                                    <RiSparklingFill size={11} />
                                   )}
                                 </button>
                               )}
@@ -903,7 +902,7 @@ export function ExperienceSectionEditor({
                                 aria-label={`Move bullet ${bIdx + 1} up`}
                                 className="grid h-6 w-6 cursor-pointer place-items-center rounded-control bg-surface-card text-text-muted hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40"
                               >
-                                <ArrowUp size={11} />
+                                <RiArrowUpLine size={11} />
                               </button>
                               <button
                                 type="button"
@@ -916,7 +915,7 @@ export function ExperienceSectionEditor({
                                 aria-label={`Move bullet ${bIdx + 1} down`}
                                 className="grid h-6 w-6 cursor-pointer place-items-center rounded-control bg-surface-card text-text-muted hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40"
                               >
-                                <ArrowDown size={11} />
+                                <RiArrowDownLine size={11} />
                               </button>
                             </div>
                             <button
@@ -930,7 +929,7 @@ export function ExperienceSectionEditor({
                               aria-label={`Remove bullet ${bIdx + 1}`}
                               className="mt-0.5 grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-control text-text-muted hover:bg-status-error-bg hover:text-status-error"
                             >
-                              <X size={12} />
+                              <RiCloseLine size={12} />
                             </button>
                           </div>
 
@@ -961,7 +960,7 @@ export function ExperienceSectionEditor({
                               <div className="ml-5 mt-1 rounded-control border border-brand/40 bg-brand-soft/40 p-2.5 text-xs shadow-2xs space-y-1.5">
                                 <div className="flex items-center justify-between">
                                   <span className="flex items-center gap-1 text-2xs font-bold text-brand">
-                                    <Sparkles size={12} /> Suggested rewrite:
+                                    <RiSparklingFill size={12} /> Suggested rewrite:
                                   </span>
                                   <div className="flex items-center gap-1.5">
                                     <button
@@ -974,7 +973,7 @@ export function ExperienceSectionEditor({
                                       }}
                                       className="inline-flex cursor-pointer items-center gap-1 rounded bg-brand px-2 py-0.5 text-2xs font-semibold text-text-inverse hover:bg-brand-hover shadow-subtle"
                                     >
-                                      <Check size={11} /> Accept
+                                      <RiCheckLine size={11} /> Accept
                                     </button>
                                     <button
                                       type="button"
@@ -1002,7 +1001,7 @@ export function ExperienceSectionEditor({
                     }
                     className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-brand hover:text-brand-hover"
                   >
-                    <Plus size={13} />
+                    <RiAddLine size={13} />
                     Add bullet point
                   </button>
                 </div>
@@ -1021,7 +1020,7 @@ export function ExperienceSectionEditor({
           }
           className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
-          <Plus size={14} />
+          <RiAddLine size={14} />
           Add work experience
         </button>
       </div>
@@ -1168,8 +1167,7 @@ export function EducationSectionEditor({
                 />
                 <div className="flex items-end pb-1">
                   <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-text-secondary">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={edu.isCurrent}
                       onChange={(e) =>
                         updateEdu(edu.id, {
@@ -1177,7 +1175,6 @@ export function EducationSectionEditor({
                           endDate: e.target.checked ? "" : edu.endDate,
                         })
                       }
-                      className="h-4 w-4 cursor-pointer accent-brand"
                     />
                     Currently enrolled
                   </label>
@@ -1206,7 +1203,7 @@ export function EducationSectionEditor({
           }
           className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
-          <Plus size={14} />
+          <RiAddLine size={14} />
           Add education
         </button>
       </div>
@@ -1317,9 +1314,9 @@ export function SkillsSectionEditor({
               className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-brand-soft px-2.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {aiLoading ? (
-                <Loader2 size={12} className="animate-spin" />
+                <RiLoader4Line size={12} className="animate-spin" />
               ) : (
-                <Sparkles size={12} />
+                <RiSparklingFill size={12} />
               )}
               <span>Suggest skills from experience</span>
             </button>
@@ -1446,7 +1443,7 @@ export function SkillsSectionEditor({
                           aria-label={`Remove ${skill}`}
                           className="cursor-pointer text-text-muted transition-colors hover:text-status-error"
                         >
-                          <X size={12} />
+                          <RiCloseLine size={12} />
                         </button>
                       </span>
                     ))}
@@ -1467,7 +1464,7 @@ export function SkillsSectionEditor({
           }
           className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
-          <Plus size={14} />
+          <RiAddLine size={14} />
           Add skill group
         </button>
       </div>
@@ -1668,7 +1665,7 @@ export function ProjectsSectionEditor({
           }
           className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
-          <Plus size={14} />
+          <RiAddLine size={14} />
           Add project
         </button>
       </div>
@@ -1806,7 +1803,7 @@ export function CertificationsSectionEditor({
           }
           className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
         >
-          <Plus size={14} />
+          <RiAddLine size={14} />
           Add certification
         </button>
       </div>
@@ -1939,7 +1936,7 @@ export function OptionalSectionsEditor({
                       aria-label={`Remove item ${iIdx + 1}`}
                       className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-control text-text-muted hover:bg-status-error-bg hover:text-status-error"
                     >
-                      <X size={13} />
+                      <RiCloseLine size={13} />
                     </button>
                   </div>
                 ))}
@@ -1948,7 +1945,7 @@ export function OptionalSectionsEditor({
                   onClick={() => updateOpt(sec.id, { items: [...sec.items, ""] })}
                   className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-brand hover:text-brand-hover"
                 >
-                  <Plus size={13} />
+                  <RiAddLine size={13} />
                   Add item
                 </button>
               </div>
@@ -1965,7 +1962,7 @@ export function OptionalSectionsEditor({
                 onClick={() => addSection(preset)}
                 className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
               >
-                <Plus size={12} />
+                <RiAddLine size={12} />
                 {preset}
               </button>
             )
@@ -1975,7 +1972,7 @@ export function OptionalSectionsEditor({
             onClick={() => addSection("")}
             className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
           >
-            <Plus size={13} />
+            <RiAddLine size={13} />
             Custom section
           </button>
         </div>

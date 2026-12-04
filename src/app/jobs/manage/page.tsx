@@ -2,22 +2,23 @@
 
 import { useMemo, useState } from "react";
 import {
-  ArrowUpRight,
-  BriefcaseBusiness,
-  CalendarDays,
-  Check,
-  ChevronDown,
-  CircleHelp,
-  Download,
-  Filter,
-  Mail,
-  Plus,
-  Search,
-  SlidersHorizontal,
-  Users,
-  X,
-} from "lucide-react";
+  RiAddLine,
+  RiArrowDownSLine,
+  RiArrowRightUpLine,
+  RiBriefcase2Fill,
+  RiCalendar2Fill,
+  RiCheckLine,
+  RiCloseLine,
+  RiDownloadLine,
+  RiEqualizerFill,
+  RiFilter3Fill,
+  RiGroupFill,
+  RiMailFill,
+  RiQuestionFill,
+  RiSearchLine,
+} from "react-icons/ri";
 import Modal from "@/app/components/Modal";
+import Checkbox from "@/app/components/Checkbox";
 
 type CandidateStatus = "New" | "Screening" | "Interview" | "Offer" | "Hired" | "Rejected";
 type Candidate = {
@@ -84,10 +85,10 @@ export default function HRManagementPage() {
   }), [candidates, search, statusFilter, roleFilter]);
 
   const stats = [
-    { label: "Total applicants", value: candidates.length, note: "Across all open roles", icon: Users },
-    { label: "New applicants", value: candidates.filter((candidate) => candidate.status === "New").length, note: "Need initial review", icon: Plus },
-    { label: "Interviews", value: candidates.filter((candidate) => candidate.status === "Interview").length, note: "In the interview stage", icon: CalendarDays },
-    { label: "Offers & hires", value: candidates.filter((candidate) => candidate.status === "Offer" || candidate.status === "Hired").length, note: "Offers and completed hires", icon: BriefcaseBusiness },
+    { label: "Total applicants", value: candidates.length, note: "Across all open roles", icon: RiGroupFill },
+    { label: "New applicants", value: candidates.filter((candidate) => candidate.status === "New").length, note: "Need initial review", icon: RiAddLine },
+    { label: "Interviews", value: candidates.filter((candidate) => candidate.status === "Interview").length, note: "In the interview stage", icon: RiCalendar2Fill },
+    { label: "Offers & hires", value: candidates.filter((candidate) => candidate.status === "Offer" || candidate.status === "Hired").length, note: "Offers and completed hires", icon: RiBriefcase2Fill },
   ];
 
   function updateStatus(id: number, status: CandidateStatus) {
@@ -148,12 +149,12 @@ export default function HRManagementPage() {
             <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">Manage applicants, track hiring stages, and keep your recruitment process moving.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={exportCsv} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"><Download className="h-4 w-4" /> Export CSV</button>
-            <button type="button" onClick={() => setShowAddForm(true)} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"><Plus className="h-4 w-4" /> Add candidate</button>
+            <button type="button" onClick={exportCsv} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"><RiDownloadLine className="h-4 w-4" /> Export CSV</button>
+            <button type="button" onClick={() => setShowAddForm(true)} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"><RiAddLine className="h-4 w-4" /> Add candidate</button>
           </div>
         </header>
 
-        {notice && <div role="status" className="mt-5 flex items-center gap-2 rounded-control border border-border-default bg-brand-soft px-3 py-2.5 text-sm text-brand-dark"><Check className="h-4 w-4" />{notice}</div>}
+        {notice && <div role="status" className="mt-5 flex items-center gap-2 rounded-control border border-border-default bg-brand-soft px-3 py-2.5 text-sm text-brand-dark"><RiCheckLine className="h-4 w-4" />{notice}</div>}
 
         <section aria-label="Hiring overview" className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map(({ label, value, note, icon: Icon }) => (
@@ -172,24 +173,24 @@ export default function HRManagementPage() {
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <label className="relative block sm:min-w-64">
                 <span className="sr-only">Search candidates</span>
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
                 <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, role, email..." className={`${controlClass} w-full pl-9`} />
               </label>
               <label className="relative block">
                 <span className="sr-only">Filter by status</span>
-                <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <RiFilter3Fill className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-text-secondary" />
                 <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className={`${controlClass} w-full cursor-pointer appearance-none pl-9 pr-8 sm:w-40`}>
                   <option>All statuses</option>{statuses.map((status) => <option key={status}>{status}</option>)}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <RiArrowDownSLine className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
               </label>
               <label className="relative block">
                 <span className="sr-only">Filter by role</span>
-                <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <RiEqualizerFill className="pointer-events-none absolute left-3 top-1/2 h-3 w-3 -translate-y-1/2 text-text-secondary" />
                 <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className={`${controlClass} w-full cursor-pointer appearance-none pl-9 pr-8 sm:w-48`}>
                   {roles.map((role) => <option key={role}>{role}</option>)}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <RiArrowDownSLine className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
               </label>
             </div>
           </div>
@@ -203,7 +204,7 @@ export default function HRManagementPage() {
                   <select aria-label="Set selected candidate status" defaultValue="" onChange={(event) => { if (event.target.value) { const status = event.target.value as CandidateStatus; setCandidates((current) => current.map((candidate) => selected.includes(candidate.id) ? { ...candidate, status } : candidate)); setSelected([]); event.target.value = ""; setNotice("Selected candidate statuses updated."); setTimeout(() => setNotice(""), 2600); } }} className={`${controlClass} cursor-pointer appearance-none pr-8`}>
                     <option value="" disabled>Choose status</option>{statuses.map((status) => <option key={status}>{status}</option>)}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                  <RiArrowDownSLine className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
                 </div>
                 <button type="button" onClick={() => setSelected([])} className="cursor-pointer px-2 py-2 text-xs font-medium text-brand hover:text-brand-dark">Clear selection</button>
               </div>
@@ -214,7 +215,7 @@ export default function HRManagementPage() {
             <table className="w-full min-w-[900px] border-collapse text-left">
               <thead className="bg-surface-subtle">
                 <tr className="text-2xs font-semibold uppercase tracking-[0.1em] text-text-muted">
-                  <th className="w-10 px-4 py-3"><input aria-label="Select all visible candidates" type="checkbox" checked={filtered.length > 0 && filtered.every((candidate) => selected.includes(candidate.id))} onChange={(event) => setSelected(event.target.checked ? Array.from(new Set([...selected, ...filtered.map((candidate) => candidate.id)])) : selected.filter((id) => !filtered.some((candidate) => candidate.id === id)))} className="cursor-pointer accent-brand" /></th>
+                  <th className="w-10 px-4 py-3"><Checkbox aria-label="Select all visible candidates" checked={filtered.length > 0 && filtered.every((candidate) => selected.includes(candidate.id))} onChange={(event) => setSelected(event.target.checked ? Array.from(new Set([...selected, ...filtered.map((candidate) => candidate.id)])) : selected.filter((id) => !filtered.some((candidate) => candidate.id === id)))} /></th>
                   <th className="px-3 py-3">Candidate</th>
                   <th className="px-3 py-3">Applied for</th>
                   <th className="px-3 py-3">Applied</th>
@@ -227,7 +228,7 @@ export default function HRManagementPage() {
               <tbody className="divide-y divide-border-subtle">
                 {filtered.map((candidate) => (
                   <tr key={candidate.id} className="transition-colors hover:bg-surface-subtle/70">
-                    <td className="px-4 py-4"><input aria-label={`Select ${candidate.name}`} type="checkbox" checked={selected.includes(candidate.id)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, candidate.id] : current.filter((id) => id !== candidate.id))} className="cursor-pointer accent-brand" /></td>
+                    <td className="px-4 py-4"><Checkbox aria-label={`Select ${candidate.name}`} checked={selected.includes(candidate.id)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, candidate.id] : current.filter((id) => id !== candidate.id))} /></td>
                     <td className="px-3 py-4">
                       <button type="button" onClick={() => setActiveCandidate(candidate)} className="group flex cursor-pointer items-center gap-3 text-left">
                         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand-dark">{candidate.initials}</span>
@@ -247,19 +248,19 @@ export default function HRManagementPage() {
                           <option value="Hired">Hired</option>
                           <option value="Rejected">Rejected</option>
                         </select>
-                        <ChevronDown className="pointer-events-none absolute right-0.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
+                        <RiArrowDownSLine className="pointer-events-none absolute right-0.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
                       </div>
                     </td>
                     <td className="px-3 py-4 text-sm text-text-secondary">{candidate.experience}</td>
                     <td className="px-3 py-4 text-sm text-text-muted">{candidate.source}</td>
-                    <td className="px-4 py-4 text-right"><button type="button" onClick={() => setActiveCandidate(candidate)} aria-label={`View ${candidate.name}`} className="inline-flex cursor-pointer items-center gap-1 rounded-control px-2 py-1.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft">View <ArrowUpRight className="h-3.5 w-3.5" /></button></td>
+                    <td className="px-4 py-4 text-right"><button type="button" onClick={() => setActiveCandidate(candidate)} aria-label={`View ${candidate.name}`} className="inline-flex cursor-pointer items-center gap-1 rounded-control px-2 py-1.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft">View <RiArrowRightUpLine className="h-3.5 w-3.5" /></button></td>
                   </tr>
                 ))}
-                {filtered.length === 0 && <tr><td colSpan={8} className="px-4 py-14 text-center"><Search className="mx-auto h-6 w-6 text-border-strong" /><p className="mt-3 text-sm font-medium text-text-primary">No candidates found</p><p className="mt-1 text-xs text-text-muted">Try another search or clear your filters.</p><button type="button" onClick={() => { setSearch(""); setStatusFilter("All statuses"); setRoleFilter("All roles"); }} className="mt-3 cursor-pointer text-xs font-semibold text-brand hover:text-brand-dark">Clear filters</button></td></tr>}
+                {filtered.length === 0 && <tr><td colSpan={8} className="px-4 py-14 text-center"><RiSearchLine className="mx-auto h-6 w-6 text-border-strong" /><p className="mt-3 text-sm font-medium text-text-primary">No candidates found</p><p className="mt-1 text-xs text-text-muted">Try another search or clear your filters.</p><button type="button" onClick={() => { setSearch(""); setStatusFilter("All statuses"); setRoleFilter("All roles"); }} className="mt-3 cursor-pointer text-xs font-semibold text-brand hover:text-brand-dark">Clear filters</button></td></tr>}
               </tbody>
             </table>
           </div>
-          <div className="flex flex-col gap-2 border-t border-border-subtle px-4 py-3 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between"><span>Showing {filtered.length} of {candidates.length} candidates</span><span className="inline-flex items-center gap-1.5"><CircleHelp className="h-3.5 w-3.5" /> Demo data — connect your recruitment API for live records.</span></div>
+          <div className="flex flex-col gap-2 border-t border-border-subtle px-4 py-3 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between"><span>Showing {filtered.length} of {candidates.length} candidates</span><span className="inline-flex items-center gap-1.5"><RiQuestionFill className="h-3 w-3" /> Demo data — connect your recruitment API for live records.</span></div>
         </section>
 
         <Modal
@@ -282,7 +283,7 @@ export default function HRManagementPage() {
               onClick={() => setShowAddForm(false)}
               className="cursor-pointer rounded-control p-2 text-text-muted hover:bg-surface-subtle hover:text-text-primary"
             >
-              <X className="h-4 w-4" />
+              <RiCloseLine className="h-4 w-4" />
             </button>
           </div>
           <form onSubmit={addCandidate} className="mt-5 space-y-4">
@@ -300,7 +301,7 @@ export default function HRManagementPage() {
                 <select value={newRole} onChange={(event) => setNewRole(event.target.value)} className={`${controlClass} w-full cursor-pointer appearance-none pr-9`}>
                   {Array.from(new Set(candidates.map((candidate) => candidate.role))).map((role) => <option key={role}>{role}</option>)}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <RiArrowDownSLine className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
               </div>
             </label>
             <label className="block">
@@ -310,7 +311,7 @@ export default function HRManagementPage() {
             <div className="flex justify-end gap-2 border-t border-border-subtle pt-4">
               <button type="button" onClick={() => setShowAddForm(false)} className={`${controlClass} cursor-pointer`}>Cancel</button>
               <button type="submit" className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle hover:bg-brand-hover">
-                <Plus className="h-4 w-4" /> Add candidate
+                <RiAddLine className="h-4 w-4" /> Add candidate
               </button>
             </div>
           </form>
@@ -340,7 +341,7 @@ export default function HRManagementPage() {
                   onClick={() => setActiveCandidate(null)}
                   className="cursor-pointer rounded-control p-2 text-text-muted hover:bg-surface-subtle hover:text-text-primary"
                 >
-                  <X className="h-4 w-4" />
+                  <RiCloseLine className="h-4 w-4" />
                 </button>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -351,7 +352,7 @@ export default function HRManagementPage() {
                 <div>
                   <p className="text-xs text-text-muted">Email</p>
                   <a href={`mailto:${activeCandidate.email}`} className="mt-1 inline-flex cursor-pointer items-center gap-2 break-all text-sm text-text-secondary hover:text-brand">
-                    <Mail className="h-3.5 w-3.5 shrink-0" />
+                    <RiMailFill className="h-3 w-3 shrink-0" />
                     {activeCandidate.email}
                   </a>
                 </div>
@@ -383,12 +384,12 @@ export default function HRManagementPage() {
                   >
                     {statuses.map((status) => <option key={status}>{status}</option>)}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                  <RiArrowDownSLine className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
                 </div>
               </div>
               <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-border-subtle pt-4">
                 <a href={`mailto:${activeCandidate.email}`} className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand">
-                  <Mail className="h-4 w-4" /> Email candidate
+                  <RiMailFill className="h-3 w-3" /> Email candidate
                 </a>
                 <button
                   type="button"

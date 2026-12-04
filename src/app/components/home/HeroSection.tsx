@@ -10,14 +10,14 @@ import {
 } from "framer-motion";
 import { Button } from "../Button";
 import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Loader2,
-  MapPin,
-  BriefcaseBusiness,
-  Users,
-} from "lucide-react";
+  RiArrowRightLine,
+  RiArrowRightUpLine,
+  RiBriefcase2Fill,
+  RiCheckLine,
+  RiGroupFill,
+  RiLoader4Line,
+  RiMapPin2Fill,
+} from "react-icons/ri";
 
 export type HeroRole = {
   id?: string;
@@ -134,7 +134,7 @@ export default function HeroSection({
                     : "text-text-muted hover:text-text-primary"
                   }`}
               >
-                <Users size={14} />
+                <RiGroupFill size={14} />
                 I'm looking for work
               </button>
 
@@ -147,7 +147,7 @@ export default function HeroSection({
                     : "text-text-muted hover:text-text-primary"
                   }`}
               >
-                <BriefcaseBusiness size={14} />
+                <RiBriefcase2Fill size={14} />
                 I'm hiring
               </button>
             </div>
@@ -212,9 +212,9 @@ export default function HeroSection({
                     className="group gap-3 font-semibold"
                     rightIcon={
                       navigatingHref === active.href ? (
-                        <Loader2 size={15} className="animate-spin" />
+                        <RiLoader4Line size={15} className="animate-spin" />
                       ) : (
-                        <ArrowUpRight
+                        <RiArrowRightUpLine
                           size={15}
                           className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                         />
@@ -247,7 +247,7 @@ export default function HeroSection({
                   animate={{ opacity: 1 }}
                   className="flex items-center gap-1.5 text-xs text-text-secondary"
                 >
-                  <Check size={13} className="text-brand" />
+                  <RiCheckLine size={13} className="text-brand" />
                   {item}
                 </motion.span>
               ))}
@@ -342,7 +342,7 @@ export default function HeroSection({
                         </h2>
                       </div>
                       <div className="flex h-10 w-10 items-center justify-center rounded-control bg-brand-soft text-brand">
-                        <BriefcaseBusiness size={19} />
+                        <RiBriefcase2Fill size={19} />
                       </div>
                     </div>
 
@@ -378,12 +378,12 @@ export default function HeroSection({
                             {person.skill}
                           </p>
                         </div>
-                        <Check size={15} className="text-brand" />
+                        <RiCheckLine size={15} className="text-brand" />
                       </motion.div>
                     ))}
 
                     <div className="mt-3 flex items-center gap-2 border-t border-border-subtle pt-4 text-xs text-text-secondary">
-                      <Users size={14} className="text-brand" />
+                      <RiGroupFill size={14} className="text-brand" />
                       Your next great hire starts here.
                     </div>
                   </div>
@@ -400,7 +400,7 @@ export default function HeroSection({
                         </h2>
                       </div>
                       <div className="flex h-10 w-10 items-center justify-center rounded-control bg-brand-soft text-brand">
-                        <ArrowUpRight size={19} />
+                        <RiArrowRightUpLine size={19} />
                       </div>
                     </div>
 
@@ -436,14 +436,14 @@ export default function HeroSection({
                               {job.company}
                             </p>
                             <p className="mt-1.5 flex items-center gap-1 text-3xs text-text-secondary">
-                              <MapPin size={11} className="shrink-0" />
+                              <RiMapPin2Fill size={11} className="shrink-0" />
                               <span className="truncate">{job.place}</span>
                               <span className="mx-1 shrink-0 text-border-default">·</span>
                               <span className="shrink-0">{job.exp}</span>
                             </p>
                           </div>
 
-                          <ArrowUpRight
+                          <RiArrowRightUpLine
                             size={15}
                             className="shrink-0 text-text-muted transition-colors group-hover:text-brand"
                           />
@@ -456,7 +456,7 @@ export default function HeroSection({
                       className="mt-3 flex items-center justify-between border-t border-border-subtle pt-4 text-xs font-semibold text-brand hover:text-brand-hover"
                     >
                       Browse all roles
-                      <ArrowRight size={14} />
+                      <RiArrowRightLine size={14} />
                     </Link>
                   </div>
                 )}
@@ -475,7 +475,7 @@ export default function HeroSection({
             >
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-pill bg-brand-soft text-brand">
-                  <Check size={14} />
+                  <RiCheckLine size={14} />
                 </span>
                 <div>
                   <p className="text-2xs font-medium text-text-primary">

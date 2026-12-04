@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertCircle } from "lucide-react";
+import { RiErrorWarningFill } from "react-icons/ri";
 import { inputClass, labelClass } from "./wizard-utils";
 
 export interface FieldProps {
@@ -49,12 +49,11 @@ export function Field({
       <div className="group relative">
         {Icon && (
           <Icon
-            className={`pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors ${
+            className={`pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 transition-colors ${
               error
                 ? "text-status-error"
                 : "text-text-muted group-focus-within:text-brand"
             }`}
-            strokeWidth={1.8}
           />
         )}
 
@@ -81,7 +80,7 @@ export function Field({
 
       {error && (
         <p className="mt-1.5 flex items-center gap-1 text-2xs font-medium text-status-error animate-in fade-in duration-150">
-          <AlertCircle size={12} className="shrink-0" />
+          <RiErrorWarningFill size={12} className="shrink-0" />
           <span>{error}</span>
         </p>
       )}

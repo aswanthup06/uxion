@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useCallback, type ReactNode } from "react";
 import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
-import { X } from "lucide-react";
+import { RiCloseLine } from "react-icons/ri";
 
 export type ModalMaxWidth =
   | "sm"
@@ -236,7 +236,7 @@ export default function Modal({
                     aria-label="Close dialog"
                     className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-control text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
-                    <X className="h-4 w-4" />
+                    <RiCloseLine className="h-4 w-4" />
                   </button>
                 )}
               </div>
@@ -248,7 +248,7 @@ export default function Modal({
                   aria-label="Close dialog"
                   className="absolute right-4 top-4 z-20 grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-control text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <X className="h-4 w-4" />
+                  <RiCloseLine className="h-4 w-4" />
                 </button>
               )
             )}

@@ -12,23 +12,23 @@ import {
   parseJobDate,
 } from "./jobTableHelpers";
 import {
-  BriefcaseBusiness,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  Eye,
-  ImageDown,
-  MapPin,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from "lucide-react";
+  RiAddLine,
+  RiArrowDownSLine,
+  RiArrowLeftSLine,
+  RiArrowRightSLine,
+  RiBriefcase2Fill,
+  RiCalendar2Fill,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiCloseLine,
+  RiDeleteBin6Fill,
+  RiExternalLinkLine,
+  RiEyeFill,
+  RiImageAddFill,
+  RiMapPin2Fill,
+  RiPencilFill,
+  RiSearchLine,
+} from "react-icons/ri";
 
 type Props = {
   jobs: Job[];
@@ -296,7 +296,7 @@ export default function JobTable({
       <div className="space-y-3 border-b border-surface-muted p-4 sm:p-5">
         <div className="grid gap-3 md:grid-cols-[1.2fr_auto_200px]">
           <div className="relative">
-            <Search
+            <RiSearchLine
               size={15}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
             />
@@ -314,7 +314,7 @@ export default function JobTable({
                 aria-label="Clear search"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-control p-0.5 text-text-muted hover:text-text-primary"
               >
-                <X size={13} />
+                <RiCloseLine size={13} />
               </button>
             )}
           </div>
@@ -332,7 +332,7 @@ export default function JobTable({
               }`}
             >
               <span className="inline-flex items-center gap-2">
-                <CalendarDays size={13} className="shrink-0 text-brand" />
+                <RiCalendar2Fill size={13} className="shrink-0 text-brand" />
                 <span className="font-semibold text-text-primary">
                   {DATE_OPTIONS.find((o) => o.value === tableDateFilter)?.label}
                 </span>
@@ -340,7 +340,7 @@ export default function JobTable({
                   ({timeframeCounts[tableDateFilter]})
                 </span>
               </span>
-              <ChevronDown
+              <RiArrowDownSLine
                 size={14}
                 className={`text-text-muted transition-transform duration-200 ${
                   isDateDropdownOpen ? "rotate-180 text-brand" : ""
@@ -383,7 +383,7 @@ export default function JobTable({
                           </span>
                         </span>
                         {isSelected && (
-                          <Check size={14} className="shrink-0 text-brand" />
+                          <RiCheckLine size={14} className="shrink-0 text-brand" />
                         )}
                       </button>
                     );
@@ -446,7 +446,7 @@ export default function JobTable({
       {filteredJobs.length === 0 ? (
         <div className="py-16 text-center">
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-control bg-brand-soft text-brand">
-            {search ? <Search size={20} /> : <BriefcaseBusiness size={20} />}
+            {search ? <RiSearchLine size={20} /> : <RiBriefcase2Fill size={18} />}
           </div>
 
           <h3 className="mt-4 text-sm font-semibold text-text-primary">
@@ -476,7 +476,7 @@ export default function JobTable({
               href="/admin/jobs/add"
               className="mt-4 inline-flex items-center gap-1.5 rounded-control bg-brand px-3.5 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
             >
-              <Plus size={14} />
+              <RiAddLine size={14} />
               <span>Add your first job</span>
             </Link>
           )}
@@ -555,15 +555,15 @@ export default function JobTable({
 
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-3xs text-text-muted">
                     <span className="inline-flex items-center gap-1">
-                      <MapPin size={11} />
+                      <RiMapPin2Fill size={11} />
                       {job.location || "—"}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <CalendarDays size={11} />
+                      <RiCalendar2Fill size={11} />
                       {formatJobDate(job.postedDate)}
                     </span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Eye size={11} />
+                      <RiEyeFill size={11} />
                       {(job.views || 0).toLocaleString()} views
                     </span>
                     <span className="tabular-nums">
@@ -580,7 +580,7 @@ export default function JobTable({
                           onClick={() => onApprove(job)}
                           className="inline-flex cursor-pointer items-center gap-1 font-semibold text-brand disabled:opacity-50"
                         >
-                          <CheckCircle2 size={12} />
+                          <RiCheckboxCircleFill size={12} />
                           {approvingId === job.id ? "Approving..." : "Approve"}
                         </button>
                       )}
@@ -590,7 +590,7 @@ export default function JobTable({
                           onClick={() => onViewPoster(job)}
                           className="inline-flex cursor-pointer items-center gap-1 font-medium text-text-secondary hover:text-brand"
                         >
-                          <ImageDown size={12} />
+                          <RiImageAddFill size={12} />
                           Poster
                         </button>
                       )}
@@ -598,7 +598,7 @@ export default function JobTable({
                         href={`/admin/jobs/${job.id}/edit`}
                         className="inline-flex items-center gap-1 font-medium text-text-secondary hover:text-brand"
                       >
-                        <Pencil size={12} />
+                        <RiPencilFill size={12} />
                         Edit
                       </Link>
                     </div>
@@ -610,13 +610,13 @@ export default function JobTable({
                         aria-label={`Delete ${job.title}`}
                         className="inline-flex cursor-pointer items-center gap-1 font-medium text-text-muted hover:text-status-error"
                       >
-                        <Trash2 size={12} />
+                        <RiDeleteBin6Fill size={12} />
                       </button>
                       <Link
                         href={`/admin/jobs/${job.id}`}
                         className="inline-flex items-center gap-1 font-semibold text-text-primary hover:text-brand"
                       >
-                        View <ExternalLink size={11} />
+                        View <RiExternalLinkLine size={11} />
                       </Link>
                     </div>
                   </div>
@@ -647,7 +647,7 @@ export default function JobTable({
                 onClick={() => setPage((current) => current - 1)}
                 className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ChevronLeft size={14} />
+                <RiArrowLeftSLine size={14} />
                 <span>Previous</span>
               </button>
 
@@ -662,7 +662,7 @@ export default function JobTable({
                 className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-control bg-surface-subtle px-2.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <span>Next</span>
-                <ChevronRight size={14} />
+                <RiArrowRightSLine size={14} />
               </button>
             </div>
           </div>

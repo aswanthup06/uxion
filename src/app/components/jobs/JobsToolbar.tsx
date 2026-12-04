@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, X } from "lucide-react";
+import { RiArrowDownSLine, RiCloseLine } from "react-icons/ri";
 import {
   POSTED_OPTIONS,
   isAnyExp,
@@ -19,7 +19,7 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
         onClick={onRemove}
         className="grid h-4 w-4 place-items-center rounded-pill text-text-muted hover:bg-surface-muted hover:text-text-primary"
       >
-        <X className="h-3 w-3" />
+        <RiCloseLine className="h-3 w-3" />
       </button>
     </span>
   );
@@ -78,7 +78,7 @@ export function SortSelect({ value, onChange }: { value: Sort; onChange: (s: Sor
         <option value="newest">Newest</option>
         <option value="oldest">Oldest</option>
       </select>
-      <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 h-4 w-4 text-text-muted" />
+      <RiArrowDownSLine aria-hidden className="pointer-events-none absolute right-2.5 h-4 w-4 text-text-muted" />
     </label>
   );
 }

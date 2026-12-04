@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import {
+  RiArrowDownSLine,
+  RiCheckLine,
+  RiCloseLine,
+  RiSearchLine,
+} from "react-icons/ri";
 import { RangeSlider } from "./RangeSlider";
 import {
   EXP_MAX,
@@ -47,7 +52,7 @@ function FilterSection({
             </span>
           )}
         </span>
-        <ChevronDown
+        <RiArrowDownSLine
           aria-hidden
           className={`h-4 w-4 text-text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
@@ -84,15 +89,15 @@ function ChoiceOption({
       <input type={type} name={name} checked={checked} onChange={onChange} className="peer sr-only" />
       <span
         aria-hidden
-        className={`grid h-4 w-4 shrink-0 place-items-center border transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-brand-soft ${
-          type === "radio" ? "rounded-full" : "rounded-control"
-        } ${checked ? "border-brand bg-brand" : "border-border-default group-hover:border-border-strong"}`}
+        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-brand-soft ${
+          checked ? "bg-brand text-text-inverse" : "bg-surface-muted group-hover:bg-brand-soft"
+        }`}
       >
         {checked &&
           (type === "radio" ? (
             <span className="h-1.5 w-1.5 rounded-full bg-surface-base" />
           ) : (
-            <Check className="h-3 w-3 text-text-inverse" strokeWidth={3.5} />
+            <RiCheckLine size={10} className="translate-y-[0.5px] text-text-inverse" />
           ))}
       </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -139,7 +144,7 @@ function TitleSearch({
   return (
     <div ref={wrap} className="relative">
       <div className="flex items-center gap-2 rounded-control border border-border-default bg-surface-subtle px-3 transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-brand-soft">
-        <Search aria-hidden className="h-4 w-4 shrink-0 text-text-muted" />
+        <RiSearchLine aria-hidden className="h-4 w-4 shrink-0 text-text-muted" />
         <input
           type="text"
           role="combobox"
@@ -177,7 +182,7 @@ function TitleSearch({
             onClick={() => pick("")}
             className="grid h-5 w-5 place-items-center rounded-full text-text-muted hover:bg-surface-subtle hover:text-text-primary"
           >
-            <X className="h-3.5 w-3.5" />
+            <RiCloseLine className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
@@ -295,7 +300,7 @@ export function FilterPanel({
               onClick={onClose}
               className="grid h-8 w-8 place-items-center rounded-control text-text-muted hover:bg-surface-subtle hover:text-text-primary"
             >
-              <X className="h-4 w-4" />
+              <RiCloseLine className="h-4 w-4" />
             </button>
           )}
         </div>

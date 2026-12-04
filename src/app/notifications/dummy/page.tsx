@@ -3,25 +3,25 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
-  ArrowUpRight,
-  Bell,
-  Briefcase,
-  Building2,
-  Check,
-  CheckCircle2,
-  Clock,
-  Download,
-  ExternalLink,
-  Eye,
-  Mail,
-  MapPin,
-  Phone,
-  ShieldCheck,
-  Sparkles,
-  User,
-  X,
-} from "lucide-react";
+  RiArrowLeftLine,
+  RiArrowRightUpLine,
+  RiBriefcase4Fill,
+  RiBuilding2Fill,
+  RiCheckboxCircleFill,
+  RiCheckLine,
+  RiCloseLine,
+  RiDownloadLine,
+  RiExternalLinkLine,
+  RiEyeFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiNotification3Fill,
+  RiPhoneFill,
+  RiShieldCheckFill,
+  RiSparklingFill,
+  RiTimeFill,
+  RiUser3Fill,
+} from "react-icons/ri";
 import toast from "react-hot-toast";
 import Modal from "@/app/components/Modal";
 
@@ -279,7 +279,7 @@ export default function NotificationsDummyPage() {
               className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-border-default bg-surface-card text-text-secondary transition hover:border-brand hover:text-brand"
               title="Back to Candidate Profile"
             >
-              <ArrowLeft size={15} />
+              <RiArrowLeftLine size={15} />
             </Link>
             <div>
               <div className="flex items-center gap-2">
@@ -310,7 +310,7 @@ export default function NotificationsDummyPage() {
               className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border-default bg-surface-card px-3 text-xs font-semibold text-text-secondary hover:border-brand hover:text-brand"
             >
               <span>Back to Profile</span>
-              <ArrowUpRight size={13} />
+              <RiArrowRightUpLine size={13} />
             </Link>
           </div>
         </div>
@@ -410,7 +410,7 @@ export default function NotificationsDummyPage() {
                     )}
                     {item.actor.verified && (
                       <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[10px] text-white">
-                        <Check size={10} strokeWidth={3} />
+                        <RiCheckLine size={10} />
                       </span>
                     )}
                   </button>
@@ -585,7 +585,7 @@ export default function NotificationsDummyPage() {
                   </h3>
                   {selectedProfile.verified && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand">
-                      <ShieldCheck size={12} /> Verified
+                      <RiShieldCheckFill size={12} /> Verified
                     </span>
                   )}
                 </div>
@@ -596,11 +596,11 @@ export default function NotificationsDummyPage() {
 
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-2xs text-text-muted">
                   <span className="inline-flex items-center gap-1">
-                    <Building2 size={12} />
+                    <RiBuilding2Fill size={12} />
                     {selectedProfile.company}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <MapPin size={12} />
+                    <RiMapPin2Fill size={12} />
                     {selectedProfile.location}
                   </span>
                 </div>
@@ -641,7 +641,7 @@ export default function NotificationsDummyPage() {
                 <div className="space-y-1 font-mono text-2xs">
                   {selectedProfile.contact.email && (
                     <p className="flex items-center gap-2 text-brand">
-                      <Mail size={12} />
+                      <RiMailFill size={12} />
                       <a href={`mailto:${selectedProfile.contact.email}`} className="hover:underline">
                         {selectedProfile.contact.email}
                       </a>
@@ -649,7 +649,7 @@ export default function NotificationsDummyPage() {
                   )}
                   {selectedProfile.contact.phone && (
                     <p className="flex items-center gap-2 text-text-secondary">
-                      <Phone size={12} />
+                      <RiPhoneFill size={12} />
                       <a href={`tel:${selectedProfile.contact.phone}`} className="hover:underline">
                         {selectedProfile.contact.phone}
                       </a>
@@ -677,7 +677,7 @@ export default function NotificationsDummyPage() {
                   className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
                 >
                   <span>Go to Full Profile</span>
-                  <ArrowUpRight size={13} />
+                  <RiArrowRightUpLine size={13} />
                 </Link>
               ) : (
                 <span className="text-3xs text-text-muted">Verified Zenoway Employer Account</span>

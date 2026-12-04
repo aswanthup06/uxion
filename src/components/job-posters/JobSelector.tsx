@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import {
+  RiArrowDownSLine,
+  RiCheckLine,
+  RiCloseLine,
+  RiSearchLine,
+} from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import { formatOptionalLocation } from "@/lib/job-posters/poster-utils";
 
@@ -146,9 +151,8 @@ export function JobSelector({
           )}
         </div>
 
-        <ChevronDown
+        <RiArrowDownSLine
           size={16}
-          strokeWidth={1.8}
           className={`shrink-0 text-text-muted transition-transform duration-150 ${
             open ? "rotate-180 text-brand" : ""
           }`}
@@ -159,7 +163,7 @@ export function JobSelector({
         <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 overflow-hidden rounded-panel border border-border-default bg-surface-card shadow-dropdown">
           {/* Search Bar */}
           <div className="flex items-center gap-2 border-b border-border-subtle px-3 py-2">
-            <Search size={14} className="shrink-0 text-text-muted" />
+            <RiSearchLine size={14} className="shrink-0 text-text-muted" />
             <input
               ref={searchInputRef}
               type="text"
@@ -183,7 +187,7 @@ export function JobSelector({
                 aria-label="Clear search"
                 className="rounded-control p-0.5 text-text-muted hover:bg-surface-subtle hover:text-text-primary"
               >
-                <X size={13} />
+                <RiCloseLine size={13} />
               </button>
             )}
           </div>
@@ -240,9 +244,8 @@ export function JobSelector({
                       </div>
 
                       {isSelected && (
-                        <Check
+                        <RiCheckLine
                           size={14}
-                          strokeWidth={2.2}
                           className="shrink-0 text-brand"
                         />
                       )}

@@ -2,14 +2,14 @@
 
 import React, { forwardRef } from "react";
 import {
-  BriefcaseBusiness,
-  Building2,
-  Clock3,
-  Globe,
-  Laptop,
-  MapPin,
-  Wallet,
-} from "lucide-react";
+  RiBriefcase2Fill,
+  RiBuilding2Fill,
+  RiComputerFill,
+  RiGlobalFill,
+  RiMapPin2Fill,
+  RiTimeFill,
+  RiWallet3Fill,
+} from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import {
   normalizePosterJobData,
@@ -348,10 +348,10 @@ function BoldHiringPoster({
         value: data.location,
         icon:
           data.workMode === "Remote"
-            ? Globe
+            ? RiGlobalFill
             : data.workMode === "Hybrid"
-              ? Building2
-              : MapPin,
+              ? RiBuilding2Fill
+              : RiMapPin2Fill,
         highlight: false,
       }
       : null,
@@ -359,7 +359,7 @@ function BoldHiringPoster({
       ? {
         key: "sal",
         value: data.salary,
-        icon: Wallet,
+        icon: RiWallet3Fill,
         highlight: true,
       }
       : null,
@@ -367,7 +367,7 @@ function BoldHiringPoster({
       ? {
         key: "type",
         value: data.employmentType,
-        icon: Clock3,
+        icon: RiTimeFill,
         highlight: false,
       }
       : null,
@@ -375,14 +375,14 @@ function BoldHiringPoster({
       ? {
         key: "exp",
         value: data.experience,
-        icon: BriefcaseBusiness,
+        icon: RiBriefcase2Fill,
         highlight: false,
       }
       : null,
   ].filter(Boolean) as Array<{
     key: string;
     value: string;
-    icon: typeof MapPin;
+    icon: typeof RiMapPin2Fill;
     highlight: boolean;
   }>;
 
@@ -1649,23 +1649,23 @@ function CompactPoster({
       ? {
         label: "Location",
         value: data.location,
-        icon: data.workMode === "Remote" ? Globe : data.workMode === "Hybrid" ? Building2 : MapPin,
+        icon: data.workMode === "Remote" ? RiGlobalFill : data.workMode === "Hybrid" ? RiBuilding2Fill : RiMapPin2Fill,
         highlight: false,
       }
       : null,
     data.salary
-      ? { label: "Salary", value: data.salary, icon: Wallet, highlight: true }
+      ? { label: "Salary", value: data.salary, icon: RiWallet3Fill, highlight: true }
       : null,
     data.experience
-      ? { label: "Experience", value: data.experience, icon: BriefcaseBusiness, highlight: false }
+      ? { label: "Experience", value: data.experience, icon: RiBriefcase2Fill, highlight: false }
       : null,
     data.employmentType
-      ? { label: "Job Type", value: data.employmentType, icon: Clock3, highlight: false }
+      ? { label: "Job Type", value: data.employmentType, icon: RiTimeFill, highlight: false }
       : null,
   ].filter(Boolean) as Array<{
     label: string;
     value: string;
-    icon: typeof MapPin;
+    icon: typeof RiMapPin2Fill;
     highlight: boolean;
   }>;
 
@@ -2174,7 +2174,7 @@ function EditorialPortraitPoster({
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                <BriefcaseBusiness size={28} strokeWidth={2.2} style={{ color: darkInk, flexShrink: 0 }} />
+                <RiBriefcase2Fill size={28} style={{ color: darkInk, flexShrink: 0 }} />
                 <span
                   style={{
                     fontSize: 25,
@@ -2192,7 +2192,7 @@ function EditorialPortraitPoster({
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                <MapPin size={28} strokeWidth={2.2} style={{ color: darkInk, flexShrink: 0 }} />
+                <RiMapPin2Fill size={28} style={{ color: darkInk, flexShrink: 0 }} />
                 <span
                   style={{
                     fontSize: 25,
@@ -2206,7 +2206,7 @@ function EditorialPortraitPoster({
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                <Laptop size={28} strokeWidth={2.2} style={{ color: darkInk, flexShrink: 0 }} />
+                <RiComputerFill size={28} style={{ color: darkInk, flexShrink: 0 }} />
                 <span
                   style={{
                     fontSize: 25,
@@ -2221,7 +2221,7 @@ function EditorialPortraitPoster({
 
               {data.salary && (
                 <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                  <Wallet size={28} strokeWidth={2.2} style={{ color: darkInk, flexShrink: 0 }} />
+                  <RiWallet3Fill size={28} style={{ color: darkInk, flexShrink: 0 }} />
                   <span
                     style={{
                       fontSize: 25,
@@ -2500,7 +2500,7 @@ function EditorialPortraitPoster({
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: isSquare ? 14 : 16 }}>
-              <BriefcaseBusiness size={isSquare ? 20 : 24} strokeWidth={2.1} style={{ color: darkInk, flexShrink: 0 }} />
+              <RiBriefcase2Fill size={isSquare ? 20 : 24} style={{ color: darkInk, flexShrink: 0 }} />
               <span
                 style={{
                   fontSize: isSquare ? 17 : 20,
@@ -2518,7 +2518,7 @@ function EditorialPortraitPoster({
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: isSquare ? 14 : 16 }}>
-              <MapPin size={isSquare ? 20 : 24} strokeWidth={2.1} style={{ color: darkInk, flexShrink: 0 }} />
+              <RiMapPin2Fill size={isSquare ? 20 : 24} style={{ color: darkInk, flexShrink: 0 }} />
               <span
                 style={{
                   fontSize: isSquare ? 17 : 20,
@@ -2532,7 +2532,7 @@ function EditorialPortraitPoster({
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <Laptop size={isSquare ? 20 : 24} strokeWidth={2.1} style={{ color: darkInk, flexShrink: 0 }} />
+              <RiComputerFill size={isSquare ? 20 : 24} style={{ color: darkInk, flexShrink: 0 }} />
               <span
                 style={{
                   fontSize: isSquare ? 17 : 20,
@@ -2547,7 +2547,7 @@ function EditorialPortraitPoster({
 
             {data.salary && (
               <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                <Wallet size={isSquare ? 20 : 24} strokeWidth={2.1} style={{ color: darkInk, flexShrink: 0 }} />
+                <RiWallet3Fill size={isSquare ? 20 : 24} style={{ color: darkInk, flexShrink: 0 }} />
                 <span
                   style={{
                     fontSize: isSquare ? 17 : 20,

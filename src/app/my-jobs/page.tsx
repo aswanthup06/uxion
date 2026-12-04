@@ -12,17 +12,17 @@ import {
   userFetcher,
 } from "@/lib/swr/user";
 import {
-  BriefcaseBusiness,
-  CalendarDays,
-  CheckCircle2,
-  Clock,
-  ExternalLink,
-  Eye,
-  Mail,
-  MapPin,
-  Plus,
-  Trash2,
-} from "lucide-react";
+  RiAddLine,
+  RiBriefcase2Fill,
+  RiCalendar2Fill,
+  RiCheckboxCircleFill,
+  RiDeleteBin6Fill,
+  RiExternalLinkLine,
+  RiEyeFill,
+  RiMailFill,
+  RiMapPin2Fill,
+  RiTimeFill,
+} from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import Modal from "@/app/components/Modal";
 
@@ -156,7 +156,7 @@ export default function MyPostedJobsPage() {
       <div className="min-h-screen bg-surface-base text-text-primary">
         <div className="mx-auto max-w-xl px-4 py-20 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand">
-            <BriefcaseBusiness size={22} />
+            <RiBriefcase2Fill size={22} />
           </div>
           <h1 className="mt-4 text-xl font-bold text-text-primary">
             Sign in to view your posted jobs
@@ -202,7 +202,7 @@ export default function MyPostedJobsPage() {
               href="/post-job"
               className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
             >
-              <Plus size={14} />
+              <RiAddLine size={14} />
               <span>Post a Job</span>
             </Link>
           </div>
@@ -288,7 +288,7 @@ export default function MyPostedJobsPage() {
           </div>
         ) : filteredJobs.length === 0 ? (
           <div className="rounded-panel border border-border-default bg-surface-card p-12 text-center">
-            <BriefcaseBusiness size={28} className="mx-auto text-text-muted" />
+            <RiBriefcase2Fill size={28} className="mx-auto text-text-secondary" />
             <h2 className="mt-3 text-base font-semibold text-text-primary">
               {jobs.length === 0 ? "No jobs posted yet" : "No jobs in this status"}
             </h2>
@@ -302,7 +302,7 @@ export default function MyPostedJobsPage() {
                 href="/post-job"
                 className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
               >
-                <Plus size={14} />
+                <RiAddLine size={14} />
                 <span>Post a Job</span>
               </Link>
             )}
@@ -326,9 +326,9 @@ export default function MyPostedJobsPage() {
                           className={`inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-wider ${statusInfo.badgeClass}`}
                         >
                           {statusInfo.key === "published" ? (
-                            <CheckCircle2 size={11} />
+                            <RiCheckboxCircleFill size={11} />
                           ) : (
-                            <Clock size={11} />
+                            <RiTimeFill size={11} />
                           )}
                           {statusInfo.label}
                         </span>
@@ -340,7 +340,7 @@ export default function MyPostedJobsPage() {
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-text-muted">
                         <span className="inline-flex items-center gap-1">
-                          <MapPin size={13} />
+                          <RiMapPin2Fill size={13} />
                           {job.location || "—"}
                         </span>
                         {job.workMode && (
@@ -350,11 +350,11 @@ export default function MyPostedJobsPage() {
                           <span>• {job.salary}</span>
                         )}
                         <span className="inline-flex items-center gap-1">
-                          <CalendarDays size={13} />
+                          <RiCalendar2Fill size={13} />
                           Posted {formatDate(job.postedDate)}
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <Eye size={13} />
+                          <RiEyeFill size={13} />
                           {(job.views || 0).toLocaleString()} views
                         </span>
                       </div>
@@ -376,7 +376,7 @@ export default function MyPostedJobsPage() {
                           className="inline-flex h-8 items-center gap-1 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                         >
                           <span>View Live</span>
-                          <ExternalLink size={12} />
+                          <RiExternalLinkLine size={12} />
                         </Link>
                       )}
 
@@ -386,7 +386,7 @@ export default function MyPostedJobsPage() {
                         aria-label={`Delete ${job.title}`}
                         className="inline-flex h-8 items-center gap-1 rounded-control bg-rose-500/10 px-3 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/15 dark:text-rose-400 cursor-pointer"
                       >
-                        <Trash2 size={13} />
+                        <RiDeleteBin6Fill size={13} />
                         <span>Delete</span>
                       </button>
                     </div>
@@ -439,7 +439,7 @@ export default function MyPostedJobsPage() {
               <div className="py-1">
                 <p className="text-text-muted">Application Email</p>
                 <p className="mt-0.5 font-semibold text-text-primary inline-flex items-center gap-1.5">
-                  <Mail size={12} className="text-text-muted" />
+                  <RiMailFill size={12} className="text-text-secondary" />
                   {selectedJob.mail || "—"}
                 </p>
               </div>
@@ -470,7 +470,7 @@ export default function MyPostedJobsPage() {
                 }}
                 className="inline-flex h-9 items-center gap-1.5 rounded-control bg-rose-500/10 px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/15 dark:text-rose-400 cursor-pointer"
               >
-                <Trash2 size={13} />
+                <RiDeleteBin6Fill size={13} />
                 <span>Delete Job</span>
               </button>
               <button
@@ -518,7 +518,7 @@ export default function MyPostedJobsPage() {
               onClick={() => void handleConfirmDelete()}
               className="inline-flex h-9 items-center gap-1.5 rounded-control bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
             >
-              <Trash2 size={13} />
+              <RiDeleteBin6Fill size={13} />
               <span>{deleting ? "Deleting..." : "Delete"}</span>
             </button>
           </div>

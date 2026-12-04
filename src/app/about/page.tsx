@@ -2,13 +2,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Target,
-  Users,
-  Rocket,
-  Instagram,
-  ArrowUpRight,
-} from "lucide-react";
-import { PiLinkedinLogoFill } from "react-icons/pi";
+  RiArrowRightUpLine,
+  RiCrosshair2Fill,
+  RiGroupFill,
+  RiInstagramFill,
+  RiLinkedinBoxFill,
+  RiRocket2Fill,
+} from "react-icons/ri";
 import SiteFooter from "@/app/components/home/SiteFooter";
 
 export const metadata: Metadata = {
@@ -22,17 +22,17 @@ export const metadata: Metadata = {
 
 const values = [
   {
-    icon: Target,
+    icon: RiCrosshair2Fill,
     title: "Our mission",
     body: "Zenoway connects early-stage startups with job seekers, making it easier for both sides to find the right fit without the noise of traditional job boards.",
   },
   {
-    icon: Users,
+    icon: RiGroupFill,
     title: "Who it's for",
     body: "We're building for people looking for their next opportunity and employers who want to connect with people who care about doing good work.",
   },
   {
-    icon: Rocket,
+    icon: RiRocket2Fill,
     title: "Why we built it",
     body: "Job hunting shouldn't feel like shouting into a void. We focus on clear job listings and direct connections to make finding the right opportunity simpler.",
   },
@@ -67,7 +67,7 @@ export default function AboutPage() {
                 className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover"
               >
                 Explore opportunities
-                <ArrowUpRight size={15} strokeWidth={1.8} />
+                <RiArrowRightUpLine size={15} />
               </Link>
 
               <Link
@@ -75,7 +75,7 @@ export default function AboutPage() {
                 className="inline-flex h-9 items-center gap-2 text-xs font-medium text-text-secondary transition-colors hover:text-brand"
               >
                 Get in touch
-                <ArrowUpRight size={15} strokeWidth={1.8} />
+                <RiArrowRightUpLine size={15} />
               </Link>
             </div>
           </section>
@@ -105,7 +105,7 @@ export default function AboutPage() {
                     className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-4 border-b border-border-subtle py-7 last:border-b-0 sm:gap-5 sm:py-8"
                   >
                     <span className="flex h-10 w-10 items-center justify-center rounded-control bg-brand-soft text-brand">
-                      <Icon size={19} strokeWidth={1.7} />
+                      <Icon size={17} />
                     </span>
 
                     <div className="min-w-0">
@@ -149,9 +149,9 @@ export default function AboutPage() {
                   aria-label="Follow Zenoway on LinkedIn"
                   className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-brand px-4 text-xs font-medium text-text-inverse shadow-xs transition-colors hover:bg-brand-hover"
                 >
-                  <PiLinkedinLogoFill size={16} />
+                  <RiLinkedinBoxFill size={16} />
                   <span>LinkedIn</span>
-                  <ArrowUpRight size={14} />
+                  <RiArrowRightUpLine size={14} />
                 </a>
 
                 <a
@@ -161,9 +161,9 @@ export default function AboutPage() {
                   aria-label="Follow Zenoway on Instagram"
                   className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                 >
-                  <Instagram size={16} strokeWidth={1.8} />
+                  <RiInstagramFill size={14} />
                   <span>Instagram</span>
-                  <ArrowUpRight size={14} />
+                  <RiArrowRightUpLine size={14} />
                 </a>
               </div>
             </div>

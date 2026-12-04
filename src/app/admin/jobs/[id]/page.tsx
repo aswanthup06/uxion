@@ -11,31 +11,31 @@ import {
   revalidateAdminJobs,
 } from "@/lib/admin/swr";
 import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowUpRight,
-  BriefcaseBusiness,
-  Building2,
-  CalendarDays,
-  Check,
-  Copy,
-  ExternalLink,
-  Eye,
-  FileText,
-  Globe,
-  ImageDown,
-  MapPin,
-  Pencil,
-  RefreshCw,
-  Share2,
-  ShieldAlert,
-  Sparkles,
-  Tag,
-  Trash2,
-  Unlock,
-  User,
-  Loader2,
-} from "lucide-react";
+  RiArrowLeftLine,
+  RiArrowRightUpLine,
+  RiBriefcase2Fill,
+  RiBuilding2Fill,
+  RiCalendar2Fill,
+  RiCheckLine,
+  RiDeleteBin6Fill,
+  RiErrorWarningFill,
+  RiExternalLinkLine,
+  RiEyeFill,
+  RiFileCopyFill,
+  RiFileTextFill,
+  RiGlobalFill,
+  RiImageAddFill,
+  RiLoader4Line,
+  RiLockUnlockFill,
+  RiMapPin2Fill,
+  RiPencilFill,
+  RiPriceTag3Fill,
+  RiRefreshLine,
+  RiShareFill,
+  RiShieldKeyholeFill,
+  RiSparklingFill,
+  RiUser3Fill,
+} from "react-icons/ri";
 
 import { Job } from "@/app/types/job";
 import AdminJobDetailSkeleton from "@/app/components/AdminJobDetailSkeleton";
@@ -179,7 +179,7 @@ export default function AdminJobDetailsPage() {
       <main className="min-h-full bg-surface-page text-text-primary">
         <div className="mx-auto max-w-xl px-5 py-24 text-center sm:px-8">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-control bg-status-error/10 text-status-error">
-            <AlertCircle size={24} />
+            <RiErrorWarningFill size={24} />
           </div>
           <h1 className="mt-4 text-xl font-bold tracking-tight text-text-primary">
             {error || "Job not found"}
@@ -193,14 +193,14 @@ export default function AdminJobDetailsPage() {
               onClick={() => void fetchJob()}
               className="inline-flex items-center gap-1.5 rounded-control bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
             >
-              <RefreshCw size={14} />
+              <RiRefreshLine size={14} />
               Try again
             </button>
             <Link
               href="/admin/jobs"
               className="inline-flex items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
             >
-              <ArrowLeft size={14} />
+              <RiArrowLeftLine size={14} />
               Back to jobs
             </Link>
           </div>
@@ -252,21 +252,21 @@ export default function AdminJobDetailsPage() {
 
                 {job.category && (
                   <span className="inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary">
-                    <Tag size={11} className="text-text-muted" />
+                    <RiPriceTag3Fill size={11} className="text-text-secondary" />
                     {job.category}
                   </span>
                 )}
 
                 {job.isTestData && (
                   <span className="inline-flex items-center gap-1 rounded-control border border-status-warning-border bg-status-warning-bg px-2.5 py-0.5 text-xs font-semibold text-status-warning">
-                    <ShieldAlert size={12} />
+                    <RiShieldKeyholeFill size={12} />
                     Test Data
                   </span>
                 )}
 
                 {job.requiresReview && (
                   <span className="inline-flex items-center gap-1 rounded-control border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700">
-                    <Sparkles size={12} />
+                    <RiSparklingFill size={12} />
                     Pending Review
                   </span>
                 )}
@@ -290,17 +290,17 @@ export default function AdminJobDetailsPage() {
               {/* Company & Meta subtitle */}
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-text-secondary">
                 <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
-                  <Building2 size={16} className="text-text-muted" />
+                  <RiBuilding2Fill size={14} className="text-text-secondary" />
                   {job.company}
                 </span>
 
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={15} className="text-text-muted" />
+                  <RiMapPin2Fill size={14} className="text-text-secondary" />
                   {locationDisplay || job.location || "Location not specified"}
                 </span>
 
                 <span className="inline-flex items-center gap-1.5 text-text-muted">
-                  <CalendarDays size={15} />
+                  <RiCalendar2Fill size={14} />
                   Posted {formatDate(job.postedDate)}
                 </span>
               </div>
@@ -316,7 +316,7 @@ export default function AdminJobDetailsPage() {
                 className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <span>View Live Listing</span>
-                <ExternalLink size={13} className="text-text-muted" />
+                <RiExternalLinkLine size={13} className="text-text-muted" />
               </a>
 
               {/* View / Download Job Poster (Option A: In-Admin Modal) */}
@@ -325,7 +325,7 @@ export default function AdminJobDetailsPage() {
                 onClick={() => setIsPosterModalOpen(true)}
                 className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
               >
-                <ImageDown size={14} className="text-brand" />
+                <RiImageAddFill size={14} className="text-brand" />
                 <span>Job Poster</span>
               </button>
 
@@ -334,9 +334,9 @@ export default function AdminJobDetailsPage() {
                 href={`/admin/jobs/${job.id}/edit`}
                 className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-3.5 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover shadow-2xs"
               >
-                <Pencil size={14} />
+                <RiPencilFill size={14} />
                 <span>Edit Job</span>
-                <ArrowUpRight size={13} />
+                <RiArrowRightUpLine size={13} />
               </Link>
 
               {/* Delete button */}
@@ -347,9 +347,9 @@ export default function AdminJobDetailsPage() {
                 className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-status-error transition-colors hover:bg-status-error hover:text-white disabled:opacity-50 cursor-pointer"
               >
                 {deleting ? (
-                  <Loader2 size={14} className="animate-spin" />
+                  <RiLoader4Line size={14} className="animate-spin" />
                 ) : (
-                  <Trash2 size={14} />
+                  <RiDeleteBin6Fill size={14} />
                 )}
                 <span>{deleting ? "Deleting..." : "Delete Job"}</span>
               </button>
@@ -363,7 +363,7 @@ export default function AdminJobDetailsPage() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">Total Views</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <Eye size={15} />
+                <RiEyeFill size={14} />
               </span>
             </div>
             <p className="mt-2 text-2xl font-bold tracking-tight text-text-primary">
@@ -375,7 +375,7 @@ export default function AdminJobDetailsPage() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">Total Unlocks</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <Unlock size={15} />
+                <RiLockUnlockFill size={14} />
               </span>
             </div>
             <div className="mt-2 flex items-baseline gap-2">
@@ -392,7 +392,7 @@ export default function AdminJobDetailsPage() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">Work Mode</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <Globe size={15} />
+                <RiGlobalFill size={14} />
               </span>
             </div>
             <p className="mt-2 text-lg font-bold tracking-tight text-text-primary truncate">
@@ -404,7 +404,7 @@ export default function AdminJobDetailsPage() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">Experience</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
-                <BriefcaseBusiness size={15} />
+                <RiBriefcase2Fill size={14} />
               </span>
             </div>
             <p className="mt-2 text-lg font-bold tracking-tight text-text-primary truncate">
@@ -421,7 +421,7 @@ export default function AdminJobDetailsPage() {
             <section className="rounded-card border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle">
               <div className="flex items-center justify-between border-b border-border-subtle pb-4">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
-                  <FileText size={17} className="text-brand" />
+                  <RiFileTextFill size={17} className="text-brand" />
                   Job Description
                 </h2>
                 <span className="text-xs text-text-muted">
@@ -437,7 +437,7 @@ export default function AdminJobDetailsPage() {
             <section className="rounded-card border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle">
               <div className="flex items-center justify-between border-b border-border-subtle pb-4">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
-                  <Unlock size={17} className="text-brand" />
+                  <RiLockUnlockFill size={17} className="text-brand" />
                   Unlocked By ({jobUnlocks.length})
                 </h2>
                 <span className="text-xs font-medium text-text-muted">
@@ -461,7 +461,7 @@ export default function AdminJobDetailsPage() {
                         className="group flex items-center gap-2.5 min-w-0"
                       >
                         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
-                          <User size={13} />
+                          <RiUser3Fill size={13} />
                         </span>
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-text-primary group-hover:text-brand group-hover:underline truncate">
@@ -490,7 +490,7 @@ export default function AdminJobDetailsPage() {
             {/* Application Channels Card */}
             <section className="rounded-card border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle">
               <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary border-b border-border-subtle pb-4">
-                <Share2 size={17} className="text-brand" />
+                <RiShareFill size={17} className="text-brand" />
                 Application Methods
               </h2>
 
@@ -517,9 +517,9 @@ export default function AdminJobDetailsPage() {
                         title="Copy application link"
                       >
                         {copiedKey === "apply" ? (
-                          <Check size={14} className="text-emerald-500" />
+                          <RiCheckLine size={14} className="text-emerald-500" />
                         ) : (
-                          <Copy size={14} />
+                          <RiFileCopyFill size={14} />
                         )}
                       </button>
                     </div>
@@ -550,9 +550,9 @@ export default function AdminJobDetailsPage() {
                         title="Copy email address"
                       >
                         {copiedKey === "email" ? (
-                          <Check size={14} className="text-emerald-500" />
+                          <RiCheckLine size={14} className="text-emerald-500" />
                         ) : (
-                          <Copy size={14} />
+                          <RiFileCopyFill size={14} />
                         )}
                       </button>
                     </div>
@@ -572,7 +572,7 @@ export default function AdminJobDetailsPage() {
               job.rawLocation) && (
               <section className="rounded-card border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary border-b border-border-subtle pb-4">
-                  <MapPin size={17} className="text-brand" />
+                  <RiMapPin2Fill size={17} className="text-brand" />
                   Structured Location & Eligibility
                 </h2>
 
@@ -648,7 +648,7 @@ export default function AdminJobDetailsPage() {
                       className="mt-0.5 flex items-center gap-1 text-xs font-medium text-brand hover:underline"
                     >
                       <span className="truncate">{job.companyLink}</span>
-                      <ExternalLink size={12} className="shrink-0" />
+                      <RiExternalLinkLine size={12} className="shrink-0" />
                     </a>
                   </div>
                 )}
@@ -712,9 +712,9 @@ export default function AdminJobDetailsPage() {
                       title="Copy Job ID"
                     >
                       {copiedKey === "jobId" ? (
-                        <Check size={13} className="text-emerald-500" />
+                        <RiCheckLine size={13} className="text-emerald-500" />
                       ) : (
-                        <Copy size={13} />
+                        <RiFileCopyFill size={13} />
                       )}
                     </button>
                   </dd>

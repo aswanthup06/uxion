@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { Heart, Sparkles, Sun } from "lucide-react";
+import { RiHeartFill, RiSparklingFill, RiSunFill } from "react-icons/ri";
 import logoImg from "../../../../public/logo.png";
 
 const benefits = [
@@ -63,7 +63,7 @@ export default function HappyWork() {
                 }}
                 className="absolute -right-1 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-brand-accent text-text-inverse shadow-subtle"
               >
-                <Heart size={19} fill="currentColor" />
+                <RiHeartFill size={19} fill="currentColor" />
               </motion.div>
             </motion.div>
 
@@ -78,7 +78,7 @@ export default function HappyWork() {
               className="absolute left-0 top-[14%] flex items-center gap-2 rounded-card border border-border-default bg-surface-card px-3 py-2.5 shadow-subtle sm:left-2"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-control bg-status-warning-bg text-status-warning">
-                <Sun size={17} />
+                <RiSunFill size={17} />
               </span>
               <span className="text-xs font-medium text-text-primary">
                 Good energy
@@ -96,7 +96,7 @@ export default function HappyWork() {
               className="absolute bottom-[15%] right-0 flex items-center gap-2 rounded-card border border-border-default bg-surface-card px-3 py-2.5 shadow-subtle sm:right-1"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-soft text-brand-dark">
-                <Sparkles size={17} />
+                <RiSparklingFill size={17} />
               </span>
               <span className="text-xs font-medium text-text-primary">
                 Room to grow
@@ -125,7 +125,7 @@ export default function HappyWork() {
             className="min-w-0"
           >
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand">
-              <Heart size={14} />A little more happiness
+              <RiHeartFill size={14} />A little more happiness
             </div>
 
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-text-primary sm:text-4xl">

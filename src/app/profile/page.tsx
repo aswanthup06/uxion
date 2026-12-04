@@ -4,11 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Check,
-  User,
-  Wallet,
-  Settings,
-} from "lucide-react";
+  RiCheckLine,
+  RiSettings3Fill,
+  RiUser3Fill,
+  RiWallet3Fill,
+} from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
 import ProfileSkeleton from "@/app/components/ProfileSkeleton";
 import FullCandidateProfile from "./FullCandidateProfile";
@@ -42,7 +42,7 @@ function MinimalAccountView() {
       <div className="flex min-h-[60vh] w-full items-center justify-center bg-surface-base px-4">
         <div className="w-full max-w-sm text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-subtle text-text-muted">
-            <User size={22} />
+            <RiUser3Fill size={22} />
           </div>
           <h2 className="mt-4 text-base font-semibold text-text-primary">
             Sign in to view your account
@@ -121,7 +121,7 @@ function MinimalAccountView() {
             className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full bg-brand text-text-inverse ring-2 ring-surface-base shadow-subtle"
             title="Verified"
           >
-            <Check size={12} strokeWidth={2.5} />
+            <RiCheckLine size={12} />
           </span>
         </div>
 
@@ -148,7 +148,7 @@ function MinimalAccountView() {
             href="/referral-dashboard"
             className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-soft px-4 text-xs font-semibold text-brand shadow-subtle transition hover:bg-brand-soft/80 active:scale-[0.99]"
           >
-            <Wallet size={14} />
+            <RiWallet3Fill size={14} />
             <span>Partner Program Dashboard</span>
           </Link>
 
@@ -156,7 +156,7 @@ function MinimalAccountView() {
             href="/settings"
             className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand active:scale-[0.99]"
           >
-            <Settings size={14} />
+            <RiSettings3Fill size={14} />
             <span>Account Settings</span>
           </Link>
         </div>

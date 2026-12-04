@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Briefcase, Clock, MapPin } from "lucide-react";
+import { RiBriefcase4Fill, RiMapPin2Fill, RiTimeFill } from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import { isRecent, timeAgo } from "./jobs-utils";
 import { formatLocationLabel } from "@/lib/supabase/locations-data";
@@ -68,13 +68,13 @@ export function JobListItem({ job }: { job: Job }) {
         {/* mobile meta */}
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 pl-[54px] text-xs-compact text-text-secondary md:hidden">
           <li className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-text-muted" aria-hidden /> {locationText}
+            <RiMapPin2Fill className="h-3 w-3 text-text-secondary" aria-hidden /> {locationText}
           </li>
           <li className="flex items-center gap-1.5">
-            <Briefcase className="h-3.5 w-3.5 text-text-muted" aria-hidden /> {job.experience}
+            <RiBriefcase4Fill className="h-3 w-3 text-text-secondary" aria-hidden /> {job.experience}
           </li>
           <li className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-text-muted" aria-hidden /> {timeAgo(job.postedDate)}
+            <RiTimeFill className="h-3 w-3 text-text-secondary" aria-hidden /> {timeAgo(job.postedDate)}
           </li>
         </ul>
       </Link>
