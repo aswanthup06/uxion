@@ -18,7 +18,7 @@ import {
   RiGroupFill,
   RiImageAddFill,
   RiInboxFill,
-  RiLogoutBoxRLine,
+  RiLogoutCircleRFill,
   RiMailFill,
   RiPaletteFill,
   RiSettings3Fill,
@@ -762,7 +762,7 @@ export default function Navbar() {
                             className="group flex w-full cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-left text-xs font-medium text-status-error transition-all duration-150 hover:bg-status-error-bg"
                           >
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-status-error-bg text-status-error transition-colors">
-                              <RiLogoutBoxRLine size={14} />
+                              <RiLogoutCircleRFill size={14} />
                             </span>
                             <span>Sign out</span>
                           </button>
@@ -793,7 +793,7 @@ export default function Navbar() {
               title="Log out of admin"
               className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-status-error-bg hover:text-status-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <RiLogoutBoxRLine size={14} className={iconClass} />
+              <RiLogoutCircleRFill size={14} className={iconClass} />
               <span>{loggingOut ? "Logging out..." : "Log out"}</span>
             </button>
 
@@ -1198,7 +1198,7 @@ export default function Navbar() {
                       }}
                       className="mt-2.5 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-status-error-bg/40 text-xs font-semibold text-status-error transition-colors hover:bg-status-error-bg/70"
                     >
-                      <RiLogoutBoxRLine size={15} />
+                      <RiLogoutCircleRFill size={15} />
                       Sign out
                     </button>
                   )}
@@ -1261,7 +1261,7 @@ export default function Navbar() {
                       onClick={handleAdminLogout}
                       className="mb-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-status-error-bg hover:text-status-error disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <RiLogoutBoxRLine size={15} className={iconClass} />
+                      <RiLogoutCircleRFill size={15} className={iconClass} />
                       {loggingOut ? "Logging out..." : "Log out"}
                     </button>
 
