@@ -1,0 +1,422 @@
+import { getServiceSupabase } from "@/lib/supabase/server";
+import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
+import type {
+  CandidateProfile,
+  CandidateProject,
+  WorkExperience,
+} from "@/context/AuthContext";
+import { normalizeHttpUrl } from "@/lib/validation/url";
+import { validateUsername } from "@/lib/validation/username";
+
+export type ExperienceLevel = "Junior" | "Mid-Level" | "Senior" | "Lead";
+
+export interface DirectoryTalent {
+  id: string;
+  username: string | null;
+  name: string;
+  role: string;
+  category: string;
+  categories: string[];
+  avatarUrl: string;
+  location: string;
+  preferredLocations: string[];
+  readyToRelocate: boolean;
+  workMode: string;
+  workModes: string[];
+  experienceYears: number;
+  experienceLevel: ExperienceLevel;
+  bio: string;
+  skills: string[];
+  projectsCount: number;
+  featuredProjectTitle: string | null;
+  lastActive: string;
+  activeDaysAgo: number;
+  isDummy: boolean;
+}
+
+export interface PublicCandidateView {
+  id: string;
+  username: string | null;
+  fullName: string;
+  avatarUrl: string | null;
+  headline: string;
+  location: string;
+  summary: string;
+  skills: string[];
+  experiences: WorkExperience[];
+  projects: CandidateProject[];
+  categories: string[];
+  targetRoles: string[];
+  targetLocations: string[];
+  workModes: string[];
+  portfolioUrl: string | null;
+  linkedinUrl: string | null;
+  githubUrl: string | null;
+  hasResume: boolean;
+  hasPhone: boolean;
+  isPublic: boolean;
+  isListedOnTalents: boolean;
+  isOwner: boolean;
+  isOwnerPreview: boolean;
+  isDummy: boolean;
+}
+
+function pickNonEmptyArray<T>(primary: unknown, fallback: unknown): T[] {
+  if (Array.isArray(primary) && primary.length > 0) return primary as T[];
+  if (Array.isArray(fallback) && fallback.length > 0) return fallback as T[];
+  return [];
+}
+
+function parseYmToMonths(ym?: string | null): number | null {
+  if (!ym) return null;
+  const match = /^(\d{4})-(\d{1,2})$/.exec(ym.trim());
+  if (!match) return null;
+  const year = parseInt(match[1], 10);
+  const month = parseInt(match[2], 10);
+  if (!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12) {
+    return null;
+  }
+  return year * 12 + (month - 1);
+}
+
+export function computeExperienceYears(experiences: WorkExperience[]): number {
+  if (!experiences || experiences.length === 0) return 0;
+  const now = new Date();
+  const currentMonths = now.getFullYear() * 12 + now.getMonth();
+  let totalMonths = 0;
+
+  for (const exp of experiences) {
+    const start = parseYmToMonths(exp.start_date);
+    if (start === null) continue;
+    const end = exp.is_current
+      ? currentMonths
+      : parseYmToMonths(exp.end_date) ?? currentMonths;
+    if (end >= start) {
+      totalMonths += Math.max(1, end - start + 1);
+    }
+  }
+
+  return Math.max(0, Math.round((totalMonths / 12) * 10) / 10);
+}
+
+export function getExperienceLevel(years: number): ExperienceLevel {
+  if (years >= 8) return "Lead";
+  if (years >= 5) return "Senior";
+  if (years >= 2) return "Mid-Level";
+  return "Junior";
+}
+
+function formatRelativeActive(dateStr?: string | null): {
+  label: string;
+  daysAgo: number;
+} {
+  if (!dateStr) return { label: "Active recently", daysAgo: 7 };
+  const parsed = new Date(dateStr);
+  if (Number.isNaN(parsed.getTime())) {
+    return { label: "Active recently", daysAgo: 7 };
+  }
+  const diffMs = Math.max(0, Date.now() - parsed.getTime());
+  const daysAgo = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  if (daysAgo === 0) return { label: "Active today", daysAgo: 0 };
+  if (daysAgo === 1) return { label: "Active 1d ago", daysAgo: 1 };
+  if (daysAgo <= 30) return { label: `Active ${daysAgo}d ago`, daysAgo };
+  return { label: "Active recently", daysAgo };
+}
+
+export function mergeProfileRowWithMeta(
+  row: Record<string, unknown> | null,
+  authUser?: {
+    id: string;
+    email?: string;
+    created_at?: string;
+    updated_at?: string;
+    user_metadata?: Record<string, unknown>;
+  } | null
+): CandidateProfile | null {
+  if (!row && !authUser) return null;
+  const meta = (authUser?.user_metadata || {}) as Record<string, unknown>;
+
+  const id = (row?.id as string) || authUser?.id || "";
+  if (!id) return null;
+
+  const isPublic =
+    typeof row?.is_public === "boolean"
+      ? row.is_public
+      : Boolean(meta.is_public);
+
+  const rawUsername =
+    (row?.username as string | null) ||
+    (typeof meta.username === "string" ? meta.username : null);
+  const usernameCheck = validateUsername(rawUsername);
+
+  return {
+    id,
+    username: usernameCheck.valid ? usernameCheck.normalized : null,
+    email: (row?.email as string) || authUser?.email || "",
+    full_name:
+      (row?.full_name as string | null) ||
+      (typeof meta.full_name === "string" ? meta.full_name : null) ||
+      (typeof meta.name === "string" ? meta.name : null) ||
+      "Candidate",
+    avatar_url:
+      (row?.avatar_url as string | null) ||
+      (typeof meta.avatar_url === "string" ? meta.avatar_url : null) ||
+      (typeof meta.picture === "string" ? meta.picture : null),
+    headline: (row?.headline as string | null) || null,
+    phone: (row?.phone as string | null) || null,
+    location: (row?.location as string | null) || null,
+    summary: (row?.summary as string | null) || null,
+    resume_url:
+      (row?.resume_url as string | null) ||
+      (typeof meta.resume_url === "string" ? meta.resume_url : null),
+    resume_name:
+      (row?.resume_name as string | null) ||
+      (typeof meta.resume_name === "string" ? meta.resume_name : null),
+    skills: pickNonEmptyArray<string>(row?.skills, meta.skills),
+    experiences: pickNonEmptyArray<WorkExperience>(
+      row?.experiences,
+      meta.experiences
+    ),
+    projects: pickNonEmptyArray<CandidateProject>(row?.projects, meta.projects),
+    categories: pickNonEmptyArray<string>(row?.categories, meta.categories),
+    target_roles: pickNonEmptyArray<string>(row?.target_roles, meta.target_roles),
+    target_locations: pickNonEmptyArray<string>(
+      row?.target_locations,
+      meta.target_locations
+    ),
+    work_modes: pickNonEmptyArray<string>(row?.work_modes, meta.work_modes),
+    linkedin_url:
+      (row?.linkedin_url as string | null) ||
+      (typeof meta.linkedin_url === "string" ? meta.linkedin_url : null),
+    github_url:
+      (row?.github_url as string | null) ||
+      (typeof meta.github_url === "string" ? meta.github_url : null),
+    portfolio_url:
+      (row?.portfolio_url as string | null) ||
+      (typeof meta.portfolio_url === "string" ? meta.portfolio_url : null),
+    role: (row?.role as string | null) || "candidate",
+    is_public: isPublic,
+    created_at: (row?.created_at as string | undefined) || authUser?.created_at,
+    updated_at: (row?.updated_at as string | undefined) || authUser?.updated_at,
+  };
+}
+
+/**
+ * Fetches all public, 100%-complete candidate profiles for the /candidates directory.
+ * Strictly strips private PII (email, phone, resume_url).
+ */
+export async function getPublicDirectoryTalents(): Promise<DirectoryTalent[]> {
+  try {
+    const supabase = getServiceSupabase();
+    const [profilesRes, authRes] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("*")
+        .order("updated_at", { ascending: false }),
+      supabase.auth.admin
+        .listUsers({ perPage: 1000 })
+        .catch(() => ({ data: { users: [] } })),
+    ]);
+
+    if (profilesRes.error || !Array.isArray(profilesRes.data)) {
+      return [];
+    }
+
+    const authMap = new Map(
+      (authRes.data?.users || []).map((u) => [u.id, u])
+    );
+
+    const talents: DirectoryTalent[] = [];
+
+    for (const row of profilesRes.data as Record<string, unknown>[]) {
+      const id = row.id as string | undefined;
+      if (!id) continue;
+
+      const merged = mergeProfileRowWithMeta(row, authMap.get(id));
+      if (!merged || !merged.is_public) continue;
+
+      const completion = computeProfileCompletion(merged);
+      if (!completion.isComplete) continue;
+
+      const experiences = merged.experiences || [];
+      const projects = merged.projects || [];
+      const categories = merged.categories || [];
+      const targetLocations = merged.target_locations || [];
+      const workModes = merged.work_modes || [];
+
+      const expYears = computeExperienceYears(experiences);
+      const expLevel = getExperienceLevel(expYears);
+      const active = formatRelativeActive(merged.updated_at || merged.created_at);
+      const featuredProj =
+        projects.find((p) => p.is_featured) ?? projects[0] ?? null;
+
+      const readyToRelocate =
+        targetLocations.length > 1 ||
+        targetLocations.some((l) => {
+          const lower = l.toLowerCase();
+          return (
+            lower.includes("remote") ||
+            lower.includes("pan-india") ||
+            lower.includes("worldwide")
+          );
+        });
+
+      talents.push({
+        id: merged.id,
+        username: merged.username || null,
+        name: merged.full_name || "Candidate",
+        role: merged.headline || "Tech & Design Talent",
+        category: categories[0] || "Other Tech & Creative",
+        categories,
+        avatarUrl: merged.avatar_url || "",
+        location: merged.location || "",
+        preferredLocations: targetLocations,
+        readyToRelocate,
+        workMode: workModes[0] || "Remote",
+        workModes,
+        experienceYears: expYears,
+        experienceLevel: expLevel,
+        bio: merged.summary || "",
+        skills: merged.skills || [],
+        projectsCount: projects.length,
+        featuredProjectTitle: featuredProj?.title || null,
+        lastActive: active.label,
+        activeDaysAgo: active.daysAgo,
+        isDummy: merged.email.toLowerCase().endsWith("@zenoway.local"),
+      });
+    }
+
+    return talents;
+  } catch (err) {
+    console.warn("Could not load public directory talents:", err);
+    return [];
+  }
+}
+
+function buildPublicCandidateView(
+  merged: CandidateProfile | null,
+  viewerUserId?: string | null
+): PublicCandidateView | null {
+  if (!merged) return null;
+
+  const isOwner = Boolean(viewerUserId && viewerUserId === merged.id);
+  const completion = computeProfileCompletion(merged);
+  const isListedOnTalents = Boolean(merged.is_public) && completion.isComplete;
+
+  return {
+    id: merged.id,
+    username: merged.username || null,
+    fullName: merged.full_name || "Candidate",
+    avatarUrl: merged.avatar_url || null,
+    headline: merged.headline || "",
+    location: merged.location || "",
+    summary: merged.summary || "",
+    skills: merged.skills || [],
+    experiences: merged.experiences || [],
+    projects: merged.projects || [],
+    categories: merged.categories || [],
+    targetRoles: merged.target_roles || [],
+    targetLocations: merged.target_locations || [],
+    workModes: merged.work_modes || [],
+    portfolioUrl: normalizeHttpUrl(merged.portfolio_url),
+    linkedinUrl: normalizeHttpUrl(merged.linkedin_url),
+    githubUrl: normalizeHttpUrl(merged.github_url),
+    hasResume: Boolean(merged.resume_url),
+    hasPhone: Boolean(merged.phone),
+    isPublic: Boolean(merged.is_public),
+    isListedOnTalents,
+    isOwner,
+    isOwnerPreview: isOwner && !isListedOnTalents,
+    isDummy: merged.email.toLowerCase().endsWith("@zenoway.local"),
+  };
+}
+
+/**
+ * Fetches a single public candidate profile by ID for direct link access.
+ * Talents listing restriction is enforced separately in `getPublicDirectoryTalents()`.
+ * Strictly strips email, phone, and raw resume URL from public responses.
+ */
+export async function getPublicCandidateById(
+  id: string,
+  viewerUserId?: string | null
+): Promise<PublicCandidateView | null> {
+  if (!id) return null;
+  try {
+    const supabase = getServiceSupabase();
+    const [profileRes, authRes] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
+      supabase.auth.admin.getUserById(id).catch(() => ({ data: { user: null } })),
+    ]);
+
+    const merged = mergeProfileRowWithMeta(
+      (profileRes.data as Record<string, unknown> | null) || null,
+      authRes.data?.user || null
+    );
+    return buildPublicCandidateView(merged, viewerUserId);
+  } catch (err) {
+    console.warn("Could not load public candidate profile:", err);
+    return null;
+  }
+}
+
+/**
+ * Fetches a single public candidate profile by unique `/in/<username>` slug.
+ * Rejects invalid/reserved slugs before querying Supabase.
+ */
+export async function getPublicCandidateByUsername(
+  username: string,
+  viewerUserId?: string | null
+): Promise<PublicCandidateView | null> {
+  const check = validateUsername(username);
+  if (!check.valid) return null;
+
+  try {
+    const supabase = getServiceSupabase();
+    const { data: profileRow, error: profileErr } = await supabase
+      .from("profiles")
+      .select("*")
+      .ilike("username", check.normalized)
+      .maybeSingle();
+
+    if (!profileErr && profileRow?.id) {
+      const authRes = await supabase.auth.admin
+        .getUserById(profileRow.id as string)
+        .catch(() => ({ data: { user: null } }));
+      const merged = mergeProfileRowWithMeta(
+        profileRow as Record<string, unknown>,
+        authRes.data?.user || null
+      );
+      return buildPublicCandidateView(merged, viewerUserId);
+    }
+
+    // Fallback when `username` exists only in auth.user_metadata (pre-migration)
+    const authList = await supabase.auth.admin
+      .listUsers({ perPage: 1000 })
+      .catch(() => ({ data: { users: [] } }));
+    const matchedAuth = (authList.data?.users || []).find((u) => {
+      const metaCheck = validateUsername(
+        typeof u.user_metadata?.username === "string"
+          ? u.user_metadata.username
+          : null
+      );
+      return metaCheck.valid && metaCheck.normalized === check.normalized;
+    });
+
+    if (!matchedAuth) return null;
+
+    const { data: matchedProfile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", matchedAuth.id)
+      .maybeSingle();
+
+    const merged = mergeProfileRowWithMeta(
+      (matchedProfile as Record<string, unknown> | null) || null,
+      matchedAuth
+    );
+    return buildPublicCandidateView(merged, viewerUserId);
+  } catch (err) {
+    console.warn("Could not load public candidate by username:", err);
+    return null;
+  }
+}

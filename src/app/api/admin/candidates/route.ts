@@ -111,6 +111,7 @@ export async function GET(req: NextRequest) {
           (typeof meta.resume_name === "string" ? meta.resume_name : null),
         skills: pickNonEmptyArray<string>(candidate.skills, meta.skills),
         experiences: pickNonEmptyArray(candidate.experiences, meta.experiences),
+        projects: pickNonEmptyArray(candidate.projects, meta.projects),
         categories: pickNonEmptyArray<string>(
           candidate.categories,
           meta.categories,
@@ -133,6 +134,10 @@ export async function GET(req: NextRequest) {
         portfolio_url:
           candidate.portfolio_url ||
           (typeof meta.portfolio_url === "string" ? meta.portfolio_url : null),
+        is_public:
+          typeof candidate.is_public === "boolean"
+            ? candidate.is_public
+            : Boolean(meta.is_public),
         unlock_count: unlockStat.count,
         unlock_spent_inr: unlockStat.spentInr,
       };

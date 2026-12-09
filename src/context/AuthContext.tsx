@@ -24,8 +24,23 @@ export type WorkExperience = {
   description?: string | null;
 };
 
+export type CandidateProject = {
+  id: string;
+  title: string;
+  category: string;
+  role: string;
+  year: string;
+  thumbnail_url?: string | null;
+  description: string;
+  impact?: string | null;
+  tags: string[];
+  demo_url?: string | null;
+  is_featured?: boolean;
+};
+
 export type CandidateProfile = {
   id: string;
+  username?: string | null;
   email: string;
   full_name: string | null;
   avatar_url: string | null;
@@ -37,6 +52,7 @@ export type CandidateProfile = {
   resume_name: string | null;
   skills: string[] | null;
   experiences?: WorkExperience[] | null;
+  projects?: CandidateProject[] | null;
   categories?: string[] | null;
   target_roles?: string[] | null;
   target_locations?: string[] | null;
@@ -45,6 +61,7 @@ export type CandidateProfile = {
   github_url: string | null;
   portfolio_url: string | null;
   role: string | null;
+  is_public?: boolean | null;
   created_at?: string;
   updated_at?: string;
 };
@@ -129,6 +146,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const meta = currentUser?.user_metadata || {};
         const nextProfile = {
           ...profileRecord,
+          username:
+            profileRecord.username ||
+            (typeof meta.username === "string" ? meta.username : null),
           resume_url: profileRecord.resume_url || meta.resume_url || null,
           resume_name: profileRecord.resume_name || meta.resume_name || null,
           categories:
@@ -155,6 +175,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               : Array.isArray(meta.experiences)
                 ? meta.experiences
                 : [],
+          projects:
+            Array.isArray(profileRecord.projects) && profileRecord.projects.length > 0
+              ? profileRecord.projects
+              : Array.isArray(meta.projects)
+                ? meta.projects
+                : [],
+          is_public:
+            typeof profileRecord.is_public === "boolean"
+              ? profileRecord.is_public
+              : Boolean(meta.is_public),
         } as CandidateProfile;
         setProfile(nextProfile);
 
@@ -170,6 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const meta = currentUser.user_metadata || {};
         const fallbackProfile: CandidateProfile = {
           id: currentUser.id,
+          username: typeof meta.username === "string" ? meta.username : null,
           email: currentUser.email || "",
           full_name:
             currentUser.user_metadata?.full_name ||
@@ -188,6 +219,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           resume_name: meta.resume_name || null,
           skills: [],
           experiences: Array.isArray(meta.experiences) ? meta.experiences : [],
+          projects: Array.isArray(meta.projects) ? meta.projects : [],
           categories: Array.isArray(meta.categories) ? meta.categories : [],
           target_roles: meta.target_roles || [],
           target_locations: meta.target_locations || [],
@@ -196,6 +228,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           github_url: null,
           portfolio_url: null,
           role: "candidate",
+          is_public: Boolean(meta.is_public),
         };
         setProfile(fallbackProfile);
 

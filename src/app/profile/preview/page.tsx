@@ -21,14 +21,20 @@ import {
   RiMapPin2Fill,
   RiStackFill,
 } from "react-icons/ri";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth, type CandidateProject } from "@/context/AuthContext";
 import CandidateDetailSkeleton from "@/app/components/CandidateDetailSkeleton";
 import Modal from "@/app/components/Modal";
 import {
   extractCandidateViewData,
   formatExperienceDescription,
   formatExperienceMonth,
+  splitFeaturedProject,
 } from "../profile-view-helpers";
+import {
+  FeaturedProjectSection,
+  MoreProjectsSection,
+  ProjectPreviewModal,
+} from "../ProjectSections";
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
   Portfolio: <RiGlobalFill size={13} />,
@@ -49,10 +55,16 @@ export default function ProfilePreviewPage() {
   const [avatarError, setAvatarError] = useState(false);
   const [isUnlockedPreview, setIsUnlockedPreview] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<CandidateProject | null>(null);
 
   const data = useMemo(
     () => extractCandidateViewData(profile, user),
     [profile, user]
+  );
+
+  const { featuredProject, otherProjects } = useMemo(
+    () => splitFeaturedProject(data.projects),
+    [data.projects]
   );
 
   if (isLoading || (user && !profile)) {
@@ -96,6 +108,7 @@ export default function ProfilePreviewPage() {
     resumeName,
     skills,
     experiences,
+    projects,
     categories,
     targetRoles,
     targetLocations,
@@ -112,6 +125,7 @@ export default function ProfilePreviewPage() {
   const hasAnyContent =
     Boolean(summary) ||
     experiences.length > 0 ||
+    projects.length > 0 ||
     hasPreferences ||
     skills.length > 0 ||
     activeLinks.length > 0;
@@ -134,11 +148,11 @@ export default function ProfilePreviewPage() {
       `}</style>
 
       {/* TOP PREVIEW BAR */}
-      <div className="bg-surface-card/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
+      <div>
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-8">
           <div className="flex items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-pill bg-brand-soft px-2.5 py-0.5 text-3xs font-semibold text-brand">
-              <RiEyeFill size={11} />
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
+              <RiEyeFill size={12} />
               <span>Recruiter Preview</span>
             </span>
             <span className="hidden text-text-muted sm:inline">
@@ -280,6 +294,15 @@ export default function ProfilePreviewPage() {
               </div>
             )}
 
+            {summary && (
+              <p
+                className="hero-in mt-4 max-w-2xl text-sm leading-relaxed text-text-secondary whitespace-pre-line sm:mt-5"
+                style={{ "--d": "360ms" } as React.CSSProperties}
+              >
+                {summary}
+              </p>
+            )}
+
             {/* HERO CTAS */}
             <div
               className="hero-in mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:justify-start sm:gap-3"
@@ -332,6 +355,13 @@ export default function ProfilePreviewPage() {
 
       {/* BODY */}
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-8 sm:pb-20">
+        {featuredProject && (
+          <FeaturedProjectSection
+            project={featuredProject}
+            onPreview={setSelectedProject}
+          />
+        )}
+
         <div className="grid gap-6 pt-2 sm:gap-10 sm:pt-4 lg:grid-cols-[17rem_1fr] lg:gap-14">
           {/* LEFT SIDEBAR */}
           <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-14 lg:self-start lg:space-y-7">
@@ -344,15 +374,6 @@ export default function ProfilePreviewPage() {
                     <dt className="text-2xs text-text-muted">Role focus</dt>
                     <dd className="mt-0.5 text-text-secondary truncate sm:whitespace-normal">
                       {headline}
-                    </dd>
-                  </div>
-                )}
-
-                {location && (
-                  <div className="min-w-0">
-                    <dt className="text-2xs text-text-muted">Location</dt>
-                    <dd className="mt-0.5 text-text-secondary truncate">
-                      {location}
                     </dd>
                   </div>
                 )}
@@ -449,15 +470,6 @@ export default function ProfilePreviewPage() {
               </div>
             )}
 
-            {summary && (
-              <section className="space-y-3">
-                <Heading>About</Heading>
-                <div className="text-sm leading-relaxed text-text-secondary whitespace-pre-line sm:text-base">
-                  {summary}
-                </div>
-              </section>
-            )}
-
             {experiences.length > 0 && (
               <section className="space-y-4">
                 <Heading>Work Experience</Heading>
@@ -500,6 +512,12 @@ export default function ProfilePreviewPage() {
                 </div>
               </section>
             )}
+
+            <MoreProjectsSection
+              totalProjectsCount={projects.length}
+              otherProjects={otherProjects}
+              onPreview={setSelectedProject}
+            />
 
             {hasPreferences && (
               <section className="space-y-4">
@@ -716,6 +734,11 @@ export default function ProfilePreviewPage() {
           </button>
         </div>
       </Modal>
+
+      <ProjectPreviewModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   RiCheckLine,
   RiComputerFill,
   RiDeleteBin6Fill,
+  RiEyeFill,
   RiEyeOffFill,
   RiLoader4Line,
   RiMoonFill,
@@ -25,6 +26,8 @@ import Modal from "@/app/components/Modal";
 import { Button } from "@/app/components/Button";
 import SiteFooter from "@/app/components/home/SiteFooter";
 import { createClient } from "@/lib/supabase/client";
+import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
+import { getPublicProfilePath } from "@/lib/validation/username";
 import {
   USER_SWR_KEYS,
   USER_SWR_OPTIONS,
@@ -35,13 +38,14 @@ import {
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { user, isLoading: authLoading, signOut } = useAuth();
+  const { user, profile, isLoading: authLoading, signOut, refreshProfile } = useAuth();
   const { theme, setTheme } = useTheme();
 
   // Settings states
   const [mounted, setMounted] = useState(false);
   const [upiId, setUpiId] = useState("");
   const [isSavingUpi, setIsSavingUpi] = useState(false);
+  const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
 
   // Account deletion modal state
   const [isDangerZoneExpanded, setIsDangerZoneExpanded] = useState(false);
@@ -91,12 +95,58 @@ export default function SettingsPage() {
     };
   }, [settingsData, savedUpiId]);
 
-  // Toggle profile public visibility: currently locked to Private/Off
-  const handleToggleVisibility = () => {
-    toast("Currently not possible — public candidate discovery is coming soon! Profiles are kept strictly private.", {
-      icon: "ℹ️",
-      duration: 3500,
-    });
+  const profileCompletion = computeProfileCompletion(profile, user);
+  const isProfilePublic = Boolean(profile?.is_public);
+  const isPublishedOnTalents = isProfilePublic && profileCompletion.isComplete;
+
+  // Toggle profile public visibility (requires 100% completion to turn Public)
+  const handleToggleVisibility = async () => {
+    if (!user || isTogglingVisibility) return;
+    const nextPublic = !isProfilePublic;
+
+    if (nextPublic && !profileCompletion.isComplete) {
+      toast.error(
+        `Complete 100% of your profile first (${profileCompletion.pct}% done) to publish on Talents.`
+      );
+      return;
+    }
+
+    setIsTogglingVisibility(true);
+    try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const res = await fetch("/api/profile/visibility", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : {}),
+        },
+        body: JSON.stringify({ isPublic: nextPublic }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(data?.error || "Unable to update profile visibility.");
+      }
+
+      await refreshProfile();
+      toast.success(
+        nextPublic
+          ? "Your profile is now public on Talents!"
+          : "Your profile is now private."
+      );
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to update visibility.";
+      toast.error(msg);
+    } finally {
+      setIsTogglingVisibility(false);
+    }
   };
 
   // Save UPI ID for Partner settlements
@@ -253,31 +303,98 @@ export default function SettingsPage() {
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="max-w-md">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h2 id="visibility-heading" className="text-sm font-semibold text-text-primary">
                     Public Profile Visibility
                   </h2>
-                  <span className="inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-3xs font-semibold bg-surface-subtle text-text-muted border border-border-default">
-                    <RiEyeOffFill size={11} /> Private (Default)
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-3xs font-semibold ${
+                      isPublishedOnTalents
+                        ? "bg-brand-soft text-brand"
+                        : "bg-surface-subtle text-text-muted border border-border-default"
+                    }`}
+                  >
+                    {isPublishedOnTalents ? (
+                      <>
+                        <RiEyeFill size={11} /> Public on Talents
+                      </>
+                    ) : (
+                      <>
+                        <RiEyeOffFill size={11} /> Private
+                      </>
+                    )}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-text-muted leading-relaxed">
-                  Candidate profiles are currently kept private by default to protect job seeker confidentiality. Public recruiter discovery is currently not available.
+                  {isPublishedOnTalents
+                    ? "Your profile is listed in the Talents directory. Direct links always work, and your email, phone, and resume PDF remain private."
+                    : profileCompletion.isComplete
+                      ? "Hidden from the Talents directory listing. Your direct profile link still works on resumes—toggle on to appear in Talents."
+                      : `Hidden from Talents listing (your direct profile link still works). Complete 100% of your profile (${profileCompletion.pct}% done) to appear in Talents.`}
                 </p>
+                {!profileCompletion.isComplete && (
+                  <Link
+                    href="/profile"
+                    className="mt-1.5 inline-block text-xs font-semibold text-brand hover:underline"
+                  >
+                    Complete profile ({profileCompletion.completed}/{profileCompletion.total}) →
+                  </Link>
+                )}
+                {user && (
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <Link
+                      href="/profile/preview"
+                      className="inline-block text-xs font-semibold text-brand hover:underline"
+                    >
+                      Open Recruiter Preview →
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const path = getPublicProfilePath({
+                            id: user.id,
+                            username: profile?.username,
+                          });
+                          await navigator.clipboard.writeText(
+                            `${window.location.origin}${path}`
+                          );
+                          toast.success("Public profile link copied!");
+                        } catch {
+                          toast.error("Failed to copy link");
+                        }
+                      }}
+                      className="cursor-pointer text-xs font-semibold text-text-secondary hover:text-brand hover:underline"
+                    >
+                      Copy Public Link ({getPublicProfilePath({ id: user.id, username: profile?.username })})
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* Toggle Switch (Locked to Off) */}
+              {/* Toggle Switch */}
               <button
                 type="button"
                 role="switch"
-                aria-checked={false}
+                aria-checked={isPublishedOnTalents}
+                disabled={isTogglingVisibility}
                 onClick={handleToggleVisibility}
-                className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-surface-muted px-0.5 transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                title="Click to check availability"
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full px-0.5 transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 ${
+                  isPublishedOnTalents ? "bg-brand" : "bg-surface-muted"
+                }`}
+                title={
+                  isPublishedOnTalents
+                    ? "Make profile private"
+                    : profileCompletion.isComplete
+                      ? "Publish profile on Talents"
+                      : "Complete 100% of your profile first"
+                }
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    isPublishedOnTalents ? "translate-x-5" : "translate-x-0"
+                  }`}
                 />
               </button>
             </div>

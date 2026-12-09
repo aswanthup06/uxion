@@ -14,22 +14,20 @@ import {
   RiMapPin2Fill,
   RiRestartLine,
   RiSearchLine,
+  RiUser3Fill,
 } from "react-icons/ri";
+import { useAuth } from "@/context/AuthContext";
 import {
   CANONICAL_CITIES,
   findMatchingCanonicalCities,
   resolveLocationAliases,
 } from "@/lib/supabase/locations-data";
-import {
-  AVAILABILITIES,
-  CANDIDATE_CATEGORIES,
-  DEMO_CANDIDATES,
-  EXPERIENCE_LEVELS,
-  type Availability,
-  type CandidateCategory,
-  type DemoCandidate,
-  type ExperienceLevel,
-} from "./candidates-demo-data";
+import { JOB_CATEGORIES } from "@/data/categories";
+import type {
+  DirectoryTalent,
+  ExperienceLevel,
+} from "@/lib/supabase/public-candidates";
+import { getPublicProfilePath } from "@/lib/validation/username";
 
 const POPULAR_CITIES = [
   "Bengaluru",
@@ -42,6 +40,14 @@ const POPULAR_CITIES = [
   "Remote",
 ];
 
+const WORK_MODES = ["Remote", "Hybrid", "On-site"] as const;
+const EXPERIENCE_LEVELS: ExperienceLevel[] = [
+  "Junior",
+  "Mid-Level",
+  "Senior",
+  "Lead",
+];
+
 type LocationMatchTier = 0 | 1 | 2 | 3;
 type LocationScope = "all" | "exact" | "preferred";
 
@@ -51,7 +57,7 @@ function matchesAliases(text: string, aliases: string[]): boolean {
 }
 
 function getLocationMatchTier(
-  candidate: DemoCandidate,
+  candidate: DirectoryTalent,
   rawQuery: string,
   scope: LocationScope
 ): LocationMatchTier | null {
@@ -88,7 +94,7 @@ const navCls = (active: boolean) =>
   }`;
 
 const selectCls =
-  "mt-2 block w-full cursor-pointer appearance-none rounded-control border border-border-default bg-surface-subtle px-3.5 py-2.5 text-sm text-text-primary outline-none transition-colors duration-200 hover:bg-surface-muted focus:border-brand focus:ring-1 focus:ring-brand";
+  "mt-2 block w-full cursor-pointer appearance-none rounded-control bg-surface-subtle px-3.5 py-2.5 text-sm text-text-primary outline-none transition-colors duration-200 hover:bg-surface-muted focus:ring-2 focus:ring-brand/40";
 
 function Chip({
   active,
@@ -129,14 +135,16 @@ function CandidateAvatar({
     .filter(Boolean)
     .slice(0, 2)
     .join("")
-    .toUpperCase();
+    .toUpperCase() || "C";
 
-  return !imgError ? (
+  return avatarUrl && !imgError ? (
     <Image
       src={avatarUrl}
       alt={name}
       width={40}
       height={40}
+      unoptimized
+      referrerPolicy="no-referrer"
       onError={() => setImgError(true)}
       className="h-10 w-10 shrink-0 rounded-full bg-surface-subtle object-cover"
     />
@@ -152,20 +160,31 @@ function CandidateCardItem({
   isShortlisted,
   onToggleShortlist,
   matchTier,
+  isOwnCard,
 }: {
-  candidate: DemoCandidate;
+  candidate: DirectoryTalent;
   isShortlisted: boolean;
   onToggleShortlist: (id: string) => void;
   matchTier: LocationMatchTier;
+  isOwnCard: boolean;
 }) {
   const visibleSkills = candidate.skills.slice(0, 3);
   const extraSkillsCount = candidate.skills.length - visibleSkills.length;
 
-  // Exclude exact city duplicate from preferred list display if identical
-  const exactCity = candidate.location.split(",")[0]?.trim().toLowerCase();
-  const displayPreferred = candidate.preferredLocations.filter(
-    (pref) => pref.toLowerCase() !== exactCity
-  );
+  const exactLocationLower = candidate.location.trim().toLowerCase();
+  const exactCity = exactLocationLower.split(",")[0]?.trim() || "";
+  const exactAliases = exactCity ? resolveLocationAliases(exactCity) : [];
+  const displayPreferred = candidate.preferredLocations.filter((pref) => {
+    const prefLower = pref.trim().toLowerCase();
+    const prefCity = prefLower.split(",")[0]?.trim() || "";
+    if (!prefLower) return false;
+    if (prefLower === exactLocationLower) return false;
+    if (exactCity && prefCity === exactCity) return false;
+    if (exactAliases.length > 0 && prefCity && exactAliases.includes(prefCity)) {
+      return false;
+    }
+    return true;
+  });
 
   const preferenceParts: string[] = [];
   if (displayPreferred.length > 0) {
@@ -177,12 +196,16 @@ function CandidateCardItem({
 
   return (
     <Link
-      href="/dummy-profile"
-      aria-label={`View ${candidate.name} — ${candidate.role}`}
-      className="group relative flex cursor-pointer flex-col justify-between rounded-card border border-border-default bg-surface-card p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      href={isOwnCard ? "/profile" : getPublicProfilePath(candidate)}
+      aria-label={
+        isOwnCard
+          ? "Open your profile"
+          : `View ${candidate.name} — ${candidate.role}`
+      }
+      className="group relative flex cursor-pointer flex-col justify-between rounded-card bg-surface-card p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
       <div>
-        {/* Top: Avatar + Name + Dummy Label + Shortlist */}
+        {/* Top: Avatar + Name + Shortlist */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <CandidateAvatar
@@ -194,9 +217,16 @@ function CandidateCardItem({
                 <h2 className="truncate text-[16px] font-semibold leading-snug tracking-[-0.015em] text-text-primary transition-colors group-hover:text-brand">
                   {candidate.name}
                 </h2>
-                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-brand">
-                  Dummy
-                </span>
+                {isOwnCard && (
+                  <span className="shrink-0 rounded-pill bg-surface-subtle px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
+                    You
+                  </span>
+                )}
+                {candidate.isDummy && (
+                  <span className="shrink-0 rounded-pill bg-brand-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
+                    Dummy
+                  </span>
+                )}
               </div>
               <p className="mt-0.5 flex flex-wrap items-center text-xs text-text-muted">
                 <span className="truncate font-medium text-text-secondary">
@@ -227,32 +257,45 @@ function CandidateCardItem({
           </button>
         </div>
 
-        {/* Clean Editorial Metadata: Work Mode · Experience · Availability */}
+        {/* Clean Editorial Metadata: Work Mode · Experience · Projects */}
         <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-secondary">
           <span className="font-semibold text-brand">{candidate.workMode}</span>
-          <span className="text-border-strong select-none">·</span>
-          <span>{candidate.experienceYears} yrs exp</span>
-          <span className="text-border-strong select-none">·</span>
-          <span className="text-text-muted">{candidate.availability}</span>
-        </div>
-
-        {/* Compact Skills (no background, no border) */}
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-text-secondary">
-          {visibleSkills.map((skill, idx) => (
-            <span key={skill} className="inline-flex items-center gap-2">
-              {idx > 0 && (
-                <span className="text-border-strong select-none">·</span>
-              )}
-              <span>{skill}</span>
-            </span>
-          ))}
-          {extraSkillsCount > 0 && (
-            <span className="inline-flex items-center gap-2 text-text-muted">
+          {candidate.experienceYears > 0 && (
+            <>
               <span className="text-border-strong select-none">·</span>
-              <span>+{extraSkillsCount}</span>
-            </span>
+              <span>{candidate.experienceYears} yrs exp</span>
+            </>
+          )}
+          {candidate.projectsCount > 0 && (
+            <>
+              <span className="text-border-strong select-none">·</span>
+              <span className="text-text-muted">
+                {candidate.projectsCount}{" "}
+                {candidate.projectsCount === 1 ? "project" : "projects"}
+              </span>
+            </>
           )}
         </div>
+
+        {/* Compact Skills */}
+        {visibleSkills.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-text-secondary">
+            {visibleSkills.map((skill, idx) => (
+              <span key={skill} className="inline-flex items-center gap-2">
+                {idx > 0 && (
+                  <span className="text-border-strong select-none">·</span>
+                )}
+                <span>{skill}</span>
+              </span>
+            ))}
+            {extraSkillsCount > 0 && (
+              <span className="inline-flex items-center gap-2 text-text-muted">
+                <span className="text-border-strong select-none">·</span>
+                <span>+{extraSkillsCount}</span>
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Preferred Locations & Relocate Status */}
         {preferenceParts.length > 0 && (
@@ -283,30 +326,37 @@ function CandidateCardItem({
           {candidate.lastActive}
         </span>
 
-        <span
-          className="flex max-w-[58%] items-center gap-1 truncate text-text-muted"
-          title={`Current location: ${candidate.location}`}
-        >
-          <RiMapPin2Fill className="h-3 w-3 shrink-0 text-brand" />
+        {candidate.location && (
           <span
-            className={`truncate font-medium ${
-              matchTier === 1 ? "text-brand" : "text-text-secondary"
-            }`}
+            className="flex max-w-[58%] items-center gap-1 truncate text-text-muted"
+            title={`Current location: ${candidate.location}`}
           >
-            {candidate.location}
+            <RiMapPin2Fill className="h-3 w-3 shrink-0 text-brand" />
+            <span
+              className={`truncate font-medium ${
+                matchTier === 1 ? "text-brand" : "text-text-secondary"
+              }`}
+            >
+              {candidate.location}
+            </span>
           </span>
-        </span>
+        )}
       </div>
     </Link>
   );
 }
 
-export default function CandidatesDirectoryClient() {
+export default function CandidatesDirectoryClient({
+  talents,
+}: {
+  talents: DirectoryTalent[];
+}) {
+  const { user } = useAuth();
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
   const [locationScope, setLocationScope] = useState<LocationScope>("all");
   const [locDropdownOpen, setLocDropdownOpen] = useState(false);
-  const [availability, setAvailability] = useState<string>("All availability");
+  const [workMode, setWorkMode] = useState<string>("All modes");
   const [category, setCategory] = useState<string>("All categories");
   const [experience, setExperience] = useState<string>("Any experience");
   const [relocateOnly, setRelocateOnly] = useState(false);
@@ -337,15 +387,15 @@ export default function CandidatesDirectoryClient() {
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const c of CANDIDATE_CATEGORIES) {
-      counts[c] = DEMO_CANDIDATES.filter((item) => item.category === c).length;
+    for (const c of JOB_CATEGORIES) {
+      counts[c] = talents.filter((item) => item.categories.includes(c)).length;
     }
     return counts;
-  }, []);
+  }, [talents]);
 
   const relocateCount = useMemo(
-    () => DEMO_CANDIDATES.filter((c) => c.readyToRelocate).length,
-    []
+    () => talents.filter((c) => c.readyToRelocate).length,
+    [talents]
   );
 
   // Build autocomplete suggestions from POPULAR_CITIES + CANONICAL_CITIES
@@ -364,7 +414,7 @@ export default function CandidatesDirectoryClient() {
 
     for (const cityName of allKnownCities) {
       const aliases = resolveLocationAliases(cityName);
-      const count = DEMO_CANDIDATES.filter(
+      const count = talents.filter(
         (c) =>
           matchesAliases(c.location, aliases) ||
           c.preferredLocations.some((p) => matchesAliases(p, aliases))
@@ -393,10 +443,10 @@ export default function CandidatesDirectoryClient() {
       name,
       count: candidateCityCounts.get(name) ?? 0,
     }));
-  }, [location]);
+  }, [location, talents]);
 
   const activeFilters =
-    (availability !== "All availability" ? 1 : 0) +
+    (workMode !== "All modes" ? 1 : 0) +
     (category !== "All categories" ? 1 : 0) +
     (experience !== "Any experience" ? 1 : 0) +
     (relocateOnly ? 1 : 0) +
@@ -412,7 +462,7 @@ export default function CandidatesDirectoryClient() {
     setSearch("");
     setLocation("");
     setLocationScope("all");
-    setAvailability("All availability");
+    setWorkMode("All modes");
     setCategory("All categories");
     setExperience("Any experience");
     setRelocateOnly(false);
@@ -423,19 +473,22 @@ export default function CandidatesDirectoryClient() {
     const q = search.trim().toLowerCase();
 
     const matched: Array<{
-      candidate: DemoCandidate;
+      candidate: DirectoryTalent;
       matchTier: LocationMatchTier;
     }> = [];
 
-    for (const c of DEMO_CANDIDATES) {
+    for (const c of talents) {
       if (shortlistedOnly && !shortlistedIds.includes(c.id)) continue;
       if (relocateOnly && !c.readyToRelocate) continue;
-      if (availability !== "All availability" && c.availability !== availability) {
+      if (
+        workMode !== "All modes" &&
+        !c.workModes.some((m) => m.toLowerCase() === workMode.toLowerCase())
+      ) {
         continue;
       }
       if (
         category !== "All categories" &&
-        c.category !== (category as CandidateCategory)
+        !c.categories.includes(category)
       ) {
         continue;
       }
@@ -453,11 +506,12 @@ export default function CandidatesDirectoryClient() {
         const haystack = [
           c.name,
           c.role,
-          c.category,
+          ...c.categories,
           c.location,
           ...c.preferredLocations,
           c.bio,
           ...c.skills,
+          c.featuredProjectTitle || "",
         ]
           .join(" ")
           .toLowerCase();
@@ -470,10 +524,11 @@ export default function CandidatesDirectoryClient() {
     // Rank: Tier 1 (exact city) -> Tier 2 (preferred city) -> Tier 3 (open to relocate)
     return matched.sort((a, b) => a.matchTier - b.matchTier);
   }, [
+    talents,
     search,
     location,
     locationScope,
-    availability,
+    workMode,
     category,
     experience,
     relocateOnly,
@@ -487,7 +542,7 @@ export default function CandidatesDirectoryClient() {
       <aside
         className={`${
           filtersOpen ? "flex" : "hidden"
-        } border-b border-border-default bg-surface-card lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:self-start lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] lg:shrink-0 lg:border-b-0 lg:border-r`}
+        } bg-surface-card lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:self-start lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] lg:shrink-0`}
       >
         <div className="flex w-full flex-col gap-7 p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:p-6 lg:pb-8 [&>*]:shrink-0">
           <div className="flex items-center justify-between lg:hidden">
@@ -513,7 +568,7 @@ export default function CandidatesDirectoryClient() {
             >
               <RiGroupFill className="h-3 w-3" /> All talents{" "}
               <span className="ml-auto text-xs opacity-60">
-                {DEMO_CANDIDATES.length}
+                {talents.length}
               </span>
             </button>
             <button
@@ -531,7 +586,7 @@ export default function CandidatesDirectoryClient() {
             </button>
           </nav>
 
-          <div className="space-y-6 border-t border-border-subtle pt-6">
+          <div className="space-y-6 pt-2">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
                 Relocation
@@ -557,18 +612,18 @@ export default function CandidatesDirectoryClient() {
 
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
-                Availability
+                Work Mode
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {AVAILABILITIES.map((a: Availability) => (
+                {WORK_MODES.map((m) => (
                   <Chip
-                    key={a}
-                    active={availability === a}
+                    key={m}
+                    active={workMode === m}
                     onClick={() =>
-                      setAvailability(availability === a ? "All availability" : a)
+                      setWorkMode(workMode === m ? "All modes" : m)
                     }
                   >
-                    {a}
+                    {m}
                   </Chip>
                 ))}
               </div>
@@ -597,12 +652,12 @@ export default function CandidatesDirectoryClient() {
                           : "text-text-muted"
                       }`}
                     >
-                      {DEMO_CANDIDATES.length}
+                      {talents.length}
                     </span>
                   </button>
                 </li>
 
-                {CANDIDATE_CATEGORIES.map((c) => {
+                {JOB_CATEGORIES.map((c) => {
                   const count = categoryCounts[c] ?? 0;
                   if (count === 0) return null;
                   const active = category === c;
@@ -678,12 +733,9 @@ export default function CandidatesDirectoryClient() {
               <h1 className="text-2xl font-semibold tracking-[-0.04em] text-text-primary sm:text-[1.75rem]">
                 Explore talents
               </h1>
-              <span className="rounded-pill bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-                Beta
-              </span>
             </div>
             <p className="mt-1.5 text-sm text-text-secondary">
-              Designers, engineers, and growth specialists ready for their next role.
+              Verified 100%-complete profiles ready for their next role.
             </p>
           </div>
 
@@ -716,8 +768,8 @@ export default function CandidatesDirectoryClient() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search talents, roles, or skills..."
-              className="h-10.5 w-full rounded-control border border-border-default bg-surface-card pl-10 pr-9 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:ring-1 focus:ring-brand"
+              placeholder="Search talents, roles, projects, or skills..."
+              className="h-10.5 w-full rounded-control bg-surface-card pl-10 pr-9 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted focus:ring-2 focus:ring-brand/40"
             />
             {search && (
               <button
@@ -732,7 +784,7 @@ export default function CandidatesDirectoryClient() {
           </div>
 
           <div ref={locDropdownRef} className="relative">
-            <div className="flex h-10.5 w-full items-center rounded-control border border-border-default bg-surface-card pl-3.5 pr-1.5 transition-colors focus-within:border-brand focus-within:ring-1 focus-within:ring-brand">
+            <div className="flex h-10.5 w-full items-center rounded-control bg-surface-card pl-3.5 pr-1.5 transition-colors focus-within:ring-2 focus-within:ring-brand/40">
               <RiMapPin2Fill
                 className="mr-2.5 h-3 w-3 shrink-0 text-text-secondary"
               />
@@ -834,8 +886,26 @@ export default function CandidatesDirectoryClient() {
 
         {/* Grid / Empty State */}
         <div className="mt-5">
-          {filteredCandidates.length === 0 ? (
-            <div className="rounded-panel border border-dashed border-border-default bg-surface-card px-5 py-16 text-center">
+          {talents.length === 0 ? (
+            <div className="rounded-panel bg-surface-card px-5 py-16 text-center">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-pill bg-brand-soft text-brand">
+                <RiUser3Fill className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-base font-semibold text-text-primary">
+                No public talents yet
+              </h3>
+              <p className="mx-auto mt-1 max-w-md text-sm text-text-secondary">
+                Candidates who complete 100% of their profile and enable Public visibility appear here.
+              </p>
+              <Link
+                href="/profile"
+                className="mt-5 inline-flex h-9 items-center gap-2 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors duration-200 hover:bg-brand-hover"
+              >
+                Complete your profile
+              </Link>
+            </div>
+          ) : filteredCandidates.length === 0 ? (
+            <div className="rounded-panel bg-surface-card px-5 py-16 text-center">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-pill bg-surface-muted text-text-muted">
                 <RiGroupFill className="h-5 w-5" />
               </div>
@@ -863,6 +933,7 @@ export default function CandidatesDirectoryClient() {
                   isShortlisted={shortlistedIds.includes(candidate.id)}
                   onToggleShortlist={toggleShortlist}
                   matchTier={matchTier}
+                  isOwnCard={Boolean(user?.id && candidate.id === user.id)}
                 />
               ))}
             </div>

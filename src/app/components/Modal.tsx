@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useCallback, type ReactNode } from "react";
 import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { RiCloseLine } from "react-icons/ri";
+import { cn } from "@/lib/utils";
 
 export type ModalMaxWidth =
   | "sm"
@@ -210,7 +211,10 @@ export default function Modal({
             {/* Header (when title is provided) */}
             {title ? (
               <div
-                className={`flex shrink-0 items-start justify-between gap-4 border-b border-border-subtle p-5 sm:p-6 ${headerClassName}`}
+                className={cn(
+                  "flex shrink-0 items-start justify-between gap-4 border-b border-border-subtle px-5 py-3.5 sm:px-6 sm:py-4",
+                  headerClassName
+                )}
               >
                 <div className="min-w-0 flex-1">
                   <h2
@@ -255,9 +259,11 @@ export default function Modal({
 
             {/* Modal Body */}
             <div
-              className={`min-h-0 flex-1 overscroll-contain no-scrollbar ${
-                bodyClassName.includes("overflow-") ? "" : "overflow-y-auto"
-              } ${bodyClassName || "p-5 sm:p-6"}`}
+              className={cn(
+                "min-h-0 flex-1 overscroll-contain no-scrollbar",
+                bodyClassName.includes("overflow-") ? "" : "overflow-y-auto",
+                bodyClassName || "px-5 pb-5 pt-4 sm:px-6 sm:pb-6 sm:pt-4"
+              )}
             >
               {children}
             </div>

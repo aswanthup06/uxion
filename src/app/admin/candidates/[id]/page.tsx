@@ -12,6 +12,7 @@ import {
   revalidateAdminCandidates,
 } from "@/lib/admin/swr";
 import { normalizeHttpUrl } from "@/lib/validation/url";
+import { getPublicProfilePath } from "@/lib/validation/username";
 import {
   RiAlertFill,
   RiArrowLeftLine,
@@ -28,11 +29,13 @@ import {
   RiComputerFill,
   RiDeleteBin6Fill,
   RiExternalLinkLine,
+  RiEyeFill,
   RiFileCopyFill,
   RiFileTextFill,
   RiGiftFill,
   RiGithubFill,
   RiGlobalFill,
+  RiLayoutGridFill,
   RiLinkedinBoxFill,
   RiLockUnlockFill,
   RiMailFill,
@@ -41,12 +44,19 @@ import {
   RiPhoneFill,
   RiSearchLine,
   RiShieldCheckFill,
+  RiStarFill,
   RiTimeFill,
   RiUser3Fill,
 } from "react-icons/ri";
-import type { CandidateProfile } from "@/context/AuthContext";
+import type { CandidateProfile, CandidateProject } from "@/context/AuthContext";
 import AdminCandidateDetailSkeleton from "@/app/components/AdminCandidateDetailSkeleton";
 import Modal from "@/app/components/Modal";
+import {
+  computeProfileCompletion,
+  sanitizeProjectThumbnailUrl,
+  splitFeaturedProject,
+} from "@/app/profile/profile-view-helpers";
+import { ProjectPreviewModal } from "@/app/profile/ProjectSections";
 
 type AuthMeta = {
   provider: string;
@@ -152,6 +162,7 @@ export default function AdminCandidateDetailPage() {
   const [copiedId, setCopiedId] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<CandidateProject | null>(null);
 
   const {
     data: detailData,
@@ -308,6 +319,11 @@ export default function AdminCandidateDetailPage() {
   }
 
   const name = candidate.full_name || "Unnamed Candidate";
+  const projects = Array.isArray(candidate.projects) ? candidate.projects : [];
+  const { featuredProject, otherProjects } = splitFeaturedProject(projects);
+  const profileCompletion = computeProfileCompletion(candidate);
+  const isPublishedOnTalents =
+    Boolean(candidate.is_public) && profileCompletion.isComplete;
   const initials =
     name
       .split(" ")
@@ -321,7 +337,7 @@ export default function AdminCandidateDetailPage() {
     <div className="min-h-screen bg-surface-base text-text-primary antialiased">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         {/* HERO CARD */}
-        <div className="rounded-panel border border-border-default bg-surface-card p-6 sm:p-8 shadow-xs">
+        <div className="rounded-panel bg-surface-card p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 sm:gap-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 min-w-0 flex-1">
               {/* Fully rounded avatar */}
@@ -335,7 +351,7 @@ export default function AdminCandidateDetailPage() {
                     unoptimized
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarError(true)}
-                    className="h-20 w-20 rounded-full object-cover border-2 border-border-default shadow-xs"
+                    className="h-20 w-20 rounded-full object-cover shadow-xs"
                   />
                 ) : (
                   <div className="grid h-20 w-20 place-items-center rounded-full bg-brand-soft text-2xl font-bold text-brand shadow-xs">
@@ -362,13 +378,27 @@ export default function AdminCandidateDetailPage() {
                   <span className="rounded-pill bg-surface-subtle px-2 py-0.5 text-3xs font-semibold text-text-muted capitalize">
                     {candidate.role || "Candidate"}
                   </span>
+                  <span
+                    className={`rounded-pill px-2 py-0.5 text-3xs font-semibold ${
+                      isPublishedOnTalents
+                        ? "bg-brand-soft text-brand"
+                        : "bg-surface-subtle text-text-muted"
+                    }`}
+                  >
+                    {isPublishedOnTalents ? "Public on Talents" : "Private"}
+                  </span>
+                  {candidate.email?.toLowerCase().endsWith("@zenoway.local") && (
+                    <span className="rounded-pill bg-amber-500/15 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                      Dummy
+                    </span>
+                  )}
                   {referralData?.isPartner && (
                     <span className="inline-flex items-center gap-1 rounded-pill bg-brand px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-text-inverse">
                       <RiMoneyRupeeCircleFill size={10} /> Partner
                     </span>
                   )}
                   {unlockActivity && unlockActivity.total > 0 && (
-                    <span className="rounded-pill bg-surface-subtle px-2.5 py-0.5 text-3xs font-semibold text-text-secondary border border-border-subtle">
+                    <span className="rounded-pill bg-surface-subtle px-2.5 py-0.5 text-3xs font-semibold text-text-secondary">
                       {unlockActivity.total} {unlockActivity.total === 1 ? "Unlock" : "Unlocks"}
                     </span>
                   )}
@@ -377,6 +407,12 @@ export default function AdminCandidateDetailPage() {
                 {candidate.headline && (
                   <p className="mt-1 text-sm font-medium text-text-secondary">
                     {candidate.headline}
+                  </p>
+                )}
+
+                {candidate.summary && (
+                  <p className="mt-2.5 max-w-3xl text-xs sm:text-sm leading-relaxed text-text-secondary whitespace-pre-line">
+                    {candidate.summary}
                   </p>
                 )}
 
@@ -504,26 +540,134 @@ export default function AdminCandidateDetailPage() {
         {/* TAB 1: PROFILE OVERVIEW */}
         {activeTab === "overview" && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* LEFT 2 COLUMNS: Bio, Skills, Resume, Socials */}
+            {/* LEFT 2 COLUMNS: Projects, Experience, Skills, Resume, Socials */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Summary / Bio */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
-                  About / Summary
-                </h2>
-                {candidate.summary ? (
-                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed whitespace-pre-wrap">
-                    {candidate.summary}
-                  </p>
+              {/* Projects & Featured Work */}
+              <div className="rounded-panel bg-surface-card p-6">
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                    Projects &amp; Featured Work
+                  </h2>
+                  {projects.length > 0 && (
+                    <span className="text-2xs font-medium text-text-muted">
+                      {projects.length} {projects.length === 1 ? "project" : "projects"}
+                    </span>
+                  )}
+                </div>
+
+                {featuredProject ? (
+                  <div className="space-y-4">
+                    {[featuredProject, ...otherProjects].map((proj) => {
+                      const isFeatured = proj.id === featuredProject.id;
+                      const safeThumb = sanitizeProjectThumbnailUrl(proj.thumbnail_url);
+                      const safeDemo = normalizeHttpUrl(proj.demo_url);
+                      const metaLine = [proj.category, proj.role, proj.year]
+                        .map((v) => v?.trim())
+                        .filter(Boolean)
+                        .join(" · ");
+
+                      return (
+                        <div
+                          key={proj.id}
+                          className={`rounded-card p-4 transition ${
+                            isFeatured
+                              ? "bg-brand-soft/30"
+                              : "bg-surface-subtle/50"
+                          }`}
+                        >
+                          <div className="grid gap-4 sm:grid-cols-[11rem_1fr] sm:items-start">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedProject(proj)}
+                              className="group relative aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-control bg-surface-subtle text-left"
+                              aria-label={`Preview ${proj.title}`}
+                            >
+                              {safeThumb ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={safeThumb}
+                                  alt={`${proj.title} thumbnail`}
+                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-surface-subtle p-3 text-center">
+                                  <RiLayoutGridFill size={16} className="text-brand" />
+                                  <span className="line-clamp-1 text-3xs font-medium text-text-muted">
+                                    {proj.category || proj.title}
+                                  </span>
+                                </div>
+                              )}
+                              <span className="pointer-events-none absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 rounded-pill bg-black/75 px-2 py-0.5 text-3xs font-semibold text-white">
+                                <RiEyeFill size={10} /> Preview
+                              </span>
+                            </button>
+
+                            <div className="min-w-0 space-y-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedProject(proj)}
+                                    className="cursor-pointer text-left text-sm font-semibold text-text-primary transition hover:text-brand"
+                                  >
+                                    {proj.title}
+                                  </button>
+                                  {isFeatured && (
+                                    <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2 py-0.5 text-3xs font-semibold text-brand">
+                                      <RiStarFill size={9} /> Featured
+                                    </span>
+                                  )}
+                                </div>
+
+                                {safeDemo && (
+                                  <a
+                                    href={safeDemo}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand hover:underline"
+                                  >
+                                    <span>Live</span>
+                                    <RiArrowRightUpLine size={11} />
+                                  </a>
+                                )}
+                              </div>
+
+                              {metaLine && (
+                                <p className="text-2xs text-text-muted">{metaLine}</p>
+                              )}
+
+                              {proj.description && (
+                                <p className="text-xs leading-relaxed text-text-secondary whitespace-pre-line">
+                                  {proj.description}
+                                </p>
+                              )}
+
+                              {proj.impact && (
+                                <p className="text-2xs font-semibold text-brand">
+                                  {proj.impact}
+                                </p>
+                              )}
+
+                              {proj.tags && proj.tags.length > 0 && (
+                                <p className="text-2xs text-text-muted">
+                                  {proj.tags.join(" · ")}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 ) : (
                   <p className="text-xs text-text-muted italic">
-                    No summary provided by candidate yet.
+                    No projects added by candidate yet.
                   </p>
                 )}
               </div>
 
               {/* Work Experience */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs">
+              <div className="rounded-panel bg-surface-card p-6">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
                   Work Experience
                 </h2>
@@ -570,7 +714,7 @@ export default function AdminCandidateDetailPage() {
               </div>
 
               {/* Skills & Technologies */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs">
+              <div className="rounded-panel bg-surface-card p-6">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
                   Skills &amp; Expertise
                 </h2>
@@ -579,7 +723,7 @@ export default function AdminCandidateDetailPage() {
                     {candidate.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center rounded-control bg-surface-subtle px-3 py-1.5 text-xs font-medium text-text-primary border border-border-subtle"
+                        className="inline-flex items-center rounded-control bg-surface-subtle px-3 py-1.5 text-xs font-medium text-text-primary"
                       >
                         {skill}
                       </span>
@@ -593,12 +737,12 @@ export default function AdminCandidateDetailPage() {
               </div>
 
               {/* Resume / Document */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs">
+              <div className="rounded-panel bg-surface-card p-6">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
                   Resume / CV Document
                 </h2>
                 {candidate.resume_url ? (
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-card border border-border-subtle bg-surface-subtle/50 p-4">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-card bg-surface-subtle/60 p-4">
                     <div className="flex items-center gap-3">
                       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
                         <RiFileTextFill size={18} />
@@ -630,7 +774,7 @@ export default function AdminCandidateDetailPage() {
               </div>
 
               {/* Social & Professional Links */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs">
+              <div className="rounded-panel bg-surface-card p-6">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
                   Portfolio &amp; External Links
                 </h2>
@@ -648,7 +792,7 @@ export default function AdminCandidateDetailPage() {
                       <RiExternalLinkLine size={12} className="text-text-muted" />
                     </a>
                   ) : (
-                    <div className="rounded-card border border-dashed border-border-subtle p-3 text-2xs text-text-muted text-center">
+                    <div className="rounded-card bg-surface-subtle/40 p-3 text-2xs text-text-muted text-center">
                       No Portfolio Link
                     </div>
                   )}
@@ -666,7 +810,7 @@ export default function AdminCandidateDetailPage() {
                       <RiExternalLinkLine size={12} className="text-text-muted" />
                     </a>
                   ) : (
-                    <div className="rounded-card border border-dashed border-border-subtle p-3 text-2xs text-text-muted text-center">
+                    <div className="rounded-card bg-surface-subtle/40 p-3 text-2xs text-text-muted text-center">
                       No LinkedIn Link
                     </div>
                   )}
@@ -684,7 +828,7 @@ export default function AdminCandidateDetailPage() {
                       <RiExternalLinkLine size={12} className="text-text-muted" />
                     </a>
                   ) : (
-                    <div className="rounded-card border border-dashed border-border-subtle p-3 text-2xs text-text-muted text-center">
+                    <div className="rounded-card bg-surface-subtle/40 p-3 text-2xs text-text-muted text-center">
                       No GitHub Link
                     </div>
                   )}
@@ -695,7 +839,7 @@ export default function AdminCandidateDetailPage() {
             {/* RIGHT COLUMN: Job Preferences, Account & Auth Sidebar */}
             <div className="space-y-6">
               {/* Job Preferences Box */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs space-y-4">
+              <div className="rounded-panel bg-surface-card p-6 space-y-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">
                   Job Preferences
                 </h2>
@@ -715,7 +859,7 @@ export default function AdminCandidateDetailPage() {
                           {candidate.categories.map((cat) => (
                             <span
                               key={cat}
-                              className="inline-flex items-center rounded-pill border border-border-default bg-surface-base px-2.5 py-0.5 text-2xs font-medium text-text-primary"
+                              className="inline-flex items-center rounded-pill bg-surface-subtle px-2.5 py-0.5 text-2xs font-medium text-text-primary"
                             >
                               {cat}
                             </span>
@@ -734,7 +878,7 @@ export default function AdminCandidateDetailPage() {
                           {candidate.target_roles.map((role) => (
                             <span
                               key={role}
-                              className="inline-flex items-center rounded-pill border border-brand/20 bg-brand-soft/30 px-2.5 py-0.5 text-2xs font-medium text-brand"
+                              className="inline-flex items-center rounded-pill bg-brand-soft px-2.5 py-0.5 text-2xs font-medium text-brand"
                             >
                               {role}
                             </span>
@@ -755,10 +899,10 @@ export default function AdminCandidateDetailPage() {
                             return (
                               <span
                                 key={loc}
-                                className={`inline-flex items-center gap-1 rounded-pill border px-2.5 py-0.5 text-2xs font-medium ${
+                                className={`inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-2xs font-medium ${
                                   isRemote
-                                    ? "border-emerald-500/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-300"
-                                    : "border-border-default bg-surface-subtle text-text-secondary"
+                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
+                                    : "bg-surface-subtle text-text-secondary"
                                 }`}
                               >
                                 {isRemote && <RiComputerFill size={10} />}
@@ -797,7 +941,7 @@ export default function AdminCandidateDetailPage() {
               </div>
 
               {/* Account & Auth Box */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs space-y-4">
+              <div className="rounded-panel bg-surface-card p-6 space-y-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">
                   Account &amp; Auth Details
                 </h2>
@@ -806,7 +950,7 @@ export default function AdminCandidateDetailPage() {
                   {/* User ID */}
                   <div>
                     <span className="text-2xs text-text-muted block">Supabase User ID</span>
-                    <div className="mt-1 flex items-center justify-between gap-2 rounded-control bg-surface-subtle px-2.5 py-1.5 border border-border-subtle">
+                    <div className="mt-1 flex items-center justify-between gap-2 rounded-control bg-surface-subtle px-2.5 py-1.5">
                       <span className="font-mono text-3xs text-text-secondary truncate">
                         {candidate.id}
                       </span>
@@ -864,7 +1008,7 @@ export default function AdminCandidateDetailPage() {
               </div>
 
               {/* Quick Actions Box */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs space-y-3">
+              <div className="rounded-panel bg-surface-card p-6 space-y-3">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">
                   Admin Actions
                 </h2>
@@ -877,7 +1021,7 @@ export default function AdminCandidateDetailPage() {
                 </a>
 
                 <Link
-                  href={`/candidates/${candidate.id}`}
+                  href={getPublicProfilePath(candidate)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex h-9 w-full items-center justify-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
@@ -895,7 +1039,7 @@ export default function AdminCandidateDetailPage() {
             {/* 4 SUMMARY STAT CARDS */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Total Unlocks */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-5 shadow-xs">
+              <div className="rounded-panel bg-surface-card p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-2xs font-bold uppercase tracking-wider text-text-muted">
                     Total Unlocks
@@ -913,7 +1057,7 @@ export default function AdminCandidateDetailPage() {
               </div>
 
               {/* Paid via Razorpay */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-5 shadow-xs">
+              <div className="rounded-panel bg-surface-card p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-2xs font-bold uppercase tracking-wider text-text-muted">
                     Paid (Razorpay)
@@ -931,7 +1075,7 @@ export default function AdminCandidateDetailPage() {
               </div>
 
               {/* Free Launch Mode */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-5 shadow-xs">
+              <div className="rounded-panel bg-surface-card p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-2xs font-bold uppercase tracking-wider text-text-muted">
                     Free Promo Unlocks
@@ -949,7 +1093,7 @@ export default function AdminCandidateDetailPage() {
               </div>
 
               {/* Referral Balance Redemptions */}
-              <div className="rounded-panel border border-border-default bg-surface-card p-5 shadow-xs">
+              <div className="rounded-panel bg-surface-card p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-2xs font-bold uppercase tracking-wider text-text-muted">
                     Referral Credits
@@ -968,7 +1112,7 @@ export default function AdminCandidateDetailPage() {
             </div>
 
             {/* UNLOCK HISTORY TABLE */}
-            <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs space-y-4">
+            <div className="rounded-panel bg-surface-card p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-text-primary">
@@ -990,7 +1134,7 @@ export default function AdminCandidateDetailPage() {
                     value={activitySearch}
                     onChange={(e) => setActivitySearch(e.target.value)}
                     placeholder="Search job, company, ID..."
-                    className="h-9 w-full rounded-control border border-border-default bg-surface-subtle pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none focus:border-brand"
+                    className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none focus:ring-2 focus:ring-brand/40"
                   />
                 </div>
               </div>
@@ -1048,7 +1192,7 @@ export default function AdminCandidateDetailPage() {
 
               {/* TABLE */}
               {filteredUnlocks.length === 0 ? (
-                <div className="rounded-card border border-dashed border-border-subtle p-10 text-center">
+                <div className="rounded-card bg-surface-subtle/50 p-10 text-center">
                   <div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-surface-subtle text-text-muted">
                     <RiBillFill size={16} />
                   </div>
@@ -1169,7 +1313,7 @@ export default function AdminCandidateDetailPage() {
 
         {/* TAB 2B: POSTED JOBS */}
         {activeTab === "posted_jobs" && (
-          <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs space-y-4">
+          <div className="rounded-panel bg-surface-card p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-text-primary">
@@ -1250,7 +1394,7 @@ export default function AdminCandidateDetailPage() {
         {/* TAB 3: REFERRAL PROGRAM */}
         {activeTab === "referral" && (
           <div className="space-y-6">
-            <div className="rounded-panel border border-border-default bg-surface-card p-6 shadow-xs space-y-6">
+            <div className="rounded-panel bg-surface-card p-6 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
@@ -1281,7 +1425,7 @@ export default function AdminCandidateDetailPage() {
                 <>
                   {/* Financial KPI Cards */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="rounded-card border border-border-subtle bg-surface-subtle/50 p-4">
+                    <div className="rounded-card bg-surface-subtle/60 p-4">
                       <span className="text-2xs text-text-muted uppercase font-semibold">Total Earned</span>
                       <p className="mt-1 text-xl font-bold text-text-primary">
                         ₹{referralData.totalEarned ?? 0}
@@ -1289,7 +1433,7 @@ export default function AdminCandidateDetailPage() {
                       <span className="text-3xs text-text-muted">All-time commissions</span>
                     </div>
 
-                    <div className="rounded-card border border-border-subtle bg-surface-subtle/50 p-4">
+                    <div className="rounded-card bg-surface-subtle/60 p-4">
                       <span className="text-2xs text-text-muted uppercase font-semibold">Available Balance</span>
                       <p className="mt-1 text-xl font-bold text-status-success">
                         ₹{referralData.available ?? 0}
@@ -1297,7 +1441,7 @@ export default function AdminCandidateDetailPage() {
                       <span className="text-3xs text-text-muted">Eligible for next payout</span>
                     </div>
 
-                    <div className="rounded-card border border-border-subtle bg-surface-subtle/50 p-4">
+                    <div className="rounded-card bg-surface-subtle/60 p-4">
                       <span className="text-2xs text-text-muted uppercase font-semibold">Total Paid Out</span>
                       <p className="mt-1 text-xl font-bold text-text-primary">
                         ₹{referralData.totalPaidOut ?? 0}
@@ -1305,7 +1449,7 @@ export default function AdminCandidateDetailPage() {
                       <span className="text-3xs text-text-muted">Settled via UPI</span>
                     </div>
 
-                    <div className="rounded-card border border-border-subtle bg-surface-subtle/50 p-4">
+                    <div className="rounded-card bg-surface-subtle/60 p-4">
                       <span className="text-2xs text-text-muted uppercase font-semibold">Attributed Unlocks</span>
                       <p className="mt-1 text-xl font-bold text-brand">
                         {referralData.totalUnlocks ?? 0}
@@ -1316,7 +1460,7 @@ export default function AdminCandidateDetailPage() {
 
                   {/* Partner Credentials */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                    <div className="rounded-card border border-border-subtle p-3.5 space-y-1">
+                    <div className="rounded-card bg-surface-subtle/50 p-3.5 space-y-1">
                       <span className="text-2xs font-semibold text-text-muted uppercase">Referral Code</span>
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-xs font-bold text-brand">
@@ -1339,7 +1483,7 @@ export default function AdminCandidateDetailPage() {
                       </div>
                     </div>
 
-                    <div className="rounded-card border border-border-subtle p-3.5 space-y-1">
+                    <div className="rounded-card bg-surface-subtle/50 p-3.5 space-y-1">
                       <span className="text-2xs font-semibold text-text-muted uppercase">UPI Payout ID</span>
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-text-primary">
@@ -1364,7 +1508,7 @@ export default function AdminCandidateDetailPage() {
                   </div>
                 </>
               ) : (
-                <div className="rounded-card border border-dashed border-border-subtle p-8 text-center text-xs text-text-muted">
+                <div className="rounded-card bg-surface-subtle/50 p-8 text-center text-xs text-text-muted">
                   This candidate has not generated a referral link or enrolled in the affiliate program yet.
                 </div>
               )}
@@ -1407,6 +1551,11 @@ export default function AdminCandidateDetailPage() {
           </div>
         </div>
       </Modal>
+
+      <ProjectPreviewModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </div>
   );
 }

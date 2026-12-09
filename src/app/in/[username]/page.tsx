@@ -1,0 +1,59 @@
+import { notFound, permanentRedirect } from "next/navigation";
+import type { Metadata } from "next";
+import { createServerAuthClient } from "@/lib/supabase/server";
+import { getPublicCandidateByUsername } from "@/lib/supabase/public-candidates";
+import { validateUsername } from "@/lib/validation/username";
+import { buildCandidateMetadata } from "@/lib/seo/candidate-metadata";
+import CandidatePublicClient from "@/app/candidates/[id]/CandidatePublicClient";
+
+export const dynamic = "force-dynamic";
+
+interface UsernameProfilePageProps {
+  params: Promise<{ username: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: UsernameProfilePageProps): Promise<Metadata> {
+  const { username } = await params;
+  const check = validateUsername(username);
+  if (!check.valid) {
+    return buildCandidateMetadata(null);
+  }
+
+  const candidate = await getPublicCandidateByUsername(check.normalized, null);
+  return buildCandidateMetadata(candidate);
+}
+
+export default async function UsernamePublicProfilePage({
+  params,
+}: UsernameProfilePageProps) {
+  const { username } = await params;
+  const check = validateUsername(username);
+  if (!check.valid) {
+    notFound();
+  }
+
+  if (username !== check.normalized) {
+    permanentRedirect(`/in/${check.normalized}`);
+  }
+
+  let viewerUserId: string | null = null;
+  try {
+    const authSupabase = await createServerAuthClient();
+    const { data } = await authSupabase.auth.getUser();
+    viewerUserId = data?.user?.id ?? null;
+  } catch {
+    // Anonymous visitor
+  }
+
+  const candidate = await getPublicCandidateByUsername(
+    check.normalized,
+    viewerUserId
+  );
+  if (!candidate) {
+    notFound();
+  }
+
+  return <CandidatePublicClient candidate={candidate} />;
+}

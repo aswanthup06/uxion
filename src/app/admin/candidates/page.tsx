@@ -20,6 +20,7 @@ import {
   RiUserFollowFill,
 } from "react-icons/ri";
 import type { CandidateProfile } from "@/context/AuthContext";
+import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
 import SelectMenu from "@/app/components/SelectMenu";
 import TableSkeleton from "@/app/components/TableSkeleton";
 import RowActionMenu, { type RowActionItem } from "../comp/RowActionMenu";
@@ -40,39 +41,19 @@ interface AccountProgress {
 }
 
 function getAccountProgress(c: AdminCandidate): AccountProgress {
-  const hasAvatar = Boolean(c.avatar_url?.trim());
+  const { completed, total, pct } = computeProfileCompletion(c);
   const hasHeadline = Boolean(c.headline?.trim());
   const hasLocation = Boolean(c.location?.trim());
-  const hasBio = Boolean(c.summary && c.summary.trim().length >= 40);
-  const hasSkills = Array.isArray(c.skills) && c.skills.length >= 3;
   const hasAnySkill = Array.isArray(c.skills) && c.skills.length > 0;
   const hasExperience = Array.isArray(c.experiences) && c.experiences.length > 0;
+  const hasProject = Array.isArray(c.projects) && c.projects.length > 0;
   const hasResume = Boolean(c.resume_url?.trim());
   const hasRoles = Array.isArray(c.target_roles) && c.target_roles.length > 0;
   const hasModes = Array.isArray(c.work_modes) && c.work_modes.length > 0;
   const hasCategories = Array.isArray(c.categories) && c.categories.length > 0;
-  const hasPreferences = hasRoles && hasModes;
   const hasLinks = Boolean(
     c.linkedin_url?.trim() || c.portfolio_url?.trim() || c.github_url?.trim(),
   );
-  const hasPrimaryLink = Boolean(
-    c.linkedin_url?.trim() || c.portfolio_url?.trim(),
-  );
-
-  const steps = [
-    hasAvatar,
-    hasHeadline,
-    hasLocation,
-    hasBio,
-    hasSkills,
-    hasExperience,
-    hasResume,
-    hasPreferences,
-    hasPrimaryLink,
-  ];
-  const completedSteps = steps.filter(Boolean).length;
-  const totalSteps = steps.length;
-  const percentage = Math.round((completedSteps / totalSteps) * 100);
 
   // If the user has only OAuth sign-in details (name/email/avatar) and hasn't filled any profile section
   const hasUserEnteredDetails =
@@ -81,6 +62,7 @@ function getAccountProgress(c: AdminCandidate): AccountProgress {
     Boolean(c.summary?.trim()) ||
     hasAnySkill ||
     hasExperience ||
+    hasProject ||
     hasResume ||
     hasRoles ||
     hasModes ||
@@ -89,9 +71,9 @@ function getAccountProgress(c: AdminCandidate): AccountProgress {
     Boolean(c.phone?.trim());
 
   return {
-    percentage,
-    completedSteps,
-    totalSteps,
+    percentage: pct,
+    completedSteps: completed,
+    totalSteps: total,
     isSignedInOnly: !hasUserEnteredDetails,
   };
 }
@@ -525,9 +507,16 @@ export default function AdminCandidatesPage() {
                               <div className="min-w-0">
                                 <Link
                                   href={`/admin/candidates/${candidate.id}`}
-                                  className="block truncate font-semibold text-text-primary transition-colors duration-150 group-hover:text-brand"
+                                  className="inline-flex items-center gap-2 truncate font-semibold text-text-primary transition-colors duration-150 group-hover:text-brand"
                                 >
-                                  {candidate.full_name || "Unnamed Candidate"}
+                                  <span className="truncate">
+                                    {candidate.full_name || "Unnamed Candidate"}
+                                  </span>
+                                  {candidate.email?.toLowerCase().endsWith("@zenoway.local") && (
+                                    <span className="shrink-0 rounded-pill bg-brand-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
+                                      Dummy
+                                    </span>
+                                  )}
                                 </Link>
                                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-3xs text-text-muted">
                                   <a
@@ -654,9 +643,16 @@ export default function AdminCandidatesPage() {
                           <div className="min-w-0">
                             <Link
                               href={`/admin/candidates/${candidate.id}`}
-                              className="block truncate text-sm font-semibold text-text-primary hover:text-brand"
+                              className="inline-flex items-center gap-1.5 truncate text-sm font-semibold text-text-primary hover:text-brand"
                             >
-                              {candidate.full_name || "Unnamed Candidate"}
+                              <span className="truncate">
+                                {candidate.full_name || "Unnamed Candidate"}
+                              </span>
+                              {candidate.email?.toLowerCase().endsWith("@zenoway.local") && (
+                                <span className="shrink-0 rounded-pill bg-brand-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
+                                  Dummy
+                                </span>
+                              )}
                             </Link>
                             <p className="truncate text-3xs text-text-muted">
                               {candidate.email}

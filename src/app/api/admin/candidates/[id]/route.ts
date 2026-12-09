@@ -48,6 +48,7 @@ export async function GET(
         if (!candidate) {
           candidate = {
             id: u.id,
+            username: typeof meta.username === "string" ? meta.username : null,
             email: u.email || "",
             full_name:
               meta.full_name ||
@@ -66,6 +67,7 @@ export async function GET(
             resume_name: meta.resume_name || null,
             skills: [],
             experiences: Array.isArray(meta.experiences) ? meta.experiences : [],
+            projects: Array.isArray(meta.projects) ? meta.projects : [],
             categories: Array.isArray(meta.categories) ? meta.categories : [],
             target_roles: Array.isArray(meta.target_roles) ? meta.target_roles : [],
             target_locations: Array.isArray(meta.target_locations) ? meta.target_locations : [],
@@ -74,6 +76,7 @@ export async function GET(
             github_url: null,
             portfolio_url: null,
             role: "candidate",
+            is_public: Boolean(meta.is_public),
             created_at: u.created_at,
             updated_at: u.updated_at,
           };
@@ -85,6 +88,9 @@ export async function GET(
               candidate.avatar_url = avatar;
             }
           }
+          candidate.username =
+            candidate.username ||
+            (typeof meta.username === "string" ? meta.username : null);
           candidate.resume_url = candidate.resume_url || meta.resume_url || null;
           candidate.resume_name = candidate.resume_name || meta.resume_name || null;
           candidate.experiences =
@@ -93,6 +99,16 @@ export async function GET(
               : Array.isArray(meta.experiences)
                 ? meta.experiences
                 : [];
+          candidate.projects =
+            Array.isArray(candidate.projects) && candidate.projects.length > 0
+              ? candidate.projects
+              : Array.isArray(meta.projects)
+                ? meta.projects
+                : [];
+          candidate.is_public =
+            typeof candidate.is_public === "boolean"
+              ? candidate.is_public
+              : Boolean(meta.is_public);
           candidate.categories =
             Array.isArray(candidate.categories) && candidate.categories.length > 0
               ? candidate.categories

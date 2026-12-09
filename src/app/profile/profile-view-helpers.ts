@@ -1,5 +1,9 @@
 import type { User } from "@supabase/supabase-js";
-import type { CandidateProfile, WorkExperience } from "@/context/AuthContext";
+import type {
+  CandidateProfile,
+  CandidateProject,
+  WorkExperience,
+} from "@/context/AuthContext";
 import { normalizeHttpUrl } from "@/lib/validation/url";
 
 export function formatExperienceMonth(ym?: string | null): string {
@@ -40,6 +44,111 @@ export function formatExperienceDescription(text: string): string {
     })
     .filter(Boolean)
     .join("\n\n");
+}
+
+export function sanitizeProjectThumbnailUrl(raw?: string | null): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  // Reject protocol-relative paths (// or /\) and backslashes outright
+  if (/^[/\\]{2}/.test(value) || value.includes("\\")) {
+    return null;
+  }
+  // Allow clean relative paths (e.g. /projects/chroma-design-system.svg)
+  if (value.startsWith("/")) {
+    return value;
+  }
+  return normalizeHttpUrl(value);
+}
+
+/**
+ * Splits candidate projects into a single featured project (the one with
+ * `is_featured === true`, or the first project as fallback) and the rest.
+ */
+export function splitFeaturedProject(projects: CandidateProject[]): {
+  featuredProject: CandidateProject | null;
+  otherProjects: CandidateProject[];
+} {
+  if (!projects || projects.length === 0) {
+    return { featuredProject: null, otherProjects: [] };
+  }
+  const explicitFeatured = projects.find((p) => p.is_featured === true);
+  const featuredProject = explicitFeatured ?? projects[0];
+  const otherProjects = projects.filter((p) => p.id !== featuredProject.id);
+  return { featuredProject, otherProjects };
+}
+
+export function computeProfileCompletion(
+  profile: CandidateProfile | null | undefined,
+  user?: User | null
+): {
+  completed: number;
+  total: number;
+  pct: number;
+  isComplete: boolean;
+} {
+  const meta = (user?.user_metadata || {}) as Record<string, unknown>;
+  const hasAvatar = Boolean(
+    profile?.avatar_url?.trim() ||
+      (typeof meta.avatar_url === "string" && meta.avatar_url.trim()) ||
+      (typeof meta.picture === "string" && meta.picture.trim())
+  );
+  const hasHeadline = Boolean(profile?.headline?.trim());
+  const hasLocation = Boolean(profile?.location?.trim());
+  const hasBio = Boolean(profile?.summary && profile.summary.trim().length >= 40);
+
+  const skills = pickNonEmptyArray<string>(profile?.skills, meta.skills);
+  const hasSkills = skills.length >= 3;
+
+  const experiences = pickNonEmptyArray<WorkExperience>(
+    profile?.experiences,
+    meta.experiences
+  );
+  const hasExperience = experiences.length > 0;
+
+  const projects = pickNonEmptyArray<CandidateProject>(
+    profile?.projects,
+    meta.projects
+  );
+  const hasProject = projects.length > 0;
+
+  const hasResume = Boolean(
+    profile?.resume_url?.trim() ||
+      (typeof meta.resume_url === "string" && meta.resume_url.trim())
+  );
+
+  const roles = pickNonEmptyArray<string>(profile?.target_roles, meta.target_roles);
+  const modes = pickNonEmptyArray<string>(profile?.work_modes, meta.work_modes);
+  const hasPreferences = roles.length > 0 && modes.length > 0;
+
+  const hasLinks = Boolean(
+    profile?.linkedin_url?.trim() ||
+      profile?.portfolio_url?.trim() ||
+      (typeof meta.linkedin_url === "string" && meta.linkedin_url.trim()) ||
+      (typeof meta.portfolio_url === "string" && meta.portfolio_url.trim())
+  );
+
+  const steps = [
+    hasAvatar,
+    hasHeadline,
+    hasLocation,
+    hasBio,
+    hasSkills,
+    hasExperience,
+    hasProject,
+    hasResume,
+    hasPreferences,
+    hasLinks,
+  ];
+  const completed = steps.filter(Boolean).length;
+  const total = steps.length;
+  const pct = Math.round((completed / total) * 100);
+
+  return {
+    completed,
+    total,
+    pct,
+    isComplete: completed === total,
+  };
 }
 
 function pickNonEmptyArray<T>(primary?: T[] | null, fallback?: unknown): T[] {
@@ -87,6 +196,10 @@ export function extractCandidateViewData(
     profile?.experiences,
     user?.user_metadata?.experiences
   );
+  const projects = pickNonEmptyArray<CandidateProject>(
+    profile?.projects,
+    user?.user_metadata?.projects
+  );
   const categories = pickNonEmptyArray<string>(
     profile?.categories,
     user?.user_metadata?.categories
@@ -125,6 +238,7 @@ export function extractCandidateViewData(
     resumeName,
     skills,
     experiences,
+    projects,
     categories,
     targetRoles,
     targetLocations,

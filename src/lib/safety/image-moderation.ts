@@ -68,8 +68,8 @@ Return ONLY a valid JSON object matching this schema:
   "reason": string or null (brief, polite explanation if not safe, e.g. "Image contains sexually explicit content or nudity")
 }`;
 
-  // Try modern flash models with vision support
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+  // Use current fast multimodal models with vision support
+  const models = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"];
 
   for (const model of models) {
     try {
@@ -88,7 +88,7 @@ Return ONLY a valid JSON object matching this schema:
         ],
         config: {
           responseMimeType: "application/json",
-          httpOptions: { timeout: 8000 },
+          httpOptions: { timeout: 12000 },
         },
       });
 

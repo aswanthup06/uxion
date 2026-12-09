@@ -2,37 +2,40 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
-  RiArrowDownSLine,
   RiArrowRightUpLine,
-  RiCheckLine,
+  RiBriefcase4Fill,
+  RiBuilding2Fill,
+  RiComputerFill,
   RiExternalLinkLine,
-  RiFileTextFill,
   RiGithubFill,
   RiGlobalFill,
   RiLinkedinBoxFill,
-  RiMailFill,
+  RiLockFill,
   RiMapPin2Fill,
-  RiShareFill,
-  RiTwitterXFill,
+  RiPencilFill,
+  RiStackFill,
 } from "react-icons/ri";
-import toast from "react-hot-toast";
 import Modal from "@/app/components/Modal";
-import type { CandidateProfile } from "@/context/AuthContext";
+import type { CandidateProject } from "@/context/AuthContext";
+import type { PublicCandidateView } from "@/lib/supabase/public-candidates";
+import {
+  formatExperienceDescription,
+  formatExperienceMonth,
+  splitFeaturedProject,
+} from "@/app/profile/profile-view-helpers";
+import {
+  FeaturedProjectSection,
+  MoreProjectsSection,
+  ProjectPreviewModal,
+} from "@/app/profile/ProjectSections";
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
   Portfolio: <RiGlobalFill size={13} />,
   LinkedIn: <RiLinkedinBoxFill size={13} />,
   GitHub: <RiGithubFill size={13} />,
-  "X / Twitter": <RiTwitterXFill size={13} />,
 };
-
-const OFFER_TYPES = [
-  "Full-time Role",
-  "Design Leadership / Staff Role",
-  "High-Impact Contract",
-  "Advisory / Freelance",
-];
 
 function Heading({ children }: { children: React.ReactNode }) {
   return (
@@ -42,30 +45,20 @@ function Heading({ children }: { children: React.ReactNode }) {
   );
 }
 
-const inputClass =
-  "mt-1 w-full rounded-control border border-border-default bg-surface-card px-3 py-2 text-xs text-text-primary outline-none focus:border-brand";
-
 interface CandidatePublicClientProps {
-  candidate: CandidateProfile;
+  candidate: PublicCandidateView;
 }
 
 export default function CandidatePublicClient({
   candidate,
 }: CandidatePublicClientProps) {
   const [avatarError, setAvatarError] = useState(false);
-  const [isContactOpen, setIsContactOpen] = useState(false);
-  const [isResumeOpen, setIsResumeOpen] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<CandidateProject | null>(
+    null
+  );
 
-  const [form, setForm] = useState({
-    senderName: "",
-    senderEmail: "",
-    company: "",
-    offerType: OFFER_TYPES[0],
-    message: `Hi ${candidate.full_name || "Candidate"}, we came across your profile on Uxion and would love to connect about an opportunity on our team!`,
-  });
-
-  const name = candidate.full_name || "Candidate";
+  const name = candidate.fullName || "Candidate";
   const initials =
     name
       .split(" ")
@@ -75,53 +68,41 @@ export default function CandidatePublicClient({
       .join("")
       .toUpperCase() || "C";
 
-  const headline = candidate.headline || "";
-  const location = candidate.location || "";
-  const email = candidate.email;
-  const phone = candidate.phone;
-  const summary = candidate.summary;
-  const resumeUrl = candidate.resume_url;
-  const resumeName = candidate.resume_name || `${name.replace(/\s+/g, "_")}_Resume.pdf`;
-  const skills = candidate.skills || [];
+  const {
+    headline,
+    location,
+    summary,
+    skills,
+    experiences,
+    projects,
+    categories,
+    targetRoles,
+    targetLocations,
+    workModes,
+    hasResume,
+    isOwner,
+    isDummy,
+  } = candidate;
+
+  const { featuredProject, otherProjects } = splitFeaturedProject(projects);
 
   const links = [
-    candidate.portfolio_url ? { label: "Portfolio", href: candidate.portfolio_url } : null,
-    candidate.linkedin_url ? { label: "LinkedIn", href: candidate.linkedin_url } : null,
-    candidate.github_url ? { label: "GitHub", href: candidate.github_url } : null,
+    candidate.portfolioUrl
+      ? { label: "Portfolio", href: candidate.portfolioUrl }
+      : null,
+    candidate.linkedinUrl
+      ? { label: "LinkedIn", href: candidate.linkedinUrl }
+      : null,
+    candidate.githubUrl
+      ? { label: "GitHub", href: candidate.githubUrl }
+      : null,
   ].filter(Boolean) as { label: string; href: string }[];
 
-  const copy = async (text: string, msg: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(msg);
-    } catch {
-      toast.error("Couldn't copy");
-    }
-  };
-
-  const handleCopyLink = async () => {
-    await copy(window.location.href, "Candidate profile link copied!");
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2500);
-  };
-
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.senderName || !form.senderEmail) {
-      toast.error("Please fill in your name and email.");
-      return;
-    }
-    // Open candidate's email client with prefilled subject and message
-    const subject = encodeURIComponent(
-      `Opportunity Inquiry: ${form.offerType} via Uxion`
-    );
-    const body = encodeURIComponent(
-      `From: ${form.senderName} (${form.senderEmail})\nCompany: ${form.company || "Not specified"}\n\n${form.message}`
-    );
-    window.location.href = `mailto:${candidate.email}?subject=${subject}&body=${body}`;
-    toast.success(`Opening email to ${name}...`);
-    setIsContactOpen(false);
-  };
+  const hasPreferences =
+    categories.length > 0 ||
+    targetRoles.length > 0 ||
+    targetLocations.length > 0 ||
+    workModes.length > 0;
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
@@ -140,41 +121,14 @@ export default function CandidatePublicClient({
         }
       `}</style>
 
-      {/* TOP STATUS BAR */}
-      <div className="border-b border-border-subtle/60 bg-surface-base/80 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5 sm:px-8">
-          <div className="inline-flex items-center gap-2 text-2xs font-medium text-text-muted">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            <span>Public Candidate Profile</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-text-secondary transition hover:text-brand"
-          >
-            {copiedLink ? (
-              <RiCheckLine size={13} className="text-status-success" />
-            ) : (
-              <RiShareFill size={13} />
-            )}
-            <span>{copiedLink ? "Link copied" : "Share profile"}</span>
-          </button>
-        </div>
-      </div>
-
       {/* HERO: Concentric rings behind the avatar */}
       <div className="relative overflow-hidden">
         <div className="relative mx-auto max-w-5xl px-4 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
-          <header>
+          <header className="flex flex-col items-center text-center sm:items-start sm:text-left">
             <div
-              className="hero-in relative h-24 w-24"
+              className="hero-in relative h-20 w-20 sm:h-24 sm:w-24"
               style={{ "--d": "0ms" } as React.CSSProperties}
             >
-              {/* Concentric rings */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute left-1/2 top-1/2 h-[min(56rem,90vw)] w-[min(56rem,90vw)] -translate-x-1/2 -translate-y-1/2 text-brand"
@@ -200,9 +154,9 @@ export default function CandidatePublicClient({
                 ))}
               </div>
 
-              {candidate.avatar_url && !avatarError ? (
+              {candidate.avatarUrl && !avatarError ? (
                 <Image
-                  src={candidate.avatar_url}
+                  src={candidate.avatarUrl}
                   alt={name}
                   width={96}
                   height={96}
@@ -210,34 +164,28 @@ export default function CandidatePublicClient({
                   unoptimized
                   referrerPolicy="no-referrer"
                   onError={() => setAvatarError(true)}
-                  className="relative h-24 w-24 rounded-full object-cover ring-4 ring-surface-base shadow-subtle"
+                  className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover ring-4 ring-surface-base"
                 />
               ) : (
-                <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-brand text-2xl font-bold text-white ring-4 ring-surface-base shadow-subtle">
+                <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-brand text-xl sm:text-2xl font-bold text-text-inverse ring-4 ring-surface-base">
                   {initials}
                 </div>
               )}
             </div>
 
-            {/* Active Status Badge */}
             <div
-              className="hero-in mt-4 inline-flex items-center gap-2 rounded-pill border border-border-subtle bg-surface-base px-3 py-1 text-xs font-medium text-text-secondary sm:mt-5"
-              style={{ "--d": "80ms" } as React.CSSProperties}
+              className="hero-in mt-3.5 flex flex-wrap items-center justify-center gap-3 sm:mt-4 sm:justify-start"
+              style={{ "--d": "120ms" } as React.CSSProperties}
             >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              Available for new roles
+              <h1 className="text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl break-words">
+                {name}
+              </h1>
+              {isDummy && (
+                <span className="rounded-pill bg-brand-soft px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
+                  Dummy
+                </span>
+              )}
             </div>
-
-            {/* Candidate Title & Headline */}
-            <h1
-              className="hero-in mt-3.5 text-3xl font-bold tracking-tight sm:mt-4 sm:text-5xl lg:text-6xl break-words"
-              style={{ "--d": "160ms" } as React.CSSProperties}
-            >
-              {name}
-            </h1>
             {headline && (
               <p
                 className="hero-in mt-2 text-base text-text-secondary sm:text-lg lg:text-xl leading-snug sm:leading-normal"
@@ -247,10 +195,9 @@ export default function CandidatePublicClient({
               </p>
             )}
 
-            {/* Location & Links Bar */}
-            {Boolean(location || links.length > 0) && (
+            {(location || links.length > 0) && (
               <div
-                className="hero-in mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:mt-5 sm:gap-x-5 sm:text-sm"
+                className="hero-in mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:mt-5 sm:justify-start sm:gap-x-5 sm:text-sm"
                 style={{ "--d": "320ms" } as React.CSSProperties}
               >
                 {location && (
@@ -275,43 +222,69 @@ export default function CandidatePublicClient({
               </div>
             )}
 
-            {/* Hero Action Buttons */}
-            {resumeUrl && (
-              <div
-                className="hero-in mt-6 flex flex-wrap items-center gap-3 sm:mt-7"
-                style={{ "--d": "400ms" } as React.CSSProperties}
+            {summary && (
+              <p
+                className="hero-in mt-4 max-w-2xl text-sm leading-relaxed text-text-secondary whitespace-pre-line sm:mt-5"
+                style={{ "--d": "360ms" } as React.CSSProperties}
               >
-                <a
-                  href={resumeUrl}
-                  download={resumeName}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
-                >
-                  Download Resume PDF
-                </a>
-              </div>
+                {summary}
+              </p>
             )}
+
+            {/* Hero Action Buttons */}
+            <div
+              className="hero-in mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:justify-start sm:gap-3"
+              style={{ "--d": "400ms" } as React.CSSProperties}
+            >
+              {isOwner && (
+                <Link
+                  href="/profile"
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
+                >
+                  <RiPencilFill size={13} />
+                  <span>Edit Profile</span>
+                </Link>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setIsSummaryOpen(true)}
+                className={`inline-flex h-9 cursor-pointer items-center justify-center rounded-control px-5 text-xs font-semibold transition active:scale-[0.98] ${
+                  isOwner
+                    ? "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
+                    : "bg-brand text-text-inverse hover:bg-brand-hover"
+                }`}
+              >
+                Preview Summary
+              </button>
+
+              <Link
+                href="/candidates"
+                className="inline-flex h-9 items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+              >
+                Back to Talents
+              </Link>
+            </div>
           </header>
         </div>
       </div>
 
       {/* BODY: Sticky Facts Left + Story Right */}
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-8 sm:pb-20">
-        <div className="grid gap-6 pt-4 sm:gap-10 sm:pt-6 lg:grid-cols-[17rem_1fr] lg:gap-14">
-          
-          {/* ---------- LEFT: Recruiter Facts ---------- */}
-          <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-8 lg:self-start lg:space-y-8">
-            <section className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0">
-              <Heading>At a glance</Heading>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3.5 text-xs sm:text-sm lg:block lg:space-y-3.5">
-                <div className="min-w-0">
-                  <dt className="text-2xs text-text-muted">Account</dt>
-                  <dd className="mt-0.5 font-semibold text-text-primary truncate">
-                    Verified Candidate
-                  </dd>
-                </div>
+        {featuredProject && (
+          <FeaturedProjectSection
+            project={featuredProject}
+            onPreview={setSelectedProject}
+          />
+        )}
 
+        <div className="grid gap-6 pt-2 sm:gap-10 sm:pt-4 lg:grid-cols-[17rem_1fr] lg:gap-14">
+          {/* LEFT SIDEBAR */}
+          <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-14 lg:self-start lg:space-y-7">
+            <section className="space-y-3 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
+              <Heading>At a glance</Heading>
+
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs sm:text-sm lg:block lg:space-y-3">
                 {headline && (
                   <div className="min-w-0">
                     <dt className="text-2xs text-text-muted">Role focus</dt>
@@ -321,96 +294,199 @@ export default function CandidatePublicClient({
                   </div>
                 )}
 
-                {location && (
+                {workModes.length > 0 && (
                   <div className="min-w-0">
-                    <dt className="text-2xs text-text-muted">Location</dt>
-                    <dd className="mt-0.5 text-text-secondary truncate">{location}</dd>
+                    <dt className="text-2xs text-text-muted">Work mode</dt>
+                    <dd className="mt-0.5 text-text-secondary truncate">
+                      {workModes.join(" / ")}
+                    </dd>
                   </div>
                 )}
 
                 {skills.length > 0 && (
                   <div className="min-w-0">
                     <dt className="text-2xs text-text-muted">Skills</dt>
-                    <dd className="mt-0.5 text-text-secondary truncate">{skills.length} listed</dd>
+                    <dd className="mt-0.5 text-text-secondary truncate">
+                      {skills.length} listed
+                    </dd>
                   </div>
                 )}
 
                 <div className="min-w-0">
                   <dt className="text-2xs text-text-muted">Resume</dt>
-                  <dd className="mt-0.5 text-brand font-medium truncate">
-                    {resumeUrl ? "Verified & attached" : "Not attached"}
-                  </dd>
-                </div>
-
-                <div className="min-w-0">
-                  <dt className="text-2xs text-text-muted">Direct contact</dt>
-                  <dd className="mt-0.5 text-text-secondary truncate">
-                    {phone ? "Email & Phone" : "Email available"}
+                  <dd className="mt-0.5 font-medium text-brand truncate">
+                    {hasResume ? "Verified & attached" : "Not uploaded"}
                   </dd>
                 </div>
               </dl>
             </section>
 
-            <section className="space-y-3 rounded-panel border border-border-subtle/80 bg-surface-card/40 p-4 sm:p-5 lg:border-0 lg:bg-transparent lg:p-0">
-              <Heading>Contact</Heading>
-              <div className="space-y-1.5 text-xs sm:text-sm">
-                <a
-                  href={`mailto:${email}`}
-                  className="block break-all text-text-secondary transition hover:text-brand"
-                >
-                  {email}
-                </a>
-                {phone && (
-                  <a
-                    href={`tel:${phone.replace(/\s/g, "")}`}
-                    className="block text-text-secondary transition hover:text-brand"
-                  >
-                    {phone}
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => copy(email, "Email copied")}
-                  className="cursor-pointer text-xs font-medium text-brand transition hover:underline"
-                >
-                  Copy email
-                </button>
+            <section className="rounded-control bg-surface-card p-3.5 text-xs">
+              <div className="flex items-center gap-1.5 font-semibold text-text-primary">
+                <RiLockFill size={12} className="text-brand" />
+                <span>Direct Contact Hidden</span>
               </div>
+              <p className="mt-1 text-2xs leading-relaxed text-text-muted">
+                Direct email, phone, and resume PDF remain private to protect candidate confidentiality.
+              </p>
             </section>
           </aside>
 
-          {/* ---------- RIGHT: Story ---------- */}
-          <main className="min-w-0 divide-y divide-border-subtle">
-            {/* About */}
-            {summary && (
-              <section className="space-y-3.5 py-6 sm:py-8">
-                <Heading>About</Heading>
-                <div className="space-y-3 text-sm leading-relaxed text-text-secondary whitespace-pre-line">
-                  {summary}
+          {/* RIGHT MAIN STORY */}
+          <div className="min-w-0 space-y-8 sm:space-y-10">
+            {experiences.length > 0 && (
+              <section className="space-y-4">
+                <Heading>Work Experience</Heading>
+                <div className="space-y-5">
+                  {experiences.map((exp) => (
+                    <article key={exp.id} className="space-y-1.5">
+                      <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+                        <h3 className="text-sm font-semibold text-text-primary">
+                          {exp.role}
+                        </h3>
+                        <span className="text-xs text-text-muted">
+                          {formatExperienceMonth(exp.start_date)} –{" "}
+                          {exp.is_current
+                            ? "Present"
+                            : formatExperienceMonth(exp.end_date)}
+                        </span>
+                      </div>
+                      <p className="text-xs font-medium text-brand">
+                        {exp.company_url && /^https?:\/\//i.test(exp.company_url) ? (
+                          <a
+                            href={exp.company_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-0.5 hover:underline"
+                          >
+                            <span>{exp.company}</span>
+                            <RiArrowRightUpLine size={11} />
+                          </a>
+                        ) : (
+                          exp.company
+                        )}
+                      </p>
+                      {exp.description && (
+                        <p className="pt-0.5 text-xs leading-relaxed text-text-secondary whitespace-pre-line sm:text-sm">
+                          {formatExperienceDescription(exp.description)}
+                        </p>
+                      )}
+                    </article>
+                  ))}
                 </div>
-
-                {skills.length > 0 && (
-                  <ul className="grid gap-x-6 gap-y-1.5 pt-2 text-sm text-text-secondary sm:grid-cols-2">
-                    {skills.slice(0, 4).map((s) => (
-                      <li key={s} className="flex gap-2">
-                        <span className="text-brand">—</span>
-                        <span>{s}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </section>
             )}
 
-            {/* Skills */}
+            <MoreProjectsSection
+              totalProjectsCount={projects.length}
+              otherProjects={otherProjects}
+              onPreview={setSelectedProject}
+            />
+
+            {hasPreferences && (
+              <section className="space-y-4">
+                <Heading>Job Preferences</Heading>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {targetRoles.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        <RiBriefcase4Fill size={12} className="text-brand" />
+                        Target Roles
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {targetRoles.map((role) => (
+                          <span
+                            key={role}
+                            className="inline-flex items-center rounded-pill bg-surface-card px-2.5 py-1 text-2xs font-medium text-text-secondary dark:bg-surface-subtle"
+                          >
+                            {role}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {categories.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        <RiStackFill size={12} className="text-brand" />
+                        Categories
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {categories.map((cat, idx) => (
+                          <span
+                            key={cat}
+                            className="inline-flex items-center gap-1.5 rounded-pill bg-surface-card px-2.5 py-1 text-2xs font-medium text-text-secondary dark:bg-surface-subtle"
+                          >
+                            <span>{cat}</span>
+                            {idx === 0 && categories.length > 1 && (
+                              <span className="text-[10px] font-semibold text-brand">
+                                Primary
+                              </span>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {targetLocations.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        <RiMapPin2Fill size={12} className="text-brand" />
+                        Target Locations
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {targetLocations.map((loc) => {
+                          const isRemote = loc.toLowerCase().includes("remote");
+                          return (
+                            <span
+                              key={loc}
+                              className={`inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-2xs font-medium ${
+                                isRemote
+                                  ? "bg-brand-soft text-brand"
+                                  : "bg-surface-card text-text-secondary dark:bg-surface-subtle"
+                              }`}
+                            >
+                              {isRemote && <RiComputerFill size={11} />}
+                              <span>{loc}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {workModes.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                        <RiBuilding2Fill size={12} className="text-brand" />
+                        Work Modes
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {workModes.map((mode) => (
+                          <span
+                            key={mode}
+                            className="inline-flex items-center rounded-pill bg-surface-card px-2.5 py-1 text-2xs font-medium text-text-secondary dark:bg-surface-subtle"
+                          >
+                            {mode}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
             {skills.length > 0 && (
-              <section className="space-y-4 py-6 sm:py-8">
-                <Heading>Skills & Proficiencies</Heading>
+              <section className="space-y-3.5">
+                <Heading>Skills</Heading>
                 <div className="flex flex-wrap gap-2">
                   {skills.map((s) => (
                     <span
                       key={s}
-                      className="rounded-pill border border-border-default bg-surface-card px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:border-brand hover:text-brand"
+                      className="rounded-pill bg-surface-card px-3 py-1 text-xs font-medium text-text-secondary dark:bg-surface-subtle"
                     >
                       {s}
                     </span>
@@ -419,51 +495,9 @@ export default function CandidatePublicClient({
               </section>
             )}
 
-            {/* Resume */}
-            {resumeUrl && (
-              <section className="space-y-4 py-6 sm:py-8">
-                <Heading>Resume & Documents</Heading>
-                <div className="flex flex-col gap-4 rounded-card border border-border-subtle bg-surface-card/40 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
-                      <RiFileTextFill size={18} />
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-semibold text-text-primary truncate max-w-[220px] sm:max-w-xs">
-                        {resumeName}
-                      </h3>
-                      <p className="text-xs text-text-muted">
-                        ATS-optimized candidate resume
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-4 text-sm">
-                    <button
-                      type="button"
-                      onClick={() => setIsResumeOpen(true)}
-                      className="cursor-pointer text-text-secondary transition hover:text-brand"
-                    >
-                      Preview
-                    </button>
-                    <a
-                      href={resumeUrl}
-                      download={resumeName}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-brand underline-offset-4 hover:underline"
-                    >
-                      Download PDF ↓
-                    </a>
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {/* Online Links */}
             {links.length > 0 && (
-              <section className="space-y-4 py-6 sm:py-8">
-                <Heading>Connected Profiles</Heading>
+              <section className="space-y-3.5">
+                <Heading>Online Portfolios &amp; Links</Heading>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {links.map((l) => (
                     <a
@@ -483,179 +517,94 @@ export default function CandidatePublicClient({
                 </div>
               </section>
             )}
-
-            {!summary && skills.length === 0 && !resumeUrl && links.length === 0 && (
-              <section className="py-10 text-center">
-                <p className="text-xs text-text-muted">
-                  Candidate has not published portfolio details or public case studies yet.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsContactOpen(true)}
-                  className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
-                >
-                  <RiMailFill size={13} />
-                  <span>Reach out via email</span>
-                </button>
-              </section>
-            )}
-          </main>
+          </div>
         </div>
       </div>
 
-      {/* CONTACT MODAL */}
+      {/* SUMMARY PREVIEW MODAL */}
       <Modal
-        isOpen={isContactOpen}
-        onClose={() => setIsContactOpen(false)}
-        maxWidth="lg"
-        variant="auto"
-        bodyClassName="p-5 sm:p-6"
-        title={`Contact ${name}`}
-        description={`Send a direct message or role offer to ${name}.`}
-      >
-        <form onSubmit={handleSend} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-xs font-medium text-text-secondary">
-              Your name <span className="text-status-error">*</span>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Rahul Varma"
-                value={form.senderName}
-                onChange={(e) => setForm({ ...form, senderName: e.target.value })}
-                className={inputClass}
-              />
-            </label>
-            <label className="text-xs font-medium text-text-secondary">
-              Work email <span className="text-status-error">*</span>
-              <input
-                type="email"
-                required
-                placeholder="rahul@company.com"
-                value={form.senderEmail}
-                onChange={(e) => setForm({ ...form, senderEmail: e.target.value })}
-                className={inputClass}
-              />
-            </label>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-xs font-medium text-text-secondary">
-              Company
-              <input
-                type="text"
-                placeholder="e.g. Acme Tech"
-                value={form.company}
-                onChange={(e) => setForm({ ...form, company: e.target.value })}
-                className={inputClass}
-              />
-            </label>
-            <label className="text-xs font-medium text-text-secondary">
-              Opportunity type
-              <div className="relative mt-1">
-                <select
-                  value={form.offerType}
-                  onChange={(e) => setForm({ ...form, offerType: e.target.value })}
-                  className={`${inputClass} cursor-pointer appearance-none pr-9`}
-                >
-                  {OFFER_TYPES.map((o) => (
-                    <option key={o}>{o}</option>
-                  ))}
-                </select>
-                <RiArrowDownSLine className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
-              </div>
-            </label>
-          </div>
-
-          <label className="block text-xs font-medium text-text-secondary">
-            Message
-            <textarea
-              rows={4}
-              value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
-              className={`${inputClass} resize-none`}
-            />
-          </label>
-
-          <div className="flex items-center justify-end gap-2.5 pt-2">
-            <button
-              type="button"
-              onClick={() => setIsContactOpen(false)}
-              className="cursor-pointer rounded-control bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-5 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
-            >
-              <RiMailFill size={13} />
-              <span>Send Message</span>
-            </button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* RESUME PREVIEW MODAL */}
-      <Modal
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
+        isOpen={isSummaryOpen}
+        onClose={() => setIsSummaryOpen(false)}
         maxWidth="2xl"
         variant="auto"
-        bodyClassName="p-5 sm:p-6"
-        title={resumeName}
-        description="ATS-optimized resume preview."
+        headerClassName="px-5 py-3.5 sm:px-6 sm:py-4"
+        bodyClassName="px-5 pb-5 pt-3.5 sm:px-6 sm:pb-6 sm:pt-4"
+        title={`${name} — Summary`}
+        description="Public summary preview. Direct contact & full PDF remain private."
       >
-        <div className="max-h-[60vh] space-y-4 overflow-y-auto rounded-card border border-border-default bg-white p-5 sm:p-6 text-xs text-text-primary">
-          <div className="border-b border-border-default pb-4">
-            <h2 className="text-lg font-bold text-gray-900">{name}</h2>
-            <p className="font-semibold text-brand">{headline || "Candidate"}</p>
-            <p className="mt-1 text-2xs text-gray-500">
-              {location} · {email} {phone ? `· ${phone}` : ""}
-            </p>
+        <div className="max-h-[60vh] space-y-4 overflow-y-auto rounded-control bg-surface-base p-5 text-xs text-text-primary sm:p-6">
+          <div className="pb-2">
+            <h2 className="text-lg font-bold">{name}</h2>
+            {headline && <p className="font-semibold text-brand">{headline}</p>}
+            {location && <p className="mt-1 text-2xs text-text-muted">{location}</p>}
           </div>
+
           {summary && (
             <div>
-              <h3 className="border-b border-gray-200 pb-1 text-xs font-bold uppercase tracking-wider text-gray-700">
+              <h3 className="pb-1 text-xs font-bold uppercase tracking-wider text-text-muted">
                 Summary
               </h3>
-              <p className="mt-1.5 leading-relaxed text-gray-600 whitespace-pre-line">
+              <p className="leading-relaxed text-text-secondary whitespace-pre-line">
                 {summary}
               </p>
             </div>
           )}
+
+          {experiences.length > 0 && (
+            <div>
+              <h3 className="pb-1 text-xs font-bold uppercase tracking-wider text-text-muted">
+                Experience
+              </h3>
+              <div className="mt-1.5 space-y-3">
+                {experiences.map((exp) => (
+                  <div key={exp.id}>
+                    <div className="flex justify-between gap-2 font-bold">
+                      <span>
+                        {exp.role} — <span className="text-brand">{exp.company}</span>
+                      </span>
+                      <span className="shrink-0 text-text-muted">
+                        {formatExperienceMonth(exp.start_date)} –{" "}
+                        {exp.is_current
+                          ? "Present"
+                          : formatExperienceMonth(exp.end_date)}
+                      </span>
+                    </div>
+                    {exp.description && (
+                      <p className="mt-1 leading-relaxed text-text-secondary whitespace-pre-line">
+                        {formatExperienceDescription(exp.description)}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {skills.length > 0 && (
             <div>
-              <h3 className="border-b border-gray-200 pb-1 text-xs font-bold uppercase tracking-wider text-gray-700">
-                Skills & Proficiencies
+              <h3 className="pb-1 text-xs font-bold uppercase tracking-wider text-text-muted">
+                Skills
               </h3>
-              <p className="mt-1.5 text-gray-600">
-                {skills.join(" · ")}
-              </p>
+              <p className="text-text-secondary">{skills.join(" · ")}</p>
             </div>
           )}
         </div>
+
         <div className="flex items-center justify-end gap-2 pt-4">
           <button
             type="button"
-            onClick={() => setIsResumeOpen(false)}
-            className="rounded-control bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
+            onClick={() => setIsSummaryOpen(false)}
+            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-muted"
           >
             Close
           </button>
-          {resumeUrl && (
-            <a
-              href={resumeUrl}
-              download={resumeName}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-control bg-brand px-4 py-2 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
-            >
-              Download PDF
-            </a>
-          )}
         </div>
       </Modal>
+
+      <ProjectPreviewModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </div>
   );
 }

@@ -19,18 +19,24 @@ import {
   RiFileTextFill,
   RiGithubFill,
   RiGlobalFill,
+  RiImageAddFill,
   RiLinkedinBoxFill,
   RiLoader4Line,
   RiLockFill,
   RiMapPin2Fill,
   RiPencilFill,
   RiSettings3Fill,
+  RiShareFill,
   RiStackFill,
   RiUpload2Line,
   RiWhatsappFill,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
-import { useAuth, type WorkExperience } from "@/context/AuthContext";
+import {
+  useAuth,
+  type CandidateProject,
+  type WorkExperience,
+} from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { type JobCategory } from "@/data/categories";
 import { getCategoryForRole } from "@/data/roles";
@@ -42,14 +48,32 @@ import RoleInput from "./RoleInput";
 import CategorySelect from "./CategorySelect";
 import AvatarCropModal from "./AvatarCropModal";
 import ProfileProgress from "./ProfileProgress";
-import { isSupportedImageFile, formatBytes } from "@/lib/image-compression";
+import {
+  compressProjectThumbnail,
+  isSupportedImageFile,
+  formatBytes,
+} from "@/lib/image-compression";
 import { normalizeHttpUrl } from "@/lib/validation/url";
+import {
+  getPublicProfilePath,
+  normalizeUsername,
+  suggestUsernameFromName,
+  validateUsername,
+} from "@/lib/validation/username";
 import type { RecommendedCommunityGroup } from "@/lib/community/constants";
 import {
+  computeProfileCompletion,
   extractCandidateViewData,
   formatExperienceDescription,
   formatExperienceMonth,
+  sanitizeProjectThumbnailUrl,
+  splitFeaturedProject,
 } from "./profile-view-helpers";
+import {
+  FeaturedProjectSection,
+  MoreProjectsSection,
+  ProjectPreviewModal,
+} from "./ProjectSections";
 
 const LINK_ICONS: Record<string, React.ReactNode> = {
   Portfolio: <RiGlobalFill size={13} />,
@@ -69,9 +93,29 @@ export default function FullCandidateProfile() {
   const { user, profile, isLoading, refreshProfile } = useAuth();
 
   // Sectional Edit Modal State
-  type ActiveModalType = "basics" | "preferences" | "bio" | "experience" | "skills" | "links" | "resume" | null;
+  type ActiveModalType =
+    | "basics"
+    | "preferences"
+    | "bio"
+    | "experience"
+    | "project"
+    | "skills"
+    | "links"
+    | "resume"
+    | "username"
+    | null;
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<CandidateProject | null>(null);
+
+  // Custom /in/<username> slug modal state
+  const [usernameInput, setUsernameInput] = useState("");
+  const [remoteUsernameCheck, setRemoteUsernameCheck] = useState<{
+    slug: string;
+    available: boolean;
+    reason?: string;
+  } | null>(null);
+  const [isSavingUsername, setIsSavingUsername] = useState(false);
 
   // Loading states
   const [isSaving, setIsSaving] = useState(false);
@@ -86,14 +130,60 @@ export default function FullCandidateProfile() {
   const [isDraggingResume, setIsDraggingResume] = useState(false);
   const resumeFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Profile visibility: locked to Private/Off
-  const isProfilePublic = false;
+  // Profile visibility: allowed only once 100% complete
+  const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
+  const profileCompletion = computeProfileCompletion(profile, user);
+  const isProfilePublic = Boolean(profile?.is_public);
+  const isPublishedOnTalents = isProfilePublic && profileCompletion.isComplete;
 
-  const toggleProfileVisibility = () => {
-    toast("Currently not possible — public candidate discovery is coming soon! Profiles are kept strictly private.", {
-      icon: "ℹ️",
-      duration: 3500,
-    });
+  const toggleProfileVisibility = async () => {
+    if (!user || isUpdatingVisibility) return;
+    const nextPublic = !isProfilePublic;
+
+    if (nextPublic && !profileCompletion.isComplete) {
+      const remaining = profileCompletion.total - profileCompletion.completed;
+      toast.error(
+        `Complete 100% of your profile first (${profileCompletion.pct}% done · ${remaining} ${remaining === 1 ? "step" : "steps"} left).`
+      );
+      return;
+    }
+
+    setIsUpdatingVisibility(true);
+    try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const res = await fetch("/api/profile/visibility", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : {}),
+        },
+        body: JSON.stringify({ isPublic: nextPublic }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(data?.error || "Unable to update profile visibility.");
+      }
+
+      await refreshProfile();
+      toast.success(
+        nextPublic
+          ? "Your profile is now public on Talents!"
+          : "Your profile is now private."
+      );
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to update visibility.";
+      toast.error(msg);
+    } finally {
+      setIsUpdatingVisibility(false);
+    }
   };
 
   // Work Experience modal form state
@@ -106,6 +196,25 @@ export default function FullCandidateProfile() {
     endDate: "",
     isCurrent: false,
     description: "",
+  });
+
+  // Project modal form & thumbnail upload state
+  const [isUploadingProjectThumb, setIsUploadingProjectThumb] = useState(false);
+  const projectThumbInputRef = useRef<HTMLInputElement>(null);
+  const [projectForm, setProjectForm] = useState({
+    id: "" as string | null,
+    draftId: "",
+    title: "",
+    category: "",
+    role: "",
+    year: new Date().getFullYear().toString(),
+    thumbnailUrl: "",
+    description: "",
+    impact: "",
+    tags: [] as string[],
+    newTagInput: "",
+    demoUrl: "",
+    isFeatured: false,
   });
 
   // Form State for candidate profile fields
@@ -158,6 +267,8 @@ export default function FullCandidateProfile() {
   const [workModesList, setWorkModesList] = useState<string[]>([]);
   const [initialWorkModes, setInitialWorkModes] = useState<string[]>([]);
   const [preferencesTab, setPreferencesTab] = useState<"roles" | "location">("roles");
+  const roleCategoryMapRef = useRef<Record<string, string>>({});
+  const manualCategoriesRef = useRef<Set<string>>(new Set());
 
   const SUGGESTED_SKILLS = [
     "Figma",
@@ -187,8 +298,185 @@ export default function FullCandidateProfile() {
     "Kozhikode, Kerala",
   ];
 
+  const openUsernameModal = () => {
+    const currentCheck = validateUsername(profile?.username);
+    const initialSlug = currentCheck.valid
+      ? currentCheck.normalized
+      : suggestUsernameFromName(
+          profile?.full_name ||
+            (user?.user_metadata?.full_name as string | undefined) ||
+            (user?.user_metadata?.name as string | undefined),
+          user?.email
+        );
+    setUsernameInput(initialSlug);
+    setRemoteUsernameCheck(null);
+    setActiveModal("username");
+  };
+
+  const usernameValidation = useMemo(
+    () => validateUsername(usernameInput),
+    [usernameInput]
+  );
+
+  const currentProfileUsername = useMemo(() => {
+    const check = validateUsername(profile?.username);
+    return check.valid ? check.normalized : null;
+  }, [profile?.username]);
+
+  const isOwnCurrentUsername =
+    currentProfileUsername !== null &&
+    usernameValidation.valid &&
+    usernameValidation.normalized === currentProfileUsername;
+
+  const { usernameStatus, usernameHint } = useMemo(() => {
+    if (activeModal !== "username") {
+      return {
+        usernameStatus: "idle" as const,
+        usernameHint: null as string | null,
+      };
+    }
+    if (!usernameValidation.valid) {
+      return {
+        usernameStatus: "unavailable" as const,
+        usernameHint: usernameValidation.error || "Invalid username.",
+      };
+    }
+    if (isOwnCurrentUsername) {
+      return {
+        usernameStatus: "available" as const,
+        usernameHint: "This is your current profile URL.",
+      };
+    }
+    if (remoteUsernameCheck?.slug === usernameValidation.normalized) {
+      return remoteUsernameCheck.available
+        ? {
+            usernameStatus: "available" as const,
+            usernameHint: `zenoway.online/in/${remoteUsernameCheck.slug} is available!`,
+          }
+        : {
+            usernameStatus: "unavailable" as const,
+            usernameHint:
+              remoteUsernameCheck.reason || "This username is unavailable.",
+          };
+    }
+    return {
+      usernameStatus: "checking" as const,
+      usernameHint: "Checking availability...",
+    };
+  }, [
+    activeModal,
+    usernameValidation,
+    isOwnCurrentUsername,
+    remoteUsernameCheck,
+  ]);
+
+  useEffect(() => {
+    if (
+      activeModal !== "username" ||
+      !usernameValidation.valid ||
+      isOwnCurrentUsername
+    ) {
+      return;
+    }
+
+    const slug = usernameValidation.normalized;
+    let cancelled = false;
+
+    const timer = setTimeout(async () => {
+      try {
+        const supabase = createClient();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        const res = await fetch(
+          `/api/profile/username?username=${encodeURIComponent(slug)}`,
+          {
+            headers: session?.access_token
+              ? { Authorization: `Bearer ${session.access_token}` }
+              : undefined,
+          }
+        );
+        const data = await res.json().catch(() => null);
+        if (cancelled) return;
+
+        setRemoteUsernameCheck({
+          slug,
+          available: Boolean(res.ok && data?.available),
+          reason: data?.reason || "This username is unavailable.",
+        });
+      } catch {
+        if (!cancelled) {
+          setRemoteUsernameCheck(null);
+        }
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [activeModal, usernameValidation, isOwnCurrentUsername]);
+
+  const handleSaveUsername = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || isSavingUsername) return;
+
+    const validation = validateUsername(usernameInput);
+    if (!validation.valid) {
+      toast.error(validation.error || "Please enter a valid username.");
+      return;
+    }
+
+    setIsSavingUsername(true);
+    try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const res = await fetch("/api/profile/username", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : {}),
+        },
+        body: JSON.stringify({ username: validation.normalized }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(data?.error || "Unable to save custom URL.");
+      }
+
+      await refreshProfile();
+      toast.success(`Profile URL saved: /in/${validation.normalized}`);
+      setActiveModal(null);
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to save custom URL."
+      );
+    } finally {
+      setIsSavingUsername(false);
+    }
+  };
+
   // Open specific sectional modal
   const openModal = (type: ActiveModalType) => {
+    if (type === "username") {
+      openUsernameModal();
+      return;
+    }
+    if (type === "project") {
+      openProjectModal();
+      return;
+    }
+    if (type === "experience") {
+      openExperienceModal();
+      return;
+    }
     const baseForm = {
       fullName:
         profile?.full_name ||
@@ -243,6 +531,16 @@ export default function FullCandidateProfile() {
     setInitialWorkModes(baseModes);
     setPreferencesTab("roles");
 
+    const initialRoleMap: Record<string, string> = {};
+    for (const r of baseRoles) {
+      initialRoleMap[r] = getCategoryForRole(r);
+    }
+    roleCategoryMapRef.current = initialRoleMap;
+    const roleCoveredCats = new Set(Object.values(initialRoleMap));
+    manualCategoriesRef.current = new Set(
+      baseCategories.filter((c) => !roleCoveredCats.has(c))
+    );
+
     setActiveModal(type);
   };
 
@@ -274,6 +572,7 @@ export default function FullCandidateProfile() {
 
       // Automatically match and add the corresponding category (up to max limit)
       const matchedCategory = explicitCategory || getCategoryForRole(trimmed);
+      roleCategoryMapRef.current[trimmed] = matchedCategory;
       setCategoriesList((prev) => {
         if (prev.includes(matchedCategory) || prev.length >= MAX_CANDIDATE_CATEGORIES) {
           return prev;
@@ -284,7 +583,27 @@ export default function FullCandidateProfile() {
   };
 
   const removeTargetRole = (roleToRemove: string) => {
-    setTargetRolesList((prev) => prev.filter((r) => r !== roleToRemove));
+    const remainingRoles = targetRolesList.filter((r) => r !== roleToRemove);
+    const removedCategory =
+      roleCategoryMapRef.current[roleToRemove] || getCategoryForRole(roleToRemove);
+    delete roleCategoryMapRef.current[roleToRemove];
+
+    setTargetRolesList(remainingRoles);
+
+    const stillCoveredByRole = remainingRoles.some(
+      (r) => (roleCategoryMapRef.current[r] || getCategoryForRole(r)) === removedCategory
+    );
+    if (!stillCoveredByRole && !manualCategoriesRef.current.has(removedCategory)) {
+      setCategoriesList((prev) => prev.filter((c) => c !== removedCategory));
+    }
+  };
+
+  const clearAllTargetRoles = () => {
+    setTargetRolesList([]);
+    roleCategoryMapRef.current = {};
+    setCategoriesList((prev) =>
+      prev.filter((c) => manualCategoriesRef.current.has(c))
+    );
   };
 
   // Target Locations handlers
@@ -676,17 +995,261 @@ export default function FullCandidateProfile() {
     await saveExperiencesList(updatedList, "Experience removed");
   };
 
-  const toggleCategory = (cat: string) => {
-    setCategoriesList((prev) => {
-      if (prev.includes(cat)) {
-        return prev.filter((c) => c !== cat);
+  // Project handlers
+  const openProjectModal = (proj?: CandidateProject) => {
+    const draftId =
+      proj?.id ||
+      (typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `proj_${Date.now()}`);
+
+    if (proj) {
+      setProjectForm({
+        id: proj.id,
+        draftId,
+        title: proj.title,
+        category: proj.category || "",
+        role: proj.role || "",
+        year: proj.year || "",
+        thumbnailUrl: proj.thumbnail_url || "",
+        description: proj.description || "",
+        impact: proj.impact || "",
+        tags: Array.isArray(proj.tags) ? proj.tags : [],
+        newTagInput: "",
+        demoUrl: proj.demo_url || "",
+        isFeatured: Boolean(proj.is_featured || featuredProject?.id === proj.id),
+      });
+    } else {
+      setProjectForm({
+        id: null,
+        draftId,
+        title: "",
+        category: "",
+        role: "",
+        year: new Date().getFullYear().toString(),
+        thumbnailUrl: "",
+        description: "",
+        impact: "",
+        tags: [],
+        newTagInput: "",
+        demoUrl: "",
+        isFeatured: projects.length === 0,
+      });
+    }
+    setActiveModal("project");
+  };
+
+  const addProjectTag = (val: string) => {
+    const trimmed = val.replace(/,/g, "").trim();
+    if (!trimmed) return;
+    setProjectForm((prev) => {
+      if (prev.tags.some((t) => t.toLowerCase() === trimmed.toLowerCase())) {
+        return { ...prev, newTagInput: "" };
       }
-      if (prev.length >= MAX_CANDIDATE_CATEGORIES) {
-        toast.error(`You can select up to ${MAX_CANDIDATE_CATEGORIES} categories`);
+      if (prev.tags.length >= 8) {
+        toast.error("You can add up to 8 tags per project");
         return prev;
       }
-      return [...prev, cat];
+      return { ...prev, tags: [...prev.tags, trimmed], newTagInput: "" };
     });
+  };
+
+  const removeProjectTag = (tagToRemove: string) => {
+    setProjectForm((prev) => ({
+      ...prev,
+      tags: prev.tags.filter((t) => t !== tagToRemove),
+    }));
+  };
+
+  const handleProjectThumbnailSelect = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !user) return;
+
+    if (!isSupportedImageFile(file)) {
+      toast.error("Please choose a valid PNG, JPG, or WebP image.");
+      return;
+    }
+
+    setIsUploadingProjectThumb(true);
+    try {
+      const compressed = await compressProjectThumbnail(file);
+      URL.revokeObjectURL(compressed.previewUrl);
+
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const fd = new FormData();
+      fd.append("thumbnail", compressed.file);
+      fd.append("projectId", projectForm.draftId || `proj_${Date.now()}`);
+
+      const res = await fetch("/api/profile/project-thumbnail", {
+        method: "POST",
+        headers: session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : undefined,
+        body: fd,
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data?.url) {
+        throw new Error(data?.error || "Failed to upload project thumbnail");
+      }
+
+      setProjectForm((prev) => ({ ...prev, thumbnailUrl: data.url }));
+      toast.success("Cover image uploaded!");
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to upload project image";
+      toast.error(msg);
+    } finally {
+      setIsUploadingProjectThumb(false);
+    }
+  };
+
+  const saveProjectsList = async (
+    updatedList: CandidateProject[],
+    successMsg: string
+  ) => {
+    if (!user) return;
+    setIsSaving(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("profiles")
+        .update({ projects: updatedList, updated_at: new Date().toISOString() })
+        .eq("id", user.id);
+
+      if (error && !error.message.includes("column")) {
+        throw error;
+      }
+
+      await supabase.auth.updateUser({
+        data: { projects: updatedList },
+      });
+
+      await refreshProfile();
+      toast.success(successMsg);
+      setActiveModal(null);
+    } catch (err: unknown) {
+      console.error("Project save error:", err);
+      const msg = err instanceof Error ? err.message : "Failed to save project";
+      toast.error(msg);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!projectForm.title.trim() || !projectForm.description.trim()) {
+      toast.error("Please enter a project title and description.");
+      return;
+    }
+
+    const rawDemo = projectForm.demoUrl.trim();
+    const normalizedDemo = rawDemo ? normalizeHttpUrl(rawDemo) : null;
+    if (rawDemo && !normalizedDemo) {
+      toast.error("Please enter a valid live / prototype URL (e.g. https://...).");
+      return;
+    }
+
+    const rawThumb = projectForm.thumbnailUrl.trim();
+    const normalizedThumb = rawThumb ? sanitizeProjectThumbnailUrl(rawThumb) : null;
+    if (rawThumb && !normalizedThumb) {
+      toast.error("Please enter a valid cover image URL or upload an image.");
+      return;
+    }
+
+    // Flush any unsubmitted tag text typed in the input
+    const pendingTag = projectForm.newTagInput.replace(/,/g, "").trim();
+    const finalTags =
+      pendingTag &&
+      !projectForm.tags.some((t) => t.toLowerCase() === pendingTag.toLowerCase()) &&
+      projectForm.tags.length < 8
+        ? [...projectForm.tags, pendingTag]
+        : projectForm.tags;
+
+    const entryId =
+      projectForm.id ||
+      projectForm.draftId ||
+      (typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : "project");
+    const entry: CandidateProject = {
+      id: entryId,
+      title: projectForm.title.trim(),
+      category: projectForm.category.trim(),
+      role: projectForm.role.trim(),
+      year: projectForm.year.trim(),
+      thumbnail_url: normalizedThumb,
+      description: projectForm.description.trim(),
+      impact: projectForm.impact.trim() || null,
+      tags: finalTags,
+      demo_url: normalizedDemo,
+      is_featured: projectForm.isFeatured,
+    };
+
+    const baseList = projectForm.id
+      ? projects.map((item) => (item.id === projectForm.id ? entry : item))
+      : [...projects, entry];
+
+    // Enforce a single featured project if the user checked "Feature this project"
+    const updatedList = entry.is_featured
+      ? baseList.map((item) => ({
+          ...item,
+          is_featured: item.id === entry.id,
+        }))
+      : baseList;
+
+    await saveProjectsList(
+      updatedList,
+      projectForm.id ? "Project updated!" : "Project added!"
+    );
+  };
+
+  const handleDeleteProject = async (id: string) => {
+    const remaining = projects.filter((item) => item.id !== id);
+    const hasFeatured = remaining.some((item) => item.is_featured);
+    const updatedList =
+      remaining.length > 0 && !hasFeatured
+        ? remaining.map((item, idx) => ({ ...item, is_featured: idx === 0 }))
+        : remaining;
+
+    if (selectedProject?.id === id) {
+      setSelectedProject(null);
+    }
+    await saveProjectsList(updatedList, "Project removed");
+  };
+
+  const handleSetFeaturedProject = async (id: string) => {
+    const updatedList = projects.map((item) => ({
+      ...item,
+      is_featured: item.id === id,
+    }));
+    const updatedSelected = updatedList.find((item) => item.id === id) || null;
+    if (selectedProject && updatedSelected && selectedProject.id === id) {
+      setSelectedProject(updatedSelected);
+    }
+    await saveProjectsList(updatedList, "Featured project updated!");
+  };
+
+  const toggleCategory = (cat: string) => {
+    if (categoriesList.includes(cat)) {
+      manualCategoriesRef.current.delete(cat);
+      setCategoriesList((prev) => prev.filter((c) => c !== cat));
+      return;
+    }
+    if (categoriesList.length >= MAX_CANDIDATE_CATEGORIES) {
+      toast.error(`You can select up to ${MAX_CANDIDATE_CATEGORIES} categories`);
+      return;
+    }
+    manualCategoriesRef.current.add(cat);
+    setCategoriesList((prev) => [...prev, cat]);
   };
 
   const hasPreferencesChanged = useMemo(() => {
@@ -769,9 +1332,17 @@ export default function FullCandidateProfile() {
   };
 
   // Copy public candidate share link
+  const currentUsernameCheck = validateUsername(profile?.username);
+  const currentUsername = currentUsernameCheck.valid
+    ? currentUsernameCheck.normalized
+    : null;
+  const publicProfilePath = user
+    ? getPublicProfilePath({ id: user.id, username: currentUsername })
+    : "";
+
   const handleCopyPublicLink = async () => {
     if (!user) return;
-    const publicUrl = `${window.location.origin}/candidates/${user.id}`;
+    const publicUrl = `${window.location.origin}${publicProfilePath}`;
     await copyToClipboard(publicUrl, "Public profile link copied!");
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
@@ -795,12 +1366,15 @@ export default function FullCandidateProfile() {
     resumeName,
     skills,
     experiences,
+    projects,
     categories,
     targetRoles,
     targetLocations,
     workModes,
     activeLinks,
   } = viewData;
+
+  const { featuredProject, otherProjects } = splitFeaturedProject(projects);
   const [recommendedGroups, setRecommendedGroups] = useState<
     RecommendedCommunityGroup[]
   >([]);
@@ -1044,6 +1618,37 @@ export default function FullCandidateProfile() {
               )}
             </div>
 
+            {/* About / Summary (above buttons) */}
+            <div
+              className="hero-in mt-4 w-full max-w-2xl sm:mt-5"
+              style={{ "--d": "360ms" } as React.CSSProperties}
+            >
+              {summary ? (
+                <div className="space-y-1.5">
+                  <p className="text-sm leading-relaxed text-text-secondary whitespace-pre-line">
+                    {summary}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openModal("bio")}
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                  >
+                    <RiPencilFill size={11} />
+                    <span>Edit summary</span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openModal("bio")}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-surface-card px-3 py-1.5 text-xs font-medium text-text-muted transition hover:text-brand"
+                >
+                  <RiAddLine size={13} />
+                  <span>Add a short bio / summary</span>
+                </button>
+              )}
+            </div>
+
             {/* Compact Action Buttons (h-9) */}
             <div
               className="hero-in mt-6 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:mt-7 sm:gap-3"
@@ -1094,6 +1699,18 @@ export default function FullCandidateProfile() {
 
       {/* MAIN CONTAINER: 2-COLUMN EDITORIAL (Sticky facts left + story right) */}
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-8 sm:pb-20">
+        {featuredProject && (
+          <FeaturedProjectSection
+            project={featuredProject}
+            onPreview={setSelectedProject}
+            editable
+            isSaving={isSaving}
+            onEdit={openProjectModal}
+            onDelete={handleDeleteProject}
+            onAddNew={() => openProjectModal()}
+          />
+        )}
+
         <div className="grid gap-6 pt-2 sm:gap-10 sm:pt-4 lg:grid-cols-[17rem_1fr] lg:gap-14">
 
           {/* ---------- LEFT: Recruiter Facts & Account Details ---------- */}
@@ -1126,13 +1743,6 @@ export default function FullCandidateProfile() {
                     <dd className="mt-0.5 text-text-secondary truncate sm:whitespace-normal">
                       {headline}
                     </dd>
-                  </div>
-                )}
-
-                {location && (
-                  <div className="min-w-0">
-                    <dt className="text-2xs text-text-muted">Location</dt>
-                    <dd className="mt-0.5 text-text-secondary truncate">{location}</dd>
                   </div>
                 )}
 
@@ -1191,26 +1801,95 @@ export default function FullCandidateProfile() {
             {/* Account & Privacy */}
             <section className="space-y-3 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
               <Heading>Account &amp; Privacy</Heading>
-              <div className="space-y-3 text-xs">
+              <div className="space-y-3.5 text-xs">
+                {/* Custom /in/<username> Public URL */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-text-primary">
+                      Public URL
+                    </span>
+                    <button
+                      type="button"
+                      onClick={openUsernameModal}
+                      className="cursor-pointer text-xs font-medium text-brand transition hover:underline"
+                    >
+                      {currentUsername ? "Edit" : "Claim"}
+                    </button>
+                  </div>
+                  <p className="truncate text-2xs text-text-muted">
+                    {currentUsername ? (
+                      <Link
+                        href={`/in/${currentUsername}`}
+                        className="font-medium text-text-secondary hover:text-brand hover:underline"
+                      >
+                        zenoway.online/in/{currentUsername}
+                      </Link>
+                    ) : (
+                      "Claim zenoway.online/in/your-name"
+                    )}
+                  </p>
+                </div>
+
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <span className="block text-xs font-semibold text-text-primary">
-                      Profile visibility
+                      Talents listing
                     </span>
                     <p className="mt-0.5 text-2xs leading-relaxed text-text-muted">
-                      Public discovery is coming soon. Only you can view this page.
+                      {isPublishedOnTalents
+                        ? "Listed on Talents. Email, phone & resume stay private."
+                        : profileCompletion.isComplete
+                          ? "Hidden from Talents listing (your direct URL still works on resumes)."
+                          : `Hidden from Talents listing (direct URL still works). Complete 100% (${profileCompletion.pct}% done) to list on Talents.`}
                     </p>
                   </div>
                   <button
                     type="button"
+                    disabled={isUpdatingVisibility}
                     onClick={toggleProfileVisibility}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-surface-subtle px-2.5 py-1 text-2xs font-semibold text-text-secondary transition-colors hover:bg-surface-muted hover:text-brand"
-                    title="Click to check public profile availability"
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-pill px-2.5 py-1 text-2xs font-semibold transition-colors disabled:opacity-50 ${
+                      isPublishedOnTalents
+                        ? "bg-brand-soft text-brand hover:bg-brand-soft/80"
+                        : profileCompletion.isComplete
+                          ? "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
+                          : "bg-surface-subtle text-text-muted hover:bg-surface-muted"
+                    }`}
+                    title={
+                      isPublishedOnTalents
+                        ? "Click to make profile private"
+                        : profileCompletion.isComplete
+                          ? "Click to publish profile on Talents"
+                          : "Complete 100% of your profile to unlock public visibility"
+                    }
                   >
-                    <RiLockFill size={11} />
-                    <span>Private</span>
+                    {isUpdatingVisibility ? (
+                      <RiLoader4Line size={11} className="animate-spin" />
+                    ) : isPublishedOnTalents ? (
+                      <RiGlobalFill size={11} />
+                    ) : (
+                      <RiLockFill size={11} />
+                    )}
+                    <span>{isPublishedOnTalents ? "Public" : "Private"}</span>
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleCopyPublicLink}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand-soft py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft/80"
+                >
+                  {copiedLink ? (
+                    <>
+                      <RiCheckLine size={13} />
+                      <span>Public Link Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <RiShareFill size={13} />
+                      <span>Copy Public Link</span>
+                    </>
+                  )}
+                </button>
 
                 <div>
                   <Link
@@ -1227,40 +1906,6 @@ export default function FullCandidateProfile() {
 
           {/* ---------- RIGHT: Editorial Story & Credentials ---------- */}
           <div className="min-w-0 space-y-8 sm:space-y-10">
-            {/* About / Summary Section */}
-            <section className="space-y-3.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <Heading>About</Heading>
-                <button
-                  type="button"
-                  onClick={() => openModal("bio")}
-                  className="text-xs font-semibold text-brand hover:underline"
-                >
-                  {summary ? "Edit summary" : "+ Add summary"}
-                </button>
-              </div>
-
-              {summary ? (
-                <div className="space-y-3 text-sm leading-relaxed text-text-secondary whitespace-pre-line">
-                  {summary}
-                </div>
-              ) : (
-                <div className="rounded-control bg-surface-card p-5 text-center">
-                  <p className="text-xs text-text-muted">
-                    No summary written yet. Describe your craft, accomplishments, and target roles to attract recruiters.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => openModal("bio")}
-                    className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 py-1.5 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
-                  >
-                    <RiAddLine size={13} />
-                    <span>Write Summary</span>
-                  </button>
-                </div>
-              )}
-            </section>
-
             {/* Work Experience Timeline Section */}
             <section className="space-y-4">
               <div className="flex items-baseline justify-between gap-2">
@@ -1352,6 +1997,19 @@ export default function FullCandidateProfile() {
                 </div>
               )}
             </section>
+
+            {/* Projects / Portfolio Showcase */}
+            <MoreProjectsSection
+              totalProjectsCount={projects.length}
+              otherProjects={otherProjects}
+              onPreview={setSelectedProject}
+              editable
+              isSaving={isSaving}
+              onAddNew={() => openProjectModal()}
+              onEdit={openProjectModal}
+              onDelete={handleDeleteProject}
+              onSetFeatured={handleSetFeaturedProject}
+            />
 
             {/* Job Preferences & Matching Communities */}
             <section className="space-y-5">
@@ -1877,7 +2535,7 @@ export default function FullCandidateProfile() {
                       {targetRolesList.length > 0 && (
                         <button
                           type="button"
-                          onClick={() => setTargetRolesList([])}
+                          onClick={clearAllTargetRoles}
                           className="text-2xs text-text-muted hover:text-status-error transition cursor-pointer"
                         >
                           Clear
@@ -1930,7 +2588,10 @@ export default function FullCandidateProfile() {
                       {categoriesList.length > 0 && (
                         <button
                           type="button"
-                          onClick={() => setCategoriesList([])}
+                          onClick={() => {
+                            manualCategoriesRef.current.clear();
+                            setCategoriesList([]);
+                          }}
                           className="text-2xs text-text-muted hover:text-status-error transition cursor-pointer"
                         >
                           Clear
@@ -2760,6 +3421,423 @@ export default function FullCandidateProfile() {
         onClose={() => setPendingAvatarFile(null)}
         onConfirm={handleCroppedAvatarUpload}
       />
+
+      {/* PROJECT MODAL (ADD / EDIT PROJECT) */}
+      <Modal
+        isOpen={activeModal === "project"}
+        onClose={() => {
+          if (!isSaving && !isUploadingProjectThumb) setActiveModal(null);
+        }}
+        maxWidth="lg"
+        variant="auto"
+        headerClassName="px-5 py-3.5 border-b border-border-subtle"
+        bodyClassName="p-0 overflow-hidden"
+        title={projectForm.id ? "Edit Project" : "Add Project"}
+        description="Showcase a product, case study, or design engineering build with impact and links."
+      >
+        <form onSubmit={handleSaveProject} className="flex flex-col">
+          <div className="flex-1 overflow-y-auto px-5 pb-5 pt-3.5 sm:px-6 sm:pb-6 sm:pt-4 space-y-4 max-h-[70vh]">
+            <input
+              ref={projectThumbInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              className="hidden"
+              onChange={handleProjectThumbnailSelect}
+              disabled={isUploadingProjectThumb}
+            />
+
+            {/* Cover Thumbnail Upload / URL */}
+            <div className="space-y-2">
+              <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Cover Image (16:10) <span className="font-normal normal-case">(Optional)</span>
+              </label>
+
+              {projectForm.thumbnailUrl ? (
+                <div className="space-y-2">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-control bg-surface-subtle ring-1 ring-black/[0.08] dark:ring-white/10">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={projectForm.thumbnailUrl}
+                      alt="Project cover preview"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      disabled={isUploadingProjectThumb}
+                      onClick={() => projectThumbInputRef.current?.click()}
+                      className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-brand hover:underline disabled:opacity-50"
+                    >
+                      <RiImageAddFill size={13} />
+                      <span>{isUploadingProjectThumb ? "Uploading..." : "Replace image"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isUploadingProjectThumb}
+                      onClick={() => setProjectForm((prev) => ({ ...prev, thumbnailUrl: "" }))}
+                      className="text-xs font-medium text-text-muted hover:text-status-error cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isUploadingProjectThumb}
+                  onClick={() => projectThumbInputRef.current?.click()}
+                  className="flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control border border-dashed border-border-default bg-surface-base px-4 py-5 text-center transition hover:border-brand hover:bg-brand-soft/20 disabled:opacity-50"
+                >
+                  {isUploadingProjectThumb ? (
+                    <>
+                      <RiLoader4Line size={20} className="animate-spin text-brand" />
+                      <span className="text-xs font-medium text-text-secondary">
+                        Optimizing & uploading cover...
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <RiImageAddFill size={20} className="text-brand" />
+                      <span className="text-xs font-semibold text-text-primary">
+                        Upload 16:10 cover image
+                      </span>
+                      <span className="text-2xs text-text-muted">
+                        PNG, JPG, or WebP · Automatically cropped & compressed
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
+
+              <input
+                type="url"
+                placeholder="Or paste an image URL (https://...)"
+                value={projectForm.thumbnailUrl}
+                onChange={(e) =>
+                  setProjectForm({ ...projectForm, thumbnailUrl: e.target.value })
+                }
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Project Title <span className="text-status-error">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Chroma Design System 2.0"
+                value={projectForm.title}
+                onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-1">
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Category
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. B2B SaaS"
+                  value={projectForm.category}
+                  onChange={(e) => setProjectForm({ ...projectForm, category: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="sm:col-span-1">
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Your Role
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Lead Designer"
+                  value={projectForm.role}
+                  onChange={(e) => setProjectForm({ ...projectForm, role: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="sm:col-span-1">
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Year
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. 2025"
+                  value={projectForm.year}
+                  onChange={(e) => setProjectForm({ ...projectForm, year: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Description <span className="text-status-error">*</span>
+              </label>
+              <textarea
+                rows={3}
+                required
+                placeholder="What problem did you solve, how was it built, and what made it stand out?"
+                value={projectForm.description}
+                onChange={(e) =>
+                  setProjectForm({ ...projectForm, description: e.target.value })
+                }
+                className={`${inputClass} resize-none leading-relaxed`}
+              />
+            </div>
+
+            <div>
+              <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Measurable Impact <span className="font-normal normal-case">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Used by 60+ engineers · 42% faster sprint delivery"
+                value={projectForm.impact}
+                onChange={(e) => setProjectForm({ ...projectForm, impact: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Live / Prototype URL <span className="font-normal normal-case">(Optional)</span>
+              </label>
+              <input
+                type="url"
+                placeholder="https://yourproject.com"
+                value={projectForm.demoUrl}
+                onChange={(e) => setProjectForm({ ...projectForm, demoUrl: e.target.value })}
+                className={inputClass}
+              />
+            </div>
+
+            {/* Tags */}
+            <div className="space-y-2">
+              <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Tools &amp; Tags <span className="font-normal normal-case">(Up to 8)</span>
+              </label>
+              {projectForm.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {projectForm.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-1 text-2xs font-semibold text-brand"
+                    >
+                      <span>{tag}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeProjectTag(tag)}
+                        aria-label={`Remove ${tag}`}
+                        className="cursor-pointer rounded-full p-0.5 hover:bg-brand/15"
+                      >
+                        <RiCloseLine size={11} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Type a tag and press Enter (e.g. Figma, Next.js)"
+                  value={projectForm.newTagInput}
+                  onChange={(e) =>
+                    setProjectForm({ ...projectForm, newTagInput: e.target.value })
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === ",") {
+                      e.preventDefault();
+                      addProjectTag(projectForm.newTagInput);
+                    }
+                  }}
+                  className={inputClass}
+                />
+                <button
+                  type="button"
+                  onClick={() => addProjectTag(projectForm.newTagInput)}
+                  className="mt-1 inline-flex shrink-0 cursor-pointer items-center rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+
+            <label className="inline-flex cursor-pointer items-center gap-2.5 pt-1 text-xs font-medium text-text-primary select-none">
+              <Checkbox
+                checked={projectForm.isFeatured}
+                onChange={(e) =>
+                  setProjectForm({ ...projectForm, isFeatured: e.target.checked })
+                }
+              />
+              <span>Feature this project at the top of my profile</span>
+            </label>
+          </div>
+
+          <div className="flex shrink-0 items-center justify-between gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+            <div>
+              {projectForm.id && (
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => handleDeleteProject(projectForm.id!)}
+                  className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-control px-3 text-xs font-semibold text-status-error transition hover:bg-status-error/10 disabled:opacity-50"
+                >
+                  <RiDeleteBin6Fill size={13} />
+                  <span>Delete</span>
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                disabled={isSaving || isUploadingProjectThumb}
+                onClick={() => setActiveModal(null)}
+                className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={
+                  isSaving ||
+                  isUploadingProjectThumb ||
+                  !projectForm.title.trim() ||
+                  !projectForm.description.trim()
+                }
+                className="inline-flex h-8.5 items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand"
+              >
+                {isSaving ? (
+                  <>
+                    <RiLoader4Line size={13} className="animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  <span>{projectForm.id ? "Update Project" : "Save Project"}</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
+
+      <ProjectPreviewModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        isFeatured={Boolean(
+          selectedProject && featuredProject && selectedProject.id === featuredProject.id
+        )}
+        onSetFeatured={handleSetFeaturedProject}
+        isSaving={isSaving}
+      />
+
+      {/* CUSTOM PUBLIC PROFILE URL MODAL */}
+      <Modal
+        isOpen={activeModal === "username"}
+        onClose={() => {
+          if (!isSavingUsername) setActiveModal(null);
+        }}
+        maxWidth="sm"
+        variant="auto"
+        headerClassName="px-5 py-4 border-b border-border-subtle"
+        bodyClassName="p-0 overflow-hidden"
+        title="Custom Profile URL"
+        description="Choose a clean, memorable LinkedIn-style handle for your Zenoway profile."
+      >
+        <form onSubmit={handleSaveUsername} className="flex flex-col">
+          <div className="p-5 sm:p-6 space-y-4">
+            <div>
+              <label
+                htmlFor="custom-username-input"
+                className="block text-2xs font-semibold uppercase tracking-wider text-text-muted mb-1.5"
+              >
+                Profile Handle
+              </label>
+              <div className="flex h-9 items-center overflow-hidden rounded-control border border-border-default bg-surface-base focus-within:border-brand transition">
+                <span className="shrink-0 border-r border-border-subtle bg-surface-subtle px-2.5 py-2 text-xs font-medium text-text-muted select-none">
+                  zenoway.online/in/
+                </span>
+                <input
+                  id="custom-username-input"
+                  type="text"
+                  autoFocus
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={30}
+                  placeholder="your-name"
+                  value={usernameInput}
+                  onChange={(e) =>
+                    setUsernameInput(normalizeUsername(e.target.value))
+                  }
+                  className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-xs font-medium text-text-primary placeholder:text-text-muted focus:outline-none"
+                />
+              </div>
+
+              {usernameHint && (
+                <p
+                  className={`mt-1.5 flex items-center gap-1.5 text-2xs font-medium ${
+                    usernameStatus === "available"
+                      ? "text-status-success"
+                      : usernameStatus === "unavailable"
+                        ? "text-status-error"
+                        : "text-text-muted"
+                  }`}
+                >
+                  {usernameStatus === "checking" && (
+                    <RiLoader4Line size={12} className="animate-spin shrink-0" />
+                  )}
+                  {usernameStatus === "available" && (
+                    <RiCheckLine size={12} className="shrink-0" />
+                  )}
+                  <span>{usernameHint}</span>
+                </p>
+              )}
+
+              <p className="mt-2 text-2xs leading-relaxed text-text-muted">
+                Use 3–30 lowercase letters, numbers, or single hyphens. Changing your handle updates your share link immediately.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+            <button
+              type="button"
+              disabled={isSavingUsername}
+              onClick={() => setActiveModal(null)}
+              className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={
+                isSavingUsername ||
+                usernameStatus === "checking" ||
+                usernameStatus === "unavailable" ||
+                !validateUsername(usernameInput).valid
+              }
+              className="inline-flex h-8.5 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand"
+            >
+              {isSavingUsername ? (
+                <>
+                  <RiLoader4Line size={13} className="animate-spin" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                <span>Save URL</span>
+              )}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

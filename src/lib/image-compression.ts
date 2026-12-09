@@ -194,3 +194,125 @@ export async function compressAvatarImage(
     img.src = objectUrl;
   });
 }
+
+/**
+ * Compresses and center-crops a project cover image to a 16:10 WebP thumbnail.
+ */
+export async function compressProjectThumbnail(
+  file: File,
+  options: { maxWidth?: number; quality?: number } = {}
+): Promise<CompressionResult> {
+  const { maxWidth = 1280, quality = 0.84 } = options;
+
+  if (!isSupportedImageFile(file)) {
+    throw new Error("Unsupported image format. Please select a JPG, PNG, or WebP image.");
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+
+      try {
+        const { naturalWidth: width, naturalHeight: height } = img;
+        if (!width || !height) {
+          throw new Error("Could not read image dimensions.");
+        }
+
+        const targetAspect = 16 / 10;
+        const sourceAspect = width / height;
+
+        let sx = 0;
+        let sy = 0;
+        let sWidth = width;
+        let sHeight = height;
+
+        if (sourceAspect > targetAspect) {
+          sWidth = Math.round(height * targetAspect);
+          sx = Math.round((width - sWidth) / 2);
+        } else if (sourceAspect < targetAspect) {
+          sHeight = Math.round(width / targetAspect);
+          sy = Math.round((height - sHeight) / 2);
+        }
+
+        const targetWidth = Math.min(sWidth, maxWidth);
+        const targetHeight = Math.round(targetWidth / targetAspect);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+
+        const ctx = canvas.getContext("2d", { alpha: false });
+        if (!ctx) {
+          throw new Error("Canvas context is not available in this browser.");
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+        ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, targetWidth, targetHeight);
+
+        const finalize = (blob: Blob, type: string, ext: string) => {
+          const originalSize = file.size;
+          const compressedSize = blob.size;
+          const reduction = Math.max(
+            0,
+            Math.round(((originalSize - compressedSize) / originalSize) * 100)
+          );
+          const baseName = file.name.replace(/\.[^/.]+$/, "");
+          const compressedFile = new File([blob], `${baseName}${ext}`, {
+            type,
+            lastModified: Date.now(),
+          });
+          const previewUrl = URL.createObjectURL(blob);
+
+          resolve({
+            file: compressedFile,
+            blob,
+            previewUrl,
+            originalSize,
+            compressedSize,
+            reductionPercentage: reduction,
+            width: targetWidth,
+            height: targetHeight,
+          });
+        };
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              canvas.toBlob(
+                (fallbackBlob) => {
+                  if (!fallbackBlob) {
+                    reject(new Error("Image compression failed. Please try another image."));
+                    return;
+                  }
+                  finalize(fallbackBlob, "image/jpeg", ".jpg");
+                },
+                "image/jpeg",
+                quality
+              );
+              return;
+            }
+            finalize(blob, "image/webp", ".webp");
+          },
+          "image/webp",
+          quality
+        );
+      } catch (err) {
+        reject(err);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Failed to load image file. The file may be corrupted or unreadable."));
+    };
+
+    img.src = objectUrl;
+  });
+}

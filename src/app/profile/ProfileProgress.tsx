@@ -13,7 +13,7 @@ interface ProgressStep {
   /** Returns true when this step is complete */
   done: (profile: CandidateProfile | null, user: User | null) => boolean;
   /** Which modal to open (passed back up to parent) */
-  modal: "basics" | "bio" | "skills" | "resume" | "links" | "experience" | "preferences";
+  modal: "basics" | "bio" | "skills" | "resume" | "links" | "experience" | "project" | "preferences";
   /** Points weight (all steps are 1 point for now) */
   points?: number;
 }
@@ -69,6 +69,18 @@ const STEPS: ProgressStep[] = [
     modal: "experience",
   },
   {
+    id: "project",
+    label: "Featured project",
+    done: (p, u) => {
+      const projs =
+        p?.projects && p.projects.length > 0
+          ? p.projects
+          : (u?.user_metadata?.projects as unknown[] | undefined) || [];
+      return projs.length > 0;
+    },
+    modal: "project",
+  },
+  {
     id: "resume",
     label: "Resume / CV",
     done: (p, u) =>
@@ -111,7 +123,7 @@ interface ProfileProgressProps {
   profile: CandidateProfile | null;
   user: User | null;
   onOpenModal: (
-    modal: "basics" | "bio" | "skills" | "resume" | "links" | "experience" | "preferences"
+    modal: "basics" | "bio" | "skills" | "resume" | "links" | "experience" | "project" | "preferences"
   ) => void;
 }
 

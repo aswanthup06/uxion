@@ -13,6 +13,8 @@
     "seed": "node scripts/seed.mjs",
     "seed:test": "node scripts/seedTestData.mjs",
     "seed:test:clean": "node scripts/seedTestData.mjs --clean",
+    "seed:candidates": "node scripts/seedDummyCandidates.mjs",
+    "seed:candidates:clean": "node scripts/seedDummyCandidates.mjs --clean",
     "test:db": "node scripts/testSupabase.mjs"
   },
   "dependencies": {
