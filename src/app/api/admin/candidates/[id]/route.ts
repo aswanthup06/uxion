@@ -77,7 +77,8 @@ export async function GET(
             github_url: null,
             portfolio_url: null,
             role: "candidate",
-            is_public: Boolean(meta.is_public),
+            is_public:
+              typeof meta.is_public === "boolean" ? meta.is_public : true,
             created_at: u.created_at,
             updated_at: u.updated_at,
           };
@@ -115,7 +116,9 @@ export async function GET(
           candidate.is_public =
             typeof candidate.is_public === "boolean"
               ? candidate.is_public
-              : Boolean(meta.is_public);
+              : typeof meta.is_public === "boolean"
+                ? meta.is_public
+                : true;
           candidate.categories =
             Array.isArray(candidate.categories) && candidate.categories.length > 0
               ? candidate.categories

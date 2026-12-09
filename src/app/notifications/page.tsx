@@ -617,7 +617,7 @@ export default function NotificationsPage() {
                               ) : (
                                 <span>
                                   {item.type === "contact_request"
-                                    ? "Accept & Share Contact"
+                                    ? "Accept & Share Details"
                                     : "Share Details"}
                                 </span>
                               )}

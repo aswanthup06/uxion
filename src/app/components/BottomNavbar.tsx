@@ -9,10 +9,10 @@ import {
   RiBriefcase4Line,
   RiGroupFill,
   RiGroupLine,
-  RiLayoutGridFill,
-  RiLayoutGridLine,
   RiUser3Fill,
   RiUser3Line,
+  RiUserSearchFill,
+  RiUserSearchLine,
 } from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
 
@@ -30,8 +30,8 @@ export default function BottomNavbar() {
   }
 
   const effectivePath = pendingPath ?? pathname;
-  const isHome = effectivePath === "/";
   const isJobs = effectivePath.startsWith("/jobs");
+  const isTalents = effectivePath.startsWith("/candidates");
   const isPostJob = effectivePath === "/post-job";
   const isCommunity = effectivePath === "/communities";
   const ownProfilePath = profile?.username
@@ -49,33 +49,7 @@ export default function BottomNavbar() {
       className="fixed inset-x-3 bottom-[max(0.6rem,env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-md transition-all duration-200 md:hidden"
     >
       <nav className="relative flex h-[62px] items-center justify-around rounded-xl border border-border-default/80 bg-surface-card/90 px-1.5 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.12),0_4px_10px_-2px_rgba(0,0,0,0.06)] backdrop-blur-2xl transition-colors dark:border-white/10 dark:bg-surface-card/92 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-        {/* 1. Home Tab */}
-        <Link
-          href="/"
-          prefetch={true}
-          onClick={() => pathname !== "/" && setPendingPath("/")}
-          aria-current={isHome ? "page" : undefined}
-          className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
-            isHome
-              ? "text-brand"
-              : "text-text-muted hover:text-text-primary"
-          }`}
-        >
-          {isHome ? (
-            <RiLayoutGridFill size={20} className="text-brand transition-transform scale-105" />
-          ) : (
-            <RiLayoutGridLine size={20} className="transition-transform group-hover:scale-105" />
-          )}
-          <span
-            className={`mt-1 text-[10px] tracking-tight leading-none ${
-              isHome ? "font-bold text-brand" : "font-medium text-text-muted"
-            }`}
-          >
-            Home
-          </span>
-        </Link>
-
-        {/* 2. Jobs Tab */}
+        {/* 1. Jobs Tab */}
         <Link
           href="/jobs"
           prefetch={true}
@@ -98,6 +72,32 @@ export default function BottomNavbar() {
             }`}
           >
             Jobs
+          </span>
+        </Link>
+
+        {/* 2. Talents Tab */}
+        <Link
+          href="/candidates"
+          prefetch={true}
+          onClick={() => !pathname.startsWith("/candidates") && setPendingPath("/candidates")}
+          aria-current={isTalents ? "page" : undefined}
+          className={`relative flex flex-1 flex-col items-center justify-center py-1 transition-all duration-150 active:scale-90 ${
+            isTalents
+              ? "text-brand"
+              : "text-text-muted hover:text-text-primary"
+          }`}
+        >
+          {isTalents ? (
+            <RiUserSearchFill size={20} className="text-brand transition-transform scale-105" />
+          ) : (
+            <RiUserSearchLine size={20} className="transition-transform group-hover:scale-105" />
+          )}
+          <span
+            className={`mt-1 text-[10px] tracking-tight leading-none ${
+              isTalents ? "font-bold text-brand" : "font-medium text-text-muted"
+            }`}
+          >
+            Talents
           </span>
         </Link>
 

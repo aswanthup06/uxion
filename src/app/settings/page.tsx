@@ -26,7 +26,6 @@ import Modal from "@/app/components/Modal";
 import { Button } from "@/app/components/Button";
 import SiteFooter from "@/app/components/home/SiteFooter";
 import { createClient } from "@/lib/supabase/client";
-import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
 import { getPublicProfilePath } from "@/lib/validation/username";
 import {
   USER_SWR_KEYS,
@@ -95,21 +94,14 @@ export default function SettingsPage() {
     };
   }, [settingsData, savedUpiId]);
 
-  const profileCompletion = computeProfileCompletion(profile, user);
-  const isProfilePublic = Boolean(profile?.is_public);
-  const isPublishedOnTalents = isProfilePublic && profileCompletion.isComplete;
+  const isProfilePublic =
+    typeof profile?.is_public === "boolean" ? profile.is_public : true;
+  const isPublishedOnTalents = isProfilePublic;
 
-  // Toggle profile public visibility (requires 100% completion to turn Public)
+  // Toggle profile public visibility
   const handleToggleVisibility = async () => {
     if (!user || isTogglingVisibility) return;
     const nextPublic = !isProfilePublic;
-
-    if (nextPublic && !profileCompletion.isComplete) {
-      toast.error(
-        `Complete 100% of your profile first (${profileCompletion.pct}% done) to publish on Talents.`
-      );
-      return;
-    }
 
     setIsTogglingVisibility(true);
     try {
@@ -328,18 +320,8 @@ export default function SettingsPage() {
                 <p className="mt-1 text-xs text-text-muted leading-relaxed">
                   {isPublishedOnTalents
                     ? "Your profile is listed in the Talents directory. Direct links always work, and your email, phone, and resume PDF remain private."
-                    : profileCompletion.isComplete
-                      ? "Hidden from the Talents directory listing. Your direct profile link still works on resumes—toggle on to appear in Talents."
-                      : `Hidden from Talents listing (your direct profile link still works). Complete 100% of your profile (${profileCompletion.pct}% done) to appear in Talents.`}
+                    : "Hidden from the Talents directory listing. Your direct profile link still works on resumes—toggle on to appear in Talents."}
                 </p>
-                {!profileCompletion.isComplete && (
-                  <Link
-                    href="/profile"
-                    className="mt-1.5 inline-block text-xs font-semibold text-brand hover:underline"
-                  >
-                    Complete profile ({profileCompletion.completed}/{profileCompletion.total}) →
-                  </Link>
-                )}
                 {user && (
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     <Link
@@ -385,9 +367,7 @@ export default function SettingsPage() {
                 title={
                   isPublishedOnTalents
                     ? "Make profile private"
-                    : profileCompletion.isComplete
-                      ? "Publish profile on Talents"
-                      : "Complete 100% of your profile first"
+                    : "Publish profile on Talents"
                 }
               >
                 <span

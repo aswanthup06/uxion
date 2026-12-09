@@ -64,7 +64,6 @@ import {
 } from "@/lib/validation/username";
 import type { RecommendedCommunityGroup } from "@/lib/community/constants";
 import {
-  computeProfileCompletion,
   extractCandidateViewData,
   formatExperienceDescription,
   formatExperienceMonth,
@@ -134,23 +133,15 @@ export default function FullCandidateProfile() {
   const [isDraggingResume, setIsDraggingResume] = useState(false);
   const resumeFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Profile visibility: allowed only once 100% complete
+  // Profile visibility (defaults to public; candidates can switch to private anytime)
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
-  const profileCompletion = computeProfileCompletion(profile, user);
-  const isProfilePublic = Boolean(profile?.is_public);
-  const isPublishedOnTalents = isProfilePublic && profileCompletion.isComplete;
+  const isProfilePublic =
+    typeof profile?.is_public === "boolean" ? profile.is_public : true;
+  const isPublishedOnTalents = isProfilePublic;
 
   const toggleProfileVisibility = async () => {
     if (!user || isUpdatingVisibility) return;
     const nextPublic = !isProfilePublic;
-
-    if (nextPublic && !profileCompletion.isComplete) {
-      const remaining = profileCompletion.total - profileCompletion.completed;
-      toast.error(
-        `Complete 100% of your profile first (${profileCompletion.pct}% done · ${remaining} ${remaining === 1 ? "step" : "steps"} left).`
-      );
-      return;
-    }
 
     setIsUpdatingVisibility(true);
     try {
@@ -2031,9 +2022,7 @@ export default function FullCandidateProfile() {
                     <p className="mt-0.5 text-2xs leading-relaxed text-text-muted">
                       {isPublishedOnTalents
                         ? "Listed on Talents. Email, phone & resume stay private."
-                        : profileCompletion.isComplete
-                          ? "Hidden from Talents listing (your direct URL still works on resumes)."
-                          : `Hidden from Talents listing (direct URL still works). Complete 100% (${profileCompletion.pct}% done) to list on Talents.`}
+                        : "Hidden from Talents listing (your direct URL still works on resumes)."}
                     </p>
                   </div>
                   <button
@@ -2042,16 +2031,12 @@ export default function FullCandidateProfile() {
                     onClick={toggleProfileVisibility}
                     className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-pill px-2.5 py-1 text-2xs font-semibold transition-colors disabled:opacity-50 ${isPublishedOnTalents
                       ? "bg-brand-soft text-brand hover:bg-brand-soft/80"
-                      : profileCompletion.isComplete
-                        ? "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
-                        : "bg-surface-subtle text-text-muted hover:bg-surface-muted"
+                      : "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
                       }`}
                     title={
                       isPublishedOnTalents
                         ? "Click to make profile private"
-                        : profileCompletion.isComplete
-                          ? "Click to publish profile on Talents"
-                          : "Complete 100% of your profile to unlock public visibility"
+                        : "Click to publish profile on Talents"
                     }
                   >
                     {isUpdatingVisibility ? (

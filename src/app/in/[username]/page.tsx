@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import nextDynamic from "next/dynamic";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createServerAuthClient } from "@/lib/supabase/server";
@@ -6,7 +8,11 @@ import { getCandidateViewerAccess } from "@/lib/supabase/candidate-requests";
 import { validateUsername } from "@/lib/validation/username";
 import { buildCandidateMetadata } from "@/lib/seo/candidate-metadata";
 import CandidatePublicClient from "@/app/candidates/[id]/CandidatePublicClient";
-import FullCandidateProfile from "@/app/profile/FullCandidateProfile";
+import { CandidateDetailSkeleton } from "@/app/components/CandidateDetailSkeleton";
+
+const FullCandidateProfile = nextDynamic(
+  () => import("@/app/profile/FullCandidateProfile")
+);
 
 export const dynamic = "force-dynamic";
 
@@ -27,19 +33,11 @@ export async function generateMetadata({
   return buildCandidateMetadata(candidate);
 }
 
-export default async function UsernamePublicProfilePage({
-  params,
-}: UsernameProfilePageProps) {
-  const { username } = await params;
-  const check = validateUsername(username);
-  if (!check.valid) {
-    notFound();
-  }
-
-  if (username !== check.normalized) {
-    permanentRedirect(`/in/${check.normalized}`);
-  }
-
+async function UsernameProfileContent({
+  normalizedUsername,
+}: {
+  normalizedUsername: string;
+}) {
   let viewerUserId: string | null = null;
   try {
     const authSupabase = await createServerAuthClient();
@@ -50,7 +48,7 @@ export default async function UsernamePublicProfilePage({
   }
 
   const candidate = await getPublicCandidateByUsername(
-    check.normalized,
+    normalizedUsername,
     viewerUserId
   );
   if (!candidate) {
@@ -71,5 +69,25 @@ export default async function UsernamePublicProfilePage({
       candidate={candidate}
       initialAccess={initialAccess}
     />
+  );
+}
+
+export default async function UsernamePublicProfilePage({
+  params,
+}: UsernameProfilePageProps) {
+  const { username } = await params;
+  const check = validateUsername(username);
+  if (!check.valid) {
+    notFound();
+  }
+
+  if (username !== check.normalized) {
+    permanentRedirect(`/in/${check.normalized}`);
+  }
+
+  return (
+    <Suspense fallback={<CandidateDetailSkeleton />}>
+      <UsernameProfileContent normalizedUsername={check.normalized} />
+    </Suspense>
   );
 }

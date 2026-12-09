@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,6 +16,7 @@ import {
   RiRestartLine,
   RiSearchLine,
   RiUser3Fill,
+  RiVerifiedBadgeFill,
 } from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -33,6 +35,14 @@ import type {
   ExperienceLevel,
 } from "@/lib/supabase/public-candidates";
 import { getPublicProfilePath } from "@/lib/validation/username";
+import CandidatesLoading from "./loading";
+import { CandidateQuickViewModal } from "./CandidateQuickViewModal";
+
+const TALENTS_PAGE_SIZE = 24;
+const CLIENT_CACHE_TTL_MS = 60_000;
+
+let cachedDirectoryTalents: DirectoryTalent[] | null = null;
+let cachedDirectoryFetchedAt = 0;
 
 const POPULAR_CITIES = [
   "Bengaluru",
@@ -171,12 +181,20 @@ function CandidateCardItem({
   candidate,
   isShortlisted,
   onToggleShortlist,
+  onSelect,
+  onHideOwnProfile,
+  onCompleteOwnProfile,
+  isHidingProfile,
   matchTier,
   isOwnCard,
 }: {
   candidate: DirectoryTalent;
   isShortlisted: boolean;
   onToggleShortlist: (id: string) => void;
+  onSelect: (candidate: DirectoryTalent) => void;
+  onHideOwnProfile: () => void;
+  onCompleteOwnProfile: () => void;
+  isHidingProfile: boolean;
   matchTier: LocationMatchTier;
   isOwnCard: boolean;
 }) {
@@ -213,12 +231,20 @@ function CandidateCardItem({
           ? "/profile"
           : getPublicProfilePath(candidate)
       }
+      prefetch={false}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+          return;
+        }
+        e.preventDefault();
+        onSelect(candidate);
+      }}
       aria-label={
         isOwnCard
           ? "Open your profile"
           : `View ${candidate.name} — ${candidate.role}`
       }
-      className="group relative flex cursor-pointer flex-col justify-between rounded-card bg-surface-card p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      className="group relative flex h-full min-h-[208px] cursor-pointer flex-col justify-between rounded-card bg-surface-card p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
       <div>
         {/* Top: Avatar + Name + Shortlist */}
@@ -229,12 +255,30 @@ function CandidateCardItem({
               avatarUrl={candidate.avatarUrl}
             />
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <h2 className="truncate text-[16px] font-semibold leading-snug tracking-[-0.015em] text-text-primary transition-colors group-hover:text-brand">
                   {candidate.name}
                 </h2>
+                {candidate.isProfileComplete ? (
+                  <span
+                    title="100% profile complete"
+                    className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold tabular-nums text-brand"
+                  >
+                    <RiVerifiedBadgeFill className="h-3.5 w-3.5 shrink-0" />
+                    <span>100%</span>
+                  </span>
+                ) : (
+                  candidate.completionPct > 0 && (
+                    <span
+                      title={`${candidate.completionPct}% profile complete`}
+                      className="shrink-0 text-[11px] font-medium tabular-nums text-text-muted"
+                    >
+                      {candidate.completionPct}%
+                    </span>
+                  )
+                )}
                 {isOwnCard && (
-                  <span className="shrink-0 rounded-pill bg-surface-subtle px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
+                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
                     You
                   </span>
                 )}
@@ -244,9 +288,17 @@ function CandidateCardItem({
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 flex flex-wrap items-center text-xs text-text-muted">
-                <span className="truncate font-medium text-text-secondary">
-                  {candidate.role}
+              <p className="mt-0.5 flex items-center text-xs text-text-muted">
+                <span
+                  className={`truncate font-medium ${
+                    candidate.hasProfileDetails
+                      ? "text-text-secondary"
+                      : "text-text-muted"
+                  }`}
+                >
+                  {candidate.hasProfileDetails
+                    ? candidate.role
+                    : "Profile not added"}
                 </span>
               </p>
             </div>
@@ -273,57 +325,110 @@ function CandidateCardItem({
           </button>
         </div>
 
-        {/* Clean Editorial Metadata: Work Mode · Experience · Projects */}
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-secondary">
-          <span className="font-semibold text-brand">{candidate.workMode}</span>
-          {candidate.experienceYears > 0 && (
-            <>
-              <span className="text-border-strong select-none">·</span>
-              <span>{candidate.experienceYears} yrs exp</span>
-            </>
-          )}
-          {candidate.projectsCount > 0 && (
-            <>
-              <span className="text-border-strong select-none">·</span>
-              <span className="text-text-muted">
-                {candidate.projectsCount}{" "}
-                {candidate.projectsCount === 1 ? "project" : "projects"}
-              </span>
-            </>
-          )}
-        </div>
-
-        {/* Compact Skills */}
-        {visibleSkills.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-text-secondary">
-            {visibleSkills.map((skill, idx) => (
-              <span key={skill} className="inline-flex items-center gap-2">
-                {idx > 0 && (
-                  <span className="text-border-strong select-none">·</span>
+        {!candidate.hasProfileDetails ? (
+          isOwnCard ? (
+            <div className="mt-3.5 space-y-2.5">
+              <p className="text-xs text-text-muted">
+                You haven&apos;t started your profile yet.
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isHidingProfile}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onHideOwnProfile();
+                  }}
+                  className="inline-flex h-7.5 cursor-pointer items-center justify-center rounded-control border border-border-default px-2.5 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isHidingProfile ? "Hiding..." : "Hide profile"}
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onCompleteOwnProfile();
+                  }}
+                  className="inline-flex h-7.5 cursor-pointer items-center justify-center rounded-control bg-brand px-2.5 text-[11px] font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
+                >
+                  Complete profile
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-3.5 text-xs text-text-muted">
+              This candidate hasn&apos;t added their profile details yet.
+            </p>
+          )
+        ) : (
+          <>
+            {/* Clean Editorial Metadata: Work Mode · Experience · Projects */}
+            {(candidate.workMode ||
+              candidate.experienceYears > 0 ||
+              candidate.projectsCount > 0) && (
+              <div className="mt-3.5 flex items-center gap-x-2 overflow-hidden whitespace-nowrap text-xs text-text-secondary">
+                {candidate.workMode && (
+                  <span className="font-semibold text-brand">
+                    {candidate.workMode}
+                  </span>
                 )}
-                <span>{skill}</span>
-              </span>
-            ))}
-            {extraSkillsCount > 0 && (
-              <span className="inline-flex items-center gap-2 text-text-muted">
-                <span className="text-border-strong select-none">·</span>
-                <span>+{extraSkillsCount}</span>
-              </span>
+                {candidate.experienceYears > 0 && (
+                  <>
+                    {candidate.workMode && (
+                      <span className="text-border-strong select-none">·</span>
+                    )}
+                    <span>{candidate.experienceYears} yrs exp</span>
+                  </>
+                )}
+                {candidate.projectsCount > 0 && (
+                  <>
+                    {(candidate.workMode || candidate.experienceYears > 0) && (
+                      <span className="text-border-strong select-none">·</span>
+                    )}
+                    <span className="text-text-muted">
+                      {candidate.projectsCount}{" "}
+                      {candidate.projectsCount === 1 ? "project" : "projects"}
+                    </span>
+                  </>
+                )}
+              </div>
             )}
-          </div>
-        )}
 
-        {/* Preferred Locations & Relocate Status */}
-        {preferenceParts.length > 0 && (
-          <p
-            className={`mt-2.5 truncate text-[11px] ${
-              matchTier === 2 || matchTier === 3
-                ? "font-medium text-brand"
-                : "text-text-muted"
-            }`}
-          >
-            {preferenceParts.join(" · ")}
-          </p>
+            {/* Compact Skills */}
+            {visibleSkills.length > 0 && (
+              <div className="mt-2.5 flex items-center gap-x-2 overflow-hidden whitespace-nowrap text-[11px] font-medium text-text-secondary">
+                {visibleSkills.map((skill, idx) => (
+                  <span key={skill} className="inline-flex shrink-0 items-center gap-2">
+                    {idx > 0 && (
+                      <span className="text-border-strong select-none">·</span>
+                    )}
+                    <span>{skill}</span>
+                  </span>
+                ))}
+                {extraSkillsCount > 0 && (
+                  <span className="inline-flex shrink-0 items-center gap-2 text-text-muted">
+                    <span className="text-border-strong select-none">·</span>
+                    <span>+{extraSkillsCount}</span>
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Preferred Locations & Relocate Status */}
+            {preferenceParts.length > 0 && (
+              <p
+                className={`mt-2.5 truncate text-[11px] ${
+                  matchTier === 2 || matchTier === 3
+                    ? "font-medium text-brand"
+                    : "text-text-muted"
+                }`}
+              >
+                {preferenceParts.join(" · ")}
+              </p>
+            )}
+          </>
         )}
       </div>
 
@@ -363,11 +468,60 @@ function CandidateCardItem({
 }
 
 export default function CandidatesDirectoryClient({
-  talents,
+  talents: initialTalents,
 }: {
-  talents: DirectoryTalent[];
-}) {
+  talents?: DirectoryTalent[];
+} = {}) {
+  const router = useRouter();
   const { user } = useAuth();
+  const [isHidingProfile, setIsHidingProfile] = useState(false);
+  const [fetchedTalents, setFetchedTalents] = useState<DirectoryTalent[]>(
+    () => cachedDirectoryTalents ?? []
+  );
+  const [isLoadingTalents, setIsLoadingTalents] = useState<boolean>(
+    () => initialTalents === undefined && cachedDirectoryTalents === null
+  );
+
+  const talents = initialTalents ?? fetchedTalents;
+
+  useEffect(() => {
+    if (initialTalents !== undefined) {
+      cachedDirectoryTalents = initialTalents;
+      cachedDirectoryFetchedAt = Date.now();
+      return;
+    }
+
+    const isCacheFresh =
+      cachedDirectoryTalents !== null &&
+      Date.now() - cachedDirectoryFetchedAt < CLIENT_CACHE_TTL_MS;
+
+    if (isCacheFresh) {
+      return;
+    }
+
+    let cancelled = false;
+    fetch("/api/candidates")
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Failed"))))
+      .then((data: { talents?: DirectoryTalent[] }) => {
+        if (cancelled) return;
+        const next = Array.isArray(data.talents) ? data.talents : [];
+        cachedDirectoryTalents = next;
+        cachedDirectoryFetchedAt = Date.now();
+        setFetchedTalents(next);
+      })
+      .catch((err) => {
+        console.warn("Could not fetch talents:", err);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoadingTalents(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialTalents]);
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
   const [locationScope, setLocationScope] = useState<LocationScope>("all");
@@ -379,6 +533,58 @@ export default function CandidatesDirectoryClient({
   const [shortlistedOnly, setShortlistedOnly] = useState(false);
   const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [activeCandidate, setActiveCandidate] =
+    useState<DirectoryTalent | null>(null);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveCandidate(null);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  const openCandidatePreview = (candidate: DirectoryTalent) => {
+    setActiveCandidate(candidate);
+    if (!window.history.state?.candidatePreview) {
+      window.history.pushState({ candidatePreview: candidate.id }, "");
+    }
+  };
+
+  const closeCandidatePreview = () => {
+    if (window.history.state?.candidatePreview) {
+      window.history.back();
+      return;
+    }
+    setActiveCandidate(null);
+  };
+
+  const handleHideOwnProfile = async () => {
+    if (!user?.id || isHidingProfile) return;
+    setIsHidingProfile(true);
+    try {
+      const res = await fetch("/api/profile/visibility", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isPublic: false }),
+      });
+      if (res.ok) {
+        setFetchedTalents((prev) => prev.filter((t) => t.id !== user.id));
+        if (cachedDirectoryTalents) {
+          cachedDirectoryTalents = cachedDirectoryTalents.filter(
+            (t) => t.id !== user.id
+          );
+        }
+        if (activeCandidate?.id === user.id) {
+          closeCandidatePreview();
+        }
+      }
+    } catch (err) {
+      console.warn("Could not hide profile:", err);
+    } finally {
+      setIsHidingProfile(false);
+    }
+  };
 
   const locDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -554,6 +760,43 @@ export default function CandidatesDirectoryClient({
     shortlistedOnly,
     shortlistedIds,
   ]);
+
+  const [visibleCount, setVisibleCount] = useState(TALENTS_PAGE_SIZE);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  const visibleCandidates = useMemo(
+    () => filteredCandidates.slice(0, visibleCount),
+    [filteredCandidates, visibleCount]
+  );
+  const hasMore = visibleCount < filteredCandidates.length;
+
+  const filterKey = `${search}|${location}|${locationScope}|${workMode}|${category}|${experience}|${relocateOnly}|${shortlistedOnly}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey);
+    setVisibleCount(TALENTS_PAGE_SIZE);
+  }
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !hasMore) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisibleCount((prev) =>
+            Math.min(prev + TALENTS_PAGE_SIZE, filteredCandidates.length)
+          );
+        }
+      },
+      { root: null, rootMargin: "400px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, filteredCandidates.length]);
+
+  if (isLoadingTalents) {
+    return <CandidatesLoading />;
+  }
 
   return (
     <div className="min-h-full bg-surface-page text-text-primary lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
@@ -944,21 +1187,74 @@ export default function CandidatesDirectoryClient({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {filteredCandidates.map(({ candidate, matchTier }) => (
-                <CandidateCardItem
-                  key={candidate.id}
-                  candidate={candidate}
-                  isShortlisted={shortlistedIds.includes(candidate.id)}
-                  onToggleShortlist={toggleShortlist}
-                  matchTier={matchTier}
-                  isOwnCard={Boolean(user?.id && candidate.id === user.id)}
-                />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {visibleCandidates.map(({ candidate, matchTier }) => (
+                  <CandidateCardItem
+                    key={candidate.id}
+                    candidate={candidate}
+                    isShortlisted={shortlistedIds.includes(candidate.id)}
+                    onToggleShortlist={toggleShortlist}
+                    onSelect={openCandidatePreview}
+                    onHideOwnProfile={handleHideOwnProfile}
+                    onCompleteOwnProfile={() =>
+                      router.push(
+                        candidate.username
+                          ? `/in/${candidate.username}`
+                          : "/profile"
+                      )
+                    }
+                    isHidingProfile={isHidingProfile}
+                    matchTier={matchTier}
+                    isOwnCard={Boolean(user?.id && candidate.id === user.id)}
+                  />
+                ))}
+              </div>
+
+              {/* Pagination / End indicator */}
+              <div
+                ref={sentinelRef}
+                className="mt-10 flex flex-col items-center gap-3"
+              >
+                <p className="text-xs text-text-muted">
+                  Showing {visibleCandidates.length} of{" "}
+                  {filteredCandidates.length} talents
+                </p>
+                {hasMore && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVisibleCount((prev) =>
+                        Math.min(
+                          prev + TALENTS_PAGE_SIZE,
+                          filteredCandidates.length
+                        )
+                      )
+                    }
+                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-surface-subtle px-5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                  >
+                    Load more talents
+                  </button>
+                )}
+              </div>
+            </>
           )}
         </div>
       </div>
+
+      <CandidateQuickViewModal
+        activeCandidate={activeCandidate}
+        onClose={closeCandidatePreview}
+        isShortlisted={
+          activeCandidate ? shortlistedIds.includes(activeCandidate.id) : false
+        }
+        onToggleShortlist={toggleShortlist}
+        onHideOwnProfile={handleHideOwnProfile}
+        isHidingProfile={isHidingProfile}
+        isOwnCard={Boolean(
+          activeCandidate && user?.id && activeCandidate.id === user.id
+        )}
+      />
     </div>
   );
 }

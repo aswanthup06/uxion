@@ -1,5 +1,6 @@
-import { getServiceSupabase } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
 import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
+import { getServiceSupabase } from "@/lib/supabase/server";
 import type {
   CandidateEducation,
   CandidateProfile,
@@ -33,6 +34,9 @@ export interface DirectoryTalent {
   lastActive: string;
   activeDaysAgo: number;
   isDummy: boolean;
+  isProfileComplete: boolean;
+  completionPct: number;
+  hasProfileDetails: boolean;
 }
 
 export interface PublicCandidateView {
@@ -144,7 +148,9 @@ export function mergeProfileRowWithMeta(
   const isPublic =
     typeof row?.is_public === "boolean"
       ? row.is_public
-      : Boolean(meta.is_public);
+      : typeof meta.is_public === "boolean"
+        ? meta.is_public
+        : true;
 
   const rawUsername =
     (row?.username as string | null) ||
@@ -213,48 +219,74 @@ export function mergeProfileRowWithMeta(
   };
 }
 
+const DIRECTORY_PROFILE_COLUMNS = [
+  "id",
+  "username",
+  "email",
+  "full_name",
+  "avatar_url",
+  "headline",
+  "location",
+  "summary",
+  "skills",
+  "experiences",
+  "educations",
+  "projects",
+  "categories",
+  "target_roles",
+  "target_locations",
+  "work_modes",
+  "resume_url",
+  "linkedin_url",
+  "portfolio_url",
+  "github_url",
+  "is_public",
+  "created_at",
+  "updated_at",
+].join(", ");
+
 /**
- * Fetches all public, 100%-complete candidate profiles for the /candidates directory.
- * Strictly strips private PII (email, phone, resume_url).
+ * Fetches all public candidate profiles for the /candidates directory.
+ * Strictly strips private PII (email, phone, resume_url) and skips Auth Admin listUsers.
  */
-export async function getPublicDirectoryTalents(): Promise<DirectoryTalent[]> {
+async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]> {
   try {
     const supabase = getServiceSupabase();
-    const [profilesRes, authRes] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("*")
-        .order("updated_at", { ascending: false }),
-      supabase.auth.admin
-        .listUsers({ perPage: 1000 })
-        .catch(() => ({ data: { users: [] } })),
-    ]);
+    const { data, error } = await supabase
+      .from("profiles")
+      .select(DIRECTORY_PROFILE_COLUMNS)
+      .eq("is_public", true)
+      .order("updated_at", { ascending: false });
 
-    if (profilesRes.error || !Array.isArray(profilesRes.data)) {
+    if (error || !Array.isArray(data)) {
       return [];
     }
 
-    const authMap = new Map(
-      (authRes.data?.users || []).map((u) => [u.id, u])
-    );
-
     const talents: DirectoryTalent[] = [];
 
-    for (const row of profilesRes.data as Record<string, unknown>[]) {
+    for (const row of data as unknown as Record<string, unknown>[]) {
       const id = row.id as string | undefined;
       if (!id) continue;
 
-      const merged = mergeProfileRowWithMeta(row, authMap.get(id));
+      const merged = mergeProfileRowWithMeta(row);
       if (!merged || !merged.is_public) continue;
 
-      const completion = computeProfileCompletion(merged);
-      if (!completion.isComplete) continue;
-
       const experiences = merged.experiences || [];
+      const educations = merged.educations || [];
       const projects = merged.projects || [];
       const categories = merged.categories || [];
       const targetLocations = merged.target_locations || [];
       const workModes = merged.work_modes || [];
+
+      const completion = computeProfileCompletion(merged);
+      const hasProfileDetails = Boolean(
+        merged.headline?.trim() ||
+          merged.summary?.trim() ||
+          (merged.skills || []).length > 0 ||
+          experiences.length > 0 ||
+          educations.length > 0 ||
+          projects.length > 0
+      );
 
       const expYears = computeExperienceYears(experiences);
       const expLevel = getExperienceLevel(expYears);
@@ -287,7 +319,7 @@ export async function getPublicDirectoryTalents(): Promise<DirectoryTalent[]> {
         location: merged.location || "",
         preferredLocations: targetLocations,
         readyToRelocate,
-        workMode: workModes[0] || "Remote",
+        workMode: workModes[0] || "",
         workModes,
         experienceYears: expYears,
         experienceLevel: expLevel,
@@ -298,6 +330,9 @@ export async function getPublicDirectoryTalents(): Promise<DirectoryTalent[]> {
         lastActive: active.label,
         activeDaysAgo: active.daysAgo,
         isDummy: merged.email.toLowerCase().endsWith("@zenoway.local"),
+        isProfileComplete: completion.isComplete,
+        completionPct: completion.pct,
+        hasProfileDetails,
       });
     }
 
@@ -308,6 +343,15 @@ export async function getPublicDirectoryTalents(): Promise<DirectoryTalent[]> {
   }
 }
 
+export const getPublicDirectoryTalents = unstable_cache(
+  fetchPublicDirectoryTalentsUncached,
+  ["public-directory-talents"],
+  {
+    revalidate: 60,
+    tags: ["public-directory-talents"],
+  }
+);
+
 function buildPublicCandidateView(
   merged: CandidateProfile | null,
   viewerUserId?: string | null
@@ -315,8 +359,7 @@ function buildPublicCandidateView(
   if (!merged) return null;
 
   const isOwner = Boolean(viewerUserId && viewerUserId === merged.id);
-  const completion = computeProfileCompletion(merged);
-  const isListedOnTalents = Boolean(merged.is_public) && completion.isComplete;
+  const isListedOnTalents = Boolean(merged.is_public);
 
   return {
     id: merged.id,
@@ -395,9 +438,14 @@ export async function getPublicCandidateByUsername(
       .maybeSingle();
 
     if (!profileErr && profileRow?.id) {
-      const authRes = await supabase.auth.admin
-        .getUserById(profileRow.id as string)
-        .catch(() => ({ data: { user: null } }));
+      const hasFullName =
+        typeof profileRow.full_name === "string" &&
+        profileRow.full_name.trim().length > 0;
+      const authRes = hasFullName
+        ? { data: { user: null } }
+        : await supabase.auth.admin
+            .getUserById(profileRow.id as string)
+            .catch(() => ({ data: { user: null } }));
       const merged = mergeProfileRowWithMeta(
         profileRow as Record<string, unknown>,
         authRes.data?.user || null

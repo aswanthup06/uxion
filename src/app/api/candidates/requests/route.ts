@@ -66,21 +66,14 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => null);
     const candidateId =
       typeof body?.candidateId === "string" ? body.candidateId.trim() : "";
-    const requestType = body?.requestType as AccessRequestType | undefined;
+    const requestType: AccessRequestType =
+      body?.requestType === "basic_request"
+        ? "basic_request"
+        : "contact_request";
 
     if (!UUID_RE.test(candidateId)) {
       return NextResponse.json(
         { error: "Invalid candidateId." },
-        { status: 400 }
-      );
-    }
-
-    if (requestType !== "basic_request" && requestType !== "contact_request") {
-      return NextResponse.json(
-        {
-          error:
-            "Invalid requestType. Expected 'basic_request' or 'contact_request'.",
-        },
         { status: 400 }
       );
     }
@@ -240,10 +233,10 @@ export async function POST(req: NextRequest) {
     const roleContext = role ? ` for ${role}` : "";
 
     const title = isContact
-      ? "Direct Contact Request"
+      ? "Contact & Details Request"
       : "Salary & Notice Period Request";
     const message = isContact
-      ? `${senderContext} requested to connect and view your direct phone, personal email, ATS resume PDF, and hiring expectations${roleContext}.`
+      ? `${senderContext} requested to connect and view your direct phone, personal email, ATS resume PDF, expected CTC, and notice period${roleContext}.`
       : `${senderContext} requested to view your expected CTC and notice period${roleContext}.`;
 
     const { error: notifErr } = await serviceSupabase
@@ -291,6 +284,95 @@ export async function POST(req: NextRequest) {
       "POST /api/candidates/requests",
       err,
       "Failed to submit request."
+    );
+  }
+}
+
+/**
+ * DELETE /api/candidates/requests?candidateId=<uuid>
+ * Cancels the signed-in requester's pending request (cascades to candidate's notification).
+ */
+export async function DELETE(req: NextRequest) {
+  try {
+    const user = await getAuthenticatedApiUser(req);
+    if (!user) {
+      return NextResponse.json(
+        { error: "Unauthorized. Please sign in to cancel a request." },
+        { status: 401 }
+      );
+    }
+
+    const candidateId = req.nextUrl.searchParams.get("candidateId")?.trim() || "";
+    if (!UUID_RE.test(candidateId)) {
+      return NextResponse.json(
+        { error: "Valid candidateId is required." },
+        { status: 400 }
+      );
+    }
+
+    const serviceSupabase = getServiceSupabase();
+
+    const { data: deletedRows, error: deleteErr } = await serviceSupabase
+      .from("candidate_access_requests")
+      .delete()
+      .eq("requester_id", user.id)
+      .eq("candidate_id", candidateId)
+      .eq("status", "pending")
+      .select("id");
+
+    if (deleteErr) {
+      if (isMissingDbObjectError(deleteErr)) {
+        return NextResponse.json(
+          {
+            error:
+              "Database setup incomplete: please run migration 20261209000003_requests_and_notifications.sql in Supabase.",
+          },
+          { status: 503 }
+        );
+      }
+      return serverErrorResponse(
+        "DELETE /api/candidates/requests",
+        deleteErr,
+        "Unable to cancel request."
+      );
+    }
+
+    const updatedAccess = await getCandidateViewerAccess(candidateId, user.id);
+
+    if (!deletedRows || deletedRows.length === 0) {
+      if (
+        updatedAccess.contactStatus === "approved" ||
+        updatedAccess.contactStatus === "declined" ||
+        updatedAccess.basicStatus === "approved" ||
+        updatedAccess.basicStatus === "declined"
+      ) {
+        return NextResponse.json(
+          {
+            error: "Candidate already responded to this request.",
+            access: updatedAccess,
+          },
+          { status: 409 }
+        );
+      }
+
+      return NextResponse.json(
+        { error: "No pending request found to cancel.", access: updatedAccess },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        access: updatedAccess,
+      },
+      { status: 200 }
+    );
+  } catch (err) {
+    return serverErrorResponse(
+      "DELETE /api/candidates/requests",
+      err,
+      "Failed to cancel request."
     );
   }
 }

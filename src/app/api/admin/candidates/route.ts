@@ -138,7 +138,9 @@ export async function GET(req: NextRequest) {
         is_public:
           typeof candidate.is_public === "boolean"
             ? candidate.is_public
-            : Boolean(meta.is_public),
+            : typeof meta.is_public === "boolean"
+              ? meta.is_public
+              : true,
         unlock_count: unlockStat.count,
         unlock_spent_inr: unlockStat.spentInr,
       };

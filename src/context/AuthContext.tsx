@@ -210,7 +210,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           is_public:
             typeof profileRecord.is_public === "boolean"
               ? profileRecord.is_public
-              : Boolean(meta.is_public),
+              : typeof meta.is_public === "boolean"
+                ? meta.is_public
+                : true,
         } as CandidateProfile;
         setProfile(nextProfile);
 
@@ -259,7 +261,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           github_url: null,
           portfolio_url: null,
           role: "candidate",
-          is_public: Boolean(meta.is_public),
+          is_public:
+            typeof meta.is_public === "boolean" ? meta.is_public : true,
         };
         setProfile(fallbackProfile);
 

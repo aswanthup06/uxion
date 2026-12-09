@@ -323,7 +323,7 @@ export default function AdminCandidateDetailPage() {
   const { featuredProject, otherProjects } = splitFeaturedProject(projects);
   const profileCompletion = computeProfileCompletion(candidate);
   const isPublishedOnTalents =
-    Boolean(candidate.is_public) && profileCompletion.isComplete;
+    typeof candidate.is_public === "boolean" ? candidate.is_public : true;
   const initials =
     name
       .split(" ")
