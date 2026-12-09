@@ -21,7 +21,11 @@ import {
   RiWallet3Fill,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
-import { useAuth } from "@/context/AuthContext";
+import {
+  resolveProfileVisibility,
+  useAuth,
+  type ProfileVisibilityMode,
+} from "@/context/AuthContext";
 import Modal from "@/app/components/Modal";
 import { Button } from "@/app/components/Button";
 import SiteFooter from "@/app/components/home/SiteFooter";
@@ -94,14 +98,14 @@ export default function SettingsPage() {
     };
   }, [settingsData, savedUpiId]);
 
-  const isProfilePublic =
-    typeof profile?.is_public === "boolean" ? profile.is_public : true;
-  const isPublishedOnTalents = isProfilePublic;
+  const currentVisibility: ProfileVisibilityMode = resolveProfileVisibility(
+    profile?.visibility,
+    profile?.is_public
+  );
 
-  // Toggle profile public visibility
-  const handleToggleVisibility = async () => {
-    if (!user || isTogglingVisibility) return;
-    const nextPublic = !isProfilePublic;
+  // Update 3-state profile visibility
+  const handleSelectVisibility = async (nextVisibility: ProfileVisibilityMode) => {
+    if (!user || isTogglingVisibility || nextVisibility === currentVisibility) return;
 
     setIsTogglingVisibility(true);
     try {
@@ -118,7 +122,7 @@ export default function SettingsPage() {
             ? { Authorization: `Bearer ${session.access_token}` }
             : {}),
         },
-        body: JSON.stringify({ isPublic: nextPublic }),
+        body: JSON.stringify({ visibility: nextVisibility }),
       });
 
       const data = await res.json().catch(() => null);
@@ -128,9 +132,11 @@ export default function SettingsPage() {
 
       await refreshProfile();
       toast.success(
-        nextPublic
+        nextVisibility === "public"
           ? "Your profile is now public on Talents!"
-          : "Your profile is now private."
+          : nextVisibility === "unlisted"
+            ? "Profile set to Unlisted (resume links still work)."
+            : "Your profile is now locked to Private."
       );
     } catch (err: unknown) {
       const msg =
@@ -293,34 +299,40 @@ export default function SettingsPage() {
             aria-labelledby="visibility-heading"
             className="rounded-panel border border-border-default bg-surface-card p-5 shadow-subtle sm:p-6"
           >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="max-w-md">
+            <div className="flex flex-col gap-4">
+              <div className="max-w-xl">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 id="visibility-heading" className="text-sm font-semibold text-text-primary">
-                    Public Profile Visibility
+                    Profile Visibility
                   </h2>
                   <span
                     className={`inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-3xs font-semibold ${
-                      isPublishedOnTalents
+                      currentVisibility === "public"
                         ? "bg-brand-soft text-brand"
                         : "bg-surface-subtle text-text-muted border border-border-default"
                     }`}
                   >
-                    {isPublishedOnTalents ? (
+                    {currentVisibility === "public" ? (
                       <>
                         <RiEyeFill size={11} /> Public on Talents
                       </>
+                    ) : currentVisibility === "unlisted" ? (
+                      <>
+                        <RiEyeOffFill size={11} /> Unlisted (Link Only)
+                      </>
                     ) : (
                       <>
-                        <RiEyeOffFill size={11} /> Private
+                        <RiEyeOffFill size={11} /> Private (Owner Only)
                       </>
                     )}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-text-muted leading-relaxed">
-                  {isPublishedOnTalents
-                    ? "Your profile is listed in the Talents directory. Direct links always work, and your email, phone, and resume PDF remain private."
-                    : "Hidden from the Talents directory listing. Your direct profile link still works on resumes—toggle on to appear in Talents."}
+                  {currentVisibility === "public"
+                    ? "Your profile is listed in the Talents directory. Direct links work, and your email, phone, and resume PDF remain private."
+                    : currentVisibility === "unlisted"
+                      ? "Hidden from the Talents directory and search engines, but anyone with your direct link (e.g. on your resume) can still view your profile."
+                      : "Completely locked. Only you can view your profile—direct links return Not Found for everyone else."}
                 </p>
                 {user && (
                   <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -348,35 +360,60 @@ export default function SettingsPage() {
                       }}
                       className="cursor-pointer text-xs font-semibold text-text-secondary hover:text-brand hover:underline"
                     >
-                      Copy Public Link ({getPublicProfilePath({ id: user.id, username: profile?.username })})
+                      Copy Profile Link ({getPublicProfilePath({ id: user.id, username: profile?.username })})
                     </button>
                   </div>
                 )}
               </div>
 
-              {/* Toggle Switch */}
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isPublishedOnTalents}
-                disabled={isTogglingVisibility}
-                onClick={handleToggleVisibility}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full px-0.5 transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 ${
-                  isPublishedOnTalents ? "bg-brand" : "bg-surface-muted"
-                }`}
-                title={
-                  isPublishedOnTalents
-                    ? "Make profile private"
-                    : "Publish profile on Talents"
-                }
+              {/* 3-State Visibility Selector */}
+              <div
+                role="group"
+                aria-label="Profile visibility mode"
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
               >
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                    isPublishedOnTalents ? "translate-x-5" : "translate-x-0"
-                  }`}
-                />
-              </button>
+                {(
+                  [
+                    {
+                      mode: "public",
+                      title: "Public",
+                      desc: "Listed in Talents directory & accessible via link",
+                    },
+                    {
+                      mode: "unlisted",
+                      title: "Unlisted",
+                      desc: "Hidden from Talents; resume link still works",
+                    },
+                    {
+                      mode: "private",
+                      title: "Private",
+                      desc: "Locked — only visible to you",
+                    },
+                  ] as const
+                ).map(({ mode, title, desc }) => {
+                  const active = currentVisibility === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      disabled={isTogglingVisibility}
+                      aria-pressed={active}
+                      onClick={() => handleSelectVisibility(mode)}
+                      className={`cursor-pointer rounded-card border p-3 text-left transition-colors disabled:opacity-50 ${
+                        active
+                          ? "border-brand bg-brand-soft/40"
+                          : "border-border-default bg-surface-base hover:border-brand/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-text-primary">{title}</span>
+                        {active && <RiCheckLine size={14} className="text-brand" />}
+                      </div>
+                      <p className="mt-1 text-2xs leading-snug text-text-muted">{desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </section>
 
@@ -407,6 +444,7 @@ export default function SettingsPage() {
               <div className="relative flex-1">
                 <input
                   type="text"
+                  maxLength={100}
                   value={upiId}
                   onChange={(e) => setUpiId(e.target.value)}
                   placeholder="e.g. aswanth@okhdfcbank or 9876543210@paytm"

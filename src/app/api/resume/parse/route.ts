@@ -1,7 +1,8 @@
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { sanitizeResumeData } from "@/lib/resume/validation";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { requireAuthenticatedResumeClient } from "@/lib/resume/server-db";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import zlib from "zlib";
 
 export const runtime = "nodejs";
@@ -249,8 +250,14 @@ const resumeParseSchema: Schema = {
 
 export async function POST(request: NextRequest) {
   try {
-    const clientIp = getClientIp(request);
-    const limitCheck = checkRateLimit("resume-parse", clientIp, RESUME_PARSE_RATE_LIMIT);
+    const auth = await requireAuthenticatedResumeClient();
+    if (!auth.ok) return auth.response;
+
+    const limitCheck = checkRateLimit(
+      "resume-parse",
+      `user:${auth.user.id}`,
+      RESUME_PARSE_RATE_LIMIT
+    );
     if (!limitCheck.allowed) {
       return NextResponse.json(
         {
@@ -306,20 +313,45 @@ export async function POST(request: NextRequest) {
       }
     } else {
       // JSON body option with base64 or raw text
-      const body = (await request.json().catch(() => ({}))) as {
+      const rawJsonText = await request.text();
+      if (Buffer.byteLength(rawJsonText, "utf8") > 15 * 1024 * 1024) {
+        return NextResponse.json(
+          { success: false, error: "Request payload exceeds the 10 MB file size limit." },
+          { status: 413 }
+        );
+      }
+
+      let body: {
         base64?: string;
         fileName?: string;
         mimeType?: string;
         text?: string;
-      };
-
-      if (body.text?.trim()) {
-        rawTextContent = body.text.trim();
+      } = {};
+      try {
+        const parsed = JSON.parse(rawJsonText);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          body = parsed as typeof body;
+        }
+      } catch {
+        return NextResponse.json(
+          { success: false, error: "Invalid JSON payload." },
+          { status: 400 }
+        );
       }
-      if (body.base64?.trim()) {
+
+      if (typeof body.text === "string" && body.text.trim()) {
+        rawTextContent = body.text.trim().slice(0, 30000);
+      }
+      if (typeof body.base64 === "string" && body.base64.trim()) {
         fileBuffer = Buffer.from(body.base64.trim(), "base64");
-        fileName = body.fileName || "resume";
-        mimeType = body.mimeType || "application/octet-stream";
+        if (fileBuffer.length > MAX_FILE_BYTES) {
+          return NextResponse.json(
+            { success: false, error: "File size must be 10 MB or smaller." },
+            { status: 413 }
+          );
+        }
+        fileName = typeof body.fileName === "string" ? body.fileName.slice(0, 200) : "resume";
+        mimeType = typeof body.mimeType === "string" ? body.mimeType.slice(0, 100) : "application/octet-stream";
       }
     }
 

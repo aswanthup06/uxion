@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import logoImg from "../../../public/logo.png";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   RiAddLine,
   RiArrowDownSLine,
@@ -71,37 +70,6 @@ const categories = [
 
 type DropdownName = "jobs" | "employers" | "user" | null;
 
-const menuVariants = {
-  hidden: { opacity: 0, y: -6 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.18 },
-  },
-  exit: {
-    opacity: 0,
-    y: -4,
-    transition: { duration: 0.12 },
-  },
-};
-
-const mobileVariants = {
-  hidden: { opacity: 0, height: 0 },
-  visible: {
-    opacity: 1,
-    height: "auto",
-    transition: {
-      height: { duration: 0.24 },
-      opacity: { duration: 0.16 },
-    },
-  },
-  exit: {
-    opacity: 0,
-    height: 0,
-    transition: { duration: 0.18 },
-  },
-};
-
 const iconClass = "block shrink-0";
 
 export default function Navbar() {
@@ -109,7 +77,6 @@ export default function Navbar() {
   // Vercel ISR/prerender can expose the root route as "/index" via usePathname()
   const pathname = rawPathname === "/index" ? "/" : rawPathname;
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
 
   const [dropdown, setDropdown] = useState<DropdownName>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -235,20 +202,6 @@ export default function Navbar() {
       ? "text-brand font-semibold"
       : "text-text-secondary hover:text-brand"
     }`;
-
-  const motionProps = reduceMotion
-    ? {
-      initial: false as const,
-      animate: { opacity: 1 },
-      exit: { opacity: 0 },
-      transition: { duration: 0.01 },
-    }
-    : {
-      variants: menuVariants,
-      initial: "hidden" as const,
-      animate: "visible" as const,
-      exit: "exit" as const,
-    };
 
   const handleAdminLogout = async () => {
     if (loggingOut) return;
@@ -376,13 +329,8 @@ export default function Navbar() {
                   />
                 </button>
 
-                <AnimatePresence>
-                  {dropdown === "jobs" && (
-                    <motion.div
-                      key="jobs-dropdown"
-                      {...motionProps}
-                      className="absolute left-0 top-full pt-1.5 w-[580px] origin-top-left z-50"
-                    >
+                {dropdown === "jobs" && (
+                  <div className="absolute left-0 top-full pt-1.5 w-[580px] origin-top-left z-50 animate-in fade-in-0 duration-150 motion-reduce:animate-none">
                       <div className="rounded-panel border border-border-default bg-surface-card shadow-modal overflow-hidden">
                         <div className="grid grid-cols-2 divide-x divide-border-subtle p-3.5">
                           {/* Left column: Explore by Domain */}
@@ -512,9 +460,8 @@ export default function Navbar() {
                           </Link>
                         </div>
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                    </div>
+                )}
               </div>
 
               {/* Employers */}
@@ -538,13 +485,8 @@ export default function Navbar() {
                   />
                 </button>
 
-                <AnimatePresence>
-                  {dropdown === "employers" && (
-                    <motion.div
-                      key="employers-dropdown"
-                      {...motionProps}
-                      className="absolute left-0 top-full pt-1.5 w-[250px] origin-top-left z-50"
-                    >
+                {dropdown === "employers" && (
+                  <div className="absolute left-0 top-full pt-1.5 w-[250px] origin-top-left z-50 animate-in fade-in-0 duration-150 motion-reduce:animate-none">
                       <div className="rounded-panel border border-border-default bg-surface-card p-2 shadow-modal overflow-hidden">
                         <Link
                           href={LEARN_POSTING}
@@ -600,9 +542,8 @@ export default function Navbar() {
                         </Link>
                         */}
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                    </div>
+                )}
               </div>
             </>
           ) : (
@@ -711,7 +652,11 @@ export default function Navbar() {
                     <RiNotification3Line size={17} />
                   )}
                   {unreadNotifCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-text-inverse ring-2 ring-surface-card">
+                    <span
+                      className={`absolute -right-0.5 -top-0.5 grid h-4 place-items-center rounded-full bg-brand text-[10px] font-bold leading-[0] tabular-nums text-text-inverse ring-2 ring-surface-card ${
+                        unreadNotifCount > 9 ? "min-w-4 px-1" : "w-4"
+                      }`}
+                    >
                       {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
                     </span>
                   )}
@@ -731,7 +676,6 @@ export default function Navbar() {
                       width={36}
                       height={36}
                       priority
-                      unoptimized
                       referrerPolicy="no-referrer"
                       onError={() => setFailedAvatarUrl(navAvatarUrl)}
                       className="h-full w-full rounded-full object-cover"
@@ -743,13 +687,8 @@ export default function Navbar() {
                   )}
                 </button>
 
-                <AnimatePresence>
-                  {dropdown === "user" && (
-                    <motion.div
-                      key="user-dropdown"
-                      {...motionProps}
-                      className="absolute right-0 top-full pt-1.5 w-56 origin-top-right z-50"
-                    >
+                {dropdown === "user" && (
+                  <div className="absolute right-0 top-full pt-1.5 w-56 origin-top-right z-50 animate-in fade-in-0 duration-150 motion-reduce:animate-none">
                       <div className="rounded-panel border border-border-default bg-surface-card p-1.5 shadow-modal">
                         <div className="px-2.5 py-2">
                           <p className="truncate text-xs font-semibold text-text-primary">
@@ -837,9 +776,8 @@ export default function Navbar() {
                           </button>
                         </div>
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                    </div>
+                )}
               </div>
               </>
             ) : (
@@ -900,7 +838,11 @@ export default function Navbar() {
                 <RiNotification3Line size={18} />
               )}
               {unreadNotifCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-text-inverse ring-2 ring-surface-card">
+                <span
+                  className={`absolute right-0.5 top-0.5 grid h-4 place-items-center rounded-full bg-brand text-[10px] font-bold leading-[0] tabular-nums text-text-inverse ring-2 ring-surface-card ${
+                    unreadNotifCount > 9 ? "min-w-4 px-1" : "w-4"
+                  }`}
+                >
                   {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
                 </span>
               )}
@@ -966,16 +908,8 @@ export default function Navbar() {
       </div>
 
       {/* Mobile navigation */}
-      <AnimatePresence initial={false}>
-        {mobileOpen && (
-          <motion.div
-            key="mobile-navigation"
-            initial={reduceMotion ? false : "hidden"}
-            animate="visible"
-            exit="exit"
-            variants={mobileVariants}
-            className="absolute inset-x-0 top-full overflow-hidden border-b border-border-default bg-surface-card shadow-dropdown md:hidden"
-          >
+      {mobileOpen && (
+        <div className="absolute inset-x-0 top-full overflow-hidden border-b border-border-default bg-surface-card shadow-dropdown md:hidden animate-in fade-in-0 duration-150 motion-reduce:animate-none">
             <div className="max-h-[calc(100dvh-var(--spacing-nav-height))] overflow-y-auto px-5 pb-6">
               {!isAdminRoute ? (
                 <>
@@ -1032,16 +966,8 @@ export default function Navbar() {
                     />
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {dropdown === "jobs" && (
-                      <motion.div
-                        key="mobile-jobs"
-                        variants={mobileVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="exit"
-                        className="overflow-hidden"
-                      >
+                  {dropdown === "jobs" && (
+                    <div className="overflow-hidden">
                         <div className="space-y-1 py-2 pl-1">
                           <p className="px-2.5 pb-1 pt-1 text-3xs font-bold uppercase tracking-[1.4px] text-text-muted">
                             Explore by domain
@@ -1139,9 +1065,8 @@ export default function Navbar() {
                             <RiArrowRightUpLine size={14} className={iconClass} />
                           </Link>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      </div>
+                  )}
 
                   {/* Mobile employers accordion */}
                   <button
@@ -1158,16 +1083,8 @@ export default function Navbar() {
                     />
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {dropdown === "employers" && (
-                      <motion.div
-                        key="mobile-employers"
-                        variants={mobileVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="exit"
-                        className="overflow-hidden"
-                      >
+                  {dropdown === "employers" && (
+                    <div className="overflow-hidden">
                         <div className="space-y-1 py-2 pl-1">
                           <Link
                             href={LEARN_POSTING}
@@ -1205,9 +1122,8 @@ export default function Navbar() {
                           </Link>
                           */}
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      </div>
+                  )}
 
                   {/* Mobile actions */}
                   <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border-default pt-5">
@@ -1237,7 +1153,6 @@ export default function Navbar() {
                             alt="Profile"
                             width={20}
                             height={20}
-                            unoptimized
                             referrerPolicy="no-referrer"
                             className="h-5 w-5 rounded-full object-cover"
                           />
@@ -1399,9 +1314,8 @@ export default function Navbar() {
                 </>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
     </header>
   );
 }

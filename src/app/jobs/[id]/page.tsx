@@ -2,7 +2,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import JobDetailsClient from "./JobDetailsClient";
-import { getJobById, maskPublicJob } from "@/lib/supabase/jobs";
+import { getJobById, isJobExpired, maskPublicJob } from "@/lib/supabase/jobs";
 import { formatLocationLabel } from "@/lib/supabase/locations-data";
 import { getRelatedJobs } from "@/lib/jobs/related";
 import { matchCommunityGroupFromDb } from "@/lib/community/match-group";
@@ -35,9 +35,12 @@ export async function generateMetadata({
     ? job.description.replace(/[#*`_]/g, "").slice(0, 155).trim() + "..."
     : `Apply for ${job.title} at ${job.company} in ${locationText} on Zenoway.`;
 
+  const expired = isJobExpired(job);
+
   return {
     title: `${job.title} at ${job.company} | Zenoway`,
     description: excerpt,
+    ...(expired ? { robots: { index: false, follow: false } } : {}),
     alternates: {
       canonical: `https://www.zenoway.online/jobs/${job.id}`,
     },

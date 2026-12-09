@@ -399,16 +399,22 @@ export default function ResumeUploadModal({
                 </label>
                 <textarea
                   id="resume-paste-textarea"
+                  maxLength={30000}
                   value={pastedText}
                   onChange={(e) => setPastedText(e.target.value)}
                   placeholder="Paste your resume contents here (contact info, work experience, education, skills, projects)..."
                   rows={9}
                   disabled={isProcessing}
-                  className="w-full rounded-control border border-border-default bg-surface-base p-3 text-xs leading-relaxed text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                  className="min-h-[180px] w-full rounded-control border border-border-default bg-surface-base p-3 text-xs leading-relaxed text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                 />
-                <p className="text-2xs text-text-muted">
-                  Tip: Copy directly from Google Docs, Word, or LinkedIn summary/experience sections.
-                </p>
+                <div className="flex items-center justify-between gap-2 text-2xs text-text-muted">
+                  <p>
+                    Tip: Copy directly from Google Docs, Word, or LinkedIn summary/experience sections.
+                  </p>
+                  <span className="shrink-0 tabular-nums">
+                    {pastedText.length.toLocaleString()} / 30,000
+                  </span>
+                </div>
               </div>
             )}
 

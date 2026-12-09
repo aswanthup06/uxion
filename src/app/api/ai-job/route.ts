@@ -423,7 +423,11 @@ export async function POST(req: NextRequest) {
     const instruction =
       typeof body.instruction === "string" ? body.instruction.trim().slice(0, 1000) : "";
     const skills = Array.isArray(body.skills)
-      ? body.skills.filter((s): s is string => typeof s === "string").slice(0, 30)
+      ? body.skills
+          .filter((s): s is string => typeof s === "string")
+          .slice(0, 30)
+          .map((s) => s.trim().slice(0, 60))
+          .filter(Boolean)
       : typeof body.skills === "string"
       ? body.skills.trim().slice(0, 500)
       : undefined;

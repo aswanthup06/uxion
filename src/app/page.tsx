@@ -6,7 +6,7 @@ import HappyWork from "./components/home/HappyWork";
 import Faq from "./components/home/Faq";
 
 import SiteFooter from "./components/home/SiteFooter";
-import { getAllJobs, getPublishedJobStats } from "@/lib/supabase/jobs";
+import { getRecentPublishedJobs, getPublishedJobStats } from "@/lib/supabase/jobs";
 import { formatLocationLabel } from "@/lib/supabase/locations-data";
 
 export const revalidate = 60;
@@ -35,7 +35,7 @@ const organizationJsonLd = {
 export default async function Home() {
   const [{ activeJobsCount, companiesCount }, publishedJobs] = await Promise.all([
     getPublishedJobStats(),
-    getAllJobs(),
+    getRecentPublishedJobs(6),
   ]);
 
   const heroJobs: HeroRole[] = publishedJobs

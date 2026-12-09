@@ -8,6 +8,7 @@ import {
   DEFAULT_COMMUNITY_SETTINGS,
 } from "@/lib/community/constants";
 import { JOB_CATEGORIES } from "@/data/categories";
+import { normalizeHttpUrl } from "@/lib/validation/url";
 
 function invalidateCommunityCaches() {
   revalidateTag("communities", "max");
@@ -16,28 +17,17 @@ function invalidateCommunityCaches() {
 }
 
 function sanitizeOptionalLink(raw?: string | null): string | null {
-  const trimmed = raw?.trim();
-  if (!trimmed) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-      return null;
-    }
-    return parsed.toString();
-  } catch {
-    return null;
-  }
+  return normalizeHttpUrl(raw, 300);
 }
 
 function isValidHttpUrl(raw?: string | null): boolean {
-  const trimmed = raw?.trim();
-  if (!trimmed) return false;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
+  return normalizeHttpUrl(raw, 300) !== null;
+}
+
+function clampDisplayOrder(raw: unknown, fallback = 999): number {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(0, Math.min(10000, Math.trunc(num)));
 }
 
 function slugifyRegionKey(input: string): string {
@@ -73,11 +63,11 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const applyToAllCategories = Boolean(body.applyToAllCategories);
-    const category = String(body.category || "").trim();
-    const groupName = String(body.groupName || "").trim();
-    const description = String(body.description || "").trim();
-    const rawRegionKey = String(body.regionKey || groupName).trim();
-    const regionKey = slugifyRegionKey(rawRegionKey);
+    const category = String(body.category || "").trim().slice(0, 100);
+    const groupName = String(body.groupName || "").trim().slice(0, 100);
+    const description = String(body.description || "").trim().slice(0, 500);
+    const rawRegionKey = String(body.regionKey || groupName).trim().slice(0, 100);
+    const regionKey = slugifyRegionKey(rawRegionKey).slice(0, 100);
     const rawInviteLink = body.inviteLink ? String(body.inviteLink).trim() : "";
 
     if ((!applyToAllCategories && !category) || !groupName || !regionKey) {
@@ -152,7 +142,7 @@ export async function POST(req: NextRequest) {
         is_remote: Boolean(body.isRemote),
         is_other_states: Boolean(body.isOtherStates),
         is_active: body.isActive !== false,
-        display_order: Number(body.displayOrder) || 999,
+        display_order: clampDisplayOrder(body.displayOrder, 999),
       })
       .select("*")
       .single();
@@ -185,10 +175,10 @@ export async function PATCH(req: NextRequest) {
       const commonInviteLink = String(body.commonInviteLink || "").trim();
       const updatesChannelLink = String(body.updatesChannelLink || "").trim();
       const updatesChannelName =
-        String(body.updatesChannelName || "").trim() ||
+        String(body.updatesChannelName || "").trim().slice(0, 100) ||
         DEFAULT_COMMUNITY_SETTINGS.updatesChannelName;
       const updatesChannelDescription =
-        String(body.updatesChannelDescription || "").trim() ||
+        String(body.updatesChannelDescription || "").trim().slice(0, 500) ||
         DEFAULT_COMMUNITY_SETTINGS.updatesChannelDescription;
 
       if (!isValidHttpUrl(commonInviteLink)) {

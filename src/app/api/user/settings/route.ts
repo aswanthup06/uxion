@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
 import { isValidUpiId } from "@/lib/referral/constants";
 import { serverErrorResponse } from "@/lib/api/error-response";
+import { resolveProfileVisibility, type ProfileVisibilityMode } from "@/lib/validation/visibility";
 
 export const dynamic = "force-dynamic";
 
@@ -29,14 +30,19 @@ export async function GET() {
       .eq("id", user.id)
       .maybeSingle();
 
-    // 2. Fetch profile visibility (default to true if not explicitly false)
-    const isPublic = user.user_metadata?.is_public !== false;
+    // 2. Fetch profile visibility (default to public)
+    const visibility = resolveProfileVisibility(
+      user.user_metadata?.visibility,
+      user.user_metadata?.is_public
+    );
+    const isPublic = visibility === "public";
     const upiId = partner?.upi_id || user.user_metadata?.payout_upi_id || "";
 
     return NextResponse.json({
       success: true,
       settings: {
         isPublic,
+        visibility,
         upiId,
         email: user.email,
       },
@@ -69,21 +75,46 @@ export async function POST(req: NextRequest) {
     if (!body || typeof body !== "object") {
       return NextResponse.json({ error: "Invalid JSON request body." }, { status: 400 });
     }
-    const { isPublic, upiId } = body as { isPublic?: unknown; upiId?: unknown };
+    const { isPublic, visibility, upiId } = body as {
+      isPublic?: unknown;
+      visibility?: unknown;
+      upiId?: unknown;
+    };
     const serviceSupabase = getServiceSupabase();
 
     const userMetadataUpdates: Record<string, unknown> = {};
 
-    // 1. Handle isPublic visibility update
-    if (typeof isPublic === "boolean") {
-      userMetadataUpdates.is_public = isPublic;
+    // 1. Handle visibility update
+    const nextVisibility: ProfileVisibilityMode | null =
+      visibility === "public" || visibility === "unlisted" || visibility === "private"
+        ? visibility
+        : typeof isPublic === "boolean"
+          ? isPublic
+            ? "public"
+            : "unlisted"
+          : null;
+
+    if (nextVisibility) {
+      const nextIsPublic = nextVisibility === "public";
+      userMetadataUpdates.is_public = nextIsPublic;
+      userMetadataUpdates.visibility = nextVisibility;
 
       // Attempt update to profiles table if column exists
       try {
-        await serviceSupabase
+        const { error: visErr } = await serviceSupabase
           .from("profiles")
-          .update({ is_public: isPublic, updated_at: new Date().toISOString() })
+          .update({
+            is_public: nextIsPublic,
+            visibility: nextVisibility,
+            updated_at: new Date().toISOString(),
+          })
           .eq("id", user.id);
+        if (visErr && visErr.message.includes("visibility")) {
+          await serviceSupabase
+            .from("profiles")
+            .update({ is_public: nextIsPublic, updated_at: new Date().toISOString() })
+            .eq("id", user.id);
+        }
       } catch {
         // If column is not present, user_metadata holds the truth
       }

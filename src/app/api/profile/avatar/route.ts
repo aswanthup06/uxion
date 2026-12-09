@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
 import { moderateAvatarImage } from "@/lib/safety/image-moderation";
 import { serverErrorResponse } from "@/lib/api/error-response";
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  validateImageUpload,
+} from "@/lib/validation/image";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +21,7 @@ async function ensureAvatarsBucket(serviceSupabase: any) {
       await serviceSupabase.storage.createBucket(AVATARS_BUCKET, {
         public: true,
         fileSizeLimit: 2097152, // 2MB limit
-        allowedMimeTypes: ["image/webp", "image/jpeg", "image/png", "image/avif"],
+        allowedMimeTypes: [...ALLOWED_IMAGE_MIME_TYPES],
       });
     }
   } catch (err) {
@@ -77,9 +81,34 @@ export async function POST(req: NextRequest) {
     }
 
     // Max post-compression size check (1.5MB)
-    if (file.size > 1572864) {
+    if (file.size === 0 || file.size > 1572864) {
+      return NextResponse.json(
+        {
+          error:
+            file.size === 0
+              ? "Uploaded image file is empty."
+              : "Avatar image exceeds the size limit.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    if (buffer.length > 1572864) {
       return NextResponse.json(
         { error: "Avatar image exceeds the size limit." },
+        { status: 400 }
+      );
+    }
+
+    const imageValidation = validateImageUpload(buffer, file.type);
+    if (!imageValidation.valid || !imageValidation.mimeType) {
+      return NextResponse.json(
+        {
+          error:
+            imageValidation.error ||
+            "Unsupported image format. Please upload a WebP, JPEG, PNG, or AVIF image.",
+        },
         { status: 400 }
       );
     }
@@ -88,9 +117,8 @@ export async function POST(req: NextRequest) {
     await ensureAvatarsBucket(serviceSupabase);
 
     // 3. Upload to Supabase Storage: avatars/${userId}.webp
-    const buffer = Buffer.from(await file.arrayBuffer());
     const fileName = `${user.id}.webp`;
-    const mimeType = file.type || "image/webp";
+    const mimeType = imageValidation.mimeType;
 
     // 3. Automated AI Safety & Moderation Check
     const moderation = await moderateAvatarImage(buffer, mimeType);

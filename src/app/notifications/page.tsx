@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import useSWR from "swr";
 import toast from "react-hot-toast";
@@ -107,6 +108,27 @@ export default function NotificationsPage() {
   const handleMarkRead = async (notifId: string) => {
     if (!user) return;
     try {
+      await mutate(
+        (prev) => {
+          if (!prev) return prev;
+          let decremented = false;
+          const nextNotifications = prev.notifications.map((n) => {
+            if (n.id === notifId && !n.read) {
+              decremented = true;
+              return { ...n, read: true };
+            }
+            return n;
+          });
+          return {
+            ...prev,
+            notifications: nextNotifications,
+            unreadCount: decremented
+              ? Math.max(0, prev.unreadCount - 1)
+              : prev.unreadCount,
+          };
+        },
+        { revalidate: false }
+      );
       const authHeaders = await getBearerHeader();
       await fetch("/api/notifications", {
         method: "PATCH",
@@ -116,7 +138,7 @@ export default function NotificationsPage() {
         },
         body: JSON.stringify({ id: notifId }),
       });
-      await mutate();
+      await Promise.all([mutate(), revalidateUserNotifications(user.id)]);
     } catch {
       // Ignore silent read update failure
     }
@@ -431,7 +453,7 @@ export default function NotificationsPage() {
                 <article
                   key={item.id}
                   onClick={() => {
-                    if (!item.read && !item.actionRequired) {
+                    if (!item.read) {
                       void handleMarkRead(item.id);
                     }
                   }}
@@ -447,16 +469,21 @@ export default function NotificationsPage() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
+                        if (!item.read) {
+                          void handleMarkRead(item.id);
+                        }
                         setSelectedNotification(item);
                       }}
                       className="relative shrink-0 cursor-pointer transition hover:scale-105"
                       title={`View ${item.actor.name}'s info`}
                     >
                       {item.actor.avatarUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <Image
                           src={item.actor.avatarUrl}
                           alt={item.actor.name}
+                          width={48}
+                          height={48}
+                          referrerPolicy="no-referrer"
                           className="h-11 w-11 rounded-full object-cover sm:h-12 sm:w-12"
                         />
                       ) : (
@@ -681,10 +708,12 @@ export default function NotificationsPage() {
           <div className="space-y-4 text-xs">
             <div className="flex items-start gap-3.5">
               {selectedActor.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <Image
                   src={selectedActor.avatarUrl}
                   alt={selectedActor.name}
+                  width={56}
+                  height={56}
+                  referrerPolicy="no-referrer"
                   className="h-14 w-14 rounded-full object-cover"
                 />
               ) : (

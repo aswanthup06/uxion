@@ -37,6 +37,8 @@ import {
   useAuth,
   type CandidateEducation,
   type CandidateProject,
+  resolveProfileVisibility,
+  type ProfileVisibilityMode,
   type WorkExperience,
 } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
@@ -133,15 +135,15 @@ export default function FullCandidateProfile() {
   const [isDraggingResume, setIsDraggingResume] = useState(false);
   const resumeFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Profile visibility (defaults to public; candidates can switch to private anytime)
+  // Profile visibility: "public" (listed), "unlisted" (resume-link only), or "private" (owner only)
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
-  const isProfilePublic =
-    typeof profile?.is_public === "boolean" ? profile.is_public : true;
-  const isPublishedOnTalents = isProfilePublic;
+  const currentVisibility: ProfileVisibilityMode = resolveProfileVisibility(
+    profile?.visibility,
+    profile?.is_public
+  );
 
-  const toggleProfileVisibility = async () => {
-    if (!user || isUpdatingVisibility) return;
-    const nextPublic = !isProfilePublic;
+  const updateProfileVisibility = async (nextVisibility: ProfileVisibilityMode) => {
+    if (!user || isUpdatingVisibility || nextVisibility === currentVisibility) return;
 
     setIsUpdatingVisibility(true);
     try {
@@ -158,7 +160,7 @@ export default function FullCandidateProfile() {
             ? { Authorization: `Bearer ${session.access_token}` }
             : {}),
         },
-        body: JSON.stringify({ isPublic: nextPublic }),
+        body: JSON.stringify({ visibility: nextVisibility }),
       });
 
       const data = await res.json().catch(() => null);
@@ -168,9 +170,11 @@ export default function FullCandidateProfile() {
 
       await refreshProfile();
       toast.success(
-        nextPublic
+        nextVisibility === "public"
           ? "Your profile is now public on Talents!"
-          : "Your profile is now private."
+          : nextVisibility === "unlisted"
+            ? "Profile set to Unlisted (resume links still work)."
+            : "Your profile is now locked to Private."
       );
     } catch (err: unknown) {
       const msg =
@@ -846,10 +850,7 @@ export default function FullCandidateProfile() {
         return;
       }
 
-      const supabase = createClient();
-      const payload: any = {
-        id: user.id,
-        email: user.email || "",
+      const payload = {
         full_name: form.fullName.trim() || null,
         headline: form.headline.trim() || null,
         location: form.location.trim() || null,
@@ -867,53 +868,17 @@ export default function FullCandidateProfile() {
         portfolio_url: portfolioNormalized,
         linkedin_url: linkedinNormalized,
         github_url: githubNormalized,
-        updated_at: new Date().toISOString(),
       };
 
-      const compatPayload = { ...payload };
-      let upsertDone = false;
-      while (!upsertDone) {
-        const { error } = await supabase
-          .from("profiles")
-          .upsert(compatPayload, { onConflict: "id" });
-
-        if (!error) {
-          upsertDone = true;
-          break;
-        }
-
-        if (error.message.includes("column")) {
-          let stripped = false;
-          for (const col of [
-            "expected_salary",
-            "notice_period",
-            "categories",
-            "target_roles",
-            "target_locations",
-            "work_modes",
-          ]) {
-            if (error.message.includes(col) && col in compatPayload) {
-              delete compatPayload[col];
-              stripped = true;
-            }
-          }
-          if (!stripped) throw error;
-        } else {
-          throw error;
-        }
-      }
-
-      // Always sync target preferences & hiring expectations to user_metadata
-      await supabase.auth.updateUser({
-        data: {
-          expected_salary: form.expectedSalary.trim() || null,
-          notice_period: form.noticePeriod.trim() || null,
-          categories: categoriesList.filter(Boolean),
-          target_roles: targetRolesList.filter(Boolean),
-          target_locations: targetLocationsList.filter(Boolean),
-          work_modes: workModesList.filter(Boolean),
-        },
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(result.error || "Failed to update profile");
+      }
 
       await refreshProfile();
       toast.success("Profile updated successfully!");
@@ -959,24 +924,19 @@ export default function FullCandidateProfile() {
     if (!user) return;
     setIsSaving(true);
     try {
-      const supabase = createClient();
       const sorted = [...updatedList].sort((a, b) =>
         (b.start_date || "").localeCompare(a.start_date || "")
       );
 
-      const { error } = await supabase
-        .from("profiles")
-        .update({ experiences: sorted, updated_at: new Date().toISOString() })
-        .eq("id", user.id);
-
-      if (error && !error.message.includes("column")) {
-        throw error;
-      }
-
-      // Sync to user_metadata so it persists even before DB migration runs
-      await supabase.auth.updateUser({
-        data: { experiences: sorted },
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ experiences: sorted }),
       });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(result.error || "Failed to save experience");
+      }
 
       await refreshProfile();
       toast.success(successMsg);
@@ -1001,22 +961,11 @@ export default function FullCandidateProfile() {
       return;
     }
 
-    let normalizedCompanyUrl: string | null = null;
     const rawUrl = expForm.companyUrl.trim();
-    if (rawUrl) {
-      const candidateUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
-      try {
-        const parsed = new URL(candidateUrl);
-        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-          normalizedCompanyUrl = parsed.toString();
-        } else {
-          toast.error("Company website must be a valid http or https URL.");
-          return;
-        }
-      } catch {
-        toast.error("Please enter a valid company website URL.");
-        return;
-      }
+    const normalizedCompanyUrl = rawUrl ? normalizeHttpUrl(rawUrl, 300) : null;
+    if (rawUrl && !normalizedCompanyUrl) {
+      toast.error("Please enter a valid company website URL (e.g. https://company.com).");
+      return;
     }
 
     const entry: WorkExperience = {
@@ -1080,24 +1029,19 @@ export default function FullCandidateProfile() {
     if (!user) return;
     setIsSaving(true);
     try {
-      const supabase = createClient();
       const sorted = [...updatedList].sort((a, b) =>
         (b.start_year || "").localeCompare(a.start_year || "")
       );
 
-      const { error } = await supabase
-        .from("profiles")
-        .update({ educations: sorted, updated_at: new Date().toISOString() })
-        .eq("id", user.id);
-
-      if (error && !error.message.includes("column")) {
-        throw error;
-      }
-
-      // Sync to user_metadata so it persists even before DB migration runs
-      await supabase.auth.updateUser({
-        data: { educations: sorted },
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ educations: sorted }),
       });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(result.error || "Failed to save education");
+      }
 
       await refreshProfile();
       toast.success(successMsg);
@@ -1124,6 +1068,22 @@ export default function FullCandidateProfile() {
     if (!eduForm.isCurrent && !eduForm.endYear.trim()) {
       toast.error("Please enter an end year or check 'Currently studying here'.");
       return;
+    }
+    const startY = Number(eduForm.startYear.trim());
+    if (!/^\d{4}$/.test(eduForm.startYear.trim()) || startY < 1950 || startY > 2035) {
+      toast.error("Start year must be a valid 4-digit year between 1950 and 2035.");
+      return;
+    }
+    if (!eduForm.isCurrent) {
+      const endY = Number(eduForm.endYear.trim());
+      if (!/^\d{4}$/.test(eduForm.endYear.trim()) || endY < 1950 || endY > 2035) {
+        toast.error("End year must be a valid 4-digit year between 1950 and 2035.");
+        return;
+      }
+      if (endY < startY) {
+        toast.error("End year cannot be earlier than start year.");
+        return;
+      }
     }
 
     const entry: CandidateEducation = {
@@ -1279,19 +1239,15 @@ export default function FullCandidateProfile() {
     if (!user) return;
     setIsSaving(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("profiles")
-        .update({ projects: updatedList, updated_at: new Date().toISOString() })
-        .eq("id", user.id);
-
-      if (error && !error.message.includes("column")) {
-        throw error;
-      }
-
-      await supabase.auth.updateUser({
-        data: { projects: updatedList },
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projects: updatedList }),
       });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(result.error || "Failed to save project");
+      }
 
       await refreshProfile();
       toast.success(successMsg);
@@ -1679,7 +1635,6 @@ export default function FullCandidateProfile() {
                     width={96}
                     height={96}
                     priority
-                    unoptimized
                     onError={() => setAvatarError(true)}
                     className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover ring-4 ring-surface-base shadow-subtle transition duration-200 group-hover:brightness-90"
                   />
@@ -2014,40 +1969,53 @@ export default function FullCandidateProfile() {
                   </p>
                 </div>
 
-                <div className="flex items-start justify-between gap-3">
+                <div className="space-y-2.5">
                   <div className="min-w-0">
                     <span className="block text-xs font-semibold text-text-primary">
-                      Talents listing
+                      Profile visibility
                     </span>
                     <p className="mt-0.5 text-2xs leading-relaxed text-text-muted">
-                      {isPublishedOnTalents
+                      {currentVisibility === "public"
                         ? "Listed on Talents. Email, phone & resume stay private."
-                        : "Hidden from Talents listing (your direct URL still works on resumes)."}
+                        : currentVisibility === "unlisted"
+                          ? "Hidden from Talents, but your resume link works for recruiters."
+                          : "Locked. Only you can view your profile."}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={isUpdatingVisibility}
-                    onClick={toggleProfileVisibility}
-                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-pill px-2.5 py-1 text-2xs font-semibold transition-colors disabled:opacity-50 ${isPublishedOnTalents
-                      ? "bg-brand-soft text-brand hover:bg-brand-soft/80"
-                      : "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
-                      }`}
-                    title={
-                      isPublishedOnTalents
-                        ? "Click to make profile private"
-                        : "Click to publish profile on Talents"
-                    }
+                  <div
+                    role="group"
+                    aria-label="Profile visibility mode"
+                    className="grid grid-cols-3 gap-1 rounded-control bg-surface-subtle p-1"
                   >
-                    {isUpdatingVisibility ? (
-                      <RiLoader4Line size={11} className="animate-spin" />
-                    ) : isPublishedOnTalents ? (
-                      <RiGlobalFill size={11} />
-                    ) : (
-                      <RiLockFill size={11} />
-                    )}
-                    <span>{isPublishedOnTalents ? "Public" : "Private"}</span>
-                  </button>
+                    {(
+                      [
+                        { mode: "public", label: "Public" },
+                        { mode: "unlisted", label: "Unlisted" },
+                        { mode: "private", label: "Private" },
+                      ] as const
+                    ).map(({ mode, label }) => {
+                      const active = currentVisibility === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          disabled={isUpdatingVisibility}
+                          aria-pressed={active}
+                          onClick={() => updateProfileVisibility(mode)}
+                          className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-control px-2 py-1.5 text-2xs font-semibold transition-colors disabled:opacity-50 ${
+                            active
+                              ? "bg-surface-card text-brand shadow-subtle"
+                              : "text-text-secondary hover:text-text-primary"
+                          }`}
+                        >
+                          {isUpdatingVisibility && active ? (
+                            <RiLoader4Line size={11} className="animate-spin" />
+                          ) : null}
+                          <span>{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <button
@@ -2631,6 +2599,7 @@ export default function FullCandidateProfile() {
               <input
                 type="text"
                 required
+                maxLength={100}
                 placeholder="e.g. Aarav Sharma"
                 value={form.fullName}
                 onChange={(e) =>
@@ -2644,15 +2613,34 @@ export default function FullCandidateProfile() {
               <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                 Role Headline
               </label>
-              <input
-                type="text"
-                placeholder="e.g. Senior Product Designer · Design Systems & Prototypes"
+              <RoleInput
                 value={form.headline}
-                onChange={(e) =>
-                  setForm({ ...form, headline: e.target.value })
-                }
-                className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                maxLength={140}
+                onChange={(val) => setForm({ ...form, headline: val })}
+                onSelectRole={(title, category) => {
+                  setForm((prev) => ({ ...prev, headline: title }));
+                  if (
+                    category &&
+                    !categoriesList.includes(category) &&
+                    categoriesList.length < 3
+                  ) {
+                    setCategoriesList((prev) =>
+                      prev.includes(category) || prev.length >= 3
+                        ? prev
+                        : [...prev, category]
+                    );
+                  }
+                }}
+                placeholder="e.g. Senior Product Designer · Design Systems & Prototypes"
               />
+              {form.headline.trim() && (
+                <p className="mt-1.5 flex items-center gap-1.5 text-2xs text-text-muted">
+                  <span>Category:</span>
+                  <span className="rounded-pill bg-surface-subtle px-2 py-0.5 font-medium text-text-primary">
+                    {getCategoryForRole(form.headline)}
+                  </span>
+                </p>
+              )}
             </div>
 
             <div>
@@ -2674,6 +2662,7 @@ export default function FullCandidateProfile() {
               </label>
               <input
                 type="tel"
+                maxLength={20}
                 placeholder="e.g. +91 98765 43210"
                 value={form.phone}
                 onChange={(e) =>
@@ -3086,16 +3075,22 @@ export default function FullCandidateProfile() {
               </label>
               <textarea
                 rows={6}
+                maxLength={500}
                 placeholder="Describe your design craft, leadership, key milestones, and what roles you are targeting..."
                 value={form.summary}
                 onChange={(e) =>
                   setForm({ ...form, summary: e.target.value })
                 }
-                className={`${inputClass} resize-none leading-relaxed`}
+                className={`${inputClass} min-h-[132px] resize-none leading-relaxed`}
               />
-              <p className="mt-1.5 text-2xs text-text-muted">
-                Tip: 2–4 sentences focusing on your craft strengths, industries you know well, and the impact you deliver.
-              </p>
+              <div className="mt-1.5 flex items-center justify-between gap-2 text-2xs text-text-muted">
+                <p>
+                  Tip: 2–4 sentences focusing on your craft strengths, industries you know well, and the impact you deliver.
+                </p>
+                <span className="shrink-0 tabular-nums">
+                  {form.summary.length} / 500
+                </span>
+              </div>
             </div>
           </div>
 
@@ -3149,6 +3144,7 @@ export default function FullCandidateProfile() {
                 <input
                   type="text"
                   required
+                  maxLength={120}
                   placeholder="e.g. UI Developer"
                   value={expForm.role}
                   onChange={(e) => setExpForm({ ...expForm, role: e.target.value })}
@@ -3163,6 +3159,7 @@ export default function FullCandidateProfile() {
                 <input
                   type="text"
                   required
+                  maxLength={120}
                   placeholder="e.g. Uxion Studio"
                   value={expForm.company}
                   onChange={(e) => setExpForm({ ...expForm, company: e.target.value })}
@@ -3177,6 +3174,7 @@ export default function FullCandidateProfile() {
               </label>
               <input
                 type="url"
+                maxLength={300}
                 placeholder="https://company.com"
                 value={expForm.companyUrl}
                 onChange={(e) => setExpForm({ ...expForm, companyUrl: e.target.value })}
@@ -3233,11 +3231,15 @@ export default function FullCandidateProfile() {
               </label>
               <textarea
                 rows={4}
+                maxLength={500}
                 placeholder="Briefly describe your responsibilities, projects shipped, or measurable impact..."
                 value={expForm.description}
                 onChange={(e) => setExpForm({ ...expForm, description: e.target.value })}
-                className={`${inputClass} resize-none leading-relaxed`}
+                className={`${inputClass} min-h-[96px] resize-none leading-relaxed`}
               />
+              <div className="mt-1 text-right text-2xs tabular-nums text-text-muted">
+                {expForm.description.length} / 500
+              </div>
             </div>
           </div>
 
@@ -3313,6 +3315,7 @@ export default function FullCandidateProfile() {
                 <input
                   type="text"
                   required
+                  maxLength={140}
                   placeholder="e.g. B.Sc. Computer Science"
                   value={eduForm.degree}
                   onChange={(e) =>
@@ -3329,6 +3332,7 @@ export default function FullCandidateProfile() {
                 <input
                   type="text"
                   required
+                  maxLength={160}
                   placeholder="e.g. University of Calicut"
                   value={eduForm.institution}
                   onChange={(e) =>
@@ -3346,6 +3350,7 @@ export default function FullCandidateProfile() {
                 </label>
                 <input
                   type="text"
+                  maxLength={140}
                   placeholder="e.g. Computer Science, Product Design"
                   value={eduForm.fieldOfStudy}
                   onChange={(e) =>
@@ -3361,6 +3366,7 @@ export default function FullCandidateProfile() {
                 </label>
                 <input
                   type="text"
+                  maxLength={60}
                   placeholder="e.g. 8.6 CGPA or 84%"
                   value={eduForm.grade}
                   onChange={(e) =>
@@ -3537,6 +3543,7 @@ export default function FullCandidateProfile() {
               <div className="mt-1 flex gap-2">
                 <input
                   type="text"
+                  maxLength={80}
                   placeholder="Type skill & press Enter (e.g. Figma, Next.js, Design Systems)"
                   value={newSkillInput}
                   onChange={(e) => setNewSkillInput(e.target.value)}
@@ -3802,6 +3809,7 @@ export default function FullCandidateProfile() {
               </label>
               <input
                 type="url"
+                maxLength={300}
                 placeholder="https://yourportfolio.design"
                 value={form.portfolioUrl}
                 onChange={(e) =>
@@ -3818,6 +3826,7 @@ export default function FullCandidateProfile() {
               </label>
               <input
                 type="url"
+                maxLength={300}
                 placeholder="https://linkedin.com/in/username"
                 value={form.linkedinUrl}
                 onChange={(e) =>
@@ -3834,6 +3843,7 @@ export default function FullCandidateProfile() {
               </label>
               <input
                 type="url"
+                maxLength={300}
                 placeholder="https://github.com/username"
                 value={form.githubUrl}
                 onChange={(e) =>
@@ -3969,6 +3979,7 @@ export default function FullCandidateProfile() {
 
               <input
                 type="url"
+                maxLength={300}
                 placeholder="Or paste an image URL (https://...)"
                 value={projectForm.thumbnailUrl}
                 onChange={(e) =>
@@ -3985,6 +3996,7 @@ export default function FullCandidateProfile() {
               <input
                 type="text"
                 required
+                maxLength={140}
                 placeholder="e.g. Chroma Design System 2.0"
                 value={projectForm.title}
                 onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
@@ -3999,6 +4011,7 @@ export default function FullCandidateProfile() {
                 </label>
                 <input
                   type="text"
+                  maxLength={80}
                   placeholder="e.g. B2B SaaS"
                   value={projectForm.category}
                   onChange={(e) => setProjectForm({ ...projectForm, category: e.target.value })}
@@ -4012,6 +4025,7 @@ export default function FullCandidateProfile() {
                 </label>
                 <input
                   type="text"
+                  maxLength={100}
                   placeholder="e.g. Lead Designer"
                   value={projectForm.role}
                   onChange={(e) => setProjectForm({ ...projectForm, role: e.target.value })}
@@ -4025,6 +4039,7 @@ export default function FullCandidateProfile() {
                 </label>
                 <input
                   type="text"
+                  maxLength={10}
                   placeholder="e.g. 2025"
                   value={projectForm.year}
                   onChange={(e) => setProjectForm({ ...projectForm, year: e.target.value })}
@@ -4040,13 +4055,17 @@ export default function FullCandidateProfile() {
               <textarea
                 rows={3}
                 required
+                maxLength={500}
                 placeholder="What problem did you solve, how was it built, and what made it stand out?"
                 value={projectForm.description}
                 onChange={(e) =>
                   setProjectForm({ ...projectForm, description: e.target.value })
                 }
-                className={`${inputClass} resize-none leading-relaxed`}
+                className={`${inputClass} min-h-[80px] resize-none leading-relaxed`}
               />
+              <div className="mt-1 text-right text-2xs tabular-nums text-text-muted">
+                {projectForm.description.length} / 500
+              </div>
             </div>
 
             <div>
@@ -4055,6 +4074,7 @@ export default function FullCandidateProfile() {
               </label>
               <input
                 type="text"
+                maxLength={200}
                 placeholder="e.g. Used by 60+ engineers · 42% faster sprint delivery"
                 value={projectForm.impact}
                 onChange={(e) => setProjectForm({ ...projectForm, impact: e.target.value })}
@@ -4068,6 +4088,7 @@ export default function FullCandidateProfile() {
               </label>
               <input
                 type="url"
+                maxLength={300}
                 placeholder="https://yourproject.com"
                 value={projectForm.demoUrl}
                 onChange={(e) => setProjectForm({ ...projectForm, demoUrl: e.target.value })}
@@ -4103,6 +4124,7 @@ export default function FullCandidateProfile() {
               <div className="flex gap-2">
                 <input
                   type="text"
+                  maxLength={50}
                   placeholder="Type a tag and press Enter (e.g. Figma, Next.js)"
                   value={projectForm.newTagInput}
                   onChange={(e) =>

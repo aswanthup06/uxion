@@ -23,6 +23,7 @@ describe("URL & Redirect Sanitization Helpers", () => {
       expect(normalizeHttpUrl("file:///etc/passwd")).toBeNull();
       expect(normalizeHttpUrl("not a host")).toBeNull();
       expect(normalizeHttpUrl("")).toBeNull();
+      expect(normalizeHttpUrl(`https://example.com/${"a".repeat(300)}`)).toBeNull();
     });
   });
 

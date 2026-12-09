@@ -39,10 +39,18 @@ export async function moderateAvatarImage(
 ): Promise<ModerationResult> {
   const ai = getAiClient();
 
-  // If no Gemini API key is configured, log warning and allow in local development
+  // Fail closed in production if GEMINI_API_KEY is missing; allow in local dev/test
   if (!ai) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("[Safety Moderation] GEMINI_API_KEY is not configured in production.");
+      return {
+        isSafe: false,
+        category: "other",
+        reason: "Image safety verification is temporarily unavailable. Please try again shortly.",
+      };
+    }
     console.warn(
-      "[Safety Moderation] GEMINI_API_KEY is not configured. Automated AI image check was skipped. Set GEMINI_API_KEY in your environment to enforce AI moderation."
+      "[Safety Moderation] GEMINI_API_KEY is not configured. Automated AI image check was skipped in non-production."
     );
     return {
       isSafe: true,
@@ -114,8 +122,17 @@ Return ONLY a valid JSON object matching this schema:
     }
   }
 
-  // If AI check encounters network or API failure, default to safe with a warning so users aren't stranded
-  console.warn("[Safety Moderation] AI check timed out or failed; failing open for candidate.");
+  // Fail closed in production if all AI moderation attempts fail or time out
+  if (process.env.NODE_ENV === "production") {
+    console.error("[Safety Moderation] AI check timed out or failed in production; failing closed.");
+    return {
+      isSafe: false,
+      category: "other",
+      reason: "Unable to verify image safety right now. Please try again in a moment.",
+    };
+  }
+
+  console.warn("[Safety Moderation] AI check timed out or failed; failing open in non-production.");
   return {
     isSafe: true,
     category: "safe",

@@ -6,9 +6,13 @@ import { render, screen } from "@testing-library/react";
 
 const mockUseAuth = vi.fn();
 
-vi.mock("@/context/AuthContext", () => ({
-  useAuth: () => mockUseAuth(),
-}));
+vi.mock("@/context/AuthContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/context/AuthContext")>();
+  return {
+    ...actual,
+    useAuth: () => mockUseAuth(),
+  };
+});
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",

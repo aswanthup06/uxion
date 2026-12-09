@@ -228,6 +228,13 @@ body {
   color: var(--color-text-primary);
 }
 
+@layer base {
+  textarea {
+    field-sizing: content;
+    min-height: 4.5rem;
+  }
+}
+
 /* Subtle, unobtrusive scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

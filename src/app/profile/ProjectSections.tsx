@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import {
   RiAddLine,
   RiArrowRightUpLine,
@@ -52,12 +53,13 @@ function ProjectThumbnail({
       aria-label={`Preview ${project.title}`}
     >
       {safeThumb && !imgError ? (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img
+        <Image
           src={safeThumb}
           alt={`${project.title} thumbnail`}
+          fill
+          sizes="(max-width: 640px) 100vw, 400px"
           onError={() => setFailedUrl(safeThumb)}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-brand-soft/60 via-surface-card to-surface-subtle p-4 text-center">
@@ -475,14 +477,15 @@ export function ProjectPreviewModal({
     >
       {project && (
         <div className="space-y-4">
-          <div className="aspect-[16/10] w-full overflow-hidden rounded-card bg-surface-subtle ring-1 ring-black/[0.08] dark:ring-white/10">
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-card bg-surface-subtle ring-1 ring-black/[0.08] dark:ring-white/10">
             {safeThumb && !imgError ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
+              <Image
                 src={safeThumb}
                 alt={`${project.title} preview`}
+                fill
+                sizes="(max-width: 768px) 100vw, 640px"
                 onError={() => setFailedUrl(safeThumb)}
-                className="h-full w-full object-cover"
+                className="object-cover"
               />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-brand-soft/60 via-surface-card to-surface-subtle p-6 text-center">

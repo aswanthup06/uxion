@@ -1,8 +1,8 @@
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
-import { createServerAuthClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { requireAuthenticatedResumeClient } from "@/lib/resume/server-db";
 import { sanitizeResumeData, hasExperienceContent, hasProjectContent } from "@/lib/resume/validation";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import type { ResumeData } from "@/lib/resume/types";
 
 export const runtime = "nodejs";
@@ -187,18 +187,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let userId: string | null = null;
-    if (isSupabaseConfigured()) {
-      try {
-        const supabase = await createServerAuthClient();
-        const { data } = await supabase.auth.getUser();
-        userId = data.user?.id ?? null;
-      } catch {
-        // Guest users can still use AI within rate limits
-      }
-    }
+    const auth = await requireAuthenticatedResumeClient();
+    if (!auth.ok) return auth.response;
 
-    const rateKey = userId ? `user:${userId}` : `ip:${getClientIp(request)}`;
+    const rateKey = `user:${auth.user.id}`;
     const rate = checkRateLimit("resume-ai", rateKey, RESUME_AI_RATE_LIMIT);
     if (!rate.allowed) {
       return NextResponse.json(

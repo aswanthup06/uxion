@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { normalizeHttpUrl } from "@/lib/validation/url";
 
 // Initialize Resend
 let resend: Resend | null = null;
@@ -19,14 +20,7 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#039;");
 }
 
-function sanitizeUrl(rawUrl?: string): string | null {
-  if (!rawUrl || typeof rawUrl !== "string") return null;
-  const trimmed = rawUrl.trim();
-  if (/^https?:\/\//i.test(trimmed)) {
-    return trimmed;
-  }
-  return null;
-}
+const MAX_POST_JOB_BYTES = 100 * 1024; // 100 KB
 
 export async function POST(req: Request) {
   try {
@@ -50,7 +44,20 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = await req.json().catch(() => ({}));
+    const rawText = await req.text();
+    if (Buffer.byteLength(rawText, "utf8") > MAX_POST_JOB_BYTES) {
+      return NextResponse.json({ error: "Payload exceeds maximum allowed size." }, { status: 413 });
+    }
+
+    let body: Record<string, unknown> = {};
+    try {
+      const parsed = JSON.parse(rawText);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        body = parsed as Record<string, unknown>;
+      }
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+    }
 
     const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
     const company = typeof body.company === "string" ? body.company.trim().slice(0, 100) : "";
@@ -58,8 +65,8 @@ export async function POST(req: Request) {
     const description = typeof body.description === "string" ? body.description.trim().slice(0, 25000) : "";
     const contactEmail = typeof body.contactEmail === "string" ? body.contactEmail.trim().slice(0, 120) : "";
     const salary = typeof body.salary === "string" ? body.salary.trim().slice(0, 80) : "";
-    const website = sanitizeUrl(typeof body.website === "string" ? body.website.slice(0, 300) : "");
-    const linkedin = sanitizeUrl(typeof body.linkedin === "string" ? body.linkedin.slice(0, 300) : "");
+    const website = normalizeHttpUrl(typeof body.website === "string" ? body.website : "", 300);
+    const linkedin = normalizeHttpUrl(typeof body.linkedin === "string" ? body.linkedin : "", 300);
     const contactNumber = typeof body.contactNumber === "string" ? body.contactNumber.trim().slice(0, 50) : "";
 
     // Required field validation

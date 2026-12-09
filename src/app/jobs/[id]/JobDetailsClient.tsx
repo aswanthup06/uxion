@@ -22,7 +22,7 @@ import SiteFooter from "@/app/components/home/SiteFooter";
 import JobCard from "@/app/components/JobCard";
 import type { MatchedCommunityGroup } from "@/lib/community/match-group";
 import FormattedDescription from "@/app/components/jobs/FormattedDescription";
-import { isDisclosedSalary, formatLocationPreference } from "@/app/components/jobs/jobs-utils";
+import { isDisclosedSalary, isJobExpired, formatLocationPreference } from "@/app/components/jobs/jobs-utils";
 import { parseSalaryFromJob, calculateNumericSalary } from "@/app/admin/comp/job-wizard/wizard-utils";
 import type { Job } from "@/app/types/job";
 import { useUserReferralCode } from "@/lib/referral/use-referral-code";
@@ -304,7 +304,10 @@ export default function JobDetailsClient({
   };
 
   useEffect(() => {
-    return () => {
+    const expired = isJobExpired(job);
+  const canApply = Boolean(job.mail?.trim()) && !expired;
+
+  return () => {
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
   }, []);
@@ -567,6 +570,9 @@ export default function JobDetailsClient({
     companyUrl,
     isRemote,
   ]);
+  const expired = isJobExpired(job);
+  const canApply = Boolean(job.mail?.trim()) && !expired;
+
   return (
     <main className="min-h-screen bg-surface-base text-text-primary">
       {schema && (
@@ -593,6 +599,14 @@ export default function JobDetailsClient({
       </AnimatePresence>
 
       <div className="mx-auto w-full max-w-4xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+        {expired && (
+          <div
+            role="status"
+            className="mb-6 rounded-panel border border-border-default bg-surface-subtle px-4 py-3 text-xs font-medium text-text-secondary"
+          >
+            This job posting has expired and is no longer accepting applications.
+          </div>
+        )}
 
         <header className="pb-2">
           {/* Title & Primary Action Row */}
@@ -686,14 +700,14 @@ export default function JobDetailsClient({
                 Share
               </ActionButton>
 
-              {job.mail?.trim() ? (
+              {canApply ? (
                 <ActionButton primary onClick={() => setApplyOpen(true)}>
                   Apply now
                   <RiArrowRightUpLine size={16} />
                 </ActionButton>
               ) : (
                 <ActionButton primary disabled>
-                  Applications closed
+                  {expired ? "Posting expired" : "Applications closed"}
                 </ActionButton>
               )}
             </div>
@@ -706,7 +720,7 @@ export default function JobDetailsClient({
               <span>Share</span>
             </ActionButton>
 
-            {job.mail?.trim() ? (
+            {canApply ? (
               <ActionButton
                 primary
                 onClick={() => setApplyOpen(true)}
@@ -717,7 +731,7 @@ export default function JobDetailsClient({
               </ActionButton>
             ) : (
               <ActionButton primary disabled className="w-full h-10 font-semibold">
-                Applications closed
+                {expired ? "Posting expired" : "Applications closed"}
               </ActionButton>
             )}
           </div>
@@ -760,7 +774,7 @@ export default function JobDetailsClient({
 
               {/* Primary Action: Apply Now (Mobile only: full-width above secondary actions) */}
               <div className="order-first w-full sm:hidden">
-                {job.mail?.trim() ? (
+                {canApply ? (
                   <ActionButton
                     primary
                     onClick={() => setApplyOpen(true)}
@@ -775,7 +789,7 @@ export default function JobDetailsClient({
                     disabled
                     className="w-full h-11 text-sm font-semibold"
                   >
-                    Applications closed
+                    {expired ? "Posting expired" : "Applications closed"}
                   </ActionButton>
                 )}
               </div>

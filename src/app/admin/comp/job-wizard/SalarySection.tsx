@@ -356,6 +356,8 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
                       id="salaryMin"
                       name="salaryMin"
                       type="text"
+                      inputMode="decimal"
+                      maxLength={15}
                       value={form.salaryMin || ""}
                       onChange={handleMinChange}
                       placeholder={isLpa ? "e.g. 12" : period === "MONTH" ? "e.g. 25000" : "e.g. 500"}
@@ -379,6 +381,8 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
                       id="salaryMax"
                       name="salaryMax"
                       type="text"
+                      inputMode="decimal"
+                      maxLength={15}
                       value={form.salaryMax || ""}
                       onChange={handleMaxChange}
                       placeholder={isLpa ? "e.g. 18" : period === "MONTH" ? "e.g. 40000" : "e.g. 1000"}

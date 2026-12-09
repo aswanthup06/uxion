@@ -3,7 +3,6 @@
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 import { RiMoonFill, RiSunFill } from "react-icons/ri";
-import { motion, AnimatePresence } from "framer-motion";
 
 const emptySubscribe = () => () => {};
 
@@ -44,31 +43,9 @@ export function ThemeToggle({ className = "", size = "md" }: ThemeToggleProps) {
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       className={`relative inline-flex items-center justify-center rounded-control bg-transparent text-text-secondary transition-colors duration-150 hover:bg-surface-subtle hover:text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${buttonDimensions} ${className}`}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {isDark ? (
-          <motion.div
-            key="moon"
-            initial={{ rotate: -90, scale: 0.6, opacity: 0 }}
-            animate={{ rotate: 0, scale: 1, opacity: 1 }}
-            exit={{ rotate: 90, scale: 0.6, opacity: 0 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            className="flex items-center justify-center"
-          >
-            <RiMoonFill size={iconSize} />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="sun"
-            initial={{ rotate: 90, scale: 0.6, opacity: 0 }}
-            animate={{ rotate: 0, scale: 1, opacity: 1 }}
-            exit={{ rotate: -90, scale: 0.6, opacity: 0 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            className="flex items-center justify-center"
-          >
-            <RiSunFill size={iconSize} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <span className="flex items-center justify-center transition-transform duration-150 motion-reduce:transition-none">
+        {isDark ? <RiMoonFill size={iconSize} /> : <RiSunFill size={iconSize} />}
+      </span>
     </button>
   );
 }

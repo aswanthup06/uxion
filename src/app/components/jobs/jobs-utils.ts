@@ -6,6 +6,20 @@ export type Range = [number, number];
 export type Posted = "any" | "1" | "7" | "30";
 export type Sort = "newest" | "oldest";
 
+/**
+ * Returns true when a job has a valid `validThrough` timestamp strictly in the past.
+ */
+export function isJobExpired(
+  jobOrDate?: { validThrough?: string | null } | string | null,
+  nowMs: number = Date.now()
+): boolean {
+  const raw = typeof jobOrDate === "string" ? jobOrDate : jobOrDate?.validThrough;
+  if (!raw || !raw.trim()) return false;
+  const expiryMs = Date.parse(raw.trim());
+  if (Number.isNaN(expiryMs)) return false;
+  return expiryMs < nowMs;
+}
+
 export const EXP_MAX = 15;
 export const ANY: Range = [0, EXP_MAX];
 

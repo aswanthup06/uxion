@@ -664,7 +664,7 @@ export function sanitizeResumeData(
         city: clampString(rawPersonal.city, 120),
         links,
       },
-      summary: clampString(raw.summary, 2500),
+      summary: clampString(raw.summary, 500),
       experience,
       education,
       skills,

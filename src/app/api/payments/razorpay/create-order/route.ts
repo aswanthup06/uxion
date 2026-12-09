@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
-import { getJobById } from "@/lib/supabase/jobs";
+import { getJobById, isJobExpired } from "@/lib/supabase/jobs";
 import {
   getRazorpayClient,
   isFreeEmailUnlockEnabled,
@@ -25,6 +25,13 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Job opportunity not found." },
         { status: 404 }
+      );
+    }
+
+    if (isJobExpired(job)) {
+      return NextResponse.json(
+        { error: "This job posting has expired and is no longer accepting applications." },
+        { status: 400 }
       );
     }
 

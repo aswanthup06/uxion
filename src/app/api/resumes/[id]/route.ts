@@ -58,9 +58,14 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   if (!auth.ok) return auth.response;
   const { supabase, user } = auth;
 
+  const rawText = await request.text();
+  if (Buffer.byteLength(rawText, "utf8") > 200 * 1024) {
+    return NextResponse.json({ error: "Resume payload exceeds 200 KB limit." }, { status: 413 });
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }

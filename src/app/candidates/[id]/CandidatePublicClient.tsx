@@ -372,7 +372,6 @@ export default function CandidatePublicClient({
                   width={96}
                   height={96}
                   priority
-                  unoptimized
                   referrerPolicy="no-referrer"
                   onError={() => setAvatarError(true)}
                   className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover ring-4 ring-surface-base"

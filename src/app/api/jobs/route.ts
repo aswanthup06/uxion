@@ -50,6 +50,76 @@ const MAX_LOCATION_LEN = 200;
 const MAX_SALARY_LEN = 80;
 const MAX_EMAIL_LEN = 120;
 const MAX_DESCRIPTION_LEN = 35000;
+const MAX_URL_LEN = 300;
+const MAX_EXPERIENCE_LEN = 60;
+const MAX_SALARY_VALUE = 100_000_000;
+const MAX_LOCATION_ITEMS = 20;
+
+function validateSharedJobFields(body: Record<string, unknown>): string | null {
+  if (typeof body.title === "string" && body.title.trim().length > MAX_TITLE_LEN) {
+    return `Job title must be ${MAX_TITLE_LEN} characters or fewer.`;
+  }
+  if (typeof body.company === "string" && body.company.trim().length > MAX_COMPANY_LEN) {
+    return `Company name must be ${MAX_COMPANY_LEN} characters or fewer.`;
+  }
+  if (typeof body.location === "string" && body.location.trim().length > MAX_LOCATION_LEN) {
+    return `Location must be ${MAX_LOCATION_LEN} characters or fewer.`;
+  }
+  if (typeof body.salary === "string" && body.salary.trim().length > MAX_SALARY_LEN) {
+    return `Salary label must be ${MAX_SALARY_LEN} characters or fewer.`;
+  }
+  if (typeof body.experience === "string" && body.experience.trim().length > MAX_EXPERIENCE_LEN) {
+    return `Experience label must be ${MAX_EXPERIENCE_LEN} characters or fewer.`;
+  }
+  if (typeof body.description === "string" && body.description.trim().length > MAX_DESCRIPTION_LEN) {
+    return `Job description must be ${MAX_DESCRIPTION_LEN} characters or fewer.`;
+  }
+  if (typeof body.mail === "string" && body.mail.trim().length > MAX_EMAIL_LEN) {
+    return `Application email must be ${MAX_EMAIL_LEN} characters or fewer.`;
+  }
+  if (typeof body.companyLink === "string" && body.companyLink.trim().length > MAX_URL_LEN) {
+    return `Company website must be ${MAX_URL_LEN} characters or fewer.`;
+  }
+
+  const sMin = typeof body.salaryMin === "number" ? body.salaryMin : undefined;
+  const sMax = typeof body.salaryMax === "number" ? body.salaryMax : undefined;
+  if (body.salaryMin !== undefined && body.salaryMin !== null) {
+    if (typeof body.salaryMin !== "number" || !Number.isFinite(body.salaryMin) || body.salaryMin < 0 || body.salaryMin > MAX_SALARY_VALUE) {
+      return `Minimum salary must be a finite number between 0 and ${MAX_SALARY_VALUE}.`;
+    }
+  }
+  if (body.salaryMax !== undefined && body.salaryMax !== null) {
+    if (typeof body.salaryMax !== "number" || !Number.isFinite(body.salaryMax) || body.salaryMax < 0 || body.salaryMax > MAX_SALARY_VALUE) {
+      return `Maximum salary must be a finite number between 0 and ${MAX_SALARY_VALUE}.`;
+    }
+  }
+  if (sMin !== undefined && sMax !== undefined && sMax < sMin) {
+    return "Maximum salary cannot be less than minimum salary.";
+  }
+
+  if (typeof body.postedDate === "string" && body.postedDate.trim()) {
+    const parsed = Date.parse(body.postedDate.trim());
+    if (Number.isNaN(parsed)) {
+      return "Posting date must be a valid date.";
+    }
+  }
+
+  for (const arrField of [
+    "physicalLocations",
+    "remoteEligibilityCountries",
+    "remoteEligibilityRegions",
+    "remoteEligibilityCities",
+  ] as const) {
+    const val = body[arrField];
+    if (val !== undefined && val !== null) {
+      if (!Array.isArray(val) || val.length > MAX_LOCATION_ITEMS) {
+        return `${arrField} cannot exceed ${MAX_LOCATION_ITEMS} entries.`;
+      }
+    }
+  }
+
+  return null;
+}
 
 async function resolveAuthenticatedUserId(req: NextRequest): Promise<string | null> {
   if (isSupabaseConfigured()) {
@@ -444,11 +514,22 @@ export async function POST(req: NextRequest) {
     // Moderation enforcement:
     // If admin is creating the job from the admin panel, status defaults to 'published' unless explicitly specified.
     // If submitting via the public user flow, strictly force status = 'draft' and requiresReview = true.
+    const sharedValidationError = validateSharedJobFields(body);
+    if (sharedValidationError) {
+      return NextResponse.json({ error: sharedValidationError }, { status: 400 });
+    }
+
     const status = isAdminSubmission ? (body.status || "published") : "draft";
     const requiresReview = isAdminSubmission ? Boolean(body.requiresReview) : true;
 
+    const { id: _ignoredId, views: _ignoredViews, emailCopyCount: _ignoredCopy, isTestData: _ignoredTest, ...safeBody } = body;
+    void _ignoredId;
+    void _ignoredViews;
+    void _ignoredCopy;
+    void _ignoredTest;
+
     const newJob = await createJob({
-      ...body,
+      ...(isAdminSubmission ? body : safeBody),
       title: body.title.trim(),
       company: body.company.trim(),
       location: canonicalLocation,
@@ -538,6 +619,11 @@ export async function PUT(req: NextRequest) {
         { error: "Job ID is required for updating" },
         { status: 400 }
       );
+    }
+
+    const putValidationError = validateSharedJobFields(body);
+    if (putValidationError) {
+      return NextResponse.json({ error: putValidationError }, { status: 400 });
     }
 
     if (body.mail) {
@@ -656,6 +742,30 @@ export async function PATCH(req: NextRequest) {
     }
 
     // Generic partial update
+    const patchValidationError = validateSharedJobFields(body);
+    if (patchValidationError) {
+      return NextResponse.json({ error: patchValidationError }, { status: 400 });
+    }
+    if (typeof body.mail === "string" && body.mail.trim()) {
+      const emailValidation = await validateEmailDomain(body.mail);
+      if (!emailValidation.valid) {
+        return NextResponse.json(
+          { error: emailValidation.reason || "Invalid application email address." },
+          { status: 400 }
+        );
+      }
+    }
+    if (typeof body.companyLink === "string" && body.companyLink.trim()) {
+      const safeUrl = normalizeHttpUrl(body.companyLink.trim(), MAX_URL_LEN);
+      if (!safeUrl) {
+        return NextResponse.json(
+          { error: "Company website must be a valid http/https URL." },
+          { status: 400 }
+        );
+      }
+      body.companyLink = safeUrl;
+    }
+
     const updatedJob = await updateJob(id, body);
     purgeJobsCache(body.id);
 

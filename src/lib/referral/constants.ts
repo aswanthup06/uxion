@@ -22,7 +22,8 @@ export function getCommissionRatePaise(_date?: Date): number {
 export function isValidUpiId(upiId: string): boolean {
   if (!upiId || typeof upiId !== "string") return false;
   const trimmed = upiId.trim();
+  if (trimmed.length < 5 || trimmed.length > 100) return false;
   // Valid VPA format: letters/numbers/dots/hyphens/underscores followed by @ and handle
-  const upiRegex = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z0-9.\-_]{2,64}$/;
+  const upiRegex = /^[a-zA-Z0-9.\-_]{2,64}@[a-zA-Z0-9.\-_]{2,35}$/;
   return upiRegex.test(trimmed);
 }

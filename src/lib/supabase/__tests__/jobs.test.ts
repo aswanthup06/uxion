@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { createJob } from "../jobs";
+import { createJob, isJobExpired } from "../jobs";
 import { getServiceSupabase } from "../server";
 
 vi.mock("../server", () => ({
@@ -93,5 +93,15 @@ describe("createJob", () => {
     expect(insertedPayloads[1]).toHaveProperty("requires_review", true);
     expect(created.id).toBe("JOB1006");
     expect(created.title).toBe("Frontend Engineer");
+  });
+});
+
+describe("isJobExpired", () => {
+  it("detects past validThrough dates and treats missing/future/invalid dates as active", () => {
+    const now = Date.parse("2026-12-09T12:00:00.000Z");
+    expect(isJobExpired({ validThrough: "2026-12-08T00:00:00.000Z" }, now)).toBe(true);
+    expect(isJobExpired({ validThrough: "2026-12-10T00:00:00.000Z" }, now)).toBe(false);
+    expect(isJobExpired({ validThrough: undefined }, now)).toBe(false);
+    expect(isJobExpired({ validThrough: "not-a-date" }, now)).toBe(false);
   });
 });

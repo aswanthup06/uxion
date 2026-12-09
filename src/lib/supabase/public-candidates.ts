@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
 import { getServiceSupabase } from "@/lib/supabase/server";
@@ -7,6 +8,10 @@ import type {
   CandidateProject,
   WorkExperience,
 } from "@/context/AuthContext";
+import {
+  resolveProfileVisibility,
+  type ProfileVisibilityMode,
+} from "@/lib/validation/visibility";
 import { normalizeHttpUrl } from "@/lib/validation/url";
 import { validateUsername } from "@/lib/validation/username";
 
@@ -61,6 +66,7 @@ export interface PublicCandidateView {
   hasResume: boolean;
   hasPhone: boolean;
   isPublic: boolean;
+  visibility: ProfileVisibilityMode;
   isListedOnTalents: boolean;
   isOwner: boolean;
   isOwnerPreview: boolean;
@@ -151,6 +157,10 @@ export function mergeProfileRowWithMeta(
       : typeof meta.is_public === "boolean"
         ? meta.is_public
         : true;
+  const visibility = resolveProfileVisibility(
+    row?.visibility ?? meta.visibility,
+    isPublic
+  );
 
   const rawUsername =
     (row?.username as string | null) ||
@@ -213,7 +223,8 @@ export function mergeProfileRowWithMeta(
       (row?.portfolio_url as string | null) ||
       (typeof meta.portfolio_url === "string" ? meta.portfolio_url : null),
     role: (row?.role as string | null) || "candidate",
-    is_public: isPublic,
+    is_public: visibility === "public",
+    visibility,
     created_at: (row?.created_at as string | undefined) || authUser?.created_at,
     updated_at: (row?.updated_at as string | undefined) || authUser?.updated_at,
   };
@@ -256,7 +267,8 @@ async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]>
       .from("profiles")
       .select(DIRECTORY_PROFILE_COLUMNS)
       .eq("is_public", true)
-      .order("updated_at", { ascending: false });
+      .order("updated_at", { ascending: false })
+      .limit(500);
 
     if (error || !Array.isArray(data)) {
       return [];
@@ -336,6 +348,19 @@ async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]>
       });
     }
 
+    talents.sort((a, b) => {
+      if (a.isProfileComplete !== b.isProfileComplete) {
+        return a.isProfileComplete ? -1 : 1;
+      }
+      if (a.hasProfileDetails !== b.hasProfileDetails) {
+        return a.hasProfileDetails ? -1 : 1;
+      }
+      if (a.completionPct !== b.completionPct) {
+        return b.completionPct - a.completionPct;
+      }
+      return 0;
+    });
+
     return talents;
   } catch (err) {
     console.warn("Could not load public directory talents:", err);
@@ -359,7 +384,12 @@ function buildPublicCandidateView(
   if (!merged) return null;
 
   const isOwner = Boolean(viewerUserId && viewerUserId === merged.id);
-  const isListedOnTalents = Boolean(merged.is_public);
+  const visibility = resolveProfileVisibility(merged.visibility, merged.is_public);
+  if (visibility === "private" && !isOwner) {
+    return null;
+  }
+
+  const isListedOnTalents = visibility === "public";
 
   return {
     id: merged.id,
@@ -382,7 +412,8 @@ function buildPublicCandidateView(
     githubUrl: normalizeHttpUrl(merged.github_url),
     hasResume: Boolean(merged.resume_url),
     hasPhone: Boolean(merged.phone),
-    isPublic: Boolean(merged.is_public),
+    isPublic: isListedOnTalents,
+    visibility,
     isListedOnTalents,
     isOwner,
     isOwnerPreview: isOwner && !isListedOnTalents,
@@ -395,7 +426,7 @@ function buildPublicCandidateView(
  * Talents listing restriction is enforced separately in `getPublicDirectoryTalents()`.
  * Strictly strips email, phone, and raw resume URL from public responses.
  */
-export async function getPublicCandidateById(
+export const getPublicCandidateById = cache(async function getPublicCandidateById(
   id: string,
   viewerUserId?: string | null
 ): Promise<PublicCandidateView | null> {
@@ -416,13 +447,13 @@ export async function getPublicCandidateById(
     console.warn("Could not load public candidate profile:", err);
     return null;
   }
-}
+});
 
 /**
  * Fetches a single public candidate profile by unique `/in/<username>` slug.
  * Rejects invalid/reserved slugs before querying Supabase.
  */
-export async function getPublicCandidateByUsername(
+export const getPublicCandidateByUsername = cache(async function getPublicCandidateByUsername(
   username: string,
   viewerUserId?: string | null
 ): Promise<PublicCandidateView | null> {
@@ -437,50 +468,25 @@ export async function getPublicCandidateByUsername(
       .ilike("username", check.normalized)
       .maybeSingle();
 
-    if (!profileErr && profileRow?.id) {
-      const hasFullName =
-        typeof profileRow.full_name === "string" &&
-        profileRow.full_name.trim().length > 0;
-      const authRes = hasFullName
-        ? { data: { user: null } }
-        : await supabase.auth.admin
-            .getUserById(profileRow.id as string)
-            .catch(() => ({ data: { user: null } }));
-      const merged = mergeProfileRowWithMeta(
-        profileRow as Record<string, unknown>,
-        authRes.data?.user || null
-      );
-      return buildPublicCandidateView(merged, viewerUserId);
+    if (profileErr || !profileRow?.id) {
+      return null;
     }
 
-    // Fallback when `username` exists only in auth.user_metadata (pre-migration)
-    const authList = await supabase.auth.admin
-      .listUsers({ perPage: 1000 })
-      .catch(() => ({ data: { users: [] } }));
-    const matchedAuth = (authList.data?.users || []).find((u) => {
-      const metaCheck = validateUsername(
-        typeof u.user_metadata?.username === "string"
-          ? u.user_metadata.username
-          : null
-      );
-      return metaCheck.valid && metaCheck.normalized === check.normalized;
-    });
-
-    if (!matchedAuth) return null;
-
-    const { data: matchedProfile } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", matchedAuth.id)
-      .maybeSingle();
-
+    const hasFullName =
+      typeof profileRow.full_name === "string" &&
+      profileRow.full_name.trim().length > 0;
+    const authRes = hasFullName
+      ? { data: { user: null } }
+      : await supabase.auth.admin
+          .getUserById(profileRow.id as string)
+          .catch(() => ({ data: { user: null } }));
     const merged = mergeProfileRowWithMeta(
-      (matchedProfile as Record<string, unknown> | null) || null,
-      matchedAuth
+      profileRow as Record<string, unknown>,
+      authRes.data?.user || null
     );
     return buildPublicCandidateView(merged, viewerUserId);
   } catch (err) {
     console.warn("Could not load public candidate by username:", err);
     return null;
   }
-}
+});

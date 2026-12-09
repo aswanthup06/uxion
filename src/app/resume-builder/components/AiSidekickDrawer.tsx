@@ -608,6 +608,7 @@ export default function AiSidekickDrawer({
             <div className="flex items-center gap-2">
               <input
                 type="text"
+                maxLength={1000}
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -649,11 +650,15 @@ export default function AiSidekickDrawer({
             <textarea
               id="sidekick-jd-input"
               rows={5}
+              maxLength={8000}
               value={targetJobDescription}
               onChange={(e) => onJobDescriptionChange(e.target.value)}
               placeholder="Paste requirements, responsibilities, or keywords from the job posting..."
-              className="w-full rounded-control border border-border-default bg-surface-base p-2.5 text-xs text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+              className="min-h-[110px] w-full rounded-control border border-border-default bg-surface-base p-2.5 text-xs text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             />
+            <div className="text-right text-3xs tabular-nums text-text-muted">
+              {targetJobDescription.length} / 8,000
+            </div>
           </div>
 
           {targetJobDescription.trim() ? (

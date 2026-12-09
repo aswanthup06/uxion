@@ -122,7 +122,6 @@ function MinimalAccountView() {
               width={80}
               height={80}
               priority
-              unoptimized
               referrerPolicy="no-referrer"
               onError={() => setAvatarError(true)}
               className="h-20 w-20 rounded-full object-cover ring-2 ring-border-default shadow-subtle"

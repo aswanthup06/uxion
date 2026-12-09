@@ -20,7 +20,6 @@ import {
 } from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
 import {
-  CANONICAL_CITIES,
   findMatchingCanonicalCities,
   INDIAN_STATES,
   resolveLocationAliases,
@@ -165,7 +164,6 @@ function CandidateAvatar({
       alt={name}
       width={40}
       height={40}
-      unoptimized
       referrerPolicy="no-referrer"
       onError={() => setImgError(true)}
       className="h-10 w-10 shrink-0 rounded-full bg-surface-subtle object-cover"
@@ -620,55 +618,37 @@ export default function CandidatesDirectoryClient({
     [talents]
   );
 
-  // Build autocomplete suggestions from POPULAR_CITIES + CANONICAL_CITIES
+  // Build autocomplete suggestions only when the dropdown is open, and only count the <= 8 visible items
   const locationSuggestions = useMemo(() => {
+    if (!locDropdownOpen) return [];
+
     const q = location.trim();
-    const candidateCityCounts = new Map<string, number>();
+    const candidateNames = !q
+      ? POPULAR_CITIES
+      : Array.from(
+          new Set([
+            ...INDIAN_STATES.filter(
+              (s) =>
+                s.name.toLowerCase().includes(q.toLowerCase()) ||
+                s.code.toLowerCase() === q.toLowerCase()
+            ).map((s) => s.name),
+            ...POPULAR_CITIES.filter((p) =>
+              p.toLowerCase().includes(q.toLowerCase())
+            ),
+            ...findMatchingCanonicalCities(q).map((c) => c.name),
+          ])
+        ).slice(0, 8);
 
-    const allKnownLocations = Array.from(
-      new Set([
-        ...POPULAR_CITIES,
-        ...CANONICAL_CITIES.filter((c) => c.countryCode === "IN").map(
-          (c) => c.name
-        ),
-        ...INDIAN_STATES.map((s) => s.name),
-      ])
-    );
-
-    for (const locName of allKnownLocations) {
-      const tierCheck = (c: DirectoryTalent) =>
-        getLocationMatchTier(c, locName, "all") !== null;
-      const count = talents.filter(tierCheck).length;
-      candidateCityCounts.set(locName, count);
-    }
-
-    if (!q) {
-      return POPULAR_CITIES.map((name) => ({
-        name,
-        count: candidateCityCounts.get(name) ?? 0,
-      }));
-    }
-
-    const qLower = q.toLowerCase();
-    const stateMatches = INDIAN_STATES.filter(
-      (s) =>
-        s.name.toLowerCase().includes(qLower) ||
-        s.code.toLowerCase() === qLower
-    ).map((s) => s.name);
-    const canonicalMatches = findMatchingCanonicalCities(q).map((c) => c.name);
-    const merged = Array.from(
-      new Set([
-        ...stateMatches,
-        ...POPULAR_CITIES.filter((p) => p.toLowerCase().includes(qLower)),
-        ...canonicalMatches,
-      ])
-    );
-
-    return merged.slice(0, 8).map((name) => ({
-      name,
-      count: candidateCityCounts.get(name) ?? 0,
-    }));
-  }, [location, talents]);
+    return candidateNames.map((name) => {
+      let count = 0;
+      for (const c of talents) {
+        if (getLocationMatchTier(c, name, "all") !== null) {
+          count += 1;
+        }
+      }
+      return { name, count };
+    });
+  }, [locDropdownOpen, location, talents]);
 
   const activeFilters =
     (workMode !== "All modes" ? 1 : 0) +
@@ -997,7 +977,7 @@ export default function CandidatesDirectoryClient({
               </h1>
             </div>
             <p className="mt-1.5 text-sm text-text-secondary">
-              Verified 100%-complete profiles ready for their next role.
+              Explore public profiles — look for the 100% badge on complete portfolios.
             </p>
           </div>
 

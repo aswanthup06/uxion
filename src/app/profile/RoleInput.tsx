@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { RiAddLine, RiBriefcase4Fill, RiCloseLine } from "react-icons/ri";
 import {
+  extractLeadingSeniority,
   searchCanonicalRoles,
   getCategoryForRole,
   type CanonicalRole,
@@ -11,8 +12,11 @@ import {
 import type { JobCategory } from "@/data/categories";
 
 interface RoleInputProps {
+  value?: string;
+  onChange?: (val: string) => void;
+  maxLength?: number;
   selectedRoles?: string[];
-  onSelectRole: (title: string, category: JobCategory) => void;
+  onSelectRole?: (title: string, category: JobCategory) => void;
   placeholder?: string;
   className?: string;
 }
@@ -26,12 +30,28 @@ interface DropdownCoords {
 }
 
 export default function RoleInput({
+  value,
+  onChange,
+  maxLength,
   selectedRoles = [],
   onSelectRole,
   placeholder = "Search role (e.g. Graphic Designer, React, HTML...)",
   className = "",
 }: RoleInputProps) {
-  const [query, setQuery] = useState("");
+  const isControlled = value !== undefined && onChange !== undefined;
+  const [internalQuery, setInternalQuery] = useState("");
+  const query = isControlled ? value : internalQuery;
+  const setQuery = useCallback(
+    (next: string) => {
+      if (isControlled) {
+        onChange(next);
+      } else {
+        setInternalQuery(next);
+      }
+    },
+    [isControlled, onChange]
+  );
+
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [coords, setCoords] = useState<DropdownCoords | null>(null);
@@ -126,8 +146,17 @@ export default function RoleInput({
   const commitRole = (title: string, category: JobCategory) => {
     const clean = title.replace(/,/g, "").trim();
     if (!clean) return;
-    onSelectRole(clean, category);
-    setQuery("");
+    let finalTitle = clean;
+    if (isControlled) {
+      const prefix = extractLeadingSeniority(trimmedQuery);
+      if (prefix && !clean.toLowerCase().startsWith(prefix.toLowerCase())) {
+        finalTitle = `${prefix} ${clean}`;
+      }
+      setQuery(finalTitle);
+    } else {
+      setQuery("");
+    }
+    onSelectRole?.(finalTitle, category);
     setHighlightedIndex(-1);
     setIsOpen(false);
   };
@@ -147,7 +176,11 @@ export default function RoleInput({
       if (isOpen && totalItems > 0) {
         setHighlightedIndex((prev) => (prev <= 0 ? totalItems - 1 : prev - 1));
       }
-    } else if (e.key === "Enter" || e.key === ",") {
+    } else if (e.key === "Enter" || (!isControlled && e.key === ",")) {
+      if (isControlled && highlightedIndex < 0) {
+        setIsOpen(false);
+        return;
+      }
       e.preventDefault();
       if (isOpen && highlightedIndex >= 0 && highlightedIndex < suggestions.length) {
         const picked: CanonicalRole = suggestions[highlightedIndex];
@@ -176,6 +209,7 @@ export default function RoleInput({
         <input
           ref={inputRef}
           type="text"
+          maxLength={maxLength}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -270,7 +304,7 @@ export default function RoleInput({
               >
                 <span className="inline-flex items-center gap-1.5 font-semibold truncate">
                   <RiAddLine size={12} />
-                  Add &quot;{trimmedQuery}&quot;
+                  {isControlled ? `Use "${trimmedQuery}"` : `Add "${trimmedQuery}"`}
                 </span>
                 <span className="shrink-0 rounded-pill border border-brand/20 bg-brand-soft/30 px-2 py-0.5 text-[10px] font-medium text-brand">
                   → {customCategory}

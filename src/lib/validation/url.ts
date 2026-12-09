@@ -6,9 +6,12 @@
  * Rejects javascript:, data:, vbscript:, file:, and malformed URLs.
  * Prepends https:// when protocol is omitted (e.g. "acme.com").
  */
-export function normalizeHttpUrl(raw?: string | null): string | null {
+export function normalizeHttpUrl(
+  raw?: string | null,
+  maxLength: number = 300
+): string | null {
   const value = raw?.trim();
-  if (!value) return null;
+  if (!value || value.length > maxLength) return null;
 
   if (/^(javascript|data|vbscript|file):/i.test(value)) {
     return null;

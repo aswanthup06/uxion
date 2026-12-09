@@ -60,6 +60,7 @@ function Field({
   placeholder,
   type = "text",
   required = false,
+  maxLength,
   error,
   hint,
 }: {
@@ -70,6 +71,7 @@ function Field({
   placeholder?: string;
   type?: string;
   required?: boolean;
+  maxLength?: number;
   error?: string;
   hint?: string;
 }) {
@@ -85,6 +87,7 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        maxLength={maxLength}
         spellCheck={true}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
@@ -546,7 +549,7 @@ export function SummarySectionEditor({
       <textarea
         id="resume-summary"
         rows={4}
-        maxLength={2500}
+        maxLength={500}
         value={data.summary}
         spellCheck={true}
         onChange={(e) =>
@@ -556,8 +559,11 @@ export function SummarySectionEditor({
           }))
         }
         placeholder="Summarize your role, core skills, and the types of problems you solve..."
-        className={`${inputClass(false)} resize-y leading-relaxed`}
+        className={`${inputClass(false)} min-h-[96px] resize-y leading-relaxed`}
       />
+      <div className="mt-1 text-right text-3xs tabular-nums text-text-muted">
+        {data.summary.length} / 500
+      </div>
 
           {summaryFixes.length > 0 && onApplyCorrection && (
             <button
@@ -841,6 +847,7 @@ export function ExperienceSectionEditor({
                             <span className="mt-2.5 text-xs text-text-muted">•</span>
                             <textarea
                               rows={2}
+                              maxLength={600}
                               spellCheck={true}
                               value={bullet}
                               onChange={(e) => {
@@ -931,6 +938,9 @@ export function ExperienceSectionEditor({
                             >
                               <RiCloseLine size={12} />
                             </button>
+                          </div>
+                          <div className="text-right text-3xs tabular-nums text-text-muted">
+                            {bullet.length} / 600
                           </div>
 
                           {/* Compact Suggestion Chip */}
@@ -1378,6 +1388,7 @@ export function SkillsSectionEditor({
                   <input
                     id={`skill-add-${group.id}`}
                     type="text"
+                    maxLength={180}
                     value={draft}
                     onChange={(e) =>
                       setDraftByGroup((prev) => ({
@@ -1616,8 +1627,11 @@ export function ProjectsSectionEditor({
                       updateProj(proj.id, { description: e.target.value })
                     }
                     placeholder="Describe what you built, technologies used, and measurable or user outcomes."
-                    className={`${inputClass(false)} resize-y`}
+                    className={`${inputClass(false)} min-h-[80px] resize-y`}
                   />
+                  <div className="mt-1 text-right text-3xs tabular-nums text-text-muted">
+                    {proj.description.length} / 1,000
+                  </div>
                   {(() => {
                     const descPath = `projects.${proj.id}.description`;
                     const descFixes = (atsChecks || []).filter(
@@ -1917,6 +1931,7 @@ export function OptionalSectionsEditor({
                   <div key={iIdx} className="flex items-center gap-2">
                     <input
                       type="text"
+                      maxLength={400}
                       value={item}
                       onChange={(e) => {
                         const next = [...sec.items];

@@ -49,6 +49,12 @@ export type CandidateEducation = {
   grade?: string | null;
 };
 
+import {
+  resolveProfileVisibility,
+  type ProfileVisibilityMode,
+} from "@/lib/validation/visibility";
+export { resolveProfileVisibility, type ProfileVisibilityMode };
+
 export type CandidateProfile = {
   id: string;
   username?: string | null;
@@ -76,6 +82,7 @@ export type CandidateProfile = {
   portfolio_url: string | null;
   role: string | null;
   is_public?: boolean | null;
+  visibility?: ProfileVisibilityMode | null;
   created_at?: string;
   updated_at?: string;
 };
@@ -213,6 +220,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               : typeof meta.is_public === "boolean"
                 ? meta.is_public
                 : true,
+          visibility: resolveProfileVisibility(
+            profileRecord.visibility ?? meta.visibility,
+            typeof profileRecord.is_public === "boolean"
+              ? profileRecord.is_public
+              : meta.is_public
+          ),
         } as CandidateProfile;
         setProfile(nextProfile);
 
@@ -263,6 +276,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           role: "candidate",
           is_public:
             typeof meta.is_public === "boolean" ? meta.is_public : true,
+          visibility: resolveProfileVisibility(meta.visibility, meta.is_public),
         };
         setProfile(fallbackProfile);
 

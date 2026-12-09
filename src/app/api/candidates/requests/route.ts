@@ -63,7 +63,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json().catch(() => null);
+    const rawText = await req.text();
+    if (Buffer.byteLength(rawText, "utf8") > 32 * 1024) {
+      return NextResponse.json(
+        { error: "Request payload exceeds maximum size." },
+        { status: 413 }
+      );
+    }
+    const body = (() => {
+      try {
+        return JSON.parse(rawText);
+      } catch {
+        return null;
+      }
+    })();
     const candidateId =
       typeof body?.candidateId === "string" ? body.candidateId.trim() : "";
     const requestType: AccessRequestType =

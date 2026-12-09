@@ -2,18 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
 import { moderateAvatarImage } from "@/lib/safety/image-moderation";
 import { serverErrorResponse } from "@/lib/api/error-response";
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  validateImageUpload,
+} from "@/lib/validation/image";
 
 export const dynamic = "force-dynamic";
 
 const PROJECT_THUMBNAILS_BUCKET = "project-thumbnails";
 const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2MB
-
-const ALLOWED_MIME_TYPES = new Set([
-  "image/webp",
-  "image/jpeg",
-  "image/png",
-  "image/avif",
-]);
 
 async function ensureProjectThumbnailsBucket(
   serviceSupabase: ReturnType<typeof getServiceSupabase>
@@ -26,7 +23,7 @@ async function ensureProjectThumbnailsBucket(
       await serviceSupabase.storage.createBucket(PROJECT_THUMBNAILS_BUCKET, {
         public: true,
         fileSizeLimit: MAX_FILE_BYTES,
-        allowedMimeTypes: Array.from(ALLOWED_MIME_TYPES),
+        allowedMimeTypes: [...ALLOWED_IMAGE_MIME_TYPES],
       });
     }
   } catch (err) {
@@ -82,20 +79,39 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (file.size > MAX_FILE_BYTES) {
+    if (file.size === 0 || file.size > MAX_FILE_BYTES) {
+      return NextResponse.json(
+        {
+          error:
+            file.size === 0
+              ? "Uploaded thumbnail image is empty."
+              : "Thumbnail image exceeds the 2MB size limit.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    if (buffer.length > MAX_FILE_BYTES) {
       return NextResponse.json(
         { error: "Thumbnail image exceeds the 2MB size limit." },
         { status: 400 }
       );
     }
 
-    const mimeType = file.type || "image/webp";
-    if (!ALLOWED_MIME_TYPES.has(mimeType)) {
+    const imageValidation = validateImageUpload(buffer, file.type);
+    if (!imageValidation.valid || !imageValidation.mimeType) {
       return NextResponse.json(
-        { error: "Unsupported image format. Please use WebP, JPEG, PNG, or AVIF." },
+        {
+          error:
+            imageValidation.error ||
+            "Unsupported image format. Please use WebP, JPEG, PNG, or AVIF.",
+        },
         { status: 400 }
       );
     }
+
+    const mimeType = imageValidation.mimeType;
 
     const safeProjectId =
       typeof rawProjectId === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(rawProjectId)
@@ -105,7 +121,6 @@ export async function POST(req: NextRequest) {
     const serviceSupabase = getServiceSupabase();
     await ensureProjectThumbnailsBucket(serviceSupabase);
 
-    const buffer = Buffer.from(await file.arrayBuffer());
     const moderation = await moderateAvatarImage(buffer, mimeType);
     if (!moderation.isSafe) {
       return NextResponse.json(

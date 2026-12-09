@@ -7,7 +7,8 @@ import type { DbJob, DbJobInsert, DbJobUpdate } from "./types";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { formatSalaryBadge } from "@/app/admin/comp/job-wizard/wizard-utils";
-import { isDisclosedSalary } from "@/app/components/jobs/jobs-utils";
+import { isDisclosedSalary, isJobExpired } from "@/app/components/jobs/jobs-utils";
+export { isJobExpired };
 import { maskEmail } from "@/lib/payments/razorpay";
 
 /**
@@ -230,7 +231,7 @@ async function fetchPublishedJobsDirectly(): Promise<Job[]> {
       }
     }
 
-    return allRows.map(mapDbJobToJob);
+    return allRows.map(mapDbJobToJob).filter((job) => !isJobExpired(job));
   } catch (error) {
     console.error("Failed to fetch jobs directly from Supabase:", error);
     return [];
@@ -251,26 +252,125 @@ export interface PublishedJobStats {
   companiesCount: number;
 }
 
-export async function getPublishedJobStats(): Promise<PublishedJobStats> {
-  try {
-    const jobs = await getCachedPublishedJobs();
-    const activeJobsCount = jobs.length;
-    const uniqueCompanies = new Set(
-      jobs
-        .map((j) => j.company?.trim().toLowerCase())
-        .filter((c): c is string => Boolean(c))
-    );
-    return {
-      activeJobsCount,
-      companiesCount: uniqueCompanies.size,
-    };
-  } catch (error) {
-    console.error("Failed to get published job stats:", error);
-    return {
-      activeJobsCount: 70,
-      companiesCount: 60,
-    };
+const JOB_SUMMARY_COLUMNS = [
+  "id",
+  "title",
+  "company",
+  "location",
+  "experience",
+  "posted_date",
+  "salary",
+  "salary_min",
+  "salary_max",
+  "salary_currency",
+  "salary_period",
+  "salary_is_disclosed",
+  "company_link",
+  "apply",
+  "views",
+  "email_copy_count",
+  "applicant_country",
+  "valid_through",
+  "employment_type",
+  "work_mode",
+  "category",
+  "is_test_data",
+  "primary_city",
+  "primary_state",
+  "primary_state_code",
+  "primary_country",
+  "primary_country_code",
+  "locality",
+  "postal_code",
+  "is_multi_location",
+  "remote_eligibility_type",
+  "remote_eligibility_countries",
+  "status",
+].join(", ");
+
+const getCachedRecentPublishedJobs = unstable_cache(
+  async (limit: number): Promise<Job[]> => {
+    if (!isSupabaseConfigured()) return [];
+    try {
+      const supabase = getServiceSupabase();
+      const nowIso = new Date().toISOString();
+      const { data, error } = await supabase
+        .from("jobs")
+        .select(JOB_SUMMARY_COLUMNS)
+        .or("status.eq.published,status.is.null")
+        .or(`valid_through.is.null,valid_through.gte.${nowIso}`)
+        .order("posted_date", { ascending: false })
+        .limit(limit);
+
+      if (error || !data) {
+        if (error) console.error("Error querying recent jobs:", error.message);
+        return [];
+      }
+
+      return (data as unknown as DbJob[])
+        .map(mapDbJobToJob)
+        .filter((job) => !isJobExpired(job));
+    } catch (error) {
+      console.error("Failed to fetch recent published jobs:", error);
+      return [];
+    }
+  },
+  ["recent-published-jobs"],
+  {
+    revalidate: 60,
+    tags: ["jobs"],
   }
+);
+
+/**
+ * Fetches a small, lightweight slice of recent published jobs without 35KB descriptions.
+ */
+export async function getRecentPublishedJobs(limit = 3): Promise<Job[]> {
+  return getCachedRecentPublishedJobs(limit);
+}
+
+const getCachedPublishedJobStats = unstable_cache(
+  async (): Promise<PublishedJobStats> => {
+    if (!isSupabaseConfigured()) {
+      return { activeJobsCount: 70, companiesCount: 60 };
+    }
+    try {
+      const supabase = getServiceSupabase();
+      const nowIso = new Date().toISOString();
+      const { data, count, error } = await supabase
+        .from("jobs")
+        .select("company", { count: "exact" })
+        .or("status.eq.published,status.is.null")
+        .or(`valid_through.is.null,valid_through.gte.${nowIso}`);
+
+      if (error || !data) {
+        return { activeJobsCount: 70, companiesCount: 60 };
+      }
+
+      const uniqueCompanies = new Set(
+        data
+          .map((row) => (typeof row.company === "string" ? row.company.trim().toLowerCase() : ""))
+          .filter((c): c is string => Boolean(c))
+      );
+
+      return {
+        activeJobsCount: typeof count === "number" ? count : data.length,
+        companiesCount: uniqueCompanies.size,
+      };
+    } catch (error) {
+      console.error("Failed to get published job stats:", error);
+      return { activeJobsCount: 70, companiesCount: 60 };
+    }
+  },
+  ["published-job-stats"],
+  {
+    revalidate: 60,
+    tags: ["jobs"],
+  }
+);
+
+export async function getPublishedJobStats(): Promise<PublishedJobStats> {
+  return getCachedPublishedJobStats();
 }
 
 /**
@@ -327,7 +427,10 @@ export async function getAllJobs(options?: {
         return [];
       }
 
-      return (data as DbJob[]).map(mapDbJobToJob);
+      const mapped = (data as DbJob[]).map(mapDbJobToJob);
+      return targetStatus === "published"
+        ? mapped.filter((job) => !isJobExpired(job))
+        : mapped;
     }
 
     // Otherwise retrieve all rows safely in chunks (guards against default PostgREST row limits)
@@ -369,7 +472,10 @@ export async function getAllJobs(options?: {
       }
     }
 
-    return allRows.map(mapDbJobToJob);
+    const mapped = allRows.map(mapDbJobToJob);
+    return targetStatus === "published"
+      ? mapped.filter((job) => !isJobExpired(job))
+      : mapped;
   } catch (error) {
     console.error("Failed to fetch jobs from Supabase:", error);
     return [];

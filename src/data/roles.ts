@@ -124,6 +124,50 @@ export const CANONICAL_ROLES: CanonicalRole[] = [
   { title: "Technical Support Engineer", category: "Customer Success & Support", aliases: ["support", "helpdesk", "l2 support"] },
 ];
 
+const SENIORITY_PREFIXES = new Set([
+  "junior",
+  "jr",
+  "senior",
+  "sr",
+  "lead",
+  "principal",
+  "staff",
+  "associate",
+  "intern",
+  "trainee",
+  "entry",
+  "mid",
+]);
+
+function stripSeniorityWords(q: string): string {
+  const words = q
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => w && !SENIORITY_PREFIXES.has(w));
+  return words.join(" ");
+}
+
+/**
+ * Extracts a leading seniority word (e.g. "Senior", "Junior", "Lead") in Title Case, if present.
+ */
+export function extractLeadingSeniority(query: string): string | null {
+  const firstWord = query.trim().split(/\s+/)[0]?.toLowerCase() || "";
+  if (!firstWord || !SENIORITY_PREFIXES.has(firstWord)) return null;
+  return firstWord.charAt(0).toUpperCase() + firstWord.slice(1);
+}
+
+function scoreQueryMatch(role: CanonicalRole, q: string): number {
+  const titleLower = role.title.toLowerCase();
+  const aliases = role.aliases || [];
+
+  if (titleLower === q) return 100;
+  if (titleLower.startsWith(q)) return 85;
+  if (titleLower.includes(q)) return 70;
+  if (aliases.some((a) => a.toLowerCase() === q)) return 65;
+  if (aliases.some((a) => a.toLowerCase().includes(q))) return 50;
+  return 0;
+}
+
 /**
  * Search canonical roles by title or alias, ranking prefix/exact matches first.
  */
@@ -146,21 +190,19 @@ export function searchCanonicalRoles(
     return [...popular, ...rest].slice(0, limit);
   }
 
+  const strippedQ = stripSeniorityWords(q);
+
   const scored: Array<{ role: CanonicalRole; score: number }> = [];
   for (const role of available) {
-    const titleLower = role.title.toLowerCase();
-    const aliases = role.aliases || [];
-
-    if (titleLower === q) {
-      scored.push({ role, score: 100 });
-    } else if (titleLower.startsWith(q)) {
-      scored.push({ role, score: 85 });
-    } else if (titleLower.includes(q)) {
-      scored.push({ role, score: 70 });
-    } else if (aliases.some((a) => a.toLowerCase() === q)) {
-      scored.push({ role, score: 65 });
-    } else if (aliases.some((a) => a.toLowerCase().includes(q))) {
-      scored.push({ role, score: 50 });
+    let score = scoreQueryMatch(role, q);
+    if (score === 0 && strippedQ && strippedQ !== q) {
+      const strippedScore = scoreQueryMatch(role, strippedQ);
+      if (strippedScore > 0) {
+        score = strippedScore - 5;
+      }
+    }
+    if (score > 0) {
+      scored.push({ role, score });
     }
   }
 
@@ -175,5 +217,12 @@ export function getCategoryForRole(roleTitle: string): JobCategory {
   const normalized = roleTitle.trim().toLowerCase();
   const exact = CANONICAL_ROLES.find((r) => r.title.toLowerCase() === normalized);
   if (exact) return exact.category;
+
+  const stripped = stripSeniorityWords(normalized);
+  if (stripped) {
+    const strippedMatch = CANONICAL_ROLES.find((r) => r.title.toLowerCase() === stripped);
+    if (strippedMatch) return strippedMatch.category;
+  }
+
   return matchJobCategory(roleTitle);
 }

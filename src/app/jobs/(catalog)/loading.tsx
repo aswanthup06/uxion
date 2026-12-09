@@ -116,7 +116,7 @@ export default function JobsLoading() {
 
         {/* Job Cards Grid Skeleton */}
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
+          {Array.from({ length: 12 }).map((_, i) => (
             <JobCardSkeleton key={i} />
           ))}
         </div>

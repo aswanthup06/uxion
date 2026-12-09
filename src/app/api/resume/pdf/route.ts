@@ -1,14 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateResumePdfBytes } from "@/lib/resume/pdf";
 import { sanitizeResumeData, validateResumeData } from "@/lib/resume/validation";
+import { requireAuthenticatedResumeClient } from "@/lib/resume/server-db";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 200_000;
+const RESUME_PDF_RATE_LIMIT = {
+  windowMs: 60_000,
+  maxRequests: 20,
+};
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireAuthenticatedResumeClient();
+    if (!auth.ok) return auth.response;
+
+    const rate = checkRateLimit("resume-pdf", `user:${auth.user.id}`, RESUME_PDF_RATE_LIMIT);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: `Too many PDF export requests. Please wait ${rate.retryAfterSec} seconds and try again.`,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSec) },
+        }
+      );
+    }
     const contentLength = Number(request.headers.get("content-length") || "0");
     if (contentLength > MAX_BODY_BYTES) {
       return NextResponse.json(

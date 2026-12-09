@@ -57,10 +57,10 @@ export default function CandidatesLoading() {
 
         {/* Cards Grid (borderless) */}
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
+          {Array.from({ length: 12 }).map((_, i) => (
             <div
               key={i}
-              className="flex flex-col justify-between space-y-4 rounded-card bg-surface-card p-5"
+              className="flex min-h-[208px] flex-col justify-between space-y-4 rounded-card bg-surface-card p-5"
             >
               <div className="space-y-3.5">
                 <div className="flex items-center gap-3">

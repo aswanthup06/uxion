@@ -6,6 +6,7 @@ import { useState, useRef, useMemo, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
 import { revalidateAdminJobs } from "@/lib/admin/swr";
 import { revalidateUserMyJobs } from "@/lib/swr/user";
+import { normalizeHttpUrl } from "@/lib/validation/url";
 import {
   RiArrowDownLine,
   RiArrowDownSLine,
@@ -762,9 +763,19 @@ export default function JobFormWizard({
     if (stepNumber === 1) {
       if (!currentForm.title.trim()) {
         errors.title = "Please enter a job title.";
+      } else if (currentForm.title.trim().length > 120) {
+        errors.title = "Job title must be 120 characters or fewer.";
       }
       if (!currentForm.company.trim()) {
         errors.company = "Please enter the company name.";
+      } else if (currentForm.company.trim().length > 100) {
+        errors.company = "Company name must be 100 characters or fewer.";
+      }
+      if (currentForm.companyLink.trim()) {
+        const trimmedLink = currentForm.companyLink.trim();
+        if (trimmedLink.length > 300 || !normalizeHttpUrl(trimmedLink, 300)) {
+          errors.companyLink = "Company website must be a valid http(s) URL (max 300 characters).";
+        }
       }
     } else if (stepNumber === 2) {
       if (currentForm.selectedOffices.length === 0) {
@@ -787,28 +798,40 @@ export default function JobFormWizard({
         errors.experienceMin = "Please enter minimum experience required (0 for fresher).";
       } else {
         const min = Number(currentForm.experienceMin);
-        if (isNaN(min) || min < 0) {
-          errors.experienceMin = "Please enter a valid minimum experience (0 or higher).";
+        if (isNaN(min) || min < 0 || min > 50) {
+          errors.experienceMin = "Please enter a valid minimum experience (0 to 50 years).";
         }
       }
 
       if (currentForm.experienceMax.trim() !== "") {
         const max = Number(currentForm.experienceMax);
         const min = Number(currentForm.experienceMin) || 0;
-        if (isNaN(max) || max < 0) {
-          errors.experienceMax = "Please enter a valid maximum experience.";
+        if (isNaN(max) || max < 0 || max > 50) {
+          errors.experienceMax = "Please enter a valid maximum experience (0 to 50 years).";
         } else if (max < min) {
           errors.experienceMax = "Maximum experience cannot be less than minimum experience.";
         }
       }
 
-      if (currentForm.salaryIsDisclosed && currentForm.salaryType === "RANGE") {
-        if (currentForm.salaryMin && currentForm.salaryMax) {
-          const sMin = parseFloat(currentForm.salaryMin.replace(/,/g, ""));
-          const sMax = parseFloat(currentForm.salaryMax.replace(/,/g, ""));
-          if (!isNaN(sMin) && !isNaN(sMax) && sMax < sMin) {
-            errors.salary = "Maximum salary cannot be less than minimum salary.";
-          }
+      if (currentForm.salaryIsDisclosed) {
+        const sMin = currentForm.salaryMin
+          ? parseFloat(currentForm.salaryMin.replace(/,/g, ""))
+          : undefined;
+        const sMax = currentForm.salaryMax
+          ? parseFloat(currentForm.salaryMax.replace(/,/g, ""))
+          : undefined;
+        if (
+          (sMin !== undefined && (!Number.isFinite(sMin) || sMin < 0 || sMin > 100_000_000)) ||
+          (sMax !== undefined && (!Number.isFinite(sMax) || sMax < 0 || sMax > 100_000_000))
+        ) {
+          errors.salary = "Salary values must be between 0 and 100,000,000.";
+        } else if (
+          currentForm.salaryType === "RANGE" &&
+          sMin !== undefined &&
+          sMax !== undefined &&
+          sMax < sMin
+        ) {
+          errors.salary = "Maximum salary cannot be less than minimum salary.";
         }
       }
 
@@ -2266,6 +2289,7 @@ export default function JobFormWizard({
                       onChange={handleChange}
                       placeholder="e.g. Senior Frontend Engineer"
                       icon={RiBriefcase2Fill}
+                      maxLength={120}
                       error={fieldErrors.title}
                       required
                     />
@@ -2277,6 +2301,7 @@ export default function JobFormWizard({
                       onChange={handleChange}
                       placeholder="e.g. Acme Inc."
                       icon={RiBuilding2Fill}
+                      maxLength={100}
                       error={fieldErrors.company}
                       required
                     />
@@ -2318,6 +2343,8 @@ export default function JobFormWizard({
                       placeholder="https://company.com"
                       icon={RiGlobalFill}
                       type="url"
+                      maxLength={300}
+                      error={fieldErrors.companyLink}
                     />
                   </div>
 
@@ -2809,7 +2836,7 @@ export default function JobFormWizard({
                         placeholder="0"
                         type="number"
                         min="0"
-                        max="30"
+                        max="50"
                         error={fieldErrors.experienceMin}
                         required
                       />
@@ -2822,7 +2849,7 @@ export default function JobFormWizard({
                         placeholder="e.g. 3"
                         type="number"
                         min="0"
-                        max="30"
+                        max="50"
                         error={fieldErrors.experienceMax}
                       />
                     </div>
@@ -2850,6 +2877,7 @@ export default function JobFormWizard({
                         placeholder="careers@company.com"
                         icon={RiMailFill}
                         type="email"
+                        maxLength={120}
                         error={fieldErrors.mail}
                         required
                       />
