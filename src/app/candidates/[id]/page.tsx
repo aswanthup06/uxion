@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createServerAuthClient } from "@/lib/supabase/server";
 import { getPublicCandidateById } from "@/lib/supabase/public-candidates";
+import { getCandidateViewerAccess } from "@/lib/supabase/candidate-requests";
 import { buildCandidateMetadata } from "@/lib/seo/candidate-metadata";
 import CandidatePublicClient from "./CandidatePublicClient";
 
@@ -42,5 +43,15 @@ export default async function CandidatePublicProfilePage({
     permanentRedirect(`/in/${candidate.username}`);
   }
 
-  return <CandidatePublicClient candidate={candidate} />;
+  const initialAccess = await getCandidateViewerAccess(
+    candidate.id,
+    viewerUserId
+  );
+
+  return (
+    <CandidatePublicClient
+      candidate={candidate}
+      initialAccess={initialAccess}
+    />
+  );
 }

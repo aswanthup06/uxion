@@ -95,6 +95,7 @@ export async function POST(req: NextRequest) {
           (typeof meta.resume_name === "string" ? meta.resume_name : null),
         skills: pickArray<string>(profileRow?.skills, meta.skills),
         experiences: pickArray(profileRow?.experiences, meta.experiences),
+        educations: pickArray(profileRow?.educations, meta.educations),
         projects: pickArray(profileRow?.projects, meta.projects),
         categories: pickArray<string>(profileRow?.categories, meta.categories),
         target_roles: pickArray<string>(profileRow?.target_roles, meta.target_roles),

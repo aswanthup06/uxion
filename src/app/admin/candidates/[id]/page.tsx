@@ -713,6 +713,45 @@ export default function AdminCandidateDetailPage() {
                 )}
               </div>
 
+              {/* Education */}
+              <div className="rounded-panel bg-surface-card p-6">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
+                  Education
+                </h2>
+                {candidate.educations && candidate.educations.length > 0 ? (
+                  <div className="space-y-3.5">
+                    {candidate.educations.map((edu) => (
+                      <div key={edu.id} className="space-y-0.5">
+                        <h3 className="text-xs sm:text-sm font-semibold text-text-primary">
+                          {edu.degree}
+                          {edu.field_of_study ? ` · ${edu.field_of_study}` : ""}
+                        </h3>
+                        <p className="text-xs font-medium text-text-secondary">
+                          <span>{edu.institution}</span>
+                          <span className="mx-1.5 text-text-muted">·</span>
+                          <span className="text-text-muted font-normal">
+                            {edu.start_year} –{" "}
+                            {edu.is_current ? "Present" : edu.end_year || ""}
+                          </span>
+                          {edu.grade && (
+                            <>
+                              <span className="mx-1.5 text-text-muted">·</span>
+                              <span className="text-brand font-medium">
+                                {edu.grade}
+                              </span>
+                            </>
+                          )}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-text-muted italic">
+                    No education added yet.
+                  </p>
+                )}
+              </div>
+
               {/* Skills & Technologies */}
               <div className="rounded-panel bg-surface-card p-6">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">

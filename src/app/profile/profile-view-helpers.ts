@@ -1,5 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import type {
+  CandidateEducation,
   CandidateProfile,
   CandidateProject,
   WorkExperience,
@@ -103,13 +104,16 @@ export function computeProfileCompletion(
     profile?.experiences,
     meta.experiences
   );
-  const hasExperience = experiences.length > 0;
-
+  const educations = pickNonEmptyArray<CandidateEducation>(
+    profile?.educations,
+    meta.educations
+  );
   const projects = pickNonEmptyArray<CandidateProject>(
     profile?.projects,
     meta.projects
   );
-  const hasProject = projects.length > 0;
+  const hasEducation = educations.length > 0;
+  const hasExperienceOrProject = experiences.length > 0 || projects.length > 0;
 
   const hasResume = Boolean(
     profile?.resume_url?.trim() ||
@@ -133,8 +137,8 @@ export function computeProfileCompletion(
     hasLocation,
     hasBio,
     hasSkills,
-    hasExperience,
-    hasProject,
+    hasEducation,
+    hasExperienceOrProject,
     hasResume,
     hasPreferences,
     hasLinks,
@@ -196,6 +200,10 @@ export function extractCandidateViewData(
     profile?.experiences,
     user?.user_metadata?.experiences
   );
+  const educations = pickNonEmptyArray<CandidateEducation>(
+    profile?.educations,
+    user?.user_metadata?.educations
+  );
   const projects = pickNonEmptyArray<CandidateProject>(
     profile?.projects,
     user?.user_metadata?.projects
@@ -238,6 +246,7 @@ export function extractCandidateViewData(
     resumeName,
     skills,
     experiences,
+    educations,
     projects,
     categories,
     targetRoles,

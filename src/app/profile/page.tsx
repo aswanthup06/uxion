@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   RiCheckLine,
   RiSettings3Fill,
@@ -10,6 +11,7 @@ import {
   RiWallet3Fill,
 } from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
+import { validateUsername } from "@/lib/validation/username";
 import ProfileSkeleton from "@/app/components/ProfileSkeleton";
 import FullCandidateProfile from "./FullCandidateProfile";
 
@@ -20,7 +22,22 @@ import FullCandidateProfile from "./FullCandidateProfile";
 const ENABLE_FULL_CANDIDATE_PROFILE = true;
 
 export default function ProfilePage() {
+  const router = useRouter();
+  const { user, profile } = useAuth();
+  const usernameCheck = validateUsername(profile?.username);
+  const targetUsernamePath =
+    user && usernameCheck.valid ? `/in/${usernameCheck.normalized}` : null;
+
+  useEffect(() => {
+    if (ENABLE_FULL_CANDIDATE_PROFILE && targetUsernamePath) {
+      router.replace(targetUsernamePath);
+    }
+  }, [router, targetUsernamePath]);
+
   if (ENABLE_FULL_CANDIDATE_PROFILE) {
+    if (targetUsernamePath) {
+      return <ProfileSkeleton />;
+    }
     return <FullCandidateProfile />;
   }
 

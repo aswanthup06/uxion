@@ -67,6 +67,7 @@ export async function GET(
             resume_name: meta.resume_name || null,
             skills: [],
             experiences: Array.isArray(meta.experiences) ? meta.experiences : [],
+            educations: Array.isArray(meta.educations) ? meta.educations : [],
             projects: Array.isArray(meta.projects) ? meta.projects : [],
             categories: Array.isArray(meta.categories) ? meta.categories : [],
             target_roles: Array.isArray(meta.target_roles) ? meta.target_roles : [],
@@ -98,6 +99,12 @@ export async function GET(
               ? candidate.experiences
               : Array.isArray(meta.experiences)
                 ? meta.experiences
+                : [];
+          candidate.educations =
+            Array.isArray(candidate.educations) && candidate.educations.length > 0
+              ? candidate.educations
+              : Array.isArray(meta.educations)
+                ? meta.educations
                 : [];
           candidate.projects =
             Array.isArray(candidate.projects) && candidate.projects.length > 0

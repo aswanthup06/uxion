@@ -38,6 +38,17 @@ export type CandidateProject = {
   is_featured?: boolean;
 };
 
+export type CandidateEducation = {
+  id: string;
+  degree: string;
+  institution: string;
+  field_of_study?: string | null;
+  start_year: string;
+  end_year?: string | null;
+  is_current: boolean;
+  grade?: string | null;
+};
+
 export type CandidateProfile = {
   id: string;
   username?: string | null;
@@ -47,11 +58,14 @@ export type CandidateProfile = {
   headline: string | null;
   phone: string | null;
   location: string | null;
+  expected_salary?: string | null;
+  notice_period?: string | null;
   summary: string | null;
   resume_url: string | null;
   resume_name: string | null;
   skills: string[] | null;
   experiences?: WorkExperience[] | null;
+  educations?: CandidateEducation[] | null;
   projects?: CandidateProject[] | null;
   categories?: string[] | null;
   target_roles?: string[] | null;
@@ -149,6 +163,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           username:
             profileRecord.username ||
             (typeof meta.username === "string" ? meta.username : null),
+          expected_salary:
+            profileRecord.expected_salary ||
+            (typeof meta.expected_salary === "string" ? meta.expected_salary : null),
+          notice_period:
+            profileRecord.notice_period ||
+            (typeof meta.notice_period === "string" ? meta.notice_period : null),
           resume_url: profileRecord.resume_url || meta.resume_url || null,
           resume_name: profileRecord.resume_name || meta.resume_name || null,
           categories:
@@ -174,6 +194,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               ? profileRecord.experiences
               : Array.isArray(meta.experiences)
                 ? meta.experiences
+                : [],
+          educations:
+            Array.isArray(profileRecord.educations) && profileRecord.educations.length > 0
+              ? profileRecord.educations
+              : Array.isArray(meta.educations)
+                ? meta.educations
                 : [],
           projects:
             Array.isArray(profileRecord.projects) && profileRecord.projects.length > 0
@@ -214,11 +240,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           headline: null,
           phone: null,
           location: null,
+          expected_salary:
+            typeof meta.expected_salary === "string" ? meta.expected_salary : null,
+          notice_period:
+            typeof meta.notice_period === "string" ? meta.notice_period : null,
           summary: null,
           resume_url: meta.resume_url || null,
           resume_name: meta.resume_name || null,
           skills: [],
           experiences: Array.isArray(meta.experiences) ? meta.experiences : [],
+          educations: Array.isArray(meta.educations) ? meta.educations : [],
           projects: Array.isArray(meta.projects) ? meta.projects : [],
           categories: Array.isArray(meta.categories) ? meta.categories : [],
           target_roles: meta.target_roles || [],

@@ -20,8 +20,13 @@ import { useAuth } from "@/context/AuthContext";
 import {
   CANONICAL_CITIES,
   findMatchingCanonicalCities,
+  INDIAN_STATES,
   resolveLocationAliases,
 } from "@/lib/supabase/locations-data";
+
+const INDIAN_STATE_NAMES = new Set(
+  INDIAN_STATES.map((s) => s.name.toLowerCase())
+);
 import { JOB_CATEGORIES } from "@/data/categories";
 import type {
   DirectoryTalent,
@@ -65,10 +70,17 @@ function getLocationMatchTier(
   if (!q) return 0;
 
   const aliases = resolveLocationAliases(q);
-  const isExact = matchesAliases(candidate.location, aliases);
-  const isPreferred = candidate.preferredLocations.some((pref) =>
-    matchesAliases(pref, aliases)
+  const queriedCityStates = new Set(
+    findMatchingCanonicalCities(q).map((c) => c.state.toLowerCase())
   );
+
+  const isExact = matchesAliases(candidate.location, aliases);
+  const isPreferred = candidate.preferredLocations.some((pref) => {
+    if (matchesAliases(pref, aliases)) return true;
+    // Match whole-state preferences (e.g. candidate targets "Kerala", query is "Kochi")
+    const prefLower = pref.trim().toLowerCase();
+    return INDIAN_STATE_NAMES.has(prefLower) && queriedCityStates.has(prefLower);
+  });
 
   if (scope === "exact") {
     return isExact ? 1 : null;
@@ -196,7 +208,11 @@ function CandidateCardItem({
 
   return (
     <Link
-      href={isOwnCard ? "/profile" : getPublicProfilePath(candidate)}
+      href={
+        isOwnCard && !candidate.username
+          ? "/profile"
+          : getPublicProfilePath(candidate)
+      }
       aria-label={
         isOwnCard
           ? "Open your profile"
@@ -403,23 +419,21 @@ export default function CandidatesDirectoryClient({
     const q = location.trim();
     const candidateCityCounts = new Map<string, number>();
 
-    const allKnownCities = Array.from(
+    const allKnownLocations = Array.from(
       new Set([
         ...POPULAR_CITIES,
         ...CANONICAL_CITIES.filter((c) => c.countryCode === "IN").map(
           (c) => c.name
         ),
+        ...INDIAN_STATES.map((s) => s.name),
       ])
     );
 
-    for (const cityName of allKnownCities) {
-      const aliases = resolveLocationAliases(cityName);
-      const count = talents.filter(
-        (c) =>
-          matchesAliases(c.location, aliases) ||
-          c.preferredLocations.some((p) => matchesAliases(p, aliases))
-      ).length;
-      candidateCityCounts.set(cityName, count);
+    for (const locName of allKnownLocations) {
+      const tierCheck = (c: DirectoryTalent) =>
+        getLocationMatchTier(c, locName, "all") !== null;
+      const count = talents.filter(tierCheck).length;
+      candidateCityCounts.set(locName, count);
     }
 
     if (!q) {
@@ -429,12 +443,17 @@ export default function CandidatesDirectoryClient({
       }));
     }
 
+    const qLower = q.toLowerCase();
+    const stateMatches = INDIAN_STATES.filter(
+      (s) =>
+        s.name.toLowerCase().includes(qLower) ||
+        s.code.toLowerCase() === qLower
+    ).map((s) => s.name);
     const canonicalMatches = findMatchingCanonicalCities(q).map((c) => c.name);
     const merged = Array.from(
       new Set([
-        ...POPULAR_CITIES.filter((p) =>
-          p.toLowerCase().includes(q.toLowerCase())
-        ),
+        ...stateMatches,
+        ...POPULAR_CITIES.filter((p) => p.toLowerCase().includes(qLower)),
         ...canonicalMatches,
       ])
     );

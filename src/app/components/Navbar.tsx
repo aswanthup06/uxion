@@ -20,6 +20,8 @@ import {
   RiInboxFill,
   RiLogoutCircleRFill,
   RiMailFill,
+  RiNotification3Fill,
+  RiNotification3Line,
   RiPaletteFill,
   RiSettings3Fill,
   RiSparklingFill,
@@ -29,6 +31,8 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { clearAdminSwrCache } from "@/lib/admin/swr";
+import useSWR from "swr";
+import { USER_SWR_KEYS, USER_SWR_OPTIONS, userFetcher } from "@/lib/swr/user";
 
 const JOBS = "/jobs";
 const POST_JOB = "/post-job";
@@ -131,6 +135,18 @@ export default function Navbar() {
 
   const isAdminRoute = pathname.startsWith("/admin");
   const isAdminLogin = pathname === ADMIN_LOGIN;
+  const profilePath = profile?.username
+    ? `/in/${profile.username}`
+    : "/profile";
+
+  const { data: notifSummary } = useSWR<{ unreadCount?: number }>(
+    !authLoading && user && !isAdminRoute
+      ? USER_SWR_KEYS.notifications(user.id)
+      : null,
+    userFetcher,
+    { ...USER_SWR_OPTIONS, refreshInterval: 60_000 }
+  );
+  const unreadNotifCount = notifSummary?.unreadCount ?? 0;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -401,7 +417,7 @@ export default function Navbar() {
                               </p>
                               <div className="space-y-1">
                                 <Link
-                                  href="/profile"
+                                  href={user ? profilePath : "/profile"}
                                   onClick={closeMenus}
                                   className="group flex cursor-pointer items-start gap-3 rounded-card px-2.5 py-2 transition-colors duration-150"
                                 >
@@ -674,7 +690,34 @@ export default function Navbar() {
                 </Link>
               </>
             ) : user ? (
-              <div className="relative flex h-full items-center">
+              <>
+                <Link
+                  href="/notifications"
+                  onClick={closeMenus}
+                  aria-label={
+                    unreadNotifCount > 0
+                      ? `Notifications (${unreadNotifCount} unread)`
+                      : "Notifications"
+                  }
+                  className={`relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 ${
+                    pathname === "/notifications"
+                      ? "bg-brand-soft text-brand"
+                      : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
+                  }`}
+                >
+                  {pathname === "/notifications" ? (
+                    <RiNotification3Fill size={17} />
+                  ) : (
+                    <RiNotification3Line size={17} />
+                  )}
+                  {unreadNotifCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-text-inverse ring-2 ring-surface-card">
+                      {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
+                    </span>
+                  )}
+                </Link>
+
+                <div className="relative flex h-full items-center">
                 <button
                   type="button"
                   onClick={() => toggleDropdown("user")}
@@ -717,7 +760,7 @@ export default function Navbar() {
 
                         <div className="space-y-0.5">
                           <Link
-                            href="/profile"
+                            href={profilePath}
                             onClick={closeMenus}
                             className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
                           >
@@ -725,6 +768,22 @@ export default function Navbar() {
                               <RiUser3Fill size={14} />
                             </span>
                             <span>My Profile</span>
+                          </Link>
+
+                          <Link
+                            href="/notifications"
+                            onClick={closeMenus}
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
+                          >
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
+                              <RiNotification3Fill size={14} />
+                            </span>
+                            <span className="flex-1">Notifications</span>
+                            {unreadNotifCount > 0 && (
+                              <span className="rounded-pill bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
+                                {unreadNotifCount}
+                              </span>
+                            )}
                           </Link>
 
                           <Link
@@ -782,6 +841,7 @@ export default function Navbar() {
                   )}
                 </AnimatePresence>
               </div>
+              </>
             ) : (
               <Link
                 href={loginHref}
@@ -819,6 +879,34 @@ export default function Navbar() {
 
         {/* Mobile menu toggle & quick action */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 md:hidden">
+          {!isAdminRoute && user && (
+            <Link
+              href="/notifications"
+              onClick={closeMenus}
+              aria-label={
+                unreadNotifCount > 0
+                  ? `Notifications (${unreadNotifCount} unread)`
+                  : "Notifications"
+              }
+              className={`relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors ${
+                pathname === "/notifications"
+                  ? "bg-brand-soft text-brand"
+                  : "text-text-secondary hover:bg-surface-subtle hover:text-brand"
+              }`}
+            >
+              {pathname === "/notifications" ? (
+                <RiNotification3Fill size={18} />
+              ) : (
+                <RiNotification3Line size={18} />
+              )}
+              {unreadNotifCount > 0 && (
+                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-text-inverse ring-2 ring-surface-card">
+                  {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
+                </span>
+              )}
+            </Link>
+          )}
+
           <ThemeToggle size="sm" />
 
           {!isAdminRoute && (
@@ -1139,7 +1227,7 @@ export default function Navbar() {
                       </>
                     ) : user ? (
                       <Link
-                        href="/profile"
+                        href={profilePath}
                         onClick={closeMenus}
                         className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
@@ -1181,9 +1269,23 @@ export default function Navbar() {
                   {user && (
                     <>
                       <Link
-                        href="/my-jobs"
+                        href="/notifications"
                         onClick={closeMenus}
                         className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                      >
+                        <RiNotification3Fill size={14} />
+                        <span>Notifications</span>
+                        {unreadNotifCount > 0 && (
+                          <span className="rounded-pill bg-brand px-1.5 py-0.5 text-[10px] font-bold text-text-inverse">
+                            {unreadNotifCount}
+                          </span>
+                        )}
+                      </Link>
+
+                      <Link
+                        href="/my-jobs"
+                        onClick={closeMenus}
+                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         <RiBriefcase2Fill size={14} />
                         My Posted Jobs

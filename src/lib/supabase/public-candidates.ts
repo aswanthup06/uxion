@@ -1,6 +1,7 @@
 import { getServiceSupabase } from "@/lib/supabase/server";
 import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
 import type {
+  CandidateEducation,
   CandidateProfile,
   CandidateProject,
   WorkExperience,
@@ -44,6 +45,7 @@ export interface PublicCandidateView {
   summary: string;
   skills: string[];
   experiences: WorkExperience[];
+  educations: CandidateEducation[];
   projects: CandidateProject[];
   categories: string[];
   targetRoles: string[];
@@ -165,6 +167,12 @@ export function mergeProfileRowWithMeta(
     headline: (row?.headline as string | null) || null,
     phone: (row?.phone as string | null) || null,
     location: (row?.location as string | null) || null,
+    expected_salary:
+      (row?.expected_salary as string | null) ||
+      (typeof meta.expected_salary === "string" ? meta.expected_salary : null),
+    notice_period:
+      (row?.notice_period as string | null) ||
+      (typeof meta.notice_period === "string" ? meta.notice_period : null),
     summary: (row?.summary as string | null) || null,
     resume_url:
       (row?.resume_url as string | null) ||
@@ -176,6 +184,10 @@ export function mergeProfileRowWithMeta(
     experiences: pickNonEmptyArray<WorkExperience>(
       row?.experiences,
       meta.experiences
+    ),
+    educations: pickNonEmptyArray<CandidateEducation>(
+      row?.educations,
+      meta.educations
     ),
     projects: pickNonEmptyArray<CandidateProject>(row?.projects, meta.projects),
     categories: pickNonEmptyArray<string>(row?.categories, meta.categories),
@@ -250,11 +262,14 @@ export async function getPublicDirectoryTalents(): Promise<DirectoryTalent[]> {
       const featuredProj =
         projects.find((p) => p.is_featured) ?? projects[0] ?? null;
 
+      const currentCity = (merged.location || "").split(",")[0]?.trim().toLowerCase() || "";
       const readyToRelocate =
         targetLocations.length > 1 ||
         targetLocations.some((l) => {
-          const lower = l.toLowerCase();
+          const lower = l.trim().toLowerCase();
+          const targetCity = lower.split(",")[0]?.trim() || "";
           return (
+            (currentCity && targetCity && targetCity !== currentCity) ||
             lower.includes("remote") ||
             lower.includes("pan-india") ||
             lower.includes("worldwide")
@@ -313,6 +328,7 @@ function buildPublicCandidateView(
     summary: merged.summary || "",
     skills: merged.skills || [],
     experiences: merged.experiences || [],
+    educations: merged.educations || [],
     projects: merged.projects || [],
     categories: merged.categories || [],
     targetRoles: merged.target_roles || [],

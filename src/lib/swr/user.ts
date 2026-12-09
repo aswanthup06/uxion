@@ -4,6 +4,7 @@ export const USER_SWR_URLS = {
   myJobs: "/api/jobs/my-posts",
   referralMe: "/api/referral/me",
   settings: "/api/user/settings",
+  notifications: "/api/notifications",
 } as const;
 
 export type UserSwrKey = readonly [string, string];
@@ -12,6 +13,7 @@ export const USER_SWR_KEYS = {
   myJobs: (userId: string): UserSwrKey => [USER_SWR_URLS.myJobs, userId],
   referralMe: (userId: string): UserSwrKey => [USER_SWR_URLS.referralMe, userId],
   settings: (userId: string): UserSwrKey => [USER_SWR_URLS.settings, userId],
+  notifications: (userId: string): UserSwrKey => [USER_SWR_URLS.notifications, userId],
 } as const;
 
 export class UserFetchError extends Error {
@@ -82,12 +84,21 @@ export async function revalidateUserReferral(userId?: string) {
   );
 }
 
+export async function revalidateUserNotifications(userId?: string) {
+  await mutate(
+    (key) => matchesUserSwrKey(key, USER_SWR_URLS.notifications, userId),
+    undefined,
+    { revalidate: true },
+  );
+}
+
 export async function clearUserSwrCache(userId?: string) {
   await mutate(
     (key) =>
       matchesUserSwrKey(key, USER_SWR_URLS.myJobs, userId) ||
       matchesUserSwrKey(key, USER_SWR_URLS.referralMe, userId) ||
-      matchesUserSwrKey(key, USER_SWR_URLS.settings, userId),
+      matchesUserSwrKey(key, USER_SWR_URLS.settings, userId) ||
+      matchesUserSwrKey(key, USER_SWR_URLS.notifications, userId),
     undefined,
     { revalidate: false },
   );

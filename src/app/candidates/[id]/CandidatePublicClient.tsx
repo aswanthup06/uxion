@@ -1,25 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import {
   RiArrowRightUpLine,
   RiBriefcase4Fill,
   RiBuilding2Fill,
+  RiCheckboxCircleFill,
+  RiCheckLine,
   RiComputerFill,
+  RiDownloadLine,
   RiExternalLinkLine,
   RiGithubFill,
   RiGlobalFill,
   RiLinkedinBoxFill,
+  RiLoader4Line,
   RiLockFill,
+  RiLockUnlockFill,
+  RiMailFill,
   RiMapPin2Fill,
   RiPencilFill,
+  RiPhoneFill,
   RiStackFill,
+  RiTimeFill,
 } from "react-icons/ri";
 import Modal from "@/app/components/Modal";
-import type { CandidateProject } from "@/context/AuthContext";
+import { useAuth, type CandidateProject } from "@/context/AuthContext";
+import { createClient } from "@/lib/supabase/client";
 import type { PublicCandidateView } from "@/lib/supabase/public-candidates";
+import type {
+  AccessRequestType,
+  CandidateViewerAccess,
+} from "@/lib/supabase/candidate-requests";
 import {
   formatExperienceDescription,
   formatExperienceMonth,
@@ -45,20 +60,142 @@ function Heading({ children }: { children: React.ReactNode }) {
   );
 }
 
+const EMPTY_ACCESS: CandidateViewerAccess = {
+  basicStatus: "locked",
+  contactStatus: "locked",
+  unlockedDetails: null,
+};
+
 interface CandidatePublicClientProps {
   candidate: PublicCandidateView;
+  initialAccess?: CandidateViewerAccess;
 }
 
 export default function CandidatePublicClient({
   candidate,
+  initialAccess,
 }: CandidatePublicClientProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, isLoading: authLoading } = useAuth();
+
   const [avatarError, setAvatarError] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [isAccessModalOpen, setIsAccessModalOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<CandidateProject | null>(
     null
   );
+  const [access, setAccess] = useState<CandidateViewerAccess>(
+    initialAccess || EMPTY_ACCESS
+  );
+  const [requestCompany, setRequestCompany] = useState("");
+  const [requestRole, setRequestRole] = useState("");
+  const [submittingType, setSubmittingType] =
+    useState<AccessRequestType | null>(null);
+
+  const loginRedirectHref = `/login?redirect=${encodeURIComponent(
+    pathname || `/candidates/${candidate.id}`
+  )}`;
+
+  const handleOpenAccessModal = () => {
+    if (!user) {
+      toast("Please sign in to send a request.");
+      router.push(loginRedirectHref);
+      return;
+    }
+    setIsAccessModalOpen(true);
+  };
+
+  useEffect(() => {
+    if (!user?.id || candidate.isOwner) return;
+    let cancelled = false;
+
+    const refreshAccess = async () => {
+      try {
+        const res = await fetch(
+          `/api/candidates/requests?candidateId=${encodeURIComponent(candidate.id)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as CandidateViewerAccess;
+        if (!cancelled && data) {
+          setAccess(data);
+        }
+      } catch {
+        // Keep SSR initial access
+      }
+    };
+
+    void refreshAccess();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, candidate.id, candidate.isOwner]);
+
+  const handleSendRequest = async (requestType: AccessRequestType) => {
+    if (!user) {
+      toast("Please sign in to send a request.");
+      const target = pathname || `/candidates/${candidate.id}`;
+      router.push(`/login?redirect=${encodeURIComponent(target)}`);
+      return;
+    }
+
+    setSubmittingType(requestType);
+    try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const res = await fetch("/api/candidates/requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : {}),
+        },
+        body: JSON.stringify({
+          candidateId: candidate.id,
+          requestType,
+          company: requestCompany.trim(),
+          role: requestRole.trim(),
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(data?.error || "Unable to send request.");
+      }
+
+      if (data?.access) {
+        setAccess(data.access);
+      } else {
+        setAccess((prev) => ({
+          ...prev,
+          ...(requestType === "basic_request"
+            ? { basicStatus: "pending" }
+            : { contactStatus: "pending" }),
+        }));
+      }
+
+      setIsAccessModalOpen(false);
+      toast.success(
+        requestType === "contact_request"
+          ? `Direct contact request sent to ${firstName}!`
+          : `Details request sent to ${firstName}!`
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to send request."
+      );
+    } finally {
+      setSubmittingType(null);
+    }
+  };
 
   const name = candidate.fullName || "Candidate";
+  const firstName = name.split(" ")[0] || name;
   const initials =
     name
       .split(" ")
@@ -74,6 +211,7 @@ export default function CandidatePublicClient({
     summary,
     skills,
     experiences,
+    educations,
     projects,
     categories,
     targetRoles,
@@ -236,7 +374,7 @@ export default function CandidatePublicClient({
               className="hero-in mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:justify-start sm:gap-3"
               style={{ "--d": "400ms" } as React.CSSProperties}
             >
-              {isOwner && (
+              {isOwner ? (
                 <Link
                   href="/profile"
                   className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
@@ -244,16 +382,56 @@ export default function CandidatePublicClient({
                   <RiPencilFill size={13} />
                   <span>Edit Profile</span>
                 </Link>
+              ) : !authLoading && !user ? (
+                <Link
+                  href={loginRedirectHref}
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
+                >
+                  <RiLockFill size={13} />
+                  <span>Sign in to Request</span>
+                </Link>
+              ) : access.contactStatus === "approved" ? (
+                hasResume ? (
+                  <a
+                    href={`/api/profile/resume?candidateId=${encodeURIComponent(candidate.id)}&download=1`}
+                    download={access.unlockedDetails?.resumeName || "Resume.pdf"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
+                  >
+                    <RiDownloadLine size={13} />
+                    <span>Download Resume PDF</span>
+                  </a>
+                ) : (
+                  <span className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand-soft px-4 text-xs font-semibold text-brand">
+                    <RiCheckboxCircleFill size={13} />
+                    <span>Contact Unlocked</span>
+                  </span>
+                )
+              ) : access.contactStatus === "pending" ||
+                access.basicStatus === "pending" ? (
+                <button
+                  type="button"
+                  onClick={handleOpenAccessModal}
+                  className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-amber-500/15 px-4 text-xs font-semibold text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300"
+                >
+                  <RiTimeFill size={13} />
+                  <span>Request Pending</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleOpenAccessModal}
+                  className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
+                >
+                  <span>Get in touch</span>
+                </button>
               )}
 
               <button
                 type="button"
                 onClick={() => setIsSummaryOpen(true)}
-                className={`inline-flex h-9 cursor-pointer items-center justify-center rounded-control px-5 text-xs font-semibold transition active:scale-[0.98] ${
-                  isOwner
-                    ? "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
-                    : "bg-brand text-text-inverse hover:bg-brand-hover"
-                }`}
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-surface-subtle px-5 text-xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand active:scale-[0.98]"
               >
                 Preview Summary
               </button>
@@ -321,15 +499,124 @@ export default function CandidatePublicClient({
               </dl>
             </section>
 
-            <section className="rounded-control bg-surface-card p-3.5 text-xs">
-              <div className="flex items-center gap-1.5 font-semibold text-text-primary">
-                <RiLockFill size={12} className="text-brand" />
-                <span>Direct Contact Hidden</span>
-              </div>
-              <p className="mt-1 text-2xs leading-relaxed text-text-muted">
-                Direct email, phone, and resume PDF remain private to protect candidate confidentiality.
-              </p>
-            </section>
+            {!isOwner && access.contactStatus === "approved" && access.unlockedDetails ? (
+              <section className="rounded-control bg-surface-card p-3.5 text-xs space-y-2.5">
+                <div className="flex items-center gap-1.5 font-semibold text-brand">
+                  <RiLockUnlockFill size={12} />
+                  <span>Direct Contact Unlocked</span>
+                </div>
+                <div className="space-y-1.5 text-2xs">
+                  {access.unlockedDetails.email && (
+                    <a
+                      href={`mailto:${access.unlockedDetails.email}`}
+                      className="flex items-center gap-1.5 font-medium text-text-primary hover:text-brand hover:underline break-all"
+                    >
+                      <RiMailFill size={12} className="shrink-0 text-brand" />
+                      <span>{access.unlockedDetails.email}</span>
+                    </a>
+                  )}
+                  {access.unlockedDetails.phone && (
+                    <a
+                      href={`tel:${access.unlockedDetails.phone}`}
+                      className="flex items-center gap-1.5 font-medium text-text-primary hover:text-brand hover:underline"
+                    >
+                      <RiPhoneFill size={12} className="shrink-0 text-brand" />
+                      <span>{access.unlockedDetails.phone}</span>
+                    </a>
+                  )}
+                  {access.unlockedDetails.expectedSalary && (
+                    <p className="text-text-secondary">
+                      Expected CTC:{" "}
+                      <span className="font-semibold text-text-primary">
+                        {access.unlockedDetails.expectedSalary}
+                      </span>
+                    </p>
+                  )}
+                  {access.unlockedDetails.noticePeriod && (
+                    <p className="text-text-secondary">
+                      Notice Period:{" "}
+                      <span className="font-semibold text-text-primary">
+                        {access.unlockedDetails.noticePeriod}
+                      </span>
+                    </p>
+                  )}
+                </div>
+                {access.unlockedDetails.hasResume && (
+                  <a
+                    href={`/api/profile/resume?candidateId=${encodeURIComponent(candidate.id)}&download=1`}
+                    download={access.unlockedDetails.resumeName || "Resume.pdf"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-control bg-brand-soft py-1.5 text-2xs font-semibold text-brand transition hover:bg-brand-soft/80"
+                  >
+                    <RiDownloadLine size={12} />
+                    <span>Download Resume PDF</span>
+                  </a>
+                )}
+              </section>
+            ) : !isOwner &&
+              access.basicStatus === "approved" &&
+              access.unlockedDetails ? (
+              <section className="rounded-control bg-surface-card p-3.5 text-xs space-y-2.5">
+                <div className="flex items-center gap-1.5 font-semibold text-brand">
+                  <RiCheckboxCircleFill size={12} />
+                  <span>Hiring Expectations Shared</span>
+                </div>
+                <div className="space-y-1 text-2xs">
+                  {access.unlockedDetails.expectedSalary && (
+                    <p className="text-text-secondary">
+                      Expected CTC:{" "}
+                      <span className="font-semibold text-text-primary">
+                        {access.unlockedDetails.expectedSalary}
+                      </span>
+                    </p>
+                  )}
+                  {access.unlockedDetails.noticePeriod && (
+                    <p className="text-text-secondary">
+                      Notice Period:{" "}
+                      <span className="font-semibold text-text-primary">
+                        {access.unlockedDetails.noticePeriod}
+                      </span>
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenAccessModal}
+                  className="inline-flex w-full cursor-pointer items-center justify-center rounded-control bg-surface-subtle py-1.5 text-2xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand"
+                >
+                  Request Direct Contact
+                </button>
+              </section>
+            ) : (
+              <section className="rounded-control bg-surface-card p-3.5 text-xs">
+                <div className="flex items-center gap-1.5 font-semibold text-text-primary">
+                  <RiLockFill size={12} className="text-brand" />
+                  <span>Direct Contact Hidden</span>
+                </div>
+                <p className="mt-1 text-2xs leading-relaxed text-text-muted">
+                  Direct email, phone, and resume PDF remain private until {firstName} approves your request.
+                </p>
+                {!isOwner && (
+                  !authLoading && !user ? (
+                    <Link
+                      href={loginRedirectHref}
+                      className="mt-2.5 inline-flex items-center text-2xs font-semibold text-brand hover:underline"
+                    >
+                      Sign in to request details →
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleOpenAccessModal}
+                      className="mt-2.5 inline-flex cursor-pointer items-center text-2xs font-semibold text-brand hover:underline"
+                    >
+                      Request details or contact →
+                    </button>
+                  )
+                )}
+              </section>
+            )}
           </aside>
 
           {/* RIGHT MAIN STORY */}
@@ -371,6 +658,36 @@ export default function CandidatePublicClient({
                           {formatExperienceDescription(exp.description)}
                         </p>
                       )}
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {educations.length > 0 && (
+              <section className="space-y-4">
+                <Heading>Education</Heading>
+                <div className="space-y-4">
+                  {educations.map((edu) => (
+                    <article key={edu.id} className="space-y-1">
+                      <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+                        <h3 className="text-sm font-semibold text-text-primary">
+                          {edu.degree}
+                          {edu.field_of_study ? ` · ${edu.field_of_study}` : ""}
+                        </h3>
+                        <span className="text-xs text-text-muted">
+                          {edu.start_year} –{" "}
+                          {edu.is_current ? "Present" : edu.end_year || ""}
+                        </span>
+                      </div>
+                      <p className="text-xs font-medium text-brand">
+                        {edu.institution}
+                        {edu.grade ? (
+                          <span className="ml-2 text-text-muted font-normal">
+                            · {edu.grade}
+                          </span>
+                        ) : null}
+                      </p>
                     </article>
                   ))}
                 </div>
@@ -605,6 +922,194 @@ export default function CandidatePublicClient({
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
       />
+
+      {/* REQUEST & GIVE DETAILS MODAL (TIER 1: BASIC DETAILS, TIER 2: DIRECT CONTACT) */}
+      <Modal
+        isOpen={Boolean(user && isAccessModalOpen)}
+        onClose={() => {
+          if (!submittingType) setIsAccessModalOpen(false);
+        }}
+        maxWidth="2xl"
+        variant="auto"
+        headerClassName="px-5 py-4 border-b border-border-subtle"
+        bodyClassName="p-5 sm:p-6 space-y-4"
+        title={`Connect with ${firstName}`}
+        description="Send a request to the candidate. Details unlock immediately once they approve in their notifications."
+      >
+        {(access.basicStatus === "locked" ||
+          access.basicStatus === "declined" ||
+          access.contactStatus === "locked" ||
+          access.contactStatus === "declined") && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="req-company"
+                className="mb-1 block text-2xs font-semibold uppercase tracking-wider text-text-muted"
+              >
+                Company / Organization (Optional)
+              </label>
+              <input
+                id="req-company"
+                type="text"
+                maxLength={100}
+                placeholder="e.g. Stripe, Acme Studio"
+                value={requestCompany}
+                onChange={(e) => setRequestCompany(e.target.value)}
+                className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="req-role"
+                className="mb-1 block text-2xs font-semibold uppercase tracking-wider text-text-muted"
+              >
+                Hiring Role / Context (Optional)
+              </label>
+              <input
+                id="req-role"
+                type="text"
+                maxLength={100}
+                placeholder="e.g. Senior Product Designer"
+                value={requestRole}
+                onChange={(e) => setRequestRole(e.target.value)}
+                className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {/* OPTION 1: Basic Hiring Details */}
+          <div className="flex flex-col justify-between rounded-card bg-surface-base p-5 text-xs">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-text-primary">
+                  Basic Details
+                </h3>
+                <span className="rounded-pill bg-surface-subtle px-2 py-0.5 text-3xs font-semibold text-text-muted">
+                  Free
+                </span>
+              </div>
+
+              <p className="mt-2 text-2xs leading-relaxed text-text-muted">
+                Ask {firstName} to privately share hiring expectations before reaching out directly:
+              </p>
+
+              <ul className="mt-4 space-y-2.5 text-xs text-text-primary">
+                <li className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+                  <span>Expected CTC &amp; Salary</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+                  <span>Notice Period &amp; Availability</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-border-subtle">
+              {access.contactStatus === "approved" ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
+                  <RiCheckboxCircleFill size={13} /> Unlocked with Contact
+                </span>
+              ) : access.basicStatus === "approved" ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
+                  <RiCheckboxCircleFill size={13} /> Shared on Profile
+                </span>
+              ) : access.basicStatus === "pending" ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  <RiTimeFill size={13} /> Request Sent (Waiting for {firstName})
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  disabled={Boolean(submittingType)}
+                  onClick={() => handleSendRequest("basic_request")}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle py-2 text-xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand disabled:opacity-50"
+                >
+                  {submittingType === "basic_request" ? (
+                    <>
+                      <RiLoader4Line size={13} className="animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <span>
+                      {access.basicStatus === "declined"
+                        ? "Request Details Again"
+                        : "Request Details"}
+                    </span>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* OPTION 2: Direct Contact & Resume */}
+          <div className="flex flex-col justify-between rounded-card bg-brand-soft/40 p-5 text-xs">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-text-primary">
+                  Direct Contact
+                </h3>
+                <span className="rounded-pill bg-brand-soft px-2 py-0.5 text-3xs font-bold text-brand">
+                  Free
+                </span>
+              </div>
+
+              <p className="mt-2 text-2xs leading-relaxed text-text-muted">
+                Request full direct access to connect with {firstName}:
+              </p>
+
+              <ul className="mt-4 space-y-2.5 text-xs text-text-primary">
+                <li className="flex items-center gap-2">
+                  <RiCheckLine size={13} className="shrink-0 text-brand" />
+                  <span>Verified Phone &amp; Personal Email</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <RiCheckLine size={13} className="shrink-0 text-brand" />
+                  <span>Full ATS Resume PDF Download</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <RiCheckLine size={13} className="shrink-0 text-brand" />
+                  <span>Includes Expected CTC &amp; Notice Period</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-border-subtle">
+              {access.contactStatus === "approved" ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
+                  <RiCheckboxCircleFill size={13} /> Unlocked on Profile
+                </span>
+              ) : access.contactStatus === "pending" ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  <RiTimeFill size={13} /> Request Sent (Waiting for {firstName})
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  disabled={Boolean(submittingType)}
+                  onClick={() => handleSendRequest("contact_request")}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand py-2 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98] disabled:opacity-50"
+                >
+                  {submittingType === "contact_request" ? (
+                    <>
+                      <RiLoader4Line size={13} className="animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <span>
+                      {access.contactStatus === "declined"
+                        ? "Request Contact Again"
+                        : "Request Direct Contact"}
+                    </span>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

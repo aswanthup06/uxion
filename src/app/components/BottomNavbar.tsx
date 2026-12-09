@@ -20,7 +20,7 @@ export default function BottomNavbar() {
   const rawPathname = usePathname();
   // Vercel ISR/prerender can expose the root route as "/index" via usePathname()
   const pathname = rawPathname === "/index" ? "/" : rawPathname;
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, profile, isLoading: authLoading } = useAuth();
 
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -34,9 +34,14 @@ export default function BottomNavbar() {
   const isJobs = effectivePath.startsWith("/jobs");
   const isPostJob = effectivePath === "/post-job";
   const isCommunity = effectivePath === "/communities";
+  const ownProfilePath = profile?.username
+    ? `/in/${profile.username}`
+    : "/profile";
   const isProfile =
-    effectivePath.startsWith("/profile") || effectivePath === "/login";
-  const profileHref = user || authLoading ? "/profile" : "/login";
+    effectivePath.startsWith("/profile") ||
+    effectivePath === "/login" ||
+    Boolean(profile?.username && effectivePath === `/in/${profile.username}`);
+  const profileHref = user || authLoading ? ownProfilePath : "/login";
 
   return (
     <div

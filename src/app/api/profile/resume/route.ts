@@ -53,22 +53,28 @@ async function getAuthenticatedUser(req: NextRequest) {
 
 /**
  * GET /api/profile/resume
- * Issues a short-lived signed URL for the authenticated candidate's own resume
- * or, for authorized admins, the requested `?userId=` candidate's resume.
+ * Issues a short-lived signed URL for:
+ *  - the authenticated candidate's own resume,
+ *  - an approved contact-request viewer via `?candidateId=`, or
+ *  - an authorized admin via `?userId=`.
  */
 export async function GET(req: NextRequest) {
   try {
     const requestedUserId = req.nextUrl.searchParams.get("userId")?.trim() || null;
+    const requestedCandidateId =
+      req.nextUrl.searchParams.get("candidateId")?.trim() || null;
     const isDownload = req.nextUrl.searchParams.get("download") === "1";
 
     let targetUserId: string | null = null;
     const isAdmin = await isAuthorizedAdminRequest(req);
+    const serviceSupabase = getServiceSupabase();
 
-    if (isAdmin && requestedUserId) {
-      if (!UUID_RE.test(requestedUserId)) {
+    if (isAdmin && (requestedUserId || requestedCandidateId)) {
+      const adminTarget = requestedUserId || requestedCandidateId!;
+      if (!UUID_RE.test(adminTarget)) {
         return NextResponse.json({ error: "Invalid userId parameter." }, { status: 400 });
       }
-      targetUserId = requestedUserId;
+      targetUserId = adminTarget;
     } else {
       const user = await getAuthenticatedUser(req);
       if (!user) {
@@ -83,10 +89,39 @@ export async function GET(req: NextRequest) {
           { status: 403 }
         );
       }
-      targetUserId = user.id;
+
+      if (requestedCandidateId && requestedCandidateId !== user.id) {
+        if (!UUID_RE.test(requestedCandidateId)) {
+          return NextResponse.json(
+            { error: "Invalid candidateId parameter." },
+            { status: 400 }
+          );
+        }
+
+        const { data: approvedReq } = await serviceSupabase
+          .from("candidate_access_requests")
+          .select("id")
+          .eq("requester_id", user.id)
+          .eq("candidate_id", requestedCandidateId)
+          .eq("request_type", "contact_request")
+          .eq("status", "approved")
+          .maybeSingle();
+
+        if (!approvedReq) {
+          return NextResponse.json(
+            {
+              error:
+                "Forbidden. Candidate approval for Direct Contact is required to download this resume.",
+            },
+            { status: 403 }
+          );
+        }
+        targetUserId = requestedCandidateId;
+      } else {
+        targetUserId = user.id;
+      }
     }
 
-    const serviceSupabase = getServiceSupabase();
     const { data: signedData, error: signedError } = await serviceSupabase.storage
       .from(RESUMES_BUCKET)
       .createSignedUrl(

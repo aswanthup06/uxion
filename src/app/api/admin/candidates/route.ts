@@ -111,6 +111,7 @@ export async function GET(req: NextRequest) {
           (typeof meta.resume_name === "string" ? meta.resume_name : null),
         skills: pickNonEmptyArray<string>(candidate.skills, meta.skills),
         experiences: pickNonEmptyArray(candidate.experiences, meta.experiences),
+        educations: pickNonEmptyArray(candidate.educations, meta.educations),
         projects: pickNonEmptyArray(candidate.projects, meta.projects),
         categories: pickNonEmptyArray<string>(
           candidate.categories,

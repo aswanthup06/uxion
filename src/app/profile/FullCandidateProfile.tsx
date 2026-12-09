@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   RiAddLine,
   RiArrowRightUpLine,
@@ -34,6 +35,7 @@ import {
 import toast from "react-hot-toast";
 import {
   useAuth,
+  type CandidateEducation,
   type CandidateProject,
   type WorkExperience,
 } from "@/context/AuthContext";
@@ -90,6 +92,7 @@ function Heading({ children }: { children: React.ReactNode }) {
 }
 
 export default function FullCandidateProfile() {
+  const router = useRouter();
   const { user, profile, isLoading, refreshProfile } = useAuth();
 
   // Sectional Edit Modal State
@@ -98,6 +101,7 @@ export default function FullCandidateProfile() {
     | "preferences"
     | "bio"
     | "experience"
+    | "education"
     | "project"
     | "skills"
     | "links"
@@ -198,6 +202,18 @@ export default function FullCandidateProfile() {
     description: "",
   });
 
+  // Education modal form state
+  const [eduForm, setEduForm] = useState({
+    id: "" as string | null,
+    degree: "",
+    institution: "",
+    fieldOfStudy: "",
+    startYear: "",
+    endYear: "",
+    isCurrent: false,
+    grade: "",
+  });
+
   // Project modal form & thumbnail upload state
   const [isUploadingProjectThumb, setIsUploadingProjectThumb] = useState(false);
   const projectThumbInputRef = useRef<HTMLInputElement>(null);
@@ -223,6 +239,8 @@ export default function FullCandidateProfile() {
     headline: "",
     location: "",
     phone: "",
+    expectedSalary: "",
+    noticePeriod: "",
     summary: "",
     resumeUrl: "",
     resumeName: "",
@@ -237,6 +255,8 @@ export default function FullCandidateProfile() {
     headline: "",
     location: "",
     phone: "",
+    expectedSalary: "",
+    noticePeriod: "",
     summary: "",
     resumeUrl: "",
     resumeName: "",
@@ -303,11 +323,11 @@ export default function FullCandidateProfile() {
     const initialSlug = currentCheck.valid
       ? currentCheck.normalized
       : suggestUsernameFromName(
-          profile?.full_name ||
-            (user?.user_metadata?.full_name as string | undefined) ||
-            (user?.user_metadata?.name as string | undefined),
-          user?.email
-        );
+        profile?.full_name ||
+        (user?.user_metadata?.full_name as string | undefined) ||
+        (user?.user_metadata?.name as string | undefined),
+        user?.email
+      );
     setUsernameInput(initialSlug);
     setRemoteUsernameCheck(null);
     setActiveModal("username");
@@ -350,14 +370,14 @@ export default function FullCandidateProfile() {
     if (remoteUsernameCheck?.slug === usernameValidation.normalized) {
       return remoteUsernameCheck.available
         ? {
-            usernameStatus: "available" as const,
-            usernameHint: `zenoway.online/in/${remoteUsernameCheck.slug} is available!`,
-          }
+          usernameStatus: "available" as const,
+          usernameHint: `zenoway.online/in/${remoteUsernameCheck.slug} is available!`,
+        }
         : {
-            usernameStatus: "unavailable" as const,
-            usernameHint:
-              remoteUsernameCheck.reason || "This username is unavailable.",
-          };
+          usernameStatus: "unavailable" as const,
+          usernameHint:
+            remoteUsernameCheck.reason || "This username is unavailable.",
+        };
     }
     return {
       usernameStatus: "checking" as const,
@@ -454,6 +474,7 @@ export default function FullCandidateProfile() {
       await refreshProfile();
       toast.success(`Profile URL saved: /in/${validation.normalized}`);
       setActiveModal(null);
+      router.replace(`/in/${validation.normalized}`);
     } catch (err: unknown) {
       toast.error(
         err instanceof Error ? err.message : "Failed to save custom URL."
@@ -477,6 +498,10 @@ export default function FullCandidateProfile() {
       openExperienceModal();
       return;
     }
+    if (type === "education") {
+      openEducationModal();
+      return;
+    }
     const baseForm = {
       fullName:
         profile?.full_name ||
@@ -486,6 +511,16 @@ export default function FullCandidateProfile() {
       headline: profile?.headline || "",
       location: profile?.location || "",
       phone: profile?.phone || "",
+      expectedSalary:
+        profile?.expected_salary ||
+        (typeof user?.user_metadata?.expected_salary === "string"
+          ? user.user_metadata.expected_salary
+          : ""),
+      noticePeriod:
+        profile?.notice_period ||
+        (typeof user?.user_metadata?.notice_period === "string"
+          ? user.user_metadata.notice_period
+          : ""),
       summary: profile?.summary || "",
       resumeUrl: profile?.resume_url || "",
       resumeName: profile?.resume_name || (profile?.resume_url ? "Candidate_Resume.pdf" : ""),
@@ -828,6 +863,8 @@ export default function FullCandidateProfile() {
         headline: form.headline.trim() || null,
         location: form.location.trim() || null,
         phone: form.phone.trim() || null,
+        expected_salary: form.expectedSalary.trim() || null,
+        notice_period: form.noticePeriod.trim() || null,
         summary: form.summary.trim() || null,
         resume_url: form.resumeUrl.trim() || null,
         resume_name: form.resumeName.trim() || null,
@@ -842,22 +879,44 @@ export default function FullCandidateProfile() {
         updated_at: new Date().toISOString(),
       };
 
-      const { error } = await supabase.from("profiles").upsert(payload, { onConflict: "id" });
+      const compatPayload = { ...payload };
+      let upsertDone = false;
+      while (!upsertDone) {
+        const { error } = await supabase
+          .from("profiles")
+          .upsert(compatPayload, { onConflict: "id" });
 
-      if (error && error.message.includes("column")) {
-        delete payload.categories;
-        delete payload.target_roles;
-        delete payload.target_locations;
-        delete payload.work_modes;
-        const retry = await supabase.from("profiles").upsert(payload, { onConflict: "id" });
-        if (retry.error) throw retry.error;
-      } else if (error) {
-        throw error;
+        if (!error) {
+          upsertDone = true;
+          break;
+        }
+
+        if (error.message.includes("column")) {
+          let stripped = false;
+          for (const col of [
+            "expected_salary",
+            "notice_period",
+            "categories",
+            "target_roles",
+            "target_locations",
+            "work_modes",
+          ]) {
+            if (error.message.includes(col) && col in compatPayload) {
+              delete compatPayload[col];
+              stripped = true;
+            }
+          }
+          if (!stripped) throw error;
+        } else {
+          throw error;
+        }
       }
 
-      // Always sync target preferences to user_metadata
+      // Always sync target preferences & hiring expectations to user_metadata
       await supabase.auth.updateUser({
         data: {
+          expected_salary: form.expectedSalary.trim() || null,
+          notice_period: form.noticePeriod.trim() || null,
           categories: categoriesList.filter(Boolean),
           target_roles: targetRolesList.filter(Boolean),
           target_locations: targetLocationsList.filter(Boolean),
@@ -993,6 +1052,117 @@ export default function FullCandidateProfile() {
   const handleDeleteExperience = async (id: string) => {
     const updatedList = experiences.filter((item) => item.id !== id);
     await saveExperiencesList(updatedList, "Experience removed");
+  };
+
+  // Education handlers
+  const openEducationModal = (edu?: CandidateEducation) => {
+    if (edu) {
+      setEduForm({
+        id: edu.id,
+        degree: edu.degree,
+        institution: edu.institution,
+        fieldOfStudy: edu.field_of_study || "",
+        startYear: edu.start_year || "",
+        endYear: edu.end_year || "",
+        isCurrent: Boolean(edu.is_current),
+        grade: edu.grade || "",
+      });
+    } else {
+      setEduForm({
+        id: null,
+        degree: "",
+        institution: "",
+        fieldOfStudy: "",
+        startYear: "",
+        endYear: "",
+        isCurrent: false,
+        grade: "",
+      });
+    }
+    setActiveModal("education");
+  };
+
+  const saveEducationsList = async (
+    updatedList: CandidateEducation[],
+    successMsg: string
+  ) => {
+    if (!user) return;
+    setIsSaving(true);
+    try {
+      const supabase = createClient();
+      const sorted = [...updatedList].sort((a, b) =>
+        (b.start_year || "").localeCompare(a.start_year || "")
+      );
+
+      const { error } = await supabase
+        .from("profiles")
+        .update({ educations: sorted, updated_at: new Date().toISOString() })
+        .eq("id", user.id);
+
+      if (error && !error.message.includes("column")) {
+        throw error;
+      }
+
+      // Sync to user_metadata so it persists even before DB migration runs
+      await supabase.auth.updateUser({
+        data: { educations: sorted },
+      });
+
+      await refreshProfile();
+      toast.success(successMsg);
+      setActiveModal(null);
+    } catch (err: unknown) {
+      console.error("Education save error:", err);
+      const msg = err instanceof Error ? err.message : "Failed to save education";
+      toast.error(msg);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveEducation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (
+      !eduForm.degree.trim() ||
+      !eduForm.institution.trim() ||
+      !eduForm.startYear.trim()
+    ) {
+      toast.error("Please fill in degree, institution, and start year.");
+      return;
+    }
+    if (!eduForm.isCurrent && !eduForm.endYear.trim()) {
+      toast.error("Please enter an end year or check 'Currently studying here'.");
+      return;
+    }
+
+    const entry: CandidateEducation = {
+      id:
+        eduForm.id ||
+        (typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `edu_${Date.now()}`),
+      degree: eduForm.degree.trim(),
+      institution: eduForm.institution.trim(),
+      field_of_study: eduForm.fieldOfStudy.trim() || null,
+      start_year: eduForm.startYear.trim(),
+      end_year: eduForm.isCurrent ? null : eduForm.endYear.trim(),
+      is_current: eduForm.isCurrent,
+      grade: eduForm.grade.trim() || null,
+    };
+
+    const updatedList = eduForm.id
+      ? educations.map((item) => (item.id === eduForm.id ? entry : item))
+      : [...educations, entry];
+
+    await saveEducationsList(
+      updatedList,
+      eduForm.id ? "Education updated!" : "Education added!"
+    );
+  };
+
+  const handleDeleteEducation = async (id: string) => {
+    const updatedList = educations.filter((item) => item.id !== id);
+    await saveEducationsList(updatedList, "Education removed");
   };
 
   // Project handlers
@@ -1169,8 +1339,8 @@ export default function FullCandidateProfile() {
     const pendingTag = projectForm.newTagInput.replace(/,/g, "").trim();
     const finalTags =
       pendingTag &&
-      !projectForm.tags.some((t) => t.toLowerCase() === pendingTag.toLowerCase()) &&
-      projectForm.tags.length < 8
+        !projectForm.tags.some((t) => t.toLowerCase() === pendingTag.toLowerCase()) &&
+        projectForm.tags.length < 8
         ? [...projectForm.tags, pendingTag]
         : projectForm.tags;
 
@@ -1201,9 +1371,9 @@ export default function FullCandidateProfile() {
     // Enforce a single featured project if the user checked "Feature this project"
     const updatedList = entry.is_featured
       ? baseList.map((item) => ({
-          ...item,
-          is_featured: item.id === entry.id,
-        }))
+        ...item,
+        is_featured: item.id === entry.id,
+      }))
       : baseList;
 
     await saveProjectsList(
@@ -1289,7 +1459,9 @@ export default function FullCandidateProfile() {
     form.fullName.trim() !== initialForm.fullName.trim() ||
     form.headline.trim() !== initialForm.headline.trim() ||
     form.location.trim() !== initialForm.location.trim() ||
-    form.phone.trim() !== initialForm.phone.trim();
+    form.phone.trim() !== initialForm.phone.trim() ||
+    form.expectedSalary.trim() !== initialForm.expectedSalary.trim() ||
+    form.noticePeriod.trim() !== initialForm.noticePeriod.trim();
   const canSaveBasics = isBasicsValid && hasBasicsChanged && !isSaving;
 
   const hasBioChanged = form.summary.trim() !== initialForm.summary.trim();
@@ -1366,6 +1538,7 @@ export default function FullCandidateProfile() {
     resumeName,
     skills,
     experiences,
+    educations,
     projects,
     categories,
     targetRoles,
@@ -1759,6 +1932,24 @@ export default function FullCandidateProfile() {
                     {resumeUrl ? "Attached & active" : "None uploaded"}
                   </dd>
                 </div>
+
+                {profile?.expected_salary && (
+                  <div className="min-w-0">
+                    <dt className="text-2xs text-text-muted">Expected CTC (Private)</dt>
+                    <dd className="mt-0.5 text-text-secondary truncate">
+                      {profile.expected_salary}
+                    </dd>
+                  </div>
+                )}
+
+                {profile?.notice_period && (
+                  <div className="min-w-0">
+                    <dt className="text-2xs text-text-muted">Notice Period (Private)</dt>
+                    <dd className="mt-0.5 text-text-secondary truncate">
+                      {profile.notice_period}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </section>
 
@@ -1818,12 +2009,14 @@ export default function FullCandidateProfile() {
                   </div>
                   <p className="truncate text-2xs text-text-muted">
                     {currentUsername ? (
-                      <Link
-                        href={`/in/${currentUsername}`}
-                        className="font-medium text-text-secondary hover:text-brand hover:underline"
+                      <button
+                        type="button"
+                        onClick={handleCopyPublicLink}
+                        className="cursor-pointer font-medium text-text-secondary hover:text-brand hover:underline"
+                        title="Copy public profile URL"
                       >
                         zenoway.online/in/{currentUsername}
-                      </Link>
+                      </button>
                     ) : (
                       "Claim zenoway.online/in/your-name"
                     )}
@@ -1847,13 +2040,12 @@ export default function FullCandidateProfile() {
                     type="button"
                     disabled={isUpdatingVisibility}
                     onClick={toggleProfileVisibility}
-                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-pill px-2.5 py-1 text-2xs font-semibold transition-colors disabled:opacity-50 ${
-                      isPublishedOnTalents
-                        ? "bg-brand-soft text-brand hover:bg-brand-soft/80"
-                        : profileCompletion.isComplete
-                          ? "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
-                          : "bg-surface-subtle text-text-muted hover:bg-surface-muted"
-                    }`}
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-pill px-2.5 py-1 text-2xs font-semibold transition-colors disabled:opacity-50 ${isPublishedOnTalents
+                      ? "bg-brand-soft text-brand hover:bg-brand-soft/80"
+                      : profileCompletion.isComplete
+                        ? "bg-surface-subtle text-text-primary hover:bg-brand-soft hover:text-brand"
+                        : "bg-surface-subtle text-text-muted hover:bg-surface-muted"
+                      }`}
                     title={
                       isPublishedOnTalents
                         ? "Click to make profile private"
@@ -1984,7 +2176,7 @@ export default function FullCandidateProfile() {
               ) : (
                 <div className="rounded-control bg-surface-card p-5 text-center">
                   <p className="text-xs text-text-muted">
-                    No work experience added yet. Freshers can add internships, freelance work, or skip this section.
+                    No work experience added yet. Freshers can add internships or showcase a project instead.
                   </p>
                   <button
                     type="button"
@@ -1993,6 +2185,89 @@ export default function FullCandidateProfile() {
                   >
                     <RiAddLine size={13} />
                     <span>Add Experience</span>
+                  </button>
+                </div>
+              )}
+            </section>
+
+            {/* Education Section */}
+            <section className="space-y-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <Heading>Education</Heading>
+                <button
+                  type="button"
+                  onClick={() => openEducationModal()}
+                  className="text-xs font-semibold text-brand hover:underline cursor-pointer"
+                >
+                  + Add education
+                </button>
+              </div>
+
+              {educations.length > 0 ? (
+                <div className="space-y-5">
+                  {educations.map((edu) => (
+                    <div key={edu.id} className="group space-y-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-semibold text-text-primary leading-snug">
+                            {edu.degree}
+                            {edu.field_of_study ? ` · ${edu.field_of_study}` : ""}
+                          </h3>
+                          <p className="text-xs font-medium text-text-secondary">
+                            <span>{edu.institution}</span>
+                            <span className="mx-1.5 text-text-muted">·</span>
+                            <span className="text-text-muted font-normal">
+                              {edu.start_year} –{" "}
+                              {edu.is_current ? "Present" : edu.end_year || ""}
+                            </span>
+                            {edu.grade && (
+                              <>
+                                <span className="mx-1.5 text-text-muted">·</span>
+                                <span className="text-brand font-medium">
+                                  {edu.grade}
+                                </span>
+                              </>
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => openEducationModal(edu)}
+                            className="p-1 text-text-muted hover:text-brand cursor-pointer transition-colors"
+                            title="Edit education"
+                            aria-label={`Edit ${edu.degree}`}
+                          >
+                            <RiPencilFill size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isSaving}
+                            onClick={() => handleDeleteEducation(edu.id)}
+                            className="p-1 text-text-muted hover:text-status-error cursor-pointer transition-colors disabled:opacity-40"
+                            title="Delete education"
+                            aria-label={`Delete ${edu.degree}`}
+                          >
+                            <RiDeleteBin6Fill size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-control bg-surface-card p-5 text-center">
+                  <p className="text-xs text-text-muted">
+                    Add your degree, college, diploma, or certification to complete your profile.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openEducationModal()}
+                    className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-control bg-brand px-4 py-1.5 text-xs font-semibold text-text-inverse hover:bg-brand-hover"
+                  >
+                    <RiAddLine size={13} />
+                    <span>Add Education</span>
                   </button>
                 </div>
               )}
@@ -2083,8 +2358,8 @@ export default function FullCandidateProfile() {
                             <span
                               key={loc}
                               className={`inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-2xs font-medium ${isRemote
-                                  ? "bg-brand-soft text-brand"
-                                  : "bg-surface-card text-text-secondary dark:bg-surface-subtle"
+                                ? "bg-brand-soft text-brand"
+                                : "bg-surface-card text-text-secondary dark:bg-surface-subtle"
                                 }`}
                             >
                               {isRemote && <RiComputerFill size={11} />}
@@ -2422,6 +2697,58 @@ export default function FullCandidateProfile() {
                 className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
               />
             </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+                  Expected CTC (Private)
+                </label>
+                <input
+                  type="text"
+                  maxLength={120}
+                  placeholder="e.g. ₹18 – 24 LPA"
+                  value={form.expectedSalary}
+                  onChange={(e) =>
+                    setForm({ ...form, expectedSalary: e.target.value })
+                  }
+                  className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+                  Notice Period (Private)
+                </label>
+                <input
+                  type="text"
+                  maxLength={80}
+                  placeholder="e.g. 30 days / Immediate"
+                  value={form.noticePeriod}
+                  onChange={(e) =>
+                    setForm({ ...form, noticePeriod: e.target.value })
+                  }
+                  className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {["Immediate", "15 days", "30 days", "60 days", "90 days"].map(
+                (preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setForm({ ...form, noticePeriod: preset })}
+                    className={`cursor-pointer rounded-pill px-2.5 py-1 text-3xs font-semibold transition ${form.noticePeriod === preset
+                      ? "bg-brand text-text-inverse"
+                      : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
+                      }`}
+                  >
+                    {preset}
+                  </button>
+                )
+              )}
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
@@ -2479,16 +2806,6 @@ export default function FullCandidateProfile() {
               >
                 <RiBriefcase4Fill size={13} />
                 <span>Roles &amp; Categories</span>
-                {(targetRolesList.length > 0 || categoriesList.length > 0) && (
-                  <span
-                    className={`rounded-pill px-1.5 py-0.2 text-[10px] font-bold ${preferencesTab === "roles"
-                      ? "bg-white/20 text-white"
-                      : "bg-surface-subtle text-text-muted"
-                      }`}
-                  >
-                    {targetRolesList.length + categoriesList.length}
-                  </span>
-                )}
               </button>
               <button
                 type="button"
@@ -2500,16 +2817,6 @@ export default function FullCandidateProfile() {
               >
                 <RiMapPin2Fill size={13} />
                 <span>Location &amp; Work Mode</span>
-                {(targetLocationsList.length > 0 || workModesList.length > 0) && (
-                  <span
-                    className={`rounded-pill px-1.5 py-0.2 text-[10px] font-bold ${preferencesTab === "location"
-                      ? "bg-white/20 text-white"
-                      : "bg-surface-subtle text-text-muted"
-                      }`}
-                  >
-                    {targetLocationsList.length + workModesList.length}
-                  </span>
-                )}
               </button>
             </div>
           </div>
@@ -2643,7 +2950,7 @@ export default function FullCandidateProfile() {
                         Target Locations (Up to {MAX_TARGET_LOCATIONS})
                       </label>
                       <p className="text-2xs text-text-muted">
-                        Search cities or add Remote options.
+                        Search preferred cities or states (set Remote under Work Mode below).
                       </p>
                     </div>
                     <div className="flex items-center gap-2.5 shrink-0">
@@ -2692,9 +2999,11 @@ export default function FullCandidateProfile() {
                   <div className="flex gap-2 items-center">
                     <div className="flex-1">
                       <LocationInput
+                        includeStates
                         value={newLocationInput}
                         onChange={(val) => setNewLocationInput(val)}
-                        placeholder="Search city (e.g. Bengaluru, Kochi, Mumbai...)"
+                        onSelectOption={(val) => addTargetLocation(val)}
+                        placeholder="Search city or state (e.g. Kerala, Bengaluru, Kochi...)"
                       />
                     </div>
                     <button
@@ -2706,27 +3015,6 @@ export default function FullCandidateProfile() {
                       <RiAddLine size={13} className="mr-1" />
                       Add
                     </button>
-                  </div>
-
-                  {/* Quick Remote toggles */}
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {["Remote · Pan-India", "Remote · Worldwide"]
-                      .filter(
-                        (loc) =>
-                          !targetLocationsList.some((x) => x.toLowerCase() === loc.toLowerCase())
-                      )
-                      .map((loc) => (
-                        <button
-                          key={loc}
-                          type="button"
-                          onClick={() => addTargetLocation(loc)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-pill border border-dashed border-emerald-500/40 bg-emerald-50/50 px-2.5 py-1 text-2xs text-emerald-700 transition hover:border-emerald-600 hover:bg-emerald-100/60 dark:border-emerald-500/30 dark:bg-emerald-950/20 dark:text-emerald-300"
-                        >
-                          <RiAddLine size={10} />
-                          <RiComputerFill size={10} />
-                          <span>{loc}</span>
-                        </button>
-                      ))}
                   </div>
                 </div>
 
@@ -3010,6 +3298,190 @@ export default function FullCandidateProfile() {
                   </>
                 ) : (
                   <span>{expForm.id ? "Update Experience" : "Save Experience"}</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
+
+      {/* EDUCATION MODAL (ADD / EDIT EDUCATION) */}
+      <Modal
+        isOpen={activeModal === "education"}
+        onClose={() => {
+          if (!isSaving) setActiveModal(null);
+        }}
+        maxWidth="lg"
+        variant="auto"
+        headerClassName="px-5 py-4 border-b border-border-subtle"
+        bodyClassName="p-0 overflow-hidden"
+        title={eduForm.id ? "Edit Education" : "Add Education"}
+        description="Add your college degree, bootcamp, diploma, or relevant coursework."
+      >
+        <form onSubmit={handleSaveEducation} className="flex flex-col">
+          <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 max-h-[70vh]">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Degree / Course <span className="text-status-error">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. B.Sc. Computer Science"
+                  value={eduForm.degree}
+                  onChange={(e) =>
+                    setEduForm({ ...eduForm, degree: e.target.value })
+                  }
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Institution / University <span className="text-status-error">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. University of Calicut"
+                  value={eduForm.institution}
+                  onChange={(e) =>
+                    setEduForm({ ...eduForm, institution: e.target.value })
+                  }
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Field of Study <span className="font-normal normal-case">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Computer Science, Product Design"
+                  value={eduForm.fieldOfStudy}
+                  onChange={(e) =>
+                    setEduForm({ ...eduForm, fieldOfStudy: e.target.value })
+                  }
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Grade / CGPA <span className="font-normal normal-case">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. 8.6 CGPA or 84%"
+                  value={eduForm.grade}
+                  onChange={(e) =>
+                    setEduForm({ ...eduForm, grade: e.target.value })
+                  }
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Start Year <span className="text-status-error">*</span>
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  required
+                  placeholder="e.g. 2019"
+                  value={eduForm.startYear}
+                  onChange={(e) =>
+                    setEduForm({ ...eduForm, startYear: e.target.value })
+                  }
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  End Year {!eduForm.isCurrent && <span className="text-status-error">*</span>}
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  required={!eduForm.isCurrent}
+                  disabled={eduForm.isCurrent}
+                  placeholder="e.g. 2022"
+                  value={eduForm.isCurrent ? "" : eduForm.endYear}
+                  onChange={(e) =>
+                    setEduForm({ ...eduForm, endYear: e.target.value })
+                  }
+                  className={`${inputClass} disabled:opacity-50 disabled:cursor-not-allowed`}
+                />
+              </div>
+            </div>
+
+            <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-text-primary select-none">
+              <Checkbox
+                checked={eduForm.isCurrent}
+                onChange={(e) =>
+                  setEduForm({
+                    ...eduForm,
+                    isCurrent: e.target.checked,
+                    endYear: e.target.checked ? "" : eduForm.endYear,
+                  })
+                }
+              />
+              <span>Currently studying here</span>
+            </label>
+          </div>
+
+          <div className="flex shrink-0 items-center justify-between gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+            <div>
+              {eduForm.id && (
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => handleDeleteEducation(eduForm.id!)}
+                  className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-control px-3 text-xs font-semibold text-status-error transition hover:bg-status-error/10 disabled:opacity-50"
+                >
+                  <RiDeleteBin6Fill size={13} />
+                  <span>Delete</span>
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => setActiveModal(null)}
+                className="h-8.5 cursor-pointer rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={
+                  isSaving ||
+                  !eduForm.degree.trim() ||
+                  !eduForm.institution.trim() ||
+                  !eduForm.startYear.trim() ||
+                  (!eduForm.isCurrent && !eduForm.endYear.trim())
+                }
+                className="inline-flex h-8.5 items-center justify-center gap-2 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand"
+              >
+                {isSaving ? (
+                  <>
+                    <RiLoader4Line size={13} className="animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  <span>{eduForm.id ? "Update Education" : "Save Education"}</span>
                 )}
               </button>
             </div>
@@ -3783,13 +4255,12 @@ export default function FullCandidateProfile() {
 
               {usernameHint && (
                 <p
-                  className={`mt-1.5 flex items-center gap-1.5 text-2xs font-medium ${
-                    usernameStatus === "available"
-                      ? "text-status-success"
-                      : usernameStatus === "unavailable"
-                        ? "text-status-error"
-                        : "text-text-muted"
-                  }`}
+                  className={`mt-1.5 flex items-center gap-1.5 text-2xs font-medium ${usernameStatus === "available"
+                    ? "text-status-success"
+                    : usernameStatus === "unavailable"
+                      ? "text-status-error"
+                      : "text-text-muted"
+                    }`}
                 >
                   {usernameStatus === "checking" && (
                     <RiLoader4Line size={12} className="animate-spin shrink-0" />

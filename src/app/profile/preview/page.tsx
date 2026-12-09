@@ -22,6 +22,7 @@ import {
   RiStackFill,
 } from "react-icons/ri";
 import { useAuth, type CandidateProject } from "@/context/AuthContext";
+import { getPublicProfilePath } from "@/lib/validation/username";
 import CandidateDetailSkeleton from "@/app/components/CandidateDetailSkeleton";
 import Modal from "@/app/components/Modal";
 import {
@@ -108,6 +109,7 @@ export default function ProfilePreviewPage() {
     resumeName,
     skills,
     experiences,
+    educations,
     projects,
     categories,
     targetRoles,
@@ -125,6 +127,7 @@ export default function ProfilePreviewPage() {
   const hasAnyContent =
     Boolean(summary) ||
     experiences.length > 0 ||
+    educations.length > 0 ||
     projects.length > 0 ||
     hasPreferences ||
     skills.length > 0 ||
@@ -192,7 +195,11 @@ export default function ProfilePreviewPage() {
             </div>
 
             <Link
-              href="/profile"
+              href={
+                user
+                  ? getPublicProfilePath({ id: user.id, username: profile?.username })
+                  : "/profile"
+              }
               className="inline-flex h-8 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <RiArrowLeftLine size={13} />
@@ -507,6 +514,36 @@ export default function ProfilePreviewPage() {
                           {formatExperienceDescription(exp.description)}
                         </p>
                       )}
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {educations.length > 0 && (
+              <section className="space-y-4">
+                <Heading>Education</Heading>
+                <div className="space-y-4">
+                  {educations.map((edu) => (
+                    <article key={edu.id} className="space-y-1">
+                      <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+                        <h3 className="text-sm font-semibold text-text-primary">
+                          {edu.degree}
+                          {edu.field_of_study ? ` · ${edu.field_of_study}` : ""}
+                        </h3>
+                        <span className="text-xs text-text-muted">
+                          {edu.start_year} –{" "}
+                          {edu.is_current ? "Present" : edu.end_year || ""}
+                        </span>
+                      </div>
+                      <p className="text-xs font-medium text-brand">
+                        {edu.institution}
+                        {edu.grade ? (
+                          <span className="ml-2 text-text-muted font-normal">
+                            · {edu.grade}
+                          </span>
+                        ) : null}
+                      </p>
                     </article>
                   ))}
                 </div>

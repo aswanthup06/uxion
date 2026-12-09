@@ -39,6 +39,8 @@ const DUMMY_CANDIDATES = [
     headline: "Senior Product Designer & Design Systems Lead",
     location: "Bengaluru, Karnataka",
     phone: "+91 98765 11001",
+    expected_salary: "₹32 – 38 LPA",
+    notice_period: "30 days",
     summary:
       "Product Designer with 6+ years of experience crafting scalable design systems and zero-to-one B2B SaaS workflows across fintech and developer tools. Focused on accessible UI architecture and crisp micro-interactions.",
     skills: ["Figma", "Design Systems", "Design Tokens", "Prototyping", "UX Research"],
@@ -51,6 +53,18 @@ const DUMMY_CANDIDATES = [
     github_url: "https://github.com/demo-aarav",
     resume_url: "demo/aarav-mehta-resume.pdf",
     resume_name: "Aarav_Mehta_Resume.pdf",
+    educations: [
+      {
+        id: "demo-edu-1a",
+        degree: "B.Des. Interaction Design",
+        institution: "National Institute of Design (NID)",
+        field_of_study: "Digital Product & Systems",
+        start_year: "2015",
+        end_year: "2019",
+        is_current: false,
+        grade: "8.9 CGPA",
+      },
+    ],
     experiences: [
       {
         id: "demo-exp-1a",
@@ -115,6 +129,8 @@ const DUMMY_CANDIDATES = [
     headline: "Staff Frontend Engineer (React & Next.js)",
     location: "Kochi, Kerala",
     phone: "+91 98765 11002",
+    expected_salary: "₹28 – 34 LPA",
+    notice_period: "15 days",
     summary:
       "Frontend & Design Engineer specializing in high-performance Next.js App Router applications, Core Web Vitals optimization, and accessible UI component libraries using TypeScript and Tailwind CSS.",
     skills: ["Next.js", "TypeScript", "React", "Tailwind CSS", "Web Vitals"],
@@ -127,6 +143,18 @@ const DUMMY_CANDIDATES = [
     github_url: "https://github.com/demo-diya",
     resume_url: "demo/diya-nair-resume.pdf",
     resume_name: "Diya_Nair_Resume.pdf",
+    educations: [
+      {
+        id: "demo-edu-2a",
+        degree: "B.Tech Computer Science",
+        institution: "Model Engineering College, Kochi",
+        field_of_study: "Software Engineering",
+        start_year: "2015",
+        end_year: "2019",
+        is_current: false,
+        grade: "8.7 CGPA",
+      },
+    ],
     experiences: [
       {
         id: "demo-exp-2a",
@@ -191,6 +219,8 @@ const DUMMY_CANDIDATES = [
     headline: "Full Stack Engineer (Next.js, Node.js, Postgres)",
     location: "Pune, Maharashtra",
     phone: "+91 98765 11003",
+    expected_salary: "₹24 – 30 LPA",
+    notice_period: "Immediate",
     summary:
       "Full Stack Developer with 5 years of experience building multi-tenant B2B platforms with Supabase, PostgreSQL, Node.js, and Next.js. Comfortable owning features from database schema design to polished UI.",
     skills: ["Next.js", "Node.js", "PostgreSQL", "Supabase", "TypeScript"],
@@ -203,6 +233,18 @@ const DUMMY_CANDIDATES = [
     github_url: "https://github.com/demo-rohan",
     resume_url: "demo/rohan-kulkarni-resume.pdf",
     resume_name: "Rohan_Kulkarni_Resume.pdf",
+    educations: [
+      {
+        id: "demo-edu-3a",
+        degree: "B.E. Information Technology",
+        institution: "Pune Institute of Computer Technology",
+        field_of_study: "Distributed Systems",
+        start_year: "2016",
+        end_year: "2020",
+        is_current: false,
+        grade: "8.4 CGPA",
+      },
+    ],
     experiences: [
       {
         id: "demo-exp-3a",
@@ -242,6 +284,8 @@ const DUMMY_CANDIDATES = [
     headline: "Visual & Brand Designer (Design Systems & Motion)",
     location: "Mumbai, Maharashtra",
     phone: "+91 98765 11004",
+    expected_salary: "₹18 – 24 LPA",
+    notice_period: "30 days",
     summary:
       "Visual & Brand Designer crafting cohesive product identities, marketing systems, and interactive web experiences for fast-growing SaaS startups across India and Europe.",
     skills: ["Brand Identity", "Figma", "Visual Design", "Illustration", "Motion Design"],
@@ -254,6 +298,18 @@ const DUMMY_CANDIDATES = [
     github_url: null,
     resume_url: "demo/ananya-iyer-resume.pdf",
     resume_name: "Ananya_Iyer_Resume.pdf",
+    educations: [
+      {
+        id: "demo-edu-4a",
+        degree: "B.Des. Communication Design",
+        institution: "IDC School of Design, IIT Bombay",
+        field_of_study: "Visual & Brand Identity",
+        start_year: "2017",
+        end_year: "2021",
+        is_current: false,
+        grade: "9.1 CPI",
+      },
+    ],
     experiences: [
       {
         id: "demo-exp-4a",
@@ -293,6 +349,8 @@ const DUMMY_CANDIDATES = [
     headline: "Product Growth & Technical SEO Lead",
     location: "Hyderabad, Telangana",
     phone: "+91 98765 11005",
+    expected_salary: "₹22 – 28 LPA",
+    notice_period: "30 days",
     summary:
       "Growth and Technical SEO Lead with 4+ years scaling organic acquisition, programmatic SEO landing pages, and lifecycle activation funnels for developer-first SaaS products.",
     skills: ["Technical SEO", "Product Analytics", "Content Strategy", "A/B Testing", "SQL"],
@@ -305,6 +363,18 @@ const DUMMY_CANDIDATES = [
     github_url: null,
     resume_url: "demo/karthik-reddy-resume.pdf",
     resume_name: "Karthik_Reddy_Resume.pdf",
+    educations: [
+      {
+        id: "demo-edu-5a",
+        degree: "B.Tech Electronics & Communication",
+        institution: "IIIT Hyderabad",
+        field_of_study: "Product & Analytics",
+        start_year: "2017",
+        end_year: "2021",
+        is_current: false,
+        grade: "8.5 CGPA",
+      },
+    ],
     experiences: [
       {
         id: "demo-exp-5a",
@@ -375,11 +445,14 @@ async function seedDummyCandidates() {
     const metadataPayload = {
       username: cand.username,
       full_name: cand.full_name,
+      expected_salary: cand.expected_salary,
+      notice_period: cand.notice_period,
       avatar_url: cand.avatar_url,
       resume_url: cand.resume_url,
       resume_name: cand.resume_name,
       skills: cand.skills,
       experiences: cand.experiences,
+      educations: cand.educations,
       projects: cand.projects,
       categories: cand.categories,
       target_roles: cand.target_roles,
@@ -419,12 +492,15 @@ async function seedDummyCandidates() {
       avatar_url: cand.avatar_url,
       headline: cand.headline,
       phone: cand.phone,
+      expected_salary: cand.expected_salary,
+      notice_period: cand.notice_period,
       location: cand.location,
       summary: cand.summary,
       resume_url: cand.resume_url,
       resume_name: cand.resume_name,
       skills: cand.skills,
       experiences: cand.experiences,
+      educations: cand.educations,
       projects: cand.projects,
       categories: cand.categories,
       target_roles: cand.target_roles,
@@ -452,7 +528,14 @@ async function seedDummyCandidates() {
 
       if (upsertErr.message.includes("column")) {
         let stripped = false;
-        for (const col of ["projects", "username", "is_public"]) {
+        for (const col of [
+          "projects",
+          "educations",
+          "username",
+          "is_public",
+          "expected_salary",
+          "notice_period",
+        ]) {
           if (upsertErr.message.includes(col) && col in compatRow) {
             delete compatRow[col];
             stripped = true;

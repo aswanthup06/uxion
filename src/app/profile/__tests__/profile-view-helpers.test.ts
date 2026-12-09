@@ -131,6 +131,16 @@ describe("profile-view-helpers (projects)", () => {
           is_current: true,
         },
       ],
+      educations: [
+        {
+          id: "edu1",
+          degree: "B.Sc. Computer Science",
+          institution: "University of Calicut",
+          start_year: "2019",
+          end_year: "2022",
+          is_current: false,
+        },
+      ],
       projects: [makeProject({ id: "p1", is_featured: true })],
       categories: ["Frontend & UI Engineering"],
       target_roles: ["UI Developer"],
@@ -143,23 +153,46 @@ describe("profile-view-helpers (projects)", () => {
       is_public: true,
     };
 
-    it("returns 100% and isComplete=true when all 10 steps are present", () => {
-      const res = computeProfileCompletion(completeProfile);
-      expect(res).toEqual({
+    it("returns 100% when all 10 steps are present (and allows optional projects when experienced, or no experience when fresher has a project)", () => {
+      expect(computeProfileCompletion(completeProfile)).toEqual({
         completed: 10,
         total: 10,
         pct: 100,
         isComplete: true,
       });
-    });
 
-    it("returns isComplete=false when a required step such as projects or bio length is missing", () => {
-      const missingProj = computeProfileCompletion({
+      // Experienced candidate without projects still achieves 100%
+      const experiencedNoProjects = computeProfileCompletion({
         ...completeProfile,
         projects: [],
       });
-      expect(missingProj.isComplete).toBe(false);
-      expect(missingProj.pct).toBe(90);
+      expect(experiencedNoProjects.isComplete).toBe(true);
+      expect(experiencedNoProjects.pct).toBe(100);
+
+      // Fresher without work experience but with Education + Project achieves 100%
+      const fresherWithProject = computeProfileCompletion({
+        ...completeProfile,
+        experiences: [],
+      });
+      expect(fresherWithProject.isComplete).toBe(true);
+      expect(fresherWithProject.pct).toBe(100);
+    });
+
+    it("returns isComplete=false when education, both experience & projects, or bio length is missing", () => {
+      const missingEducation = computeProfileCompletion({
+        ...completeProfile,
+        educations: [],
+      });
+      expect(missingEducation.isComplete).toBe(false);
+      expect(missingEducation.pct).toBe(90);
+
+      const missingExpAndProject = computeProfileCompletion({
+        ...completeProfile,
+        experiences: [],
+        projects: [],
+      });
+      expect(missingExpAndProject.isComplete).toBe(false);
+      expect(missingExpAndProject.pct).toBe(90);
 
       const shortBio = computeProfileCompletion({
         ...completeProfile,

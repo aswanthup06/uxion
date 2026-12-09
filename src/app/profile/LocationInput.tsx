@@ -8,7 +8,24 @@ import {
   RiLoader4Line,
   RiMapPin2Fill,
 } from "react-icons/ri";
-import { findMatchingCanonicalCities } from "@/lib/supabase/locations-data";
+import {
+  findMatchingCanonicalCities,
+  INDIAN_STATES,
+} from "@/lib/supabase/locations-data";
+
+const INDIAN_STATE_NAMES = new Set(
+  INDIAN_STATES.map((s) => s.name.toLowerCase())
+);
+
+const POPULAR_STATES = [
+  "Kerala",
+  "Karnataka",
+  "Maharashtra",
+  "Tamil Nadu",
+  "Telangana",
+  "Delhi",
+  "Gujarat",
+];
 
 interface LocationItem {
   name: string;
@@ -19,6 +36,8 @@ interface LocationItem {
 interface LocationInputProps {
   value: string;
   onChange: (value: string) => void;
+  onSelectOption?: (value: string) => void;
+  includeStates?: boolean;
   placeholder?: string;
   className?: string;
   required?: boolean;
@@ -53,6 +72,8 @@ const POPULAR_CITIES: Array<{ label: string; city: string; state: string }> = [
 export default function LocationInput({
   value,
   onChange,
+  onSelectOption,
+  includeStates = false,
   placeholder = "e.g. Bengaluru, Kochi, Mumbai...",
   className = "",
   required = false,
@@ -167,13 +188,19 @@ export default function LocationInput({
 
   const handleSelect = useCallback(
     (locString: string) => {
-      setQuery(locString);
-      onChange(locString);
+      if (onSelectOption) {
+        onSelectOption(locString);
+        setQuery("");
+        onChange("");
+      } else {
+        setQuery(locString);
+        onChange(locString);
+      }
       setIsOpen(false);
       setHighlightedIndex(-1);
       inputRef.current?.blur();
     },
-    [onChange]
+    [onChange, onSelectOption]
   );
 
   const handleClear = (e: React.MouseEvent) => {
@@ -190,9 +217,13 @@ export default function LocationInput({
   const selectableOptions = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
 
-    // 1. If empty query, show all popular cities
+    // 1. If empty query, show popular cities (and popular states when includeStates is enabled)
     if (!trimmed) {
-      return POPULAR_CITIES.map((p) => p.label);
+      const defaults = POPULAR_CITIES.map((p) => p.label);
+      if (includeStates) {
+        return [...POPULAR_STATES, ...defaults];
+      }
+      return defaults;
     }
 
     const list: string[] = [];
@@ -206,13 +237,24 @@ export default function LocationInput({
       }
     };
 
-    // 2. Instant client-side matches for canonical Indian tech hubs & aliases (Kozhi, Kozhikode, Calicut, etc.)
+    // 2. When state selection is enabled, prioritize matching Indian States & UTs
+    if (includeStates) {
+      for (const st of INDIAN_STATES) {
+        const sLower = st.name.toLowerCase();
+        const codeLower = st.code.toLowerCase();
+        if (sLower.includes(trimmed) || codeLower === trimmed) {
+          add(st.name);
+        }
+      }
+    }
+
+    // 3. Instant client-side matches for canonical Indian tech hubs & aliases (Kozhi, Kozhikode, Calicut, etc.)
     const canonicalMatches = findMatchingCanonicalCities(trimmed);
     for (const c of canonicalMatches) {
       add(`${c.name}, ${c.state}`);
     }
 
-    // 3. Client-side matches from popular cities
+    // 4. Client-side matches from popular cities
     for (const p of POPULAR_CITIES) {
       const lLower = p.label.toLowerCase();
       const cLower = p.city.toLowerCase();
@@ -221,13 +263,13 @@ export default function LocationInput({
       }
     }
 
-    // 4. API suggestions from /api/locations
+    // 5. API suggestions from /api/locations
     for (const s of suggestions) {
       const formatted = s.state ? `${s.name}, ${s.state}` : s.name;
       add(formatted);
     }
 
-    // 5. Custom fallback if typed query doesn't match an existing suggestion
+    // 6. Custom fallback if typed query doesn't match an existing suggestion
     const hasMatch = list.some(
       (item) =>
         item.toLowerCase() === trimmed ||
@@ -240,7 +282,7 @@ export default function LocationInput({
     }
 
     return list;
-  }, [query, suggestions]);
+  }, [query, suggestions, includeStates]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isOpen) {
@@ -347,7 +389,7 @@ export default function LocationInput({
         >
           {!query.trim() ? (
             <div className="px-2.5 py-1 text-3xs font-semibold uppercase tracking-wider text-text-muted">
-              Popular Cities
+              {includeStates ? "Popular States & Cities" : "Popular Cities"}
             </div>
           ) : selectableOptions.length > 0 ? (
             <div className="px-2.5 py-1 text-3xs font-semibold uppercase tracking-wider text-text-muted">
@@ -356,19 +398,22 @@ export default function LocationInput({
           ) : null}
 
           {selectableOptions.map((opt, idx) => {
-            const isSelected = value.toLowerCase() === opt.toLowerCase();
+            const optLower = opt.toLowerCase();
+            const isStateOption = includeStates && INDIAN_STATE_NAMES.has(optLower);
+            const isSelected = value.toLowerCase() === optLower;
             const isHighlighted = highlightedIndex === idx;
             const isCustom =
+              !isStateOption &&
               Boolean(query.trim()) &&
               idx === selectableOptions.length - 1 &&
-              !POPULAR_CITIES.some((p) => p.label.toLowerCase() === opt.toLowerCase()) &&
+              !POPULAR_CITIES.some((p) => p.label.toLowerCase() === optLower) &&
               !suggestions.some(
                 (s) =>
-                  `${s.name}, ${s.state}`.toLowerCase() === opt.toLowerCase() ||
-                  s.name.toLowerCase() === opt.toLowerCase()
+                  `${s.name}, ${s.state}`.toLowerCase() === optLower ||
+                  s.name.toLowerCase() === optLower
               ) &&
               !findMatchingCanonicalCities(query.trim()).some(
-                (c) => `${c.name}, ${c.state}`.toLowerCase() === opt.toLowerCase()
+                (c) => `${c.name}, ${c.state}`.toLowerCase() === optLower
               );
 
             // Clean format: city name in bold/medium, state in muted
@@ -408,14 +453,21 @@ export default function LocationInput({
                     </span>
                   )}
                 </span>
-                {isSelected && (
-                  <span
-                    aria-hidden="true"
-                    className="ml-2 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-text-inverse"
-                  >
-                    <RiCheckLine size={10} className="translate-y-[0.5px]" />
-                  </span>
-                )}
+                <span className="ml-2 flex shrink-0 items-center gap-1.5">
+                  {isStateOption && (
+                    <span className="rounded-pill bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">
+                      State
+                    </span>
+                  )}
+                  {isSelected && (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand text-text-inverse"
+                    >
+                      <RiCheckLine size={10} className="translate-y-[0.5px]" />
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}

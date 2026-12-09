@@ -2,9 +2,11 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createServerAuthClient } from "@/lib/supabase/server";
 import { getPublicCandidateByUsername } from "@/lib/supabase/public-candidates";
+import { getCandidateViewerAccess } from "@/lib/supabase/candidate-requests";
 import { validateUsername } from "@/lib/validation/username";
 import { buildCandidateMetadata } from "@/lib/seo/candidate-metadata";
 import CandidatePublicClient from "@/app/candidates/[id]/CandidatePublicClient";
+import FullCandidateProfile from "@/app/profile/FullCandidateProfile";
 
 export const dynamic = "force-dynamic";
 
@@ -55,5 +57,19 @@ export default async function UsernamePublicProfilePage({
     notFound();
   }
 
-  return <CandidatePublicClient candidate={candidate} />;
+  if (candidate.isOwner) {
+    return <FullCandidateProfile />;
+  }
+
+  const initialAccess = await getCandidateViewerAccess(
+    candidate.id,
+    viewerUserId
+  );
+
+  return (
+    <CandidatePublicClient
+      candidate={candidate}
+      initialAccess={initialAccess}
+    />
+  );
 }
