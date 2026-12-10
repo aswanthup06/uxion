@@ -34,6 +34,40 @@ function formatProjectMeta(project: CandidateProject): string {
     .join(" · ");
 }
 
+function getProjectLinkLabels(url: string): { short: string; action: string } {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    if (
+      host === "behance.net" ||
+      host.endsWith(".behance.net") ||
+      host === "dribbble.com" ||
+      host === "medium.com" ||
+      host.endsWith(".medium.com") ||
+      host === "notion.so" ||
+      host.endsWith(".notion.site")
+    ) {
+      return { short: "Case Study", action: "View Case Study" };
+    }
+    if (host === "figma.com" || host.endsWith(".figma.com")) {
+      return { short: "Figma", action: "View Figma" };
+    }
+    if (host === "github.com" || host === "gitlab.com") {
+      return { short: "Code", action: "View Code" };
+    }
+    if (
+      host === "youtube.com" ||
+      host === "youtu.be" ||
+      host === "loom.com" ||
+      host === "vimeo.com"
+    ) {
+      return { short: "Demo", action: "Watch Demo" };
+    }
+  } catch {
+    // fallback below
+  }
+  return { short: "Live", action: "Live Demo" };
+}
+
 function ProjectThumbnail({
   project,
   size = "md",
@@ -185,14 +219,14 @@ export function FeaturedProjectSection({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-medium text-brand transition hover:text-brand-hover"
                   >
-                    <span>Live</span>
+                    <span>{getProjectLinkLabels(safeDemoUrl).short}</span>
                     <RiArrowRightUpLine size={12} />
                   </a>
                 )}
                 <button
                   type="button"
                   onClick={() => onPreview(project)}
-                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-text-secondary transition hover:text-brand"
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-brand transition hover:text-brand-hover"
                 >
                   <RiEyeFill size={12} />
                   <span>Details</span>
@@ -351,9 +385,9 @@ export function MoreProjectsSection({
                             href={safeDemoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-text-secondary transition hover:text-brand"
+                            className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand transition hover:text-brand-hover"
                           >
-                            Prototype <RiArrowRightUpLine size={12} />
+                            {getProjectLinkLabels(safeDemoUrl).short} <RiArrowRightUpLine size={12} />
                           </a>
                         )}
 
@@ -363,7 +397,7 @@ export function MoreProjectsSection({
                             disabled={isSaving}
                             onClick={() => onSetFeatured(p.id)}
                             title="Set as featured project at top of profile"
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-pill bg-surface-subtle px-2 py-0.5 text-2xs font-semibold text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand disabled:opacity-40"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-pill bg-brand-soft px-2 py-0.5 text-2xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover disabled:opacity-40"
                           >
                             <RiStarLine size={11} />
                             <span>Feature</span>
@@ -544,7 +578,7 @@ export function ProjectPreviewModal({
                   rel="noopener noreferrer"
                   className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
                 >
-                  <span>Open Prototype</span>
+                  <span>{getProjectLinkLabels(safeDemoUrl).action}</span>
                   <RiArrowRightUpLine size={13} />
                 </a>
               )}

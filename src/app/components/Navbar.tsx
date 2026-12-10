@@ -26,10 +26,12 @@ import {
   RiSparklingFill,
   RiUser3Fill,
   RiWallet3Fill,
+  RiWhatsappFill,
 } from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { clearAdminSwrCache } from "@/lib/admin/swr";
+import { SUPPORT_WHATSAPP_GROUP_URL } from "@/lib/support";
 import useSWR from "swr";
 import { USER_SWR_KEYS, USER_SWR_OPTIONS, userFetcher } from "@/lib/swr/user";
 
@@ -761,6 +763,19 @@ export default function Navbar() {
                             <span>Settings</span>
                           </Link>
 
+                          <a
+                            href={SUPPORT_WHATSAPP_GROUP_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={closeMenus}
+                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
+                          >
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
+                              <RiWhatsappFill size={14} />
+                            </span>
+                            <span>Report a Bug</span>
+                          </a>
+
                           <button
                             type="button"
                             onClick={async () => {
@@ -1223,6 +1238,17 @@ export default function Navbar() {
                         <RiSettings3Fill size={14} />
                         Settings
                       </Link>
+
+                      <a
+                        href={SUPPORT_WHATSAPP_GROUP_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={closeMenus}
+                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                      >
+                        <RiWhatsappFill size={14} className="text-brand" />
+                        Report a Bug
+                      </a>
                     </>
                   )}
 

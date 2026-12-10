@@ -7,7 +7,9 @@ import {
   RiArrowLeftLine,
   RiArrowRightUpLine,
   RiRestartLine,
+  RiWhatsappFill,
 } from "react-icons/ri";
+import { SUPPORT_WHATSAPP_GROUP_URL } from "@/lib/support";
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -22,28 +24,8 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
 
   return (
     <div className="flex flex-1 w-full flex-col overflow-y-auto bg-surface-base text-text-primary">
-      {/* Minimal header */}
-      <header className="flex shrink-0 items-center justify-between px-6 py-5 sm:px-10 sm:py-7">
-        <Link
-          href="/"
-          aria-label="Zenoway home"
-          className="group inline-flex cursor-pointer items-center gap-2"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand text-sm font-semibold text-text-inverse">
-            z
-          </span>
-          <span className="text-base font-semibold tracking-tight text-text-primary">
-            zenoway
-          </span>
-        </Link>
-
-        <span className="text-2xs font-medium uppercase tracking-[0.16em] text-text-muted">
-          System Alert
-        </span>
-      </header>
-
       {/* Main content */}
-      <section className="relative flex min-h-0 flex-1 items-center px-6 sm:px-10">
+      <section className="relative flex min-h-0 flex-1 items-center px-6 py-10 sm:px-10">
         {/* Decorative typography background */}
         <div
           aria-hidden="true"
@@ -90,9 +72,19 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
               Try again
             </button>
 
+            <a
+              href={SUPPORT_WHATSAPP_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-brand-soft px-5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            >
+              <RiWhatsappFill size={15} />
+              Report issue
+            </a>
+
             <Link
               href="/jobs"
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-subtle px-5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-subtle px-5 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft-hover hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               Explore jobs
               <RiArrowRightUpLine size={15} />
@@ -111,16 +103,6 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
           </div>
         </div>
       </section>
-
-      {/* Bottom edge */}
-      <footer className="flex shrink-0 items-center justify-between border-t border-border-subtle px-6 py-4 sm:px-10">
-        <span className="text-3xs tracking-wide text-text-muted">
-          Reliable career infrastructure.
-        </span>
-        <span className="text-3xs font-medium tracking-wide text-brand">
-          ZENOWAY
-        </span>
-      </footer>
     </div>
   );
 }

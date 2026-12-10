@@ -5,9 +5,11 @@ import {
   RiGlobalFill,
   RiInstagramFill,
   RiMailFill,
+  RiWhatsappFill,
 } from "react-icons/ri";
 import Link from "next/link";
 import SiteFooter from "@/app/components/home/SiteFooter";
+import { SUPPORT_WHATSAPP_GROUP_URL } from "@/lib/support";
 
 export const metadata: Metadata = {
   title: "Contact Us | Zenoway",
@@ -41,6 +43,14 @@ const contactOptions = [
     detail: "@zenoway_career",
     href: "https://www.instagram.com/zenoway_career/",
     icon: RiInstagramFill,
+    external: true,
+  },
+  {
+    title: "Bug & Issue Reports",
+    description: "Found a bug or facing an issue? Report it directly in our WhatsApp support group.",
+    detail: "Join WhatsApp Support Group",
+    href: SUPPORT_WHATSAPP_GROUP_URL,
+    icon: RiWhatsappFill,
     external: true,
   },
 ];

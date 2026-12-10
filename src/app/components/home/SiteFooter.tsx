@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { RiInstagramFill, RiLinkedinBoxFill } from "react-icons/ri";
 import logoImg from "../../../../public/logo.png";
+import { SUPPORT_WHATSAPP_GROUP_URL } from "@/lib/support";
 
 const COLUMNS = [
   {
@@ -20,6 +21,7 @@ const COLUMNS = [
       ["/about", "About us"],
       ["/contact", "Get in touch"],
       ["/email", "Email guide"],
+      [SUPPORT_WHATSAPP_GROUP_URL, "Report a bug / issue"],
     ],
   },
   {
@@ -101,12 +103,23 @@ export default function SiteFooter() {
               <ul className="space-y-3">
                 {links.map(([href, label]) => (
                   <li key={label}>
-                    <Link
-                      href={href}
-                      className="text-sm text-text-secondary transition-colors hover:text-brand"
-                    >
-                      {label}
-                    </Link>
+                    {href.startsWith("http") ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-text-secondary transition-colors hover:text-brand"
+                      >
+                        {label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={href}
+                        className="text-sm text-text-secondary transition-colors hover:text-brand"
+                      >
+                        {label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

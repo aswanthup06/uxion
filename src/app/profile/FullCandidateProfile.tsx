@@ -1331,13 +1331,13 @@ export default function FullCandidateProfile() {
 
     const rawThumb = projectForm.thumbnailUrl.trim();
     const normalizedThumb = rawThumb ? sanitizeProjectThumbnailUrl(rawThumb) : null;
-    if (rawThumb && !normalizedThumb) {
-      toast.error("Please enter a valid cover image URL or upload an image.");
+    if (!normalizedThumb) {
+      toast.error("Please upload a 16:10 cover image for your project.");
       return;
     }
-    if (rawThumb && failedThumbPreviewUrl === rawThumb) {
+    if (failedThumbPreviewUrl === rawThumb) {
       toast.error(
-        "That URL didn't load as an image. Put case-study links in Live Demo URL and upload a cover image instead."
+        "The existing cover image failed to load. Please upload a valid cover image."
       );
       return;
     }
@@ -4116,17 +4116,17 @@ export default function FullCandidateProfile() {
               disabled={isUploadingProjectThumb}
             />
 
-            {/* Cover Thumbnail Upload / URL */}
+            {/* Cover Thumbnail Upload (Required) */}
             <div className="space-y-2">
               <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Cover Image (16:10) <span className="font-normal normal-case">(Optional)</span>
+                Cover Image (16:10) <span className="text-status-error">*</span>
               </label>
 
               {projectForm.thumbnailUrl ? (
                 <div className="space-y-2">
                   {failedThumbPreviewUrl === projectForm.thumbnailUrl.trim() ? (
                     <div className="rounded-control bg-status-error-bg px-3 py-2.5 text-2xs leading-relaxed text-status-error">
-                      This link didn&apos;t load as an image. If it&apos;s a Behance, Figma, or case-study webpage, paste it in <strong>Live / Prototype URL</strong> below and upload a screenshot here.
+                      The existing cover image could not be loaded. Please click <strong>Replace image</strong> below to upload a screenshot.
                     </div>
                   ) : (
                     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-control bg-surface-subtle ring-1 ring-black/[0.08] dark:ring-white/10">
@@ -4154,7 +4154,10 @@ export default function FullCandidateProfile() {
                     <button
                       type="button"
                       disabled={isUploadingProjectThumb}
-                      onClick={() => setProjectForm((prev) => ({ ...prev, thumbnailUrl: "" }))}
+                      onClick={() => {
+                        setFailedThumbPreviewUrl(null);
+                        setProjectForm((prev) => ({ ...prev, thumbnailUrl: "" }));
+                      }}
                       className="text-xs font-medium text-text-muted hover:text-status-error cursor-pointer"
                     >
                       Remove
@@ -4188,16 +4191,18 @@ export default function FullCandidateProfile() {
                   )}
                 </button>
               )}
+            </div>
 
+            <div>
+              <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Project / Case Study Link <span className="font-normal normal-case">(Optional)</span>
+              </label>
               <input
                 type="url"
                 maxLength={300}
-                placeholder="Or paste a direct image URL (.png, .jpg, .webp)"
-                value={projectForm.thumbnailUrl}
-                onChange={(e) => {
-                  setFailedThumbPreviewUrl(null);
-                  setProjectForm({ ...projectForm, thumbnailUrl: e.target.value });
-                }}
+                placeholder="https://behance.net/... or https://yourproject.com"
+                value={projectForm.demoUrl}
+                onChange={(e) => setProjectForm({ ...projectForm, demoUrl: e.target.value })}
                 className={inputClass}
               />
             </div>
@@ -4291,20 +4296,6 @@ export default function FullCandidateProfile() {
                 placeholder="e.g. Used by 60+ engineers · 42% faster sprint delivery"
                 value={projectForm.impact}
                 onChange={(e) => setProjectForm({ ...projectForm, impact: e.target.value })}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Live / Prototype URL <span className="font-normal normal-case">(Optional)</span>
-              </label>
-              <input
-                type="url"
-                maxLength={300}
-                placeholder="https://yourproject.com"
-                value={projectForm.demoUrl}
-                onChange={(e) => setProjectForm({ ...projectForm, demoUrl: e.target.value })}
                 className={inputClass}
               />
             </div>

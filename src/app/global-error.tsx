@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { SUPPORT_WHATSAPP_GROUP_URL } from "@/lib/support";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
@@ -115,6 +116,26 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             >
               Reload application
             </button>
+
+            <a
+              href={SUPPORT_WHATSAPP_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                backgroundColor: "rgba(16, 185, 129, 0.16)",
+                color: "#10b981",
+                border: "none",
+                borderRadius: "0.5rem",
+                padding: "0.625rem 1.25rem",
+                fontSize: "0.875rem",
+                fontWeight: 500,
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+              }}
+            >
+              Report issue on WhatsApp
+            </a>
 
             <a
               href="/"

@@ -6,28 +6,8 @@ import { RiArrowLeftLine, RiArrowRightDownLine, RiArrowRightUpLine } from "react
 export default function NotFound() {
   return (
     <div className="flex flex-1 w-full flex-col overflow-y-auto bg-surface-base text-text-primary">
-      {/* Minimal header */}
-      <header className="flex shrink-0 items-center justify-between px-6 py-5 sm:px-10 sm:py-7">
-        <Link
-          href="/"
-          aria-label="Zenoway home"
-          className="group inline-flex cursor-pointer items-center gap-2"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand text-sm font-semibold text-text-inverse">
-            z
-          </span>
-          <span className="text-base font-semibold tracking-tight text-text-primary">
-            zenoway
-          </span>
-        </Link>
-
-        <span className="text-2xs font-medium uppercase tracking-[0.16em] text-text-muted">
-          Error 404
-        </span>
-      </header>
-
       {/* Main content */}
-      <section className="relative flex min-h-0 flex-1 items-center px-6 sm:px-10">
+      <section className="relative flex min-h-0 flex-1 items-center px-6 py-10 sm:px-10">
         {/* Decorative typography */}
         <div
           aria-hidden="true"
@@ -88,16 +68,6 @@ export default function NotFound() {
           Keep moving forward
         </div>
       </section>
-
-      {/* Bottom edge */}
-      <footer className="flex shrink-0 items-center justify-between border-t border-border-subtle px-6 py-4 sm:px-10">
-        <span className="text-3xs tracking-wide text-text-muted">
-          Find your next opportunity.
-        </span>
-        <span className="text-3xs font-medium tracking-wide text-brand">
-          ZENOWAY
-        </span>
-      </footer>
     </div>
   );
 }
