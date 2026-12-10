@@ -24,8 +24,10 @@ import { useAuth } from "@/context/AuthContext";
 import { getJobCategory, parseExperience } from "@/app/components/jobs/jobs-utils";
 import {
   CANONICAL_CITIES,
+  getJobLocationMatchTier,
   INDIAN_STATES,
   jobMatchesLocation,
+  type JobLocationScope,
 } from "@/lib/supabase/locations-data";
 import {
   categories,
@@ -62,6 +64,7 @@ function JobsViewContent({
 
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
+  const [locationScope, setLocationScope] = useState<JobLocationScope>("all");
   const [type, setType] = useState<string>("All job types");
   const [mode, setMode] = useState<string>("All work modes");
   const [category, setCategory] = useState<string>(
@@ -236,7 +239,9 @@ function JobsViewContent({
     const loc = location.trim().toLowerCase();
     const floor = Number(salaryFloor);
 
-    const result = jobs.filter((job) => {
+    const matched: Array<{ job: Job; tier: number }> = [];
+
+    for (const job of jobs) {
       const cat = getJobCategory(job);
       const jMode = getWorkMode(job);
       const jType = getJobType(job);
@@ -251,43 +256,50 @@ function JobsViewContent({
         .join(" ")
         .toLowerCase();
 
-      if (q && !searchable.includes(q) && !jobMatchesLocation(job, q)) return false;
-      if (loc && !jobMatchesLocation(job, loc)) return false;
-      if (type !== "All job types" && jType !== type) return false;
-      if (mode !== "All work modes" && jMode !== mode) return false;
-      if (category !== "All categories" && cat !== category) return false;
-      if (unlockedOnly && !unlockedJobIds.includes(job.id)) return false;
+      if (q && !searchable.includes(q) && !jobMatchesLocation(job, q)) continue;
+
+      const locTier = loc ? getJobLocationMatchTier(job, loc, locationScope) : 0;
+      if (loc && locTier === null) continue;
+
+      if (type !== "All job types" && jType !== type) continue;
+      if (mode !== "All work modes" && jMode !== mode) continue;
+      if (category !== "All categories" && cat !== category) continue;
+      if (unlockedOnly && !unlockedJobIds.includes(job.id)) continue;
 
       if (experience !== "Any experience") {
         const r = parseExperience(job.experience);
         if (r) {
-          if (experience === "Entry level" && r[0] > 1) return false;
-          if (experience === "0–2 years" && !(r[0] <= 2 && r[1] >= 0)) return false;
-          if (experience === "1–3 years" && !(r[0] <= 3 && r[1] >= 1)) return false;
-          if (experience === "2–4 years" && !(r[0] <= 4 && r[1] >= 2)) return false;
-          if (experience === "3–5 years" && !(r[0] <= 5 && r[1] >= 3)) return false;
-          if (experience === "5+ years" && r[1] < 5 && r[0] < 5) return false;
+          if (experience === "Entry level" && r[0] > 1) continue;
+          if (experience === "0–2 years" && !(r[0] <= 2 && r[1] >= 0)) continue;
+          if (experience === "1–3 years" && !(r[0] <= 3 && r[1] >= 1)) continue;
+          if (experience === "2–4 years" && !(r[0] <= 4 && r[1] >= 2)) continue;
+          if (experience === "3–5 years" && !(r[0] <= 5 && r[1] >= 3)) continue;
+          if (experience === "5+ years" && r[1] < 5 && r[0] < 5) continue;
         }
       }
 
       if (floor > 0) {
         const monthly = parseMonthlySalary(job);
-        if (monthly > 0 && monthly < floor) return false;
+        if (monthly > 0 && monthly < floor) continue;
       }
 
-      return true;
+      matched.push({ job, tier: locTier ?? 0 });
+    }
+
+    matched.sort((a, b) => {
+      if (a.tier !== b.tier) return a.tier - b.tier;
+      return (
+        new Date(b.job.postedDate).getTime() -
+        new Date(a.job.postedDate).getTime()
+      );
     });
 
-    result.sort(
-      (a, b) =>
-        new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime()
-    );
-
-    return result;
+    return matched.map((item) => item.job);
   }, [
     jobs,
     search,
     location,
+    locationScope,
     type,
     mode,
     category,
@@ -309,6 +321,7 @@ function JobsViewContent({
   const clearFilters = () => {
     setSearch("");
     setLocation("");
+    setLocationScope("all");
     setType("All job types");
     setMode("All work modes");
     setCategory("All categories");
@@ -525,6 +538,45 @@ function JobsViewContent({
           availableLocations={availableLocations}
         />
 
+        {location.trim() && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div
+              role="group"
+              aria-label="Location match scope"
+              className="inline-flex items-center gap-1 rounded-control bg-surface-card p-1 shadow-xs"
+            >
+              {(
+                [
+                  { id: "all", label: "All eligible (incl. Remote)" },
+                  { id: "exact", label: `Exact: ${location.trim()}` },
+                ] as const
+              ).map(({ id, label }) => {
+                const active = locationScope === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setLocationScope(id)}
+                    className={`cursor-pointer rounded-control px-2.5 py-1 text-xs font-medium transition-colors ${
+                      active
+                        ? "bg-brand-soft text-brand font-semibold"
+                        : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="text-2xs text-text-muted">
+              {locationScope === "all"
+                ? "Exact city matches shown first, followed by eligible remote roles."
+                : `Showing roles directly in ${location.trim()}.`}
+            </span>
+          </div>
+        )}
+
         {/* Content State: Loading, Error, or Grid */}
         <div className="mt-6">
           {loading ? (
@@ -553,7 +605,7 @@ function JobsViewContent({
               </button>
             </div>
           ) : filteredJobs.length === 0 ? (
-            <div className="rounded-panel border border-dashed border-transparent bg-surface-card px-5 py-16 text-center">
+            <div className="px-5 py-16 text-center">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-pill bg-surface-muted text-text-muted">
                 {noUnlockedYet ? <RiLockUnlockFill className="h-5 w-5" /> : <RiSearchLine className="h-5 w-5" />}
               </div>
@@ -568,7 +620,7 @@ function JobsViewContent({
               <button
                 type="button"
                 onClick={noUnlockedYet ? () => setUnlockedOnly(false) : clearFilters}
-                className="mt-5 inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-brand-soft hover:text-brand"
+                className="mt-5 inline-flex h-9 cursor-pointer items-center gap-2 rounded-control bg-surface-card px-4 text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-brand-soft-hover hover:text-brand"
               >
                 <RiRestartLine className="h-3.5 w-3.5" />
                 {noUnlockedYet ? "Browse all jobs" : "Reset search and filters"}

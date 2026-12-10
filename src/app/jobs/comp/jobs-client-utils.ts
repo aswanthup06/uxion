@@ -73,58 +73,72 @@ export function parseCardLocation(job: Job): {
   }
 
   let officeLabel = "";
+  let cleanPlace = "";
+
+  if (officeCities.length > 1) {
+    cleanPlace = officeCities.join(", ");
+  } else if (job.primaryCity && job.primaryState) {
+    cleanPlace = `${job.primaryCity}, ${job.primaryState}`;
+  } else if (job.primaryCity) {
+    cleanPlace = job.primaryCity;
+  } else if (workMode !== "Remote" && officeText) {
+    cleanPlace = officeText.replace(/^hybrid\s*[·-]?\s*/i, "").trim();
+  }
+
   if (workMode === "Remote") {
     const elType = job.remoteEligibilityType?.toUpperCase();
+    let remoteScopeLabel = "";
     if (elType === "WORLDWIDE" || officeText.toLowerCase().includes("worldwide")) {
-      officeLabel = "Remote · Worldwide";
+      remoteScopeLabel = "Worldwide";
     } else if (
       elType === "COUNTRIES" ||
       officeText.toLowerCase().includes("pan-india") ||
       officeText.toLowerCase().includes("remote · india") ||
       officeText.toLowerCase() === "remote"
     ) {
-      officeLabel = "Remote · Pan-India";
+      remoteScopeLabel = "Pan-India";
     } else if (elType === "REGIONS" && job.remoteEligibilityRegions && job.remoteEligibilityRegions.length > 0) {
-      officeLabel = `Remote · ${job.remoteEligibilityRegions.map((r) => r.region).join(", ")}`;
+      remoteScopeLabel = job.remoteEligibilityRegions.map((r) => r.region).join(", ");
     } else if (elType === "CITIES" && job.remoteEligibilityCities && job.remoteEligibilityCities.length > 0) {
-      officeLabel = `Remote · ${job.remoteEligibilityCities.map((c) => c.city).join(", ")}`;
-    } else if (officeText.toLowerCase().startsWith("remote · ")) {
-      officeLabel = officeText.replace(/remote · india/i, "Remote · Pan-India");
-    } else if (officeText.toLowerCase() === "remote") {
-      officeLabel = "Remote · Pan-India";
-    } else if (officeText) {
-      officeLabel = `Remote · ${officeText}`;
-    } else {
-      officeLabel = "Remote · Pan-India";
+      remoteScopeLabel = job.remoteEligibilityCities.map((c) => c.city).join(", ");
     }
 
-    if (
-      officeLabel === "Remote · Pan-India" ||
-      officeLabel === "Remote · Worldwide"
-    ) {
-      preferenceNote = null;
+    if (cleanPlace) {
+      // Show exact office city on Line 1, and remote eligibility/preference on Line 2
+      officeLabel = cleanPlace;
+      if (remoteScopeLabel) {
+        preferenceNote = `Preferred: ${remoteScopeLabel}`;
+      }
+    } else {
+      officeLabel = remoteScopeLabel
+        ? `Remote · ${remoteScopeLabel}`
+        : officeText.toLowerCase().startsWith("remote · ")
+          ? officeText.replace(/remote · india/i, "Remote · Pan-India")
+          : officeText
+            ? `Remote · ${officeText}`
+            : "Remote · Pan-India";
     }
   } else {
-    const prefix = workMode === "Hybrid" ? "Hybrid · " : "";
-    let cleanPlace = "";
-
-    if (officeCities.length > 2) {
-      cleanPlace = `${officeCities[0]} +${officeCities.length - 1} branches`;
-    } else if (officeCities.length === 2) {
-      cleanPlace = `${officeCities[0]}, ${officeCities[1]}`;
-    } else if (job.primaryCity && job.primaryState) {
-      cleanPlace = `${job.primaryCity}, ${job.primaryState}`;
-    } else if (job.primaryCity) {
-      cleanPlace = job.primaryCity;
-    } else if (officeText) {
-      cleanPlace = officeText.replace(/^hybrid\s*[·-]?\s*/i, "").trim();
-    } else {
+    if (!cleanPlace) {
       cleanPlace = "Location on request";
     }
-
+    const prefix = workMode === "Hybrid" ? "Hybrid · " : "";
     officeLabel = workMode === "Hybrid"
       ? (cleanPlace.startsWith("Hybrid") ? cleanPlace : `${prefix}${cleanPlace}`)
       : cleanPlace;
+
+    if (!preferenceNote) {
+      const elType = job.remoteEligibilityType?.toUpperCase();
+      if (elType === "WORLDWIDE") {
+        preferenceNote = "Worldwide";
+      } else if (elType === "COUNTRIES") {
+        preferenceNote = "Pan-India";
+      } else if (elType === "REGIONS" && job.remoteEligibilityRegions && job.remoteEligibilityRegions.length > 0) {
+        preferenceNote = job.remoteEligibilityRegions.map((r) => r.region).join(", ");
+      } else if (elType === "CITIES" && job.remoteEligibilityCities && job.remoteEligibilityCities.length > 0) {
+        preferenceNote = job.remoteEligibilityCities.map((c) => c.city).join(", ");
+      }
+    }
   }
 
   return {

@@ -116,7 +116,7 @@ export function JobLocationBar({
   return (
     <>
       {/* Search Bar */}
-      <div className="mt-4 grid grid-cols-1 rounded-control  bg-surface-card transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-focus-ring sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 rounded-control bg-surface-card transition-colors focus-within:ring-4 focus-within:ring-focus-ring sm:grid-cols-2">
         <label className="flex items-center gap-3 px-4 py-3.5">
           <RiSearchLine className="h-4 w-4 shrink-0 text-brand" />
           <span className="sr-only">Search job title, skill or company</span>
@@ -139,7 +139,7 @@ export function JobLocationBar({
         </label>
 
         {/* Location Search Input with Custom Dropdown Popover */}
-        <div ref={locDropdownRef} className="relative  sm:border-l sm:border-t-0">
+        <div ref={locDropdownRef} className="relative">
           <div className="flex h-full items-center gap-3 px-4 py-3.5">
             <RiMapPin2Fill className="h-4 w-4 shrink-0 text-brand" />
             <span className="sr-only">Location</span>

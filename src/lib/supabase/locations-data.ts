@@ -454,41 +454,45 @@ export function formatLocationLabel(job: {
   return placeStr;
 }
 
+export type JobLocationScope = "all" | "exact";
+export type JobLocationMatchTier = 0 | 1 | 2;
+
+export interface LocationMatchableJob {
+  location?: string | null;
+  workMode?: string | null;
+  primaryCity?: string | null;
+  primaryState?: string | null;
+  primaryCountry?: string | null;
+  locality?: string | null;
+  remoteEligibilityType?: string | null;
+  remoteEligibilityCountries?: string[] | null;
+  remoteEligibilityRegions?: Array<{ region: string }> | null;
+  remoteEligibilityCities?: Array<{ city: string }> | null;
+  physicalLocations?: Array<{ city?: string; state?: string }> | null;
+  workModeNotes?: string | null;
+}
+
 /**
- * Checks if a job matches a location query term, taking into account aliases,
- * canonical city/state/country names, remote eligibility, and work modes.
+ * Returns tiered location match for a job:
+ * - `0`: no location query
+ * - `1`: exact/direct city, state, or explicit mode match
+ * - `2`: broad remote eligibility match (Pan-India, Worldwide, or state-wide remote)
+ * - `null`: no match (or Tier 2 excluded when `scope === "exact"`)
  */
-export function jobMatchesLocation(
-  job: {
-    location?: string | null;
-    workMode?: string | null;
-    primaryCity?: string | null;
-    primaryState?: string | null;
-    primaryCountry?: string | null;
-    locality?: string | null;
-    remoteEligibilityType?: string | null;
-    remoteEligibilityCountries?: string[] | null;
-    remoteEligibilityRegions?: Array<{ region: string }> | null;
-    physicalLocations?: Array<{ city?: string; state?: string }> | null;
-    workModeNotes?: string | null;
-  },
-  query: string
-): boolean {
+export function getJobLocationMatchTier(
+  job: LocationMatchableJob,
+  query: string,
+  scope: JobLocationScope = "all"
+): JobLocationMatchTier | null {
   const q = query.trim().toLowerCase();
-  if (!q) return true;
+  if (!q) return 0;
 
   const mode = normalizeWorkMode(job.workMode, job.location);
 
-  // If query is "remote", match remote jobs
-  if (q === "remote" && mode === "Remote") return true;
+  if (q === "remote") return mode === "Remote" ? 1 : null;
+  if (q === "hybrid") return mode === "Hybrid" ? 1 : null;
+  if (q === "onsite" || q === "on-site") return mode === "Onsite" ? 1 : null;
 
-  // If query is "hybrid", match hybrid jobs
-  if (q === "hybrid" && mode === "Hybrid") return true;
-
-  // If query is "onsite" or "on-site", match onsite jobs
-  if ((q === "onsite" || q === "on-site") && mode === "Onsite") return true;
-
-  // Support compound mode + location queries (e.g. "remote kerala", "hybrid kochi", "remote india", "onsite bengaluru")
   const modePrefixes = [
     { prefix: "remote", requiredMode: "Remote" as const },
     { prefix: "hybrid", requiredMode: "Hybrid" as const },
@@ -500,16 +504,14 @@ export function jobMatchesLocation(
     if (q.startsWith(prefix) || q.endsWith(prefix)) {
       const locPart = q.replace(prefix, "").replace(/^[-–\s,]+|[-–\s,]+$/g, "").trim();
       if (locPart) {
-        if (mode !== requiredMode) return false;
-        return jobMatchesLocation({ ...job, workMode: requiredMode }, locPart);
+        if (mode !== requiredMode) return null;
+        return getJobLocationMatchTier({ ...job, workMode: requiredMode }, locPart, scope);
       }
     }
   }
 
-  // Check aliases
   const aliasTerms = resolveLocationAliases(q);
 
-  // Text blobs from job
   const jobStrings = [
     job.location || "",
     job.primaryCity || "",
@@ -530,69 +532,99 @@ export function jobMatchesLocation(
 
   for (const term of aliasTerms) {
     if (lowerJobStrings.some((s) => s.includes(term))) {
-      return true;
+      return 1;
     }
   }
 
-  // If job is remote, check if the search term matches any remote eligibility country/region
   if (mode === "Remote") {
-    if (job.remoteEligibilityType === "WORLDWIDE") {
-      if (q === "worldwide" || q === "global" || q === "anywhere") return true;
+    if (job.remoteEligibilityType === "CITIES") {
+      const cities = job.remoteEligibilityCities;
+      const cityNames = Array.isArray(cities) && cities.length > 0
+        ? cities.map((c) => c.city.toLowerCase())
+        : [((job.primaryCity || "")).toLowerCase()].filter(Boolean);
+
+      for (const ct of cityNames) {
+        if (ct.includes(q)) return 1;
+        for (const term of aliasTerms) {
+          if (ct.includes(term)) return 1;
+        }
+      }
     }
+
+    if (job.remoteEligibilityType === "WORLDWIDE") {
+      if (q === "worldwide" || q === "global" || q === "anywhere") return 1;
+    }
+
+    const isPanIndiaQuery =
+      q === "pan-india" || q === "pan india" || q === "all india" || q === "all-india" || q === "india";
+    if (
+      isPanIndiaQuery &&
+      job.remoteEligibilityCountries?.some((code) => code === "IN")
+    ) {
+      return 1;
+    }
+
+    if (scope === "exact") {
+      return null;
+    }
+
+    if (job.remoteEligibilityType === "WORLDWIDE") {
+      return 2;
+    }
+
+    const commaIdx = q.indexOf(",");
+    const cityQuery = commaIdx !== -1 ? q.slice(0, commaIdx).trim() : q;
+    const matchedCity = ALIAS_MAP.get(cityQuery);
+
     if (job.remoteEligibilityType === "REGIONS") {
       const regions = job.remoteEligibilityRegions;
       const stateNames = Array.isArray(regions) && regions.length > 0
         ? regions.map((r) => r.region.toLowerCase())
         : [((job.primaryState || "")).toLowerCase()].filter(Boolean);
 
-      const commaIdx = q.indexOf(",");
-      const cityQuery = commaIdx !== -1 ? q.slice(0, commaIdx).trim() : q;
-      const matchedCity = ALIAS_MAP.get(cityQuery);
-
       for (const st of stateNames) {
-        if (st.includes(q)) return true;
+        if (st.includes(q)) return 2;
         for (const term of aliasTerms) {
-          if (st.includes(term)) return true;
+          if (st.includes(term)) return 2;
         }
         if (matchedCity && st === matchedCity.state.toLowerCase()) {
-          return true;
+          return 2;
         }
       }
     }
-    if (job.remoteEligibilityType === "CITIES") {
-      const cities = (job as { remoteEligibilityCities?: Array<{ city: string }> }).remoteEligibilityCities;
-      const cityNames = Array.isArray(cities) && cities.length > 0
-        ? cities.map((c) => c.city.toLowerCase())
-        : [((job.primaryCity || "")).toLowerCase()].filter(Boolean);
 
-      for (const ct of cityNames) {
-        if (ct.includes(q)) return true;
-        for (const term of aliasTerms) {
-          if (ct.includes(term)) return true;
-        }
-      }
-    }
     if (job.remoteEligibilityCountries && job.remoteEligibilityCountries.length > 0) {
+      const isIndianCityOrState =
+        Boolean(matchedCity) ||
+        INDIAN_STATES.some((s) => s.name.toLowerCase() === cityQuery);
+
       for (const countryCode of job.remoteEligibilityCountries) {
         const countryName = COUNTRY_BY_CODE.get(countryCode)?.toLowerCase() || "";
         if (countryCode.toLowerCase() === q || countryName.includes(q)) {
-          return true;
+          return 2;
         }
-        if (
-          countryCode === "IN" &&
-          (q === "pan-india" || q === "pan india" || q === "all india" || q === "all-india" || q === "india")
-        ) {
-          return true;
+        if (countryCode === "IN" && isIndianCityOrState) {
+          return 2;
         }
         for (const term of aliasTerms) {
           if (countryName.includes(term) || countryCode.toLowerCase() === term) {
-            return true;
+            return 2;
           }
         }
       }
     }
   }
 
-  return false;
+  return null;
 }
 
+/**
+ * Checks if a job matches a location query term, taking into account aliases,
+ * canonical city/state/country names, remote eligibility, and work modes.
+ */
+export function jobMatchesLocation(
+  job: LocationMatchableJob,
+  query: string
+): boolean {
+  return getJobLocationMatchTier(job, query, "all") !== null;
+}
