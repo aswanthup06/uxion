@@ -3,9 +3,9 @@ import { getAllJobs, maskPublicJob } from "@/lib/supabase/jobs";
 import JobsClient from "../JobsClient";
 
 export const metadata: Metadata = {
-  title: "Explore UI/UX & Tech Jobs in India | Zenoway",
+  title: "Search Jobs | Zenoway",
   description:
-    "Browse verified job openings for UI/UX designers, frontend developers, and creative professionals across India. Filter by role, location, and experience.",
+    "Browse verified UI/UX, frontend, full-stack, and tech openings across India with direct hiring team emails.",
   alternates: {
     canonical: "https://www.zenoway.online/jobs",
   },

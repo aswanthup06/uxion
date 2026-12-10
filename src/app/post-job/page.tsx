@@ -3,9 +3,9 @@ import JobFormWizard from "@/app/admin/comp/JobFormWizard";
 import SiteFooter from "@/app/components/home/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "Post a Tech Opening | Hire Top Talent on Zenoway",
+  title: "Post a Job | Zenoway",
   description:
-    "Post tech, design, and software engineering job openings on Zenoway. Reach top verified talent across India with direct candidate applications.",
+    "Post tech, design, and engineering openings on Zenoway and receive direct applications from vetted candidates across India.",
   alternates: {
     canonical: "https://www.zenoway.online/post-job",
   },

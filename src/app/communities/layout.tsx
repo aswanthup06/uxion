@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Join Job Communities | Zenoway",
+  title: "Job Communities | Zenoway",
   description:
-    "Join verified WhatsApp job communities and get alerts for UI/UX, frontend, and tech opportunities across India.",
+    "Join curated job alert communities for UI/UX design, frontend engineering, and tech roles across India.",
   alternates: {
     canonical: "https://www.zenoway.online/communities",
   },

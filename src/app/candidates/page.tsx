@@ -5,9 +5,9 @@ import { getPublicDirectoryTalents } from "@/lib/supabase/public-candidates";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Talents | Zenoway",
+  title: "Explore Talents | Zenoway",
   description:
-    "Browse vetted product designers, frontend engineers, full-stack developers, and growth specialists on Zenoway.",
+    "Discover vetted product designers, frontend engineers, full-stack developers, and growth specialists on Zenoway.",
   alternates: {
     canonical: "https://www.zenoway.online/candidates",
   },
