@@ -142,15 +142,16 @@ export default function ApplyModal({
   useEffect(() => {
     if (!isRazorpayOpen || typeof document === "undefined") return;
 
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const widthBefore = document.documentElement.clientWidth;
     const originalBodyOverflow = document.body.style.overflow;
     const originalHtmlOverflow = document.documentElement.style.overflow;
     const originalPaddingRight = document.body.style.paddingRight;
 
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    const widthDelta = document.documentElement.clientWidth - widthBefore;
+    if (widthDelta > 0) {
+      document.body.style.paddingRight = `${widthDelta}px`;
     }
     document.body.classList.add("razorpay-active");
 

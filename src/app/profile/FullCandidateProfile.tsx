@@ -215,6 +215,7 @@ export default function FullCandidateProfile() {
 
   // Project modal form & thumbnail upload state
   const [isUploadingProjectThumb, setIsUploadingProjectThumb] = useState(false);
+  const [failedThumbPreviewUrl, setFailedThumbPreviewUrl] = useState<string | null>(null);
   const projectThumbInputRef = useRef<HTMLInputElement>(null);
   const [projectForm, setProjectForm] = useState({
     id: "" as string | null,
@@ -1332,6 +1333,12 @@ export default function FullCandidateProfile() {
     const normalizedThumb = rawThumb ? sanitizeProjectThumbnailUrl(rawThumb) : null;
     if (rawThumb && !normalizedThumb) {
       toast.error("Please enter a valid cover image URL or upload an image.");
+      return;
+    }
+    if (rawThumb && failedThumbPreviewUrl === rawThumb) {
+      toast.error(
+        "That URL didn't load as an image. Put case-study links in Live Demo URL and upload a cover image instead."
+      );
       return;
     }
 
@@ -4117,14 +4124,23 @@ export default function FullCandidateProfile() {
 
               {projectForm.thumbnailUrl ? (
                 <div className="space-y-2">
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-control bg-surface-subtle ring-1 ring-black/[0.08] dark:ring-white/10">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={projectForm.thumbnailUrl}
-                      alt="Project cover preview"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                  {failedThumbPreviewUrl === projectForm.thumbnailUrl.trim() ? (
+                    <div className="rounded-control bg-status-error-bg px-3 py-2.5 text-2xs leading-relaxed text-status-error">
+                      This link didn&apos;t load as an image. If it&apos;s a Behance, Figma, or case-study webpage, paste it in <strong>Live / Prototype URL</strong> below and upload a screenshot here.
+                    </div>
+                  ) : (
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-control bg-surface-subtle ring-1 ring-black/[0.08] dark:ring-white/10">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={projectForm.thumbnailUrl}
+                        alt="Project cover preview"
+                        onError={() =>
+                          setFailedThumbPreviewUrl(projectForm.thumbnailUrl.trim())
+                        }
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"
@@ -4176,11 +4192,12 @@ export default function FullCandidateProfile() {
               <input
                 type="url"
                 maxLength={300}
-                placeholder="Or paste an image URL (https://...)"
+                placeholder="Or paste a direct image URL (.png, .jpg, .webp)"
                 value={projectForm.thumbnailUrl}
-                onChange={(e) =>
-                  setProjectForm({ ...projectForm, thumbnailUrl: e.target.value })
-                }
+                onChange={(e) => {
+                  setFailedThumbPreviewUrl(null);
+                  setProjectForm({ ...projectForm, thumbnailUrl: e.target.value });
+                }}
                 className={inputClass}
               />
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useCallback, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useCallback, type ReactNode } from "react";
 import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { RiCloseLine } from "react-icons/ri";
 import { cn } from "@/lib/utils";
@@ -75,27 +75,36 @@ export default function Modal({
 
   const lockScroll = useCallback(() => {
     if (isLockedRef.current || typeof document === "undefined") return;
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const widthBefore = document.documentElement.clientWidth;
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    const widthDelta = document.documentElement.clientWidth - widthBefore;
+    if (widthDelta > 0) {
+      document.body.style.paddingRight = `${widthDelta}px`;
     }
     isLockedRef.current = true;
   }, []);
 
   const unlockScroll = useCallback(() => {
     if (!isLockedRef.current || typeof document === "undefined") return;
+    document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
     document.body.style.paddingRight = "";
     isLockedRef.current = false;
   }, []);
 
-  // Focus management & body scroll locking (runs ONLY when isOpen changes)
+  // Lock scroll synchronously before paint so there is zero 1-frame layout shake
+  useLayoutEffect(() => {
+    if (isOpen) {
+      lockScroll();
+    }
+  }, [isOpen, lockScroll]);
+
+  // Focus management (runs ONLY when isOpen changes)
   useEffect(() => {
     if (isOpen) {
       previousFocusRef.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      lockScroll();
       requestAnimationFrame(() => {
         const container = dialogRef.current;
         if (!container) return;

@@ -61,8 +61,9 @@ export function JobDetailModal({
       isOpen={Boolean(activeJob)}
       onClose={onClose}
       maxWidth="2xl"
+      variant="auto"
       showCloseButton={false}
-      className="p-0 shadow-modal overflow-hidden rounded-t-2xl rounded-b-none sm:rounded-2xl"
+      className="p-0 shadow-modal overflow-hidden"
       bodyClassName="overflow-hidden flex flex-col min-h-0 flex-1 bg-surface-card"
     >
       <div className="flex flex-col min-h-0 flex-1 h-full">

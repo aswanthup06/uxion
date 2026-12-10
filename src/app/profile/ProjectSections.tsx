@@ -14,7 +14,10 @@ import {
 import type { CandidateProject } from "@/context/AuthContext";
 import Modal from "@/app/components/Modal";
 import { normalizeHttpUrl } from "@/lib/validation/url";
-import { sanitizeProjectThumbnailUrl } from "./profile-view-helpers";
+import {
+  isNextImageSupportedUrl,
+  sanitizeProjectThumbnailUrl,
+} from "./profile-view-helpers";
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -52,14 +55,24 @@ function ProjectThumbnail({
       aria-label={`Preview ${project.title}`}
     >
       {safeThumb && !imgError ? (
-        <Image
-          src={safeThumb}
-          alt={`${project.title} thumbnail`}
-          fill
-          sizes="(max-width: 640px) 100vw, 400px"
-          onError={() => setFailedUrl(safeThumb)}
-          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-        />
+        isNextImageSupportedUrl(safeThumb) ? (
+          <Image
+            src={safeThumb}
+            alt={`${project.title} thumbnail`}
+            fill
+            sizes="(max-width: 640px) 100vw, 400px"
+            onError={() => setFailedUrl(safeThumb)}
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={safeThumb}
+            alt={`${project.title} thumbnail`}
+            onError={() => setFailedUrl(safeThumb)}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        )
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-brand-soft/60 via-surface-card to-surface-subtle p-4 text-center">
           <span
@@ -448,14 +461,24 @@ export function ProjectPreviewModal({
         <div className="space-y-4">
           <div className="relative aspect-[16/10] w-full overflow-hidden rounded-card bg-surface-subtle ring-1 ring-black/[0.08] dark:ring-white/10">
             {safeThumb && !imgError ? (
-              <Image
-                src={safeThumb}
-                alt={`${project.title} preview`}
-                fill
-                sizes="(max-width: 768px) 100vw, 640px"
-                onError={() => setFailedUrl(safeThumb)}
-                className="object-cover"
-              />
+              isNextImageSupportedUrl(safeThumb) ? (
+                <Image
+                  src={safeThumb}
+                  alt={`${project.title} preview`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 640px"
+                  onError={() => setFailedUrl(safeThumb)}
+                  className="object-cover"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={safeThumb}
+                  alt={`${project.title} preview`}
+                  onError={() => setFailedUrl(safeThumb)}
+                  className="h-full w-full object-cover"
+                />
+              )
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-brand-soft/60 via-surface-card to-surface-subtle p-6 text-center">
                 <span className="grid h-12 w-12 place-items-center rounded-control bg-surface-base/80 text-brand shadow-subtle">

@@ -217,7 +217,6 @@
 
 html {
   min-height: 100%;
-  scrollbar-gutter: stable;
   font-family: var(--font-manrope), Arial, sans-serif;
   background: var(--color-surface-base);
   color-scheme: light dark;

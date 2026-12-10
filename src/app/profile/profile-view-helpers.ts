@@ -62,6 +62,26 @@ export function sanitizeProjectThumbnailUrl(raw?: string | null): string | null 
 }
 
 /**
+ * Returns true when `src` can be safely passed to `next/image` without throwing
+ * `next-image-unconfigured-host` (relative path or configured remotePatterns).
+ */
+export function isNextImageSupportedUrl(src?: string | null): boolean {
+  if (!src) return false;
+  if (src.startsWith("/")) return true;
+  try {
+    const { hostname } = new URL(src);
+    const host = hostname.toLowerCase();
+    return (
+      host === "images.unsplash.com" ||
+      host.endsWith(".googleusercontent.com") ||
+      host.endsWith(".supabase.co")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Splits candidate projects into a single featured project (the one with
  * `is_featured === true`, or the first project as fallback) and the rest.
  */

@@ -62,8 +62,9 @@ export function CandidateQuickViewModal({
       isOpen={Boolean(activeCandidate)}
       onClose={onClose}
       maxWidth="2xl"
+      variant="auto"
       showCloseButton={false}
-      className="overflow-hidden rounded-t-2xl rounded-b-none p-0 shadow-modal sm:rounded-2xl"
+      className="overflow-hidden p-0 shadow-modal"
       bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-card"
     >
       <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -267,7 +268,7 @@ export function CandidateQuickViewModal({
         </div>
 
         {/* Footer */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border-subtle bg-surface-card px-6 py-4 sm:px-8">
+        <div className="flex shrink-0 flex-col gap-3 border-t border-border-subtle bg-surface-card px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom,0px))] sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-4">
           <span
             className={
               current.activeDaysAgo === 0
@@ -281,7 +282,7 @@ export function CandidateQuickViewModal({
             {current.lastActive}
           </span>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex w-full items-center gap-2.5 sm:w-auto">
             {isOwnCard && !current.hasProfileDetails ? (
               <>
                 {onHideOwnProfile && (
@@ -289,14 +290,14 @@ export function CandidateQuickViewModal({
                     type="button"
                     disabled={isHidingProfile}
                     onClick={onHideOwnProfile}
-                    className="inline-flex h-9 cursor-pointer items-center rounded-control px-3.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex h-9 flex-1 sm:flex-initial cursor-pointer items-center justify-center rounded-control px-3.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isHidingProfile ? "Hiding..." : "Hide profile"}
                   </button>
                 )}
                 <Link
                   href={profileHref}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
+                  className="inline-flex h-9 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
                 >
                   <span>Complete profile</span>
                   <RiArrowRightUpLine className="h-4 w-4" />
@@ -307,7 +308,7 @@ export function CandidateQuickViewModal({
                 <button
                   type="button"
                   onClick={() => onToggleShortlist(current.id)}
-                  className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-control px-3 text-xs font-semibold transition-colors ${
+                  className={`inline-flex h-9 flex-1 sm:flex-initial cursor-pointer items-center justify-center gap-1.5 rounded-control px-3 text-xs font-semibold transition-colors ${
                     isShortlisted
                       ? "bg-brand-soft text-brand"
                       : "bg-surface-subtle text-text-secondary hover:text-text-primary"
@@ -319,7 +320,7 @@ export function CandidateQuickViewModal({
 
                 <Link
                   href={profileHref}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
+                  className="inline-flex h-9 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
                 >
                   <span>Open full profile</span>
                   <RiArrowRightUpLine className="h-4 w-4" />
