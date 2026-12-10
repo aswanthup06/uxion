@@ -121,7 +121,7 @@ export default function HeroSection({
 
             {/* Audience selector */}
             <div
-              className="mb-7 inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-subtle p-1"
+              className="mb-7 inline-flex items-center gap-1 rounded-control  bg-surface-subtle p-1"
               role="group"
               aria-label="Choose your audience"
             >
@@ -331,7 +331,7 @@ export default function HeroSection({
               >
                 {isEmployer ? (
                   /* EMPLOYER VISUAL */
-                  <div className="rounded-panel border border-border-default bg-surface-card p-5 shadow-card sm:p-6">
+                  <div className="rounded-panel  bg-surface-card p-5 shadow-card sm:p-6">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-2xs font-medium uppercase tracking-[0.12em] text-brand">
@@ -389,7 +389,7 @@ export default function HeroSection({
                   </div>
                 ) : (
                   /* EMPLOYEE VISUAL */
-                  <div className="rounded-panel border border-border-default bg-surface-card p-5 shadow-card sm:p-6">
+                  <div className="rounded-panel  bg-surface-card p-5 shadow-card sm:p-6">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-2xs font-medium uppercase tracking-[0.12em] text-brand">
@@ -471,7 +471,7 @@ export default function HeroSection({
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              className="absolute bottom-[7%] left-0 z-20 hidden rounded-card border border-border-default bg-surface-card px-3.5 py-3 shadow-subtle sm:block"
+              className="absolute bottom-[7%] left-0 z-20 hidden rounded-card  bg-surface-card px-3.5 py-3 shadow-subtle sm:block"
             >
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-pill bg-brand-soft text-brand">
@@ -495,7 +495,7 @@ export default function HeroSection({
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              className="absolute right-0 top-[8%] z-20 hidden rounded-card border border-border-default bg-surface-card px-3.5 py-2.5 text-2xs text-text-secondary shadow-subtle sm:block"
+              className="absolute right-0 top-[8%] z-20 hidden rounded-card  bg-surface-card px-3.5 py-2.5 text-2xs text-text-secondary shadow-subtle sm:block"
             >
               <span className="mr-2 text-brand">✳</span>
               {isEmployer ? "Talent · Teams · Growth" : "Design · Product · Tech"}

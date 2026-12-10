@@ -143,7 +143,7 @@ function TitleSearch({
 
   return (
     <div ref={wrap} className="relative">
-      <div className="flex items-center gap-2 rounded-control border border-border-default bg-surface-subtle px-3 transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-brand-soft">
+      <div className="flex items-center gap-2 rounded-control  bg-surface-subtle px-3 transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-brand-soft">
         <RiSearchLine aria-hidden className="h-4 w-4 shrink-0 text-text-muted" />
         <input
           type="text"
@@ -349,7 +349,7 @@ export function FilterPanel({
               placeholder="Search locations"
               value={locQuery}
               onChange={(e) => setLocQuery(e.target.value)}
-              className="mb-2 w-full rounded-control border border-border-default bg-surface-subtle px-3 py-2 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-brand"
+              className="mb-2 w-full rounded-control  bg-surface-subtle px-3 py-2 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-brand"
             />
           )}
           <div className="flex flex-col">

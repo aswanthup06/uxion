@@ -124,11 +124,19 @@ export function computeProfileCompletion(
   const modes = pickNonEmptyArray<string>(profile?.work_modes, meta.work_modes);
   const hasPreferences = roles.length > 0 && modes.length > 0;
 
+  const customLinks = pickNonEmptyArray<{ id?: string; label?: string; url?: string }>(
+    profile?.custom_links,
+    meta.custom_links
+  );
+
   const hasLinks = Boolean(
     profile?.linkedin_url?.trim() ||
       profile?.portfolio_url?.trim() ||
+      profile?.behance_url?.trim() ||
+      customLinks.length > 0 ||
       (typeof meta.linkedin_url === "string" && meta.linkedin_url.trim()) ||
-      (typeof meta.portfolio_url === "string" && meta.portfolio_url.trim())
+      (typeof meta.portfolio_url === "string" && meta.portfolio_url.trim()) ||
+      (typeof meta.behance_url === "string" && meta.behance_url.trim())
   );
 
   const steps = [
@@ -191,6 +199,16 @@ export function extractCandidateViewData(
   const headline = profile?.headline || "";
   const location = profile?.location || "";
   const phone = profile?.phone || "";
+  const expectedSalary =
+    profile?.expected_salary ||
+    (typeof user?.user_metadata?.expected_salary === "string"
+      ? user.user_metadata.expected_salary
+      : "");
+  const noticePeriod =
+    profile?.notice_period ||
+    (typeof user?.user_metadata?.notice_period === "string"
+      ? user.user_metadata.notice_period
+      : "");
   const summary = profile?.summary || "";
   const resumeUrl = profile?.resume_url || "";
   const resumeName = profile?.resume_name || "Candidate_Resume.pdf";
@@ -229,9 +247,25 @@ export function extractCandidateViewData(
   const safePortfolio = normalizeHttpUrl(profile?.portfolio_url);
   const safeLinkedin = normalizeHttpUrl(profile?.linkedin_url);
   const safeGithub = normalizeHttpUrl(profile?.github_url);
+  const safeBehance = normalizeHttpUrl(profile?.behance_url);
   if (safePortfolio) activeLinks.push({ label: "Portfolio", href: safePortfolio });
   if (safeLinkedin) activeLinks.push({ label: "LinkedIn", href: safeLinkedin });
   if (safeGithub) activeLinks.push({ label: "GitHub", href: safeGithub });
+  if (safeBehance) activeLinks.push({ label: "Behance", href: safeBehance });
+
+  const customLinks = pickNonEmptyArray<{ id?: string; label?: string; url?: string }>(
+    profile?.custom_links,
+    user?.user_metadata?.custom_links
+  );
+  for (const item of customLinks) {
+    const safeUrl = normalizeHttpUrl(item?.url);
+    if (safeUrl) {
+      activeLinks.push({
+        label: (item.label || "Website").trim().slice(0, 40),
+        href: safeUrl,
+      });
+    }
+  }
 
   return {
     name,
@@ -241,6 +275,8 @@ export function extractCandidateViewData(
     headline,
     location,
     phone,
+    expectedSalary,
+    noticePeriod,
     summary,
     resumeUrl,
     resumeName,

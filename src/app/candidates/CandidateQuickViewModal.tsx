@@ -63,7 +63,7 @@ export function CandidateQuickViewModal({
       onClose={onClose}
       maxWidth="2xl"
       showCloseButton={false}
-      className="overflow-hidden rounded-t-2xl rounded-b-none border-x border-t border-border-default p-0 shadow-modal sm:rounded-2xl sm:border"
+      className="overflow-hidden rounded-t-2xl rounded-b-none p-0 shadow-modal sm:rounded-2xl"
       bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-card"
     >
       <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -289,7 +289,7 @@ export function CandidateQuickViewModal({
                     type="button"
                     disabled={isHidingProfile}
                     onClick={onHideOwnProfile}
-                    className="inline-flex h-9 cursor-pointer items-center rounded-control border border-border-default px-3.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex h-9 cursor-pointer items-center rounded-control px-3.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isHidingProfile ? "Hiding..." : "Hide profile"}
                   </button>

@@ -79,7 +79,7 @@ export default function AtsCheckerPanel({
   return (
     <div className="space-y-5">
       {/* 1. Recruiter Executive Scorecard */}
-      <div className="rounded-panel border border-border-default bg-surface-card p-4 shadow-subtle sm:p-5">
+      <div className="rounded-panel bg-surface-card p-4 shadow-subtle sm:p-5">
         <div className="flex flex-col gap-3 border-b border-border-subtle pb-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-sm font-bold text-text-primary">
@@ -117,7 +117,7 @@ export default function AtsCheckerPanel({
         {/* 4 Scorecard Pillars: Spacious 2-Column Responsive Grid */}
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {/* Pillar 1: Content Quality */}
-          <div className="flex flex-col justify-between rounded-card border border-border-default/80 bg-surface-base p-3.5 sm:p-4 transition-colors hover:border-border-strong">
+          <div className="flex flex-col justify-between rounded-card /80 bg-surface-base p-3.5 sm:p-4 transition-colors">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -145,7 +145,7 @@ export default function AtsCheckerPanel({
           </div>
 
           {/* Pillar 2: Experience & Impact */}
-          <div className="flex flex-col justify-between rounded-card border border-border-default/80 bg-surface-base p-3.5 sm:p-4 transition-colors hover:border-border-strong">
+          <div className="flex flex-col justify-between rounded-card /80 bg-surface-base p-3.5 sm:p-4 transition-colors">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -173,7 +173,7 @@ export default function AtsCheckerPanel({
           </div>
 
           {/* Pillar 3: Job Description Match */}
-          <div className="flex flex-col justify-between rounded-card border border-border-default/80 bg-surface-base p-3.5 sm:p-4 transition-colors hover:border-border-strong">
+          <div className="flex flex-col justify-between rounded-card /80 bg-surface-base p-3.5 sm:p-4 transition-colors">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -190,7 +190,7 @@ export default function AtsCheckerPanel({
                       ? "border border-status-success-border bg-status-success-bg text-brand"
                       : analysis.scorecard.jobMatch.status === "Needs review"
                         ? "border border-status-warning-border bg-status-warning-bg text-status-warning"
-                        : "border border-border-default bg-surface-card text-text-muted"
+                        :" bg-surface-card text-text-muted"
                   }`}
                 >
                   {analysis.scorecard.jobMatch.status}
@@ -203,7 +203,7 @@ export default function AtsCheckerPanel({
           </div>
 
           {/* Pillar 4: PDF Readiness */}
-          <div className="flex flex-col justify-between rounded-card border border-border-default/80 bg-surface-base p-3.5 sm:p-4 transition-colors hover:border-border-strong">
+          <div className="flex flex-col justify-between rounded-card /80 bg-surface-base p-3.5 sm:p-4 transition-colors">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -238,7 +238,7 @@ export default function AtsCheckerPanel({
       </div>
 
       {/* 2. Target Job Description Matching */}
-      <div className="rounded-panel border border-border-default bg-surface-card p-4 shadow-subtle sm:p-5">
+      <div className="rounded-panel bg-surface-card p-4 shadow-subtle sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <label
@@ -270,7 +270,7 @@ export default function AtsCheckerPanel({
           value={jobDescription}
           onChange={(e) => onJobDescriptionChange(e.target.value)}
           placeholder="Paste requirements, responsibilities, and qualifications from the target job posting..."
-          className="mt-3 w-full resize-y rounded-control border border-border-default bg-surface-base px-3 py-2 text-xs leading-relaxed text-text-primary outline-none placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:ring-4 focus:ring-focus-ring"
+          className="mt-3 w-full resize-y rounded-control bg-surface-base px-3 py-2 text-xs leading-relaxed text-text-primary outline-none placeholder:text-text-muted focus:border-brand focus:ring-4 focus:ring-focus-ring"
         />
 
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -343,7 +343,7 @@ export default function AtsCheckerPanel({
                   {analysis.keywordAnalysis.transferableKeywords.map((kw) => (
                     <span
                       key={kw}
-                      className="rounded-pill border border-border-strong bg-surface-subtle px-2.5 py-0.5 text-2xs font-medium text-text-secondary"
+                      className="rounded-pill bg-surface-subtle px-2.5 py-0.5 text-2xs font-medium text-text-secondary"
                     >
                       {kw}
                     </span>
@@ -384,7 +384,7 @@ export default function AtsCheckerPanel({
                   {analysis.keywordAnalysis.skillsNeedingEvidence.map((s) => (
                     <span
                       key={s}
-                      className="rounded-pill border border-border-default bg-surface-card px-2 py-0.5 text-[10.5px] text-text-secondary"
+                      className="rounded-pill bg-surface-card px-2 py-0.5 text-[10.5px] text-text-secondary"
                     >
                       {s}
                     </span>
@@ -447,7 +447,7 @@ export default function AtsCheckerPanel({
         </div>
 
         {filteredChecks.length === 0 ? (
-          <div className="rounded-panel border border-border-default bg-surface-card p-6 text-center text-xs text-text-muted">
+          <div className="rounded-panel bg-surface-card p-6 text-center text-xs text-text-muted">
             <RiCheckboxCircleFill size={24} className="mx-auto mb-2 text-brand" />
             <p className="font-semibold text-text-primary">No issues found in this category.</p>
             <p className="mt-1">Your resume content adheres to recruiter standards here.</p>

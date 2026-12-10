@@ -38,7 +38,7 @@ const navCls = (active: boolean) =>
   }`;
 
 const selectCls =
-  "mt-2 block w-full cursor-pointer appearance-none rounded-control border border-border-default bg-surface-card px-3.5 py-2.5 text-sm text-text-primary outline-none transition-colors duration-200 hover:border-border-strong focus:border-brand focus:ring-1 focus:ring-brand";
+  "mt-2 block w-full cursor-pointer appearance-none rounded-control bg-surface-card px-3.5 py-2.5 text-sm text-text-primary outline-none transition-colors duration-200 focus:border-brand focus:ring-1 focus:ring-brand";
 
 function Chip({
   active,
@@ -88,7 +88,7 @@ export function JobFilterSidebar({
     <aside
       className={`${
         filtersOpen ? "flex" : "hidden"
-      } border-b border-border-default bg-surface-card lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:self-start lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] lg:shrink-0 lg:border-b-0 lg:border-r`}
+      } bg-surface-card lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:self-start lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] lg:shrink-0`}
     >
       <div className="flex w-full flex-col gap-7 p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:p-6 lg:pb-8 [&>*]:shrink-0">
         <div className="flex items-center justify-between lg:hidden">

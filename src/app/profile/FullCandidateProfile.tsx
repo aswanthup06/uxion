@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import {
   RiAddLine,
   RiArrowRightUpLine,
+  RiBehanceFill,
   RiBriefcase4Fill,
   RiBuilding2Fill,
   RiCameraFill,
@@ -21,6 +22,7 @@ import {
   RiGithubFill,
   RiGlobalFill,
   RiImageAddFill,
+  RiLink,
   RiLinkedinBoxFill,
   RiLoader4Line,
   RiLockFill,
@@ -35,6 +37,7 @@ import {
 import toast from "react-hot-toast";
 import {
   useAuth,
+  type CandidateCustomLink,
   type CandidateEducation,
   type CandidateProject,
   resolveProfileVisibility,
@@ -52,6 +55,7 @@ import RoleInput from "./RoleInput";
 import CategorySelect from "./CategorySelect";
 import AvatarCropModal from "./AvatarCropModal";
 import ProfileProgress from "./ProfileProgress";
+import { detectLinkPlatform, LinkPlatformIcon } from "./LinkPlatformIcon";
 import {
   compressProjectThumbnail,
   isSupportedImageFile,
@@ -242,6 +246,7 @@ export default function FullCandidateProfile() {
     portfolioUrl: "",
     linkedinUrl: "",
     githubUrl: "",
+    behanceUrl: "",
   });
 
   // Snapshot of initial values to detect changes (dirty state)
@@ -258,7 +263,12 @@ export default function FullCandidateProfile() {
     portfolioUrl: "",
     linkedinUrl: "",
     githubUrl: "",
+    behanceUrl: "",
   });
+
+  const MAX_CUSTOM_LINKS = 5;
+  const [customLinksList, setCustomLinksList] = useState<CandidateCustomLink[]>([]);
+  const [initialCustomLinks, setInitialCustomLinks] = useState<CandidateCustomLink[]>([]);
 
   // Skills tag editor state
   const [skillsList, setSkillsList] = useState<string[]>([]);
@@ -522,6 +532,11 @@ export default function FullCandidateProfile() {
       portfolioUrl: profile?.portfolio_url || "",
       linkedinUrl: profile?.linkedin_url || "",
       githubUrl: profile?.github_url || "",
+      behanceUrl:
+        profile?.behance_url ||
+        (typeof user?.user_metadata?.behance_url === "string"
+          ? user.user_metadata.behance_url
+          : ""),
     };
     const baseSkills = profile?.skills || [];
     const baseCategories =
@@ -540,9 +555,17 @@ export default function FullCandidateProfile() {
       profile?.work_modes && profile.work_modes.length > 0
         ? profile.work_modes
         : (user?.user_metadata?.work_modes as string[]) || ["Remote", "Hybrid"];
+    const baseCustomLinks: CandidateCustomLink[] =
+      Array.isArray(profile?.custom_links) && profile.custom_links.length > 0
+        ? profile.custom_links
+        : Array.isArray(user?.user_metadata?.custom_links)
+          ? (user.user_metadata.custom_links as CandidateCustomLink[])
+          : [];
 
     setForm(baseForm);
     setInitialForm(baseForm);
+    setCustomLinksList(baseCustomLinks);
+    setInitialCustomLinks(baseCustomLinks);
     setSkillsList(baseSkills);
     setInitialSkills(baseSkills);
     setNewSkillInput("");
@@ -849,6 +872,34 @@ export default function FullCandidateProfile() {
         setIsSaving(false);
         return;
       }
+      const behanceNormalized = form.behanceUrl.trim()
+        ? normalizeHttpUrl(form.behanceUrl)
+        : null;
+      if (form.behanceUrl.trim() && !behanceNormalized) {
+        toast.error("Please enter a valid http/https Behance URL.");
+        setIsSaving(false);
+        return;
+      }
+
+      const sanitizedCustomLinks: CandidateCustomLink[] = [];
+      for (let i = 0; i < customLinksList.length; i++) {
+        const item = customLinksList[i];
+        const rawUrl = item.url.trim();
+        const rawLabel = item.label.trim();
+        if (!rawUrl && !rawLabel) continue;
+        const safeUrl = normalizeHttpUrl(rawUrl, 300);
+        if (!safeUrl) {
+          toast.error(`Please enter a valid http/https URL for custom link #${i + 1}.`);
+          setIsSaving(false);
+          return;
+        }
+        const detected = detectLinkPlatform(safeUrl);
+        sanitizedCustomLinks.push({
+          id: item.id || `link_${i}_${Date.now()}`,
+          label: (rawLabel || detected.defaultLabel).slice(0, 40),
+          url: safeUrl,
+        });
+      }
 
       const payload = {
         full_name: form.fullName.trim() || null,
@@ -868,6 +919,8 @@ export default function FullCandidateProfile() {
         portfolio_url: portfolioNormalized,
         linkedin_url: linkedinNormalized,
         github_url: githubNormalized,
+        behance_url: behanceNormalized,
+        custom_links: sanitizedCustomLinks,
       };
 
       const res = await fetch("/api/profile", {
@@ -1426,18 +1479,33 @@ export default function FullCandidateProfile() {
   }, [skillsList, initialSkills]);
   const canSaveSkills = hasSkillsChanged && !isSaving;
 
+  const hasCustomLinksChanged = useMemo(() => {
+    if (customLinksList.length !== initialCustomLinks.length) return true;
+    return customLinksList.some(
+      (item, idx) =>
+        item.label.trim() !== (initialCustomLinks[idx]?.label || "").trim() ||
+        item.url.trim() !== (initialCustomLinks[idx]?.url || "").trim()
+    );
+  }, [customLinksList, initialCustomLinks]);
+
   const hasLinksChanged =
     form.portfolioUrl.trim() !== initialForm.portfolioUrl.trim() ||
     form.linkedinUrl.trim() !== initialForm.linkedinUrl.trim() ||
-    form.githubUrl.trim() !== initialForm.githubUrl.trim();
+    form.githubUrl.trim() !== initialForm.githubUrl.trim() ||
+    form.behanceUrl.trim() !== initialForm.behanceUrl.trim() ||
+    hasCustomLinksChanged;
   const isLinksValid =
     initialForm.portfolioUrl.trim().length > 0 ||
       initialForm.linkedinUrl.trim().length > 0 ||
-      initialForm.githubUrl.trim().length > 0
+      initialForm.githubUrl.trim().length > 0 ||
+      initialForm.behanceUrl.trim().length > 0 ||
+      initialCustomLinks.length > 0
       ? true
       : form.portfolioUrl.trim().length > 0 ||
       form.linkedinUrl.trim().length > 0 ||
-      form.githubUrl.trim().length > 0;
+      form.githubUrl.trim().length > 0 ||
+      form.behanceUrl.trim().length > 0 ||
+      customLinksList.some((l) => l.url.trim().length > 0);
   const canSaveLinks = hasLinksChanged && isLinksValid && !isSaving;
 
   // Copy helper
@@ -1558,10 +1626,10 @@ export default function FullCandidateProfile() {
   }
 
   const inputClass =
-    "mt-1 w-full rounded-control border border-border-default bg-surface-base px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none";
+    "mt-1 w-full rounded-control bg-surface-base px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none";
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
+    <div className="flex-1 overflow-x-hidden bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
       <style>{`
         @keyframes hero-in {
           from { opacity: 0; transform: translateY(10px); }
@@ -1714,25 +1782,25 @@ export default function FullCandidateProfile() {
 
               {activeLinks.map((l) => (
                 <a
-                  key={l.label}
+                  key={`${l.label}-${l.href}`}
                   href={l.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-text-secondary transition hover:text-brand"
+                  className="inline-flex items-center gap-1.5 font-medium text-brand transition hover:underline"
                 >
-                  {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
-                  {l.label}
+                  <LinkPlatformIcon url={l.href} size={13} />
+                  <span>{l.label}</span>
                 </a>
               ))}
 
-              {activeLinks.length < 3 && (
+              {activeLinks.length < 9 && (
                 <button
                   type="button"
                   onClick={() => openModal("links")}
-                  className="inline-flex cursor-pointer items-center gap-1 text-text-muted transition hover:text-brand hover:underline"
+                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-brand transition hover:underline"
                 >
-                  <RiAddLine size={12} />
-                  <span>{activeLinks.length === 0 ? "Add links (Portfolio, LinkedIn, GitHub)" : "Add link"}</span>
+                  <RiLink size={12} />
+                  <span>{activeLinks.length === 0 ? "Add links (Portfolio, LinkedIn, GitHub, Behance...)" : "Add link"}</span>
                 </button>
               )}
             </div>
@@ -1791,16 +1859,27 @@ export default function FullCandidateProfile() {
               </Link>
 
               {resumeUrl ? (
-                <a
-                  href="/api/profile/resume?download=1"
-                  download={resumeName}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
-                >
-                  <RiDownloadLine size={13} />
-                  <span>Resume PDF</span>
-                </a>
+                <>
+                  <a
+                    href="/api/profile/resume"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                  >
+                    <RiEyeFill size={13} />
+                    <span>View Resume</span>
+                  </a>
+                  <a
+                    href="/api/profile/resume?download=1"
+                    download={resumeName}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                  >
+                    <RiDownloadLine size={13} />
+                    <span>Download PDF</span>
+                  </a>
+                </>
               ) : (
                 <button
                   type="button"
@@ -2002,11 +2081,10 @@ export default function FullCandidateProfile() {
                           disabled={isUpdatingVisibility}
                           aria-pressed={active}
                           onClick={() => updateProfileVisibility(mode)}
-                          className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-control px-2 py-1.5 text-2xs font-semibold transition-colors disabled:opacity-50 ${
-                            active
-                              ? "bg-surface-card text-brand shadow-subtle"
-                              : "text-text-secondary hover:text-text-primary"
-                          }`}
+                          className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-control px-2 py-1.5 text-2xs font-semibold transition-colors disabled:opacity-50 ${active
+                            ? "bg-surface-card text-brand shadow-subtle"
+                            : "text-text-secondary hover:text-text-primary"
+                            }`}
                         >
                           {isUpdatingVisibility && active ? (
                             <RiLoader4Line size={11} className="animate-spin" />
@@ -2431,16 +2509,25 @@ export default function FullCandidateProfile() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-4">
+                    <a
+                      href="/api/profile/resume"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand underline-offset-4 hover:underline"
+                    >
+                      <RiEyeFill size={13} />
+                      <span>View Resume</span>
+                    </a>
                     <a
                       href="/api/profile/resume?download=1"
                       download={resumeName}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand underline-offset-4 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary underline-offset-4 hover:text-brand hover:underline"
                     >
                       <RiDownloadLine size={13} />
-                      <span>Download PDF ↓</span>
+                      <span>Download PDF</span>
                     </a>
                   </div>
                 </div>
@@ -2484,28 +2571,28 @@ export default function FullCandidateProfile() {
                 <div className="grid gap-3 sm:grid-cols-3">
                   {activeLinks.map((l) => (
                     <a
-                      key={l.label}
+                      key={`${l.label}-${l.href}`}
                       href={l.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
+                      className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-brand transition-colors hover:bg-brand-soft"
                     >
-                      <span className="flex items-center gap-2">
-                        {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
-                        <span className="font-semibold">{l.label}</span>
+                      <span className="flex items-center gap-2 min-w-0">
+                        <LinkPlatformIcon url={l.href} size={13} className="shrink-0" />
+                        <span className="font-semibold truncate">{l.label}</span>
                       </span>
-                      <RiArrowRightUpLine size={13} />
+                      <RiArrowRightUpLine size={13} className="shrink-0" />
                     </a>
                   ))}
 
                   {/* Add more link card slot */}
-                  {activeLinks.length < 3 && (
+                  {activeLinks.length < 8 && (
                     <button
                       type="button"
                       onClick={() => openModal("links")}
-                      className="flex items-center justify-center gap-1.5 rounded-control bg-surface-subtle/70 p-3 text-xs font-semibold text-text-muted transition-colors hover:bg-brand-soft hover:text-brand cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 rounded-control bg-brand-soft/60 p-3 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft cursor-pointer"
                     >
-                      <RiAddLine size={14} />
+                      <RiLink size={14} />
                       <span>Add more link</span>
                     </button>
                   )}
@@ -2605,7 +2692,7 @@ export default function FullCandidateProfile() {
                 onChange={(e) =>
                   setForm({ ...form, fullName: e.target.value })
                 }
-                className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
               />
             </div>
 
@@ -2668,7 +2755,7 @@ export default function FullCandidateProfile() {
                 onChange={(e) =>
                   setForm({ ...form, phone: e.target.value })
                 }
-                className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
               />
             </div>
 
@@ -2685,7 +2772,7 @@ export default function FullCandidateProfile() {
                   onChange={(e) =>
                     setForm({ ...form, expectedSalary: e.target.value })
                   }
-                  className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                  className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
                 />
               </div>
 
@@ -2701,7 +2788,7 @@ export default function FullCandidateProfile() {
                   onChange={(e) =>
                     setForm({ ...form, noticePeriod: e.target.value })
                   }
-                  className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                  className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
                 />
               </div>
             </div>
@@ -2725,7 +2812,7 @@ export default function FullCandidateProfile() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-end gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <button
               type="button"
               disabled={isSaving}
@@ -2952,7 +3039,7 @@ export default function FullCandidateProfile() {
                             key={loc}
                             className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-medium ${isRemote
                               ? "border-emerald-500/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-300"
-                              : "border-border-default bg-surface-card text-text-primary"
+                              :"border-transparent bg-surface-card text-text-primary"
                               }`}
                           >
                             {isRemote && <RiComputerFill size={11} />}
@@ -3027,7 +3114,7 @@ export default function FullCandidateProfile() {
             )}
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-end gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <button
               type="button"
               disabled={isSaving}
@@ -3094,7 +3181,7 @@ export default function FullCandidateProfile() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-end gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <button
               type="button"
               disabled={isSaving}
@@ -3243,7 +3330,7 @@ export default function FullCandidateProfile() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-between gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-between gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <div>
               {expForm.id && (
                 <button
@@ -3431,7 +3518,7 @@ export default function FullCandidateProfile() {
             </label>
           </div>
 
-          <div className="flex shrink-0 items-center justify-between gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-between gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <div>
               {eduForm.id && (
                 <button
@@ -3511,11 +3598,11 @@ export default function FullCandidateProfile() {
                   </button>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2 min-h-[50px] p-2.5 rounded-control border border-border-default bg-surface-subtle/30">
+              <div className="flex flex-wrap gap-2 min-h-[50px] p-2.5 rounded-control bg-surface-subtle/30">
                 {skillsList.map((skill) => (
                   <span
                     key={skill}
-                    className="inline-flex items-center gap-1.5 rounded-pill border border-border-default bg-surface-card px-3 py-1 text-xs font-medium text-text-primary shadow-subtle"
+                    className="inline-flex items-center gap-1.5 rounded-pill bg-surface-card px-3 py-1 text-xs font-medium text-text-primary shadow-subtle"
                   >
                     <span>{skill}</span>
                     <button
@@ -3553,7 +3640,7 @@ export default function FullCandidateProfile() {
                       addSkill(newSkillInput);
                     }
                   }}
-                  className="flex-1 rounded-control border border-border-default bg-surface-base px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
+                  className="flex-1 rounded-control bg-surface-base px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
                 />
                 <button
                   type="button"
@@ -3582,7 +3669,7 @@ export default function FullCandidateProfile() {
                       key={s}
                       type="button"
                       onClick={() => addSkill(s)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-pill border border-dashed border-border-default bg-surface-base px-2.5 py-1 text-2xs text-text-secondary transition hover:border-brand hover:bg-brand-soft/20 hover:text-brand"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-pill border border-dashed border-transparent bg-surface-base px-2.5 py-1 text-2xs text-text-secondary transition hover:border-brand hover:bg-brand-soft/20 hover:text-brand"
                     >
                       <RiAddLine size={10} />
                       <span>{s}</span>
@@ -3592,7 +3679,7 @@ export default function FullCandidateProfile() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-end gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <button
               type="button"
               disabled={isSaving}
@@ -3648,7 +3735,7 @@ export default function FullCandidateProfile() {
 
             {form.resumeUrl ? (
               /* Active Resume Card (WHEN RESUME EXISTS) */
-              <div className="rounded-card border border-border-default bg-surface-card p-4 space-y-3">
+              <div className="rounded-card bg-surface-card p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
@@ -3734,7 +3821,7 @@ export default function FullCandidateProfile() {
                 }}
                 className={`relative cursor-pointer rounded-card border-2 border-dashed p-6 text-center transition ${isDraggingResume
                   ? "border-brand bg-brand-soft/20 scale-[1.01]"
-                  : "border-border-strong hover:border-brand bg-surface-subtle/40 hover:bg-surface-subtle/70"
+                  :"border-transparent hover:border-brand bg-surface-subtle/40 hover:bg-surface-subtle/70"
                   } ${isUploadingResume ? "pointer-events-none opacity-60" : ""}`}
               >
                 {isUploadingResume ? (
@@ -3769,12 +3856,12 @@ export default function FullCandidateProfile() {
             )}
 
             {/* Strict Size Limit Callout */}
-            <div className="rounded-card border border-border-default bg-surface-subtle/30 p-3 text-2xs text-text-secondary leading-relaxed">
+            <div className="rounded-card bg-surface-subtle/30 p-3 text-2xs text-text-secondary leading-relaxed">
               <span className="font-semibold text-text-primary">Strict 1 MB size limit:</span> Resumes are restricted to 1 MB for optimal recruiter load speeds, minimal data overhead, and universal ATS compatibility.
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-end gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <button
               type="button"
               disabled={isUploadingResume || isDeletingResume}
@@ -3852,9 +3939,118 @@ export default function FullCandidateProfile() {
                 className={inputClass}
               />
             </div>
+
+            <div>
+              <label className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                <RiBehanceFill size={12} />
+                <span>Behance Profile</span>
+              </label>
+              <input
+                type="url"
+                maxLength={300}
+                placeholder="https://behance.net/username"
+                value={form.behanceUrl}
+                onChange={(e) =>
+                  setForm({ ...form, behanceUrl: e.target.value })
+                }
+                className={inputClass}
+              />
+            </div>
+
+            {/* Additional Custom Links (Behance, Dribbble, X, Medium, etc.) */}
+            <div className="space-y-2.5 border-t border-border-subtle pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Other Links (Behance, Dribbble, X, etc.)
+                </label>
+                {customLinksList.length < MAX_CUSTOM_LINKS && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCustomLinksList((prev) => [
+                        ...prev,
+                        { id: `link_${Date.now()}_${prev.length}`, label: "", url: "" },
+                      ])
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 text-2xs font-semibold text-brand hover:underline"
+                  >
+                    <RiLink size={12} />
+                    <span>Add link</span>
+                  </button>
+                )}
+              </div>
+
+              {customLinksList.length === 0 ? (
+                <p className="text-2xs text-text-muted">
+                  Add up to {MAX_CUSTOM_LINKS} extra links — platform icons are detected automatically from the URL.
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {customLinksList.map((item, idx) => (
+                    <div key={item.id || idx} className="flex items-center gap-2">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-brand">
+                        <LinkPlatformIcon url={item.url} size={14} />
+                      </span>
+                      <input
+                        type="url"
+                        maxLength={300}
+                        placeholder="https://dribbble.com/username"
+                        value={item.url}
+                        onChange={(e) => {
+                          const nextUrl = e.target.value;
+                          setCustomLinksList((prev) =>
+                            prev.map((row, rIdx) => {
+                              if (rIdx !== idx) return row;
+                              const prevAuto = row.url.trim()
+                                ? detectLinkPlatform(row.url).defaultLabel
+                                : "";
+                              const isAutoOrEmpty =
+                                !row.label.trim() || row.label.trim() === prevAuto;
+                              const nextLabel = nextUrl.trim()
+                                ? isAutoOrEmpty
+                                  ? detectLinkPlatform(nextUrl).defaultLabel
+                                  : row.label
+                                : isAutoOrEmpty
+                                  ? ""
+                                  : row.label;
+                              return { ...row, url: nextUrl, label: nextLabel };
+                            })
+                          );
+                        }}
+                        className="h-9 min-w-0 flex-1 rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                      />
+                      <input
+                        type="text"
+                        maxLength={40}
+                        placeholder="Label (auto)"
+                        value={item.label}
+                        onChange={(e) =>
+                          setCustomLinksList((prev) =>
+                            prev.map((row, rIdx) =>
+                              rIdx === idx ? { ...row, label: e.target.value } : row
+                            )
+                          )
+                        }
+                        className="h-9 w-28 shrink-0 rounded-control bg-surface-base px-2.5 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCustomLinksList((prev) => prev.filter((_, rIdx) => rIdx !== idx))
+                        }
+                        aria-label={`Remove link ${idx + 1}`}
+                        className="flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-text-muted transition hover:bg-status-error/10 hover:text-status-error"
+                      >
+                        <RiDeleteBin6Fill size={13} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-end gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <button
               type="button"
               disabled={isSaving}
@@ -3954,7 +4150,7 @@ export default function FullCandidateProfile() {
                   type="button"
                   disabled={isUploadingProjectThumb}
                   onClick={() => projectThumbInputRef.current?.click()}
-                  className="flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control border border-dashed border-border-default bg-surface-base px-4 py-5 text-center transition hover:border-brand hover:bg-brand-soft/20 disabled:opacity-50"
+                  className="flex w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control border border-dashed border-transparent bg-surface-base px-4 py-5 text-center transition hover:border-brand hover:bg-brand-soft/20 disabled:opacity-50"
                 >
                   {isUploadingProjectThumb ? (
                     <>
@@ -4159,7 +4355,7 @@ export default function FullCandidateProfile() {
             </label>
           </div>
 
-          <div className="flex shrink-0 items-center justify-between gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-between gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <div>
               {projectForm.id && (
                 <button
@@ -4239,7 +4435,7 @@ export default function FullCandidateProfile() {
               >
                 Profile Handle
               </label>
-              <div className="flex h-9 items-center overflow-hidden rounded-control border border-border-default bg-surface-base focus-within:border-brand transition">
+              <div className="flex h-9 items-center overflow-hidden rounded-control bg-surface-base focus-within:border-brand transition">
                 <span className="shrink-0 border-r border-border-subtle bg-surface-subtle px-2.5 py-2 text-xs font-medium text-text-muted select-none">
                   zenoway.online/in/
                 </span>
@@ -4285,7 +4481,7 @@ export default function FullCandidateProfile() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex shrink-0 items-center justify-end gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <button
               type="button"
               disabled={isSavingUsername}

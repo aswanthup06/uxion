@@ -186,7 +186,7 @@ export const CandidateScopeSelector = forwardRef<
       </div>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-control border border-border-default bg-surface-card shadow-modal">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-control bg-surface-card shadow-modal">
           {results.map((item, idx) => (
             <button
               key={`${item.name}-${item.type}-${idx}`}

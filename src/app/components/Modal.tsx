@@ -64,8 +64,14 @@ export default function Modal({
   const descId = describedBy || `modal-desc-${autoId}`;
   const shouldReduceMotion = useReducedMotion();
 
-  // Scroll locking handlers
+  // Scroll locking & focus management
   const isLockedRef = useRef(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const closeOnEscapeRef = useRef(closeOnEscape);
+  onCloseRef.current = onClose;
+  closeOnEscapeRef.current = closeOnEscape;
 
   const lockScroll = useCallback(() => {
     if (isLockedRef.current || typeof document === "undefined") return;
@@ -84,27 +90,70 @@ export default function Modal({
     isLockedRef.current = false;
   }, []);
 
-  // Escape key listener & Body scroll locking
+  // Focus management & body scroll locking (runs ONLY when isOpen changes)
   useEffect(() => {
     if (isOpen) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       lockScroll();
+      requestAnimationFrame(() => {
+        const container = dialogRef.current;
+        if (!container) return;
+        // Focus first form field if present, otherwise the dialog container itself
+        const firstInput = container.querySelector<HTMLElement>(
+          "input:not([disabled]), textarea:not([disabled]), select:not([disabled])"
+        );
+        if (firstInput) {
+          firstInput.focus();
+        } else {
+          container.focus();
+        }
+      });
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
     }
+  }, [isOpen, lockScroll]);
+
+  // Escape key & Tab focus-trap listener (uses refs so parent re-renders never steal focus)
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (closeOnEscape && event.key === "Escape") {
+      if (closeOnEscapeRef.current && event.key === "Escape") {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) {
+          event.preventDefault();
+          dialogRef.current.focus();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
-    if (isOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, closeOnEscape, onClose, lockScroll]);
+  }, [isOpen]);
 
   // Failsafe: restore scroll if modal is unmounted while still open
   useEffect(() => {
@@ -191,6 +240,8 @@ export default function Modal({
 
           {/* Dialog Card */}
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -200,7 +251,7 @@ export default function Modal({
             aria-labelledby={title ? titleId : labelledBy}
             aria-describedby={description ? descId : describedBy}
             onClick={(e) => e.stopPropagation()}
-            className={`relative z-10 flex w-full flex-col overflow-hidden border border-border-default bg-surface-card shadow-modal focus:outline-none ${maxWidthMap[maxWidth]
+            className={`relative z-10 flex w-full flex-col overflow-hidden  bg-surface-card shadow-modal focus:outline-none ${maxWidthMap[maxWidth]
               } ${isSheet
                 ? "max-h-[90dvh] rounded-t-2xl"
                 : isAuto

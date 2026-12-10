@@ -39,7 +39,7 @@ const inputBase =
 function inputClass(hasError?: boolean) {
   return `${inputBase} ${hasError
       ? "border-status-error focus:border-status-error"
-      : "border-border-default hover:border-border-strong focus:border-brand"
+      :"border-transparent focus:border-brand"
     }`;
 }
 
@@ -182,7 +182,7 @@ function SectionWrapper({
   return (
     <section
       id={id}
-      className="scroll-mt-4 rounded-panel border border-border-default bg-surface-card shadow-subtle"
+      className="scroll-mt-4 rounded-panel bg-surface-card shadow-subtle"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
         <button
@@ -411,7 +411,7 @@ export function PersonalSectionEditor({
             {personal.links.map((link, idx) => (
               <div
                 key={link.id}
-                className="rounded-card border border-border-default bg-surface-subtle/60 p-3"
+                className="rounded-card bg-surface-subtle/60 p-3"
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-2xs font-medium text-text-muted">
@@ -691,7 +691,7 @@ export function ExperienceSectionEditor({
     >
       <div className="space-y-4">
         {data.experience.length === 0 ? (
-          <p className="rounded-card border border-dashed border-border-default bg-surface-subtle p-4 text-xs text-text-muted">
+          <p className="rounded-card border border-dashed border-transparent bg-surface-subtle p-4 text-xs text-text-muted">
             No work experience added yet. If you have internships, freelance, or full-time
             roles, add them below—or leave this section empty if you prefer to highlight
             Education and Projects.
@@ -705,7 +705,7 @@ export function ExperienceSectionEditor({
             return (
               <div
                 key={exp.id}
-                className="rounded-card border border-border-default bg-surface-subtle/40 p-3.5"
+                className="rounded-card bg-surface-subtle/40 p-3.5"
               >
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <p className="truncate text-xs font-semibold text-text-primary">
@@ -857,7 +857,7 @@ export function ExperienceSectionEditor({
                               }}
                               aria-label={`Bullet ${bIdx + 1} for ${label}`}
                               placeholder="Start with an action verb (e.g., Built..., Improved..., Designed...) and describe the outcome."
-                              className="min-h-[38px] flex-1 resize-y rounded-control border border-border-default bg-surface-base px-2.5 py-1.5 text-xs leading-relaxed text-text-primary outline-none placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:ring-4 focus:ring-focus-ring"
+                              className="min-h-[38px] flex-1 resize-y rounded-control bg-surface-base px-2.5 py-1.5 text-xs leading-relaxed text-text-primary outline-none placeholder:text-text-muted focus:border-brand focus:ring-4 focus:ring-focus-ring"
                             />
                             <div className="flex flex-col gap-1 pt-0.5">
                               {bulletFixes.length > 0 && onApplyCorrection && (
@@ -1086,7 +1086,7 @@ export function EducationSectionEditor({
           return (
             <div
               key={edu.id}
-              className="rounded-card border border-border-default bg-surface-subtle/40 p-3.5"
+              className="rounded-card bg-surface-subtle/40 p-3.5"
             >
               <div className="mb-3 flex items-center justify-between gap-2">
                 <p className="truncate text-xs font-semibold text-text-primary">
@@ -1338,7 +1338,7 @@ export function SkillsSectionEditor({
           return (
             <div
               key={group.id}
-              className="rounded-card border border-border-default bg-surface-subtle/40 p-3.5"
+              className="rounded-card bg-surface-subtle/40 p-3.5"
             >
               <div className="mb-2.5 flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-text-primary">
@@ -1410,7 +1410,7 @@ export function SkillsSectionEditor({
                       }
                     }}
                     placeholder="Type skill(s) e.g. React, TypeScript, Figma"
-                    className="h-9 min-w-0 flex-1 rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary outline-none placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:ring-4 focus:ring-focus-ring"
+                    className="h-9 min-w-0 flex-1 rounded-control bg-surface-base px-3 text-xs text-text-primary outline-none placeholder:text-text-muted focus:border-brand focus:ring-4 focus:ring-focus-ring"
                   />
                   <button
                     type="button"
@@ -1535,7 +1535,7 @@ export function ProjectsSectionEditor({
           return (
             <div
               key={proj.id}
-              className="rounded-card border border-border-default bg-surface-subtle/40 p-3.5"
+              className="rounded-card bg-surface-subtle/40 p-3.5"
             >
               <div className="mb-3 flex items-center justify-between gap-2">
                 <p className="truncate text-xs font-semibold text-text-primary">
@@ -1737,7 +1737,7 @@ export function CertificationsSectionEditor({
           return (
             <div
               key={cert.id}
-              className="rounded-card border border-border-default bg-surface-subtle/40 p-3.5"
+              className="rounded-card bg-surface-subtle/40 p-3.5"
             >
               <div className="mb-3 flex items-center justify-between gap-2">
                 <p className="truncate text-xs font-semibold text-text-primary">
@@ -1882,7 +1882,7 @@ export function OptionalSectionsEditor({
           return (
             <div
               key={sec.id}
-              className="rounded-card border border-border-default bg-surface-subtle/40 p-3.5"
+              className="rounded-card bg-surface-subtle/40 p-3.5"
             >
               <div className="mb-3 flex items-center justify-between gap-2">
                 <p className="truncate text-xs font-semibold text-text-primary">
@@ -1940,7 +1940,7 @@ export function OptionalSectionsEditor({
                       }}
                       aria-label={`Item ${iIdx + 1} in ${label}`}
                       placeholder="e.g. English — Fluent; Hindi — Native"
-                      className="h-9 min-w-0 flex-1 rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary outline-none placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:ring-4 focus:ring-focus-ring"
+                      className="h-9 min-w-0 flex-1 rounded-control bg-surface-base px-3 text-xs text-text-primary outline-none placeholder:text-text-muted focus:border-brand focus:ring-4 focus:ring-focus-ring"
                     />
                     <button
                       type="button"

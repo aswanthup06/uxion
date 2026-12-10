@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
 import { getServiceSupabase } from "@/lib/supabase/server";
 import type {
+  CandidateCustomLink,
   CandidateEducation,
   CandidateProfile,
   CandidateProject,
@@ -63,6 +64,8 @@ export interface PublicCandidateView {
   portfolioUrl: string | null;
   linkedinUrl: string | null;
   githubUrl: string | null;
+  behanceUrl: string | null;
+  customLinks: CandidateCustomLink[];
   hasResume: boolean;
   hasPhone: boolean;
   isPublic: boolean;
@@ -219,9 +222,16 @@ export function mergeProfileRowWithMeta(
     github_url:
       (row?.github_url as string | null) ||
       (typeof meta.github_url === "string" ? meta.github_url : null),
+    behance_url:
+      (row?.behance_url as string | null) ||
+      (typeof meta.behance_url === "string" ? meta.behance_url : null),
     portfolio_url:
       (row?.portfolio_url as string | null) ||
       (typeof meta.portfolio_url === "string" ? meta.portfolio_url : null),
+    custom_links: pickNonEmptyArray<CandidateCustomLink>(
+      row?.custom_links,
+      meta.custom_links
+    ),
     role: (row?.role as string | null) || "candidate",
     is_public: visibility === "public",
     visibility,
@@ -410,6 +420,18 @@ function buildPublicCandidateView(
     portfolioUrl: normalizeHttpUrl(merged.portfolio_url),
     linkedinUrl: normalizeHttpUrl(merged.linkedin_url),
     githubUrl: normalizeHttpUrl(merged.github_url),
+    behanceUrl: normalizeHttpUrl(merged.behance_url),
+    customLinks: (merged.custom_links || [])
+      .map((item, idx) => {
+        const safeUrl = normalizeHttpUrl(item?.url);
+        if (!safeUrl) return null;
+        return {
+          id: item.id || `link_${idx}`,
+          label: (item.label || "Website").trim().slice(0, 40),
+          url: safeUrl,
+        };
+      })
+      .filter((x): x is CandidateCustomLink => Boolean(x)),
     hasResume: Boolean(merged.resume_url),
     hasPhone: Boolean(merged.phone),
     isPublic: isListedOnTalents,

@@ -2,7 +2,7 @@ import * as React from "react";
 
 export function AdminJobDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-surface-base text-text-primary antialiased">
+    <div className="flex-1 bg-surface-base text-text-primary antialiased">
       <div className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 space-y-8 animate-pulse">
         {/* Header */}
         <header>

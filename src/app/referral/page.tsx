@@ -182,7 +182,7 @@ export default function ZenowayReferralPage() {
                                 </Link>
                             </motion.div>
 
-                            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 border-t border-border-default pt-5">
+                            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3  pt-5">
                                 {["₹2 per verified unlock", "30-day attribution window", "Minimum payout ₹200 via UPI"].map(
                                     (item) => (
                                         <span key={item} className="flex items-center gap-1.5 text-xs text-text-secondary">
@@ -240,7 +240,7 @@ export default function ZenowayReferralPage() {
                                 initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: 8 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                 transition={{ duration: 0.35 }}
-                                className="relative z-10 w-[90%] max-w-[380px] rounded-panel border border-border-default bg-surface-card p-5 shadow-card sm:p-6"
+                                className="relative z-10 w-[90%] max-w-[380px] rounded-panel  bg-surface-card p-5 shadow-card sm:p-6"
                             >
                                 <div className="flex items-center justify-between">
                                     <div>
@@ -330,7 +330,7 @@ export default function ZenowayReferralPage() {
                             <motion.div
                                 animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
                                 transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                                className="absolute bottom-[6%] left-0 z-20 hidden rounded-card border border-border-default bg-surface-card px-3.5 py-3 shadow-subtle sm:block"
+                                className="absolute bottom-[6%] left-0 z-20 hidden rounded-card  bg-surface-card px-3.5 py-3 shadow-subtle sm:block"
                             >
                                 <div className="flex items-center gap-2.5">
                                     <span className="flex h-7 w-7 items-center justify-center rounded-pill bg-brand-soft text-brand">
@@ -346,7 +346,7 @@ export default function ZenowayReferralPage() {
                             <motion.div
                                 animate={reduceMotion ? undefined : { y: [0, 4, 0] }}
                                 transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                                className="absolute right-0 top-[6%] z-20 hidden rounded-card border border-border-default bg-surface-card px-3.5 py-2.5 text-2xs text-text-secondary shadow-subtle sm:block"
+                                className="absolute right-0 top-[6%] z-20 hidden rounded-card  bg-surface-card px-3.5 py-2.5 text-2xs text-text-secondary shadow-subtle sm:block"
                             >
                                 <span className="mr-2 text-brand">✳</span>
                                 WhatsApp · LinkedIn · Friends
@@ -367,7 +367,7 @@ export default function ZenowayReferralPage() {
                     <div className="relative mt-10">
                         <div
                             aria-hidden="true"
-                            className="absolute left-0 right-0 top-[38px] hidden border-t border-dashed border-border-strong lg:block"
+                            className="absolute left-0 right-0 top-[38px] hidden border-t border-dashed border-transparent lg:block"
                         />
                         <div className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {STEPS.map(({ icon: Icon, title, text }, i) => (
@@ -377,7 +377,7 @@ export default function ZenowayReferralPage() {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true, margin: "-60px" }}
                                     transition={{ duration: 0.4, delay: reduceMotion ? 0 : i * 0.08 }}
-                                    className="rounded-panel border border-border-default bg-surface-card p-5 shadow-subtle transition-shadow hover:shadow-card"
+                                    className="rounded-panel  bg-surface-card p-5 shadow-subtle transition-shadow hover:shadow-card"
                                 >
                                     <div className="flex items-center justify-between">
                                         <div className="flex h-10 w-10 items-center justify-center rounded-control bg-brand-soft text-brand">
@@ -419,7 +419,7 @@ export default function ZenowayReferralPage() {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true, margin: "-40px" }}
                                     transition={{ duration: 0.35, delay: reduceMotion ? 0 : i * 0.07 }}
-                                    className="group flex items-start gap-3 rounded-panel border border-border-default bg-surface-card p-4 transition-colors hover:border-border-strong hover:bg-surface-subtle"
+                                    className="group flex items-start gap-3 rounded-panel  bg-surface-card p-4 transition-colors  hover:bg-surface-subtle"
                                 >
                                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
                                         <Icon size={17} />
@@ -442,7 +442,7 @@ export default function ZenowayReferralPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.4 }}
-                    className="relative overflow-hidden rounded-panel border border-border-default bg-brand-soft px-6 py-10 sm:px-12 sm:py-14"
+                    className="relative overflow-hidden rounded-panel  bg-brand-soft px-6 py-10 sm:px-12 sm:py-14"
                 >
                     <svg
                         aria-hidden="true"

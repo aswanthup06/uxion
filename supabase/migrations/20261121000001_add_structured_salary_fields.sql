@@ -41,7 +41,7 @@ SET
   salary_period = 'YEAR',
   salary_min = (regexp_match(salary, '(\d+(?:\.\d+)?)\s*(?:[-–to]\s*(\d+(?:\.\d+)?))?\s*lpa', 'i'))[1]::NUMERIC * 100000,
   salary_max = COALESCE(
-    (regexp_match(salary, '(\d+(?:\.\d+)?)\s*[-–to]\s*(\d+(?:\.\d+)?))?\s*lpa', 'i'))[2]::NUMERIC * 100000,
+    (regexp_match(salary, '(\d+(?:\.\d+)?)\s*(?:[-–to]\s*(\d+(?:\.\d+)?))?\s*lpa', 'i'))[2]::NUMERIC * 100000,
     (regexp_match(salary, '(\d+(?:\.\d+)?)\s*(?:[-–to]\s*(\d+(?:\.\d+)?))?\s*lpa', 'i'))[1]::NUMERIC * 100000
   )
 WHERE salary_is_disclosed = FALSE 

@@ -104,12 +104,97 @@ export default async function JobDetailsPage({ params }: JobDetailsPageProps) {
     matchCommunityGroupFromDb(job),
   ]);
 
+  const expired = isJobExpired(job);
+  const plainDescription = (job.description || "")
+    .replace(/[#*`_>~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const employmentTypeMap: Record<string, string> = {
+    FULL_TIME: "FULL_TIME",
+    "FULL-TIME": "FULL_TIME",
+    PART_TIME: "PART_TIME",
+    "PART-TIME": "PART_TIME",
+    CONTRACT: "CONTRACTOR",
+    CONTRACTOR: "CONTRACTOR",
+    INTERNSHIP: "INTERN",
+    INTERN: "INTERN",
+    FREELANCE: "CONTRACTOR",
+  };
+  const normalizedEmpType =
+    employmentTypeMap[(job.employmentType || "FULL_TIME").toUpperCase()] ||
+    "FULL_TIME";
+
+  const jobPostingJsonLd = !expired
+    ? {
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+        title: job.title,
+        description:
+          plainDescription ||
+          `Apply for ${job.title} at ${job.company} in ${formatLocationLabel(job)}.`,
+        datePosted: job.postedDate,
+        ...(job.validThrough ? { validThrough: job.validThrough } : {}),
+        employmentType: normalizedEmpType,
+        directApply: true,
+        url: `https://www.zenoway.online/jobs/${job.id}`,
+        hiringOrganization: {
+          "@type": "Organization",
+          name: job.company,
+          ...(job.companyLink ? { sameAs: job.companyLink } : {}),
+        },
+        ...(job.workMode === "REMOTE"
+          ? {
+              jobLocationType: "TELECOMMUTE",
+              applicantLocationRequirements: {
+                "@type": "Country",
+                name: job.applicantCountry || "IN",
+              },
+            }
+          : {}),
+        jobLocation: {
+          "@type": "Place",
+          address: {
+            "@type": "PostalAddress",
+            ...(job.primaryCity ? { addressLocality: job.primaryCity } : {}),
+            ...(job.primaryState ? { addressRegion: job.primaryState } : {}),
+            ...(job.postalCode ? { postalCode: job.postalCode } : {}),
+            addressCountry: job.primaryCountry || job.applicantCountry || "IN",
+          },
+        },
+        ...(job.salaryIsDisclosed && (job.salaryMin || job.salaryMax)
+          ? {
+              baseSalary: {
+                "@type": "MonetaryAmount",
+                currency: job.salaryCurrency || "INR",
+                value: {
+                  "@type": "QuantitativeValue",
+                  ...(job.salaryMin ? { minValue: job.salaryMin } : {}),
+                  ...(job.salaryMax ? { maxValue: job.salaryMax } : {}),
+                  unitText: job.salaryPeriod || "YEAR",
+                },
+              },
+            }
+          : {}),
+      }
+    : null;
+
   return (
-    <JobDetailsClient
-      job={clientJob}
-      relatedJobs={relatedJobs.map(maskPublicJob)}
-      matchedGroup={matchedGroup}
-      isEmailUnlocked={isUnlocked}
-    />
+    <>
+      {jobPostingJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jobPostingJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+      <JobDetailsClient
+        job={clientJob}
+        relatedJobs={relatedJobs.map(maskPublicJob)}
+        matchedGroup={matchedGroup}
+        isEmailUnlocked={isUnlocked}
+      />
+    </>
   );
 }

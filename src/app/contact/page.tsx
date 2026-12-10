@@ -47,7 +47,7 @@ const contactOptions = [
 
 export default function ContactPage() {
   return (
-    <div className="min-h-dvh bg-surface-page text-text-primary">
+    <div className="flex-1 bg-surface-page text-text-primary">
       <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-12 lg:px-10 lg:py-16">
 
         {/* Header */}

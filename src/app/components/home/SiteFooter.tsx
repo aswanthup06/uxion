@@ -47,7 +47,7 @@ const SOCIALS = [
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-border-default bg-surface-base py-10">
+    <footer className=" bg-surface-base py-10">
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:gap-10">
           {/* Brand */}
@@ -115,7 +115,7 @@ export default function SiteFooter() {
         </div>
 
         {/* Copyright */}
-        <div className="mt-10 flex flex-col gap-2 border-t border-border-default pt-5 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2  pt-5 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} Zenoway. All rights reserved.
           </p>

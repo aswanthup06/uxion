@@ -238,7 +238,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-surface-page text-text-primary">
+    <div className="flex-1 bg-surface-page text-text-primary">
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         {/* Top Header */}
         <div className="mb-8">
@@ -254,7 +254,7 @@ export default function SettingsPage() {
           {/* SECTION 1: THEME MODE */}
           <section
             aria-labelledby="theme-heading"
-            className="rounded-panel border border-border-default bg-surface-card p-5 shadow-subtle sm:p-6"
+            className="rounded-panel bg-surface-card p-5 sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -297,19 +297,19 @@ export default function SettingsPage() {
           {/* SECTION 2: PUBLIC VISIBILITY */}
           <section
             aria-labelledby="visibility-heading"
-            className="rounded-panel border border-border-default bg-surface-card p-5 shadow-subtle sm:p-6"
+            className="rounded-panel bg-surface-card p-5 sm:p-6"
           >
             <div className="flex flex-col gap-4">
               <div className="max-w-xl">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <h2 id="visibility-heading" className="text-sm font-semibold text-text-primary">
                     Profile Visibility
                   </h2>
                   <span
-                    className={`inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-3xs font-semibold ${
+                    className={`inline-flex items-center gap-1 text-2xs font-semibold ${
                       currentVisibility === "public"
-                        ? "bg-brand-soft text-brand"
-                        : "bg-surface-subtle text-text-muted border border-border-default"
+                        ? "text-brand"
+                        : "text-text-muted"
                     }`}
                   >
                     {currentVisibility === "public" ? (
@@ -399,10 +399,10 @@ export default function SettingsPage() {
                       disabled={isTogglingVisibility}
                       aria-pressed={active}
                       onClick={() => handleSelectVisibility(mode)}
-                      className={`cursor-pointer rounded-card border p-3 text-left transition-colors disabled:opacity-50 ${
+                      className={`cursor-pointer rounded-control p-3 text-left transition-colors disabled:opacity-50 ${
                         active
-                          ? "border-brand bg-brand-soft/40"
-                          : "border-border-default bg-surface-base hover:border-brand/50"
+                          ? "bg-brand-soft text-brand"
+                          : "bg-surface-subtle hover:bg-brand-soft/60"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -420,7 +420,7 @@ export default function SettingsPage() {
           {/* SECTION 3: PARTNER PAYOUT UPI ID */}
           <section
             aria-labelledby="upi-heading"
-            className="rounded-panel border border-border-default bg-surface-card p-5 shadow-subtle sm:p-6"
+            className="rounded-panel bg-surface-card p-5 sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -434,7 +434,7 @@ export default function SettingsPage() {
               </div>
 
               {savedUpiId && (
-                <span className="hidden sm:inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-2xs font-semibold text-brand shrink-0">
+                <span className="hidden sm:inline-flex items-center gap-1 text-2xs font-semibold text-brand shrink-0">
                   <RiShieldCheckFill size={12} /> Active Payout Method
                 </span>
               )}
@@ -448,7 +448,7 @@ export default function SettingsPage() {
                   value={upiId}
                   onChange={(e) => setUpiId(e.target.value)}
                   placeholder="e.g. aswanth@okhdfcbank or 9876543210@paytm"
-                  className="w-full rounded-control border border-border-default bg-surface-base px-3.5 py-2 text-xs font-medium text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                  className="w-full rounded-control bg-surface-subtle px-3.5 py-2 text-xs font-medium text-text-primary placeholder:text-text-muted transition-colors focus:bg-surface-base focus:outline-none focus:ring-2 focus:ring-brand/30"
                 />
               </div>
 
@@ -477,7 +477,7 @@ export default function SettingsPage() {
           {/* SECTION 4: DANGER ZONE / ACCOUNT DELETION (COLLAPSIBLE) */}
           <section
             aria-labelledby="danger-zone-heading"
-            className="rounded-panel border border-border-default bg-surface-card shadow-subtle overflow-hidden transition-colors"
+            className="rounded-panel bg-surface-card overflow-hidden transition-colors"
           >
             <button
               type="button"
@@ -486,9 +486,7 @@ export default function SettingsPage() {
               className="w-full flex items-center justify-between p-5 sm:p-6 text-left cursor-pointer transition hover:bg-surface-subtle"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-control bg-status-error-bg text-status-error shrink-0">
-                  <RiAlertFill size={14} />
-                </div>
+                <RiAlertFill size={16} className="text-status-error shrink-0" />
                 <div>
                   <h2 id="danger-zone-heading" className="text-sm font-semibold text-text-primary">
                     Danger Zone
@@ -508,7 +506,7 @@ export default function SettingsPage() {
             </button>
 
             {isDangerZoneExpanded && (
-              <div className="border-t border-status-error/20 bg-status-error-bg/10 p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="bg-status-error-bg/10 p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-status-error">
                     Delete Account
@@ -574,7 +572,7 @@ export default function SettingsPage() {
               value={deleteConfirmationInput}
               onChange={(e) => setDeleteConfirmationInput(e.target.value)}
               placeholder="DELETE"
-              className="mt-1.5 w-full rounded-control border border-border-default bg-surface-base px-3 py-2 text-xs font-semibold text-text-primary placeholder:text-text-muted focus:border-status-error focus:outline-none focus:ring-1 focus:ring-status-error"
+              className="mt-1.5 w-full rounded-control bg-surface-subtle px-3 py-2 text-xs font-semibold text-text-primary placeholder:text-text-muted transition-colors focus:bg-surface-base focus:outline-none focus:ring-2 focus:ring-status-error/30"
             />
           </div>
 

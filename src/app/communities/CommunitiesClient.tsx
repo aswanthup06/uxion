@@ -816,7 +816,7 @@ export default function CommunitiesClient({
               </p>
             </div>
 
-            <div className="mt-8 grid gap-7 border-y border-border-default py-7 sm:grid-cols-3 sm:gap-8">
+            <div className="mt-8 grid gap-7  py-7 sm:grid-cols-3 sm:gap-8">
               <div className="flex gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand"><RiBriefcase4Fill className="h-4 w-4" /></span>
                 <div><h3 className="text-sm font-semibold text-text-primary">Relevant opportunities</h3><p className="mt-1.5 text-sm leading-6 text-text-secondary">Explore job communities connected to your field and interests.</p></div>
@@ -845,22 +845,22 @@ export default function CommunitiesClient({
               </button>
             </div>
 
-            <div className="mt-7 grid gap-0 border-y border-border-default sm:grid-cols-2 sm:border-b-0 lg:grid-cols-3">
+            <div className="mt-7 grid gap-0  sm:grid-cols-2 sm:border-b-0 lg:grid-cols-3">
               {categories.slice(0, 6).map((category, index) => (
                 <button
                   key={category.name}
                   type="button"
                   onClick={() => openGroupModalForCategory(category.name)}
-                  className={`group flex min-h-[126px] cursor-pointer items-start gap-4 border-b border-border-default py-5 text-left transition-colors hover:bg-brand-subtle ${
+                  className={`group flex min-h-[126px] cursor-pointer items-start gap-4 py-5 text-left transition-colors hover:bg-brand-subtle ${
                     index % 2 === 0
-                      ? "sm:pl-0 sm:pr-4 sm:border-r"
+                      ? "sm:pl-0 sm:pr-4"
                       : "sm:pl-4 sm:pr-0"
                   } ${
                     index % 3 === 0
-                      ? "lg:pl-0 lg:pr-4 lg:border-r"
+                      ? "lg:pl-0 lg:pr-4"
                       : index % 3 === 2
-                        ? "lg:pl-4 lg:pr-0 lg:border-r-0"
-                        : "lg:px-4 lg:border-r"
+                        ? "lg:pl-4 lg:pr-0"
+                        : "lg:px-4"
                   }`}
                 >
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand transition-colors group-hover:bg-brand-soft-hover"><RiCompass3Fill className="h-4 w-4" /></span>
@@ -876,7 +876,7 @@ export default function CommunitiesClient({
           </section>
 
           {/* Groups vs channel */}
-          <section className="border-y border-border-default py-12 sm:py-14" aria-labelledby="choose-title">
+          <section className=" py-12 sm:py-14" aria-labelledby="choose-title">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">Choose what works for you</p>
               <h2 id="choose-title" className="mt-3 text-2xl font-medium tracking-tight text-text-primary sm:text-3xl">WhatsApp group or channel?</h2>
@@ -908,20 +908,20 @@ export default function CommunitiesClient({
                 { number: "02", title: "Select a group", description: "Choose an available state or community from the list." },
                 { number: "03", title: "Join on WhatsApp", description: "Open the direct invite link and join the community." },
               ].map((step) => (
-                <div key={step.number} className="border-t border-border-default pt-4">
+                <div key={step.number} className=" pt-4">
                   <span className="text-xs font-semibold tracking-[0.12em] text-brand">{step.number}</span>
                   <h3 className="mt-3 text-base font-semibold text-text-primary">{step.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-text-secondary">{step.description}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-8 flex flex-col gap-4 border-t border-border-default pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-col gap-4  pt-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl text-sm leading-6 text-text-secondary">Ready to find your people? Explore the available groups and choose the one that fits.</p>
               <button type="button" onClick={openGroupModal} className="cursor-pointer inline-flex h-9 items-center justify-center gap-2 self-start rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition hover:bg-brand-hover">Find a community <RiArrowRightLine className="h-3.5 w-3.5" /></button>
             </div>
           </section>
 
-          <div className="mt-2 mb-8 flex flex-col items-center justify-between gap-3 border-t border-border-default pt-5 text-center sm:flex-row sm:text-left">
+          <div className="mt-2 mb-8 flex flex-col items-center justify-between gap-3  pt-5 text-center sm:flex-row sm:text-left">
             <p className="text-sm text-text-muted">More job communities and state groups are being added regularly.</p>
             <span className="text-xs font-medium text-text-muted">Built for your next step</span>
           </div>

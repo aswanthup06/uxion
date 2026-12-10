@@ -85,7 +85,7 @@ export default function Faq() {
 
           <Link
             href="/contact"
-            className="group mt-6 inline-flex cursor-pointer items-center gap-3 rounded-card border border-border-default bg-surface-card p-3 transition-colors hover:border-brand/40 hover:shadow-subtle"
+            className="group mt-6 inline-flex cursor-pointer items-center gap-3 rounded-card  bg-surface-card p-3 transition-colors hover:border-brand/40 hover:shadow-subtle"
           >
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">
               <RiChat3Fill size={17} />

@@ -503,7 +503,7 @@ export default function AdminDashboard() {
     : filteredJobs.slice(0, 10);
 
   return (
-    <div className="min-h-screen bg-surface-base text-text-primary">
+    <div className="flex-1 bg-surface-base text-text-primary">
       <div className="mx-auto w-full max-w-[1360px] space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         {/* Top Header + Common Period Selector */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

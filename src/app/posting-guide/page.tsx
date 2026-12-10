@@ -113,7 +113,7 @@ export default function PostingGuidePage() {
           </div>
 
           {/* Feature row */}
-          <dl className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-0 lg:divide-x lg:divide-border-default/40 border-t border-border-default/40 pt-8">
+          <dl className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-0 lg:divide-x lg:divide-border-default/40 /40 pt-8">
             {[
               {
                 icon: RiMailFill,
@@ -138,7 +138,7 @@ export default function PostingGuidePage() {
             ].map(({ icon: Icon, title, body }) => (
               <div
                 key={title}
-                className="rounded-card border border-border-default/60 bg-surface-card/60 p-4 sm:p-5 lg:rounded-none lg:border-none lg:bg-transparent lg:p-0 lg:px-6 lg:first:pl-0 lg:last:pr-0"
+                className="rounded-card /60 bg-surface-card/60 p-4 sm:p-5 lg:rounded-none lg:border-none lg:bg-transparent lg:p-0 lg:px-6 lg:first:pl-0 lg:last:pr-0"
               >
                 <dt className="flex items-center gap-2 text-xs font-semibold text-text-primary sm:text-sm sm:font-medium">
                   <Icon size={15} className="shrink-0 text-brand" />
@@ -167,11 +167,11 @@ export default function PostingGuidePage() {
             </div>
 
             <div className="grid shrink-0 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:w-[340px] lg:grid-cols-1">
-              <div className="flex items-center gap-2.5 rounded-control border border-border-default bg-surface-card px-3.5 py-2.5 text-xs font-medium text-text-primary">
+              <div className="flex items-center gap-2.5 rounded-control bg-surface-card px-3.5 py-2.5 text-xs font-medium text-text-primary">
                 <RiShieldCheckFill size={14} className="shrink-0 text-brand" />
                 <span>Domain &amp; MX records checked on submit</span>
               </div>
-              <div className="flex items-center gap-2.5 rounded-control border border-border-default bg-surface-card px-3.5 py-2.5 text-xs font-medium text-text-primary">
+              <div className="flex items-center gap-2.5 rounded-control bg-surface-card px-3.5 py-2.5 text-xs font-medium text-text-primary">
                 <RiMailFill size={14} className="shrink-0 text-brand" />
                 <span>Use official HR / careers email when possible</span>
               </div>
@@ -197,7 +197,7 @@ export default function PostingGuidePage() {
             {WIZARD_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-panel border border-border-default bg-surface-card p-5 space-y-3"
+                className="rounded-panel bg-surface-card p-5 space-y-3"
               >
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-control bg-brand-soft font-mono text-xs font-bold text-brand">
                   {item.step}
@@ -211,7 +211,7 @@ export default function PostingGuidePage() {
 
         {/* Review & Management */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-panel border border-border-default bg-surface-card p-6 space-y-4">
+          <div className="rounded-panel bg-surface-card p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-control bg-brand-soft text-brand">
                 <RiCheckboxCircleFill size={16} />
@@ -239,7 +239,7 @@ export default function PostingGuidePage() {
             </ul>
           </div>
 
-          <div className="rounded-panel border border-border-default bg-surface-card p-6 flex flex-col justify-between space-y-5">
+          <div className="rounded-panel bg-surface-card p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-control bg-brand-soft text-brand">
@@ -255,7 +255,7 @@ export default function PostingGuidePage() {
                 </div>
               </div>
               <p className="text-xs leading-relaxed text-text-secondary">
-                Once submitted, your opening enters <strong>Pending Review</strong>. Sign in to view all your postings in <strong>My Posted Jobs</strong>, check live view counts, inspect full details, or delete a listing anytime once the role is filled.
+                Once submitted, your opening enters <strong>Pending Review</strong>. Sign in to view all your postings in <strong>Posted Jobs</strong>, check live view counts, inspect full details, or delete a listing anytime once the role is filled.
               </p>
             </div>
 
@@ -272,7 +272,7 @@ export default function PostingGuidePage() {
                 className="inline-flex h-9 items-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
               >
                 <RiTimeFill size={13} />
-                <span>My Posted Jobs</span>
+                <span>Posted Jobs</span>
               </Link>
             </div>
           </div>

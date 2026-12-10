@@ -103,7 +103,7 @@ export default function AIJobPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-page p-6">
+    <div className="flex-1 bg-surface-page p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -183,7 +183,7 @@ export default function AIJobPage() {
               <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
                 <Field icon={RiBriefcase4Fill} label="Job Title">
                   <input
-                    className="w-full border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                    className="w-full  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                     placeholder="e.g. Senior Software Engineer"
                     value={job.title}
                     onChange={(e) => setJob({ ...job, title: e.target.value })}
@@ -193,7 +193,7 @@ export default function AIJobPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field icon={RiBuilding2Fill} label="Company">
                     <input
-                      className="w-full border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                      className="w-full  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                       placeholder="Company name"
                       value={job.company}
                       onChange={(e) =>
@@ -203,7 +203,7 @@ export default function AIJobPage() {
                   </Field>
                   <Field icon={RiGlobalFill} label="Website">
                     <input
-                      className="w-full border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                      className="w-full  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                       placeholder="https://..."
                       value={job.website}
                       onChange={(e) =>
@@ -215,7 +215,7 @@ export default function AIJobPage() {
 
                 <Field icon={RiMapPin2Fill} label="Location">
                   <input
-                    className="w-full border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                    className="w-full  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                     placeholder="City, Country or Remote"
                     value={job.location}
                     onChange={(e) =>
@@ -227,7 +227,7 @@ export default function AIJobPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field icon={RiTimeFill} label="Employment Type">
                     <input
-                      className="w-full border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                      className="w-full  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                       placeholder="Full-time, Part-time, etc."
                       value={job.employmentType}
                       onChange={(e) =>
@@ -237,7 +237,7 @@ export default function AIJobPage() {
                   </Field>
                   <Field icon={RiAwardFill} label="Experience Level">
                     <input
-                      className="w-full border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                      className="w-full  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                       placeholder="Senior, Junior, etc."
                       value={job.experience}
                       onChange={(e) =>
@@ -250,7 +250,7 @@ export default function AIJobPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field icon={RiMoneyDollarCircleFill} label="Salary">
                     <input
-                      className="w-full border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                      className="w-full  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                       placeholder="$80,000 - $100,000"
                       value={job.salary}
                       onChange={(e) =>
@@ -260,7 +260,7 @@ export default function AIJobPage() {
                   </Field>
                   <Field icon={RiPriceTag3Fill} label="Category">
                     <input
-                      className="w-full border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                      className="w-full  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                       placeholder="Engineering, Design, etc."
                       value={job.category}
                       onChange={(e) =>
@@ -273,7 +273,7 @@ export default function AIJobPage() {
                 <Field icon={RiMailFill} label="Application Email">
                   <input
                     type="email"
-                    className="w-full border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                    className="w-full  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                     placeholder="careers@company.com"
                     value={job.email}
                     onChange={(e) =>
@@ -287,7 +287,7 @@ export default function AIJobPage() {
                     ref={(el) => {
                       if (el) autoResize(el);
                     }}
-                    className="w-full resize-none border border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                    className="w-full resize-none  rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                     placeholder="Job description..."
                     value={job.description}
                     onChange={(e) =>
@@ -299,7 +299,7 @@ export default function AIJobPage() {
 
                 <Field icon={RiToolsFill} label="Skills">
                   <textarea
-                    className="w-full border h-fit border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base resize-y outline-none"
+                    className="w-full border h-fit border-transparent rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base resize-y outline-none"
                     placeholder="React, TypeScript, AWS, ..."
                     value={job.skills}
                     onChange={(e) => setJob({ ...job, skills: e.target.value })}
@@ -312,7 +312,7 @@ export default function AIJobPage() {
                    ref={(el) => {
                       if (el) autoResize(el);
                     }}
-                    className="w-full border resize-none border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
+                    className="w-full border resize-none border-transparent rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base outline-none"
                     placeholder="• Build and maintain features&#10;• Write clean code"
                     value={job.responsibilities}
                     onChange={(e) =>
@@ -324,7 +324,7 @@ export default function AIJobPage() {
 
                 <Field icon={RiCheckboxFill} label="Requirements">
                   <textarea
-                    className="w-full border h-fit border-border-default rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base resize-y outline-none"
+                    className="w-full border h-fit border-transparent rounded-control px-4 py-3 text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-brand-soft focus:border-brand transition-all duration-200 bg-surface-subtle hover:bg-surface-base resize-y outline-none"
                     placeholder="• 5+ years experience&#10;• BS in Computer Science"
                     value={job.requirements}
                     onChange={(e) =>

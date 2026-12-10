@@ -13,10 +13,7 @@ import {
   RiCheckLine,
   RiComputerFill,
   RiDownloadLine,
-  RiExternalLinkLine,
-  RiGithubFill,
-  RiGlobalFill,
-  RiLinkedinBoxFill,
+  RiEyeFill,
   RiLoader4Line,
   RiLockFill,
   RiLockUnlockFill,
@@ -28,6 +25,7 @@ import {
   RiStackFill,
   RiTimeFill,
 } from "react-icons/ri";
+import { LinkPlatformIcon } from "@/app/profile/LinkPlatformIcon";
 import Modal from "@/app/components/Modal";
 import { useAuth, type CandidateProject } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
@@ -46,12 +44,6 @@ import {
   MoreProjectsSection,
   ProjectPreviewModal,
 } from "@/app/profile/ProjectSections";
-
-const LINK_ICONS: Record<string, React.ReactNode> = {
-  Portfolio: <RiGlobalFill size={13} />,
-  LinkedIn: <RiLinkedinBoxFill size={13} />,
-  GitHub: <RiGithubFill size={13} />,
-};
 
 function Heading({ children }: { children: React.ReactNode }) {
   return (
@@ -113,11 +105,10 @@ export default function CandidatePublicClient({
     const shareUrl =
       typeof window !== "undefined"
         ? window.location.href
-        : `https://www.zenoway.online${
-            candidate.username
-              ? `/in/${candidate.username}`
-              : `/candidates/${candidate.id}`
-          }`;
+        : `https://www.zenoway.online${candidate.username
+          ? `/in/${candidate.username}`
+          : `/candidates/${candidate.id}`
+        }`;
 
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
@@ -307,6 +298,13 @@ export default function CandidatePublicClient({
     candidate.githubUrl
       ? { label: "GitHub", href: candidate.githubUrl }
       : null,
+    candidate.behanceUrl
+      ? { label: "Behance", href: candidate.behanceUrl }
+      : null,
+    ...(candidate.customLinks || []).map((item) => ({
+      label: item.label,
+      href: item.url,
+    })),
   ].filter(Boolean) as { label: string; href: string }[];
 
   const hasPreferences =
@@ -316,7 +314,7 @@ export default function CandidatePublicClient({
     workModes.length > 0;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
+    <div className="flex-1 overflow-x-hidden bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
       <style>{`
         @keyframes hero-in {
           from { opacity: 0; transform: translateY(10px); }
@@ -419,14 +417,14 @@ export default function CandidatePublicClient({
 
                 {links.map((l) => (
                   <a
-                    key={l.label}
+                    key={`${l.label}-${l.href}`}
                     href={l.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-text-secondary transition hover:text-brand"
+                    className="inline-flex items-center gap-1.5 font-medium text-brand transition hover:underline"
                   >
-                    {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
-                    {l.label}
+                    <LinkPlatformIcon url={l.href} size={13} />
+                    <span>{l.label}</span>
                   </a>
                 ))}
               </div>
@@ -464,16 +462,27 @@ export default function CandidatePublicClient({
                 </Link>
               ) : access.contactStatus === "approved" ? (
                 hasResume ? (
-                  <a
-                    href={`/api/profile/resume?candidateId=${encodeURIComponent(candidate.id)}&download=1`}
-                    download={access.unlockedDetails?.resumeName || "Resume.pdf"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
-                  >
-                    <RiDownloadLine size={13} />
-                    <span>Download Resume PDF</span>
-                  </a>
+                  <>
+                    <a
+                      href={`/api/profile/resume?candidateId=${encodeURIComponent(candidate.id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
+                    >
+                      <RiEyeFill size={13} />
+                      <span>View Resume</span>
+                    </a>
+                    <a
+                      href={`/api/profile/resume?candidateId=${encodeURIComponent(candidate.id)}&download=1`}
+                      download={access.unlockedDetails?.resumeName || "Resume.pdf"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand active:scale-[0.98]"
+                    >
+                      <RiDownloadLine size={13} />
+                      <span>Download PDF</span>
+                    </a>
+                  </>
                 ) : (
                   <span className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand-soft px-4 text-xs font-semibold text-brand">
                     <RiCheckboxCircleFill size={13} />
@@ -621,16 +630,27 @@ export default function CandidatePublicClient({
                   )}
                 </div>
                 {access.unlockedDetails.hasResume && (
-                  <a
-                    href={`/api/profile/resume?candidateId=${encodeURIComponent(candidate.id)}&download=1`}
-                    download={access.unlockedDetails.resumeName || "Resume.pdf"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-control bg-brand-soft py-1.5 text-2xs font-semibold text-brand transition hover:bg-brand-soft/80"
-                  >
-                    <RiDownloadLine size={12} />
-                    <span>Download Resume PDF</span>
-                  </a>
+                  <div className="grid grid-cols-2 gap-2">
+                    <a
+                      href={`/api/profile/resume?candidateId=${encodeURIComponent(candidate.id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-control bg-brand-soft py-1.5 text-2xs font-semibold text-brand transition hover:bg-brand-soft/80"
+                    >
+                      <RiEyeFill size={12} />
+                      <span>View Resume</span>
+                    </a>
+                    <a
+                      href={`/api/profile/resume?candidateId=${encodeURIComponent(candidate.id)}&download=1`}
+                      download={access.unlockedDetails.resumeName || "Resume.pdf"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-control bg-surface-subtle py-1.5 text-2xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand"
+                    >
+                      <RiDownloadLine size={12} />
+                      <span>Download PDF</span>
+                    </a>
+                  </div>
                 )}
               </section>
             ) : !isOwner &&
@@ -838,11 +858,10 @@ export default function CandidatePublicClient({
                           return (
                             <span
                               key={loc}
-                              className={`inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-2xs font-medium ${
-                                isRemote
-                                  ? "bg-brand-soft text-brand"
-                                  : "bg-surface-card text-text-secondary dark:bg-surface-subtle"
-                              }`}
+                              className={`inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-2xs font-medium ${isRemote
+                                ? "bg-brand-soft text-brand"
+                                : "bg-surface-card text-text-secondary dark:bg-surface-subtle"
+                                }`}
                             >
                               {isRemote && <RiComputerFill size={11} />}
                               <span>{loc}</span>
@@ -897,17 +916,17 @@ export default function CandidatePublicClient({
                 <div className="grid gap-3 sm:grid-cols-3">
                   {links.map((l) => (
                     <a
-                      key={l.label}
+                      key={`${l.label}-${l.href}`}
                       href={l.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
+                      className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-brand transition-colors hover:bg-brand-soft"
                     >
-                      <span className="flex items-center gap-2">
-                        {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
-                        <span className="font-semibold">{l.label}</span>
+                      <span className="flex items-center gap-2 min-w-0">
+                        <LinkPlatformIcon url={l.href} size={13} className="shrink-0" />
+                        <span className="font-semibold truncate">{l.label}</span>
                       </span>
-                      <RiArrowRightUpLine size={13} />
+                      <RiArrowRightUpLine size={13} className="shrink-0" />
                     </a>
                   ))}
                 </div>
@@ -1045,53 +1064,53 @@ export default function CandidatePublicClient({
 
           {(access.contactStatus === "locked" ||
             access.contactStatus === "declined") && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="req-company"
-                  className="mb-1 block text-2xs font-semibold uppercase tracking-wider text-text-muted"
-                >
-                  Company <span className="font-normal normal-case">(Optional)</span>
-                </label>
-                <input
-                  id="req-company"
-                  type="text"
-                  maxLength={100}
-                  placeholder="e.g. Stripe, Acme Studio"
-                  value={requestCompany}
-                  onChange={(e) => setRequestCompany(e.target.value)}
-                  className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="req-company"
+                    className="mb-1 block text-2xs font-semibold uppercase tracking-wider text-text-muted"
+                  >
+                    Company <span className="font-normal normal-case">(Optional)</span>
+                  </label>
+                  <input
+                    id="req-company"
+                    type="text"
+                    maxLength={100}
+                    placeholder="e.g. Stripe, Acme Studio"
+                    value={requestCompany}
+                    onChange={(e) => setRequestCompany(e.target.value)}
+                    className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="req-role"
+                    className="mb-1 block text-2xs font-semibold uppercase tracking-wider text-text-muted"
+                  >
+                    Hiring Role <span className="font-normal normal-case">(Optional)</span>
+                  </label>
+                  <input
+                    id="req-role"
+                    type="text"
+                    maxLength={100}
+                    placeholder="e.g. Senior Product Designer"
+                    value={requestRole}
+                    onChange={(e) => setRequestRole(e.target.value)}
+                    className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                  />
+                </div>
               </div>
-              <div>
-                <label
-                  htmlFor="req-role"
-                  className="mb-1 block text-2xs font-semibold uppercase tracking-wider text-text-muted"
-                >
-                  Hiring Role <span className="font-normal normal-case">(Optional)</span>
-                </label>
-                <input
-                  id="req-role"
-                  type="text"
-                  maxLength={100}
-                  placeholder="e.g. Senior Product Designer"
-                  value={requestRole}
-                  onChange={(e) => setRequestRole(e.target.value)}
-                  className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
-                />
-              </div>
-            </div>
-          )}
+            )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
           <div className="flex items-center">
             {(access.contactStatus === "pending" ||
               access.basicStatus === "pending") && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                <RiTimeFill size={13} /> Request Sent (Waiting for {firstName})
-              </span>
-            )}
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  <RiTimeFill size={13} /> Request Sent (Waiting for {firstName})
+                </span>
+              )}
           </div>
 
           <div className="flex items-center gap-2.5">

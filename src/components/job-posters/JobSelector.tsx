@@ -160,7 +160,7 @@ export function JobSelector({
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 overflow-hidden rounded-panel border border-border-default bg-surface-card shadow-dropdown">
+        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 overflow-hidden rounded-panel bg-surface-card shadow-dropdown">
           {/* Search Bar */}
           <div className="flex items-center gap-2 border-b border-border-subtle px-3 py-2">
             <RiSearchLine size={14} className="shrink-0 text-text-muted" />

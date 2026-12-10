@@ -85,7 +85,7 @@ export function WizardSuccessScreen({
         </p>
 
         {/* Submitted Job Overview Card */}
-        <div className="mt-8 rounded-card border border-border-default bg-surface-card p-5 text-left shadow-subtle">
+        <div className="mt-8 rounded-card bg-surface-card p-5 text-left shadow-subtle">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-bold text-text-primary">
@@ -100,7 +100,7 @@ export function WizardSuccessScreen({
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border-default/40 pt-3 text-xs sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 /40 pt-3 text-xs sm:grid-cols-3">
             <div>
               <span className="text-3xs font-semibold uppercase text-text-muted">Location</span>
               <p className="mt-0.5 truncate font-medium text-text-primary">{previewLocation}</p>

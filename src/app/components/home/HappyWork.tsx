@@ -28,7 +28,7 @@ export default function HappyWork() {
                 repeat: Infinity,
                 ease: "linear",
               }}
-              className="absolute h-[250px] w-[250px] rounded-full border border-dashed border-border-strong sm:h-[300px] sm:w-[300px]"
+              className="absolute h-[250px] w-[250px] rounded-full border border-dashed border-transparent sm:h-[300px] sm:w-[300px]"
             />
 
             {/* Soft central circle */}
@@ -44,7 +44,7 @@ export default function HappyWork() {
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              className="relative z-10 flex h-36 w-36 items-center justify-center rounded-full border border-border-default bg-surface-card shadow-card-hover sm:h-44 sm:w-44"
+              className="relative z-10 flex h-36 w-36 items-center justify-center rounded-full  bg-surface-card shadow-card-hover sm:h-44 sm:w-44"
             >
               <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-brand-soft sm:h-28 sm:w-28">
                 <Image
@@ -75,7 +75,7 @@ export default function HappyWork() {
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              className="absolute left-0 top-[14%] flex items-center gap-2 rounded-card border border-border-default bg-surface-card px-3 py-2.5 shadow-subtle sm:left-2"
+              className="absolute left-0 top-[14%] flex items-center gap-2 rounded-card  bg-surface-card px-3 py-2.5 shadow-subtle sm:left-2"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-control bg-status-warning-bg text-status-warning">
                 <RiSunFill size={17} />
@@ -93,7 +93,7 @@ export default function HappyWork() {
                 ease: "easeInOut",
                 delay: 0.4,
               }}
-              className="absolute bottom-[15%] right-0 flex items-center gap-2 rounded-card border border-border-default bg-surface-card px-3 py-2.5 shadow-subtle sm:right-1"
+              className="absolute bottom-[15%] right-0 flex items-center gap-2 rounded-card  bg-surface-card px-3 py-2.5 shadow-subtle sm:right-1"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-soft text-brand-dark">
                 <RiSparklingFill size={17} />

@@ -191,7 +191,7 @@ export default function CategorySelect({
               maxHeight: coords.maxHeight,
               zIndex: 9999,
             }}
-            className="flex flex-col overflow-hidden rounded-panel border border-border-default bg-surface-card shadow-lg animate-in fade-in duration-100"
+            className="flex flex-col overflow-hidden rounded-panel bg-surface-card shadow-lg animate-in fade-in duration-100"
           >
             {/* Search bar inside dropdown */}
             <div className="flex items-center gap-2 border-b border-border-subtle px-2.5 py-2">

@@ -8,9 +8,9 @@ export const inputVariants = cva(
     variants: {
       variant: {
         default:
-          "border-border-default hover:border-border-strong focus:border-brand focus-visible:ring-2 focus-visible:ring-focus-ring",
+          "border-transparent focus:border-brand focus-visible:ring-2 focus-visible:ring-focus-ring",
         subtle:
-          "border-border-subtle bg-surface-subtle hover:border-border-default hover:bg-surface-base focus:border-brand focus-visible:ring-2 focus-visible:ring-focus-ring",
+          "border-border-subtle bg-surface-subtle hover:bg-surface-base focus:border-brand focus-visible:ring-2 focus-visible:ring-focus-ring",
         error:
           "border-status-error text-text-primary focus:border-status-error focus-visible:ring-2 focus-visible:ring-status-error/20",
       },
@@ -64,6 +64,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             type={type}
             disabled={disabled}
+            aria-invalid={Boolean(error) || undefined}
             className={cn(
               inputVariants({ variant: computedVariant, inputSize }),
               leftIcon && "pl-9",
@@ -86,6 +87,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         type={type}
         disabled={disabled}
+        aria-invalid={Boolean(error) || undefined}
         className={cn(
           inputVariants({ variant: computedVariant, inputSize }),
           className

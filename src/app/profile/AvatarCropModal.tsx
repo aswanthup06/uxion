@@ -314,7 +314,7 @@ export default function AvatarCropModal({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+      <div className="flex items-center justify-between gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
         <div>
           {(zoom > 1 || offset.x !== 0 || offset.y !== 0) && (
             <button

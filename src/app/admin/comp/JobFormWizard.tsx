@@ -1846,7 +1846,7 @@ export default function JobFormWizard({
         {/* Public Hero vs Admin Header */}
         {mode === "public" ? (
           !skipHero && currentStep === 1 && !hasStartedWizard ? (
-            <div className="mb-10 overflow-hidden border-b border-border-default/40 pb-12">
+            <div className="mb-10 overflow-hidden /40 pb-12">
               <div className="grid items-center gap-8 lg:min-h-[510px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
                 <div className="relative z-10 py-5 lg:py-8">
                   {/* Eyebrow */}
@@ -1918,7 +1918,7 @@ export default function JobFormWizard({
               </div>
 
               {/* Feature row, full width with clean responsive card styling */}
-              <dl className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-0 lg:divide-x lg:divide-border-default/40 border-t border-border-default/40 pt-8">
+              <dl className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 lg:gap-0 lg:divide-x lg:divide-border-default/40 /40 pt-8">
                 {[
                   { icon: RiMailFill, title: "Direct applications", body: "Resumes land directly in your official HR email." },
                   { icon: RiSparklingFill, title: "AI auto-fill", body: "Paste a draft JD and Gemini fills every step." },
@@ -1927,7 +1927,7 @@ export default function JobFormWizard({
                 ].map(({ icon: Icon, title, body }) => (
                   <div
                     key={title}
-                    className="rounded-card border border-border-default/60 bg-surface-card/60 p-4 sm:p-5 lg:rounded-none lg:border-none lg:bg-transparent lg:p-0 lg:px-6 lg:first:pl-0 lg:last:pr-0"
+                    className="rounded-card /60 bg-surface-card/60 p-4 sm:p-5 lg:rounded-none lg:border-none lg:bg-transparent lg:p-0 lg:px-6 lg:first:pl-0 lg:last:pr-0"
                   >
                     <dt className="flex items-center gap-2 text-xs font-semibold text-text-primary sm:text-sm sm:font-medium">
                       <Icon size={15} className="shrink-0 text-brand" />
@@ -1939,7 +1939,7 @@ export default function JobFormWizard({
               </dl>
             </div>
           ) : (
-            <header className="mb-6 flex flex-col gap-1 border-b border-border-default/40 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <header className="mb-6 flex flex-col gap-1 /40 pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h1 className="text-lg font-bold tracking-tight text-text-primary sm:text-xl">
                   Post a Tech Opening
@@ -1965,7 +1965,7 @@ export default function JobFormWizard({
           )
         ) : (
           /* Admin / Edit Header */
-          <header className="mb-8 border-b border-border-default/40 pb-5">
+          <header className="mb-8 /40 pb-5">
             <h1 className="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">
               {mode === "edit" ? "Edit Job Listing" : "Add New Job"}
             </h1>
@@ -1980,7 +1980,7 @@ export default function JobFormWizard({
         <div id="post-job-form" className="scroll-mt-20" />
         {/* Guest Reminder Banner for Public Mode */}
         {!authLoading && mode === "public" && !user && (
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-control border border-border-default bg-surface-card p-3.5 sm:px-4 shadow-subtle">
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-control bg-surface-card p-3.5 sm:px-4 shadow-subtle">
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
                 <RiUser3Fill size={14} />
@@ -2071,12 +2071,12 @@ export default function JobFormWizard({
                 {/* Extraction tags preview */}
                 <div className="flex flex-wrap items-center gap-1.5 text-3xs text-text-muted">
                   <span className="font-semibold text-text-secondary">Auto-extracts:</span>
-                  <span className="rounded-control bg-surface-card px-2 py-0.5 border border-border-default/60 text-text-secondary">Role & Category</span>
-                  <span className="rounded-control bg-surface-card px-2 py-0.5 border border-border-default/60 text-text-secondary">Company & City</span>
-                  <span className="rounded-control bg-surface-card px-2 py-0.5 border border-border-default/60 text-text-secondary">Work Mode & Type</span>
-                  <span className="rounded-control bg-surface-card px-2 py-0.5 border border-border-default/60 text-text-secondary">Experience & Salary</span>
-                  <span className="rounded-control bg-surface-card px-2 py-0.5 border border-border-default/60 text-text-secondary">Contact Email</span>
-                  <span className="rounded-control bg-surface-card px-2 py-0.5 border border-border-default/60 text-text-secondary">Description</span>
+                  <span className="rounded-control bg-surface-card px-2 py-0.5 /60 text-text-secondary">Role & Category</span>
+                  <span className="rounded-control bg-surface-card px-2 py-0.5 /60 text-text-secondary">Company & City</span>
+                  <span className="rounded-control bg-surface-card px-2 py-0.5 /60 text-text-secondary">Work Mode & Type</span>
+                  <span className="rounded-control bg-surface-card px-2 py-0.5 /60 text-text-secondary">Experience & Salary</span>
+                  <span className="rounded-control bg-surface-card px-2 py-0.5 /60 text-text-secondary">Contact Email</span>
+                  <span className="rounded-control bg-surface-card px-2 py-0.5 /60 text-text-secondary">Description</span>
                 </div>
 
                 {/* Textarea */}
@@ -2169,7 +2169,7 @@ export default function JobFormWizard({
           {/* Progress Section (Left Sidebar on Desktop, Compact Stepper on Mobile) */}
           <aside className="w-full md:w-64 lg:w-72 shrink-0">
             {/* Mobile Stepper (< md) */}
-            <div className="md:hidden mb-6 rounded-control border border-border-default/60 bg-surface-card p-3.5 shadow-subtle">
+            <div className="md:hidden mb-6 rounded-control /60 bg-surface-card p-3.5 shadow-subtle">
               <div className="flex items-center justify-between text-xs mb-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="font-mono text-2xs font-bold text-brand shrink-0">
@@ -2552,7 +2552,7 @@ export default function JobFormWizard({
                           return (
                             <span
                               key={office.city}
-                              className="inline-flex items-center gap-1.5 rounded-control border border-border-default bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-primary"
+                              className="inline-flex items-center gap-1.5 rounded-control bg-surface-subtle px-2.5 py-1 text-xs font-medium text-text-primary"
                             >
                               <span className="font-semibold">{displayCity}</span>
                               {displayState && (
@@ -2576,7 +2576,7 @@ export default function JobFormWizard({
                   </div>
 
                   {/* 2. Candidate Residency / Eligibility Scope */}
-                  <div className="space-y-3 border-t border-border-default/40 pt-5">
+                  <div className="space-y-3 /40 pt-5">
                     <div className="flex items-center justify-between mb-1.5">
                       <label className={`${labelClass} mb-0`}>Candidate Residency & Eligibility</label>
                       <span className="hidden sm:inline-flex text-3xs text-text-muted font-mono">1-5 or ← / → to switch</span>
@@ -2708,7 +2708,7 @@ export default function JobFormWizard({
 
                     {/* Feedback helper when COMPANY_STATE is selected */}
                     {form.candidatePreference === "COMPANY_STATE" && (
-                      <div className="rounded-control border border-border-default/60 bg-surface-subtle/50 px-3 py-2 text-xs text-text-secondary">
+                      <div className="rounded-control /60 bg-surface-subtle/50 px-3 py-2 text-xs text-text-secondary">
                         {(() => {
                           const states = getOfficeStates(form.selectedOffices);
                           if (states.length > 0) {
@@ -2732,7 +2732,7 @@ export default function JobFormWizard({
 
                     {/* Feedback helper when EXACT_LOCATION is selected */}
                     {form.candidatePreference === "EXACT_LOCATION" && (
-                      <div className="rounded-control border border-border-default/60 bg-surface-subtle/50 px-3 py-2 text-xs text-text-secondary">
+                      <div className="rounded-control /60 bg-surface-subtle/50 px-3 py-2 text-xs text-text-secondary">
                         {form.selectedOffices.length > 0 ? (
                           <span className="flex items-center gap-1.5">
                             <RiCheckboxCircleFill size={13} className="shrink-0 text-brand" />
@@ -2750,7 +2750,7 @@ export default function JobFormWizard({
 
                     {/* Specific targets selector if chosen */}
                     {form.candidatePreference === "SPECIFIC_LOCATION" && (
-                      <div className="mt-3 space-y-2 rounded-control border border-border-default bg-surface-subtle/40 p-3.5">
+                      <div className="mt-3 space-y-2 rounded-control bg-surface-subtle/40 p-3.5">
                         <label className={labelClass}>
                           Add Allowed Cities or States
                         </label>
@@ -2771,7 +2771,7 @@ export default function JobFormWizard({
                             {form.preferredTargets.map((target) => (
                               <span
                                 key={target.name}
-                                className="inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-card px-2 py-0.5 text-xs text-text-primary"
+                                className="inline-flex items-center gap-1 rounded-control bg-surface-card px-2 py-0.5 text-xs text-text-primary"
                               >
                                 <span>{target.name}</span>
                                 <span className="text-3xs text-text-muted">
@@ -3031,7 +3031,7 @@ export default function JobFormWizard({
                               maxLength={1000}
                               onChange={(e) => setAiCustomInstruction(e.target.value)}
                               placeholder="Give instructions (e.g. 'Expand with 8 responsibilities', 'Focus on Figma & mobile design', 'Make it detailed')..."
-                              className="w-full rounded-control border border-border-default bg-surface-card px-3 py-2 text-xs text-text-primary placeholder:text-text-muted/70 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand shadow-subtle"
+                              className="w-full rounded-control bg-surface-card px-3 py-2 text-xs text-text-primary placeholder:text-text-muted/70 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand shadow-subtle"
                             />
                           </div>
 
@@ -3110,11 +3110,11 @@ export default function JobFormWizard({
                     <div
                       className={`rounded-control border bg-surface-card p-4 sm:p-5 shadow-subtle min-h-[260px] transition-[border-color,box-shadow] ${fieldErrors.description
                         ? "border-status-error ring-1 ring-status-error/30"
-                        : "border-border-default focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20"
+                        :"border-transparent focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20"
                         }`}
                     >
                       {/* Fixed Header: Title on Left, Edit & Preview on Right */}
-                      <div className="mb-3.5 flex items-center justify-between border-b border-border-default/60 pb-2.5">
+                      <div className="mb-3.5 flex items-center justify-between /60 pb-2.5">
                         <div className="flex items-center gap-2">
                           <span className="inline-block h-2 w-2 rounded-full bg-brand" />
                           <span className="text-xs font-semibold uppercase tracking-wider text-text-primary">
@@ -3180,7 +3180,7 @@ export default function JobFormWizard({
                             className="w-full bg-transparent p-0 text-sm leading-relaxed text-text-primary placeholder:text-text-muted/70 outline-none border-0 ring-0 focus:outline-none focus:ring-0"
                             required
                           />
-                          <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-border-default/30 pt-2 text-2xs text-text-muted">
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-1 /30 pt-2 text-2xs text-text-muted">
                             <span>
                               Tip: Press Enter on a bullet (<code className="rounded bg-surface-subtle px-1 py-0.5 text-text-secondary font-mono">•</code>) to automatically insert the next one.
                             </span>
@@ -3207,13 +3207,13 @@ export default function JobFormWizard({
                   </div>
 
                   {/* Live Preview Summary Card */}
-                  <div className="rounded-card border border-border-default bg-surface-subtle/50 p-5">
-                    <div className="flex items-center justify-between border-b border-border-default/50 pb-3">
+                  <div className="rounded-card bg-surface-subtle/50 p-5">
+                    <div className="flex items-center justify-between /50 pb-3">
                       <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
                         Listing Preview
                       </span>
                       <div className="flex items-center gap-1.5">
-                        <span className="rounded-control bg-surface-subtle px-2 py-0.5 text-2xs font-medium text-text-secondary border border-border-default/40">
+                        <span className="rounded-control bg-surface-subtle px-2 py-0.5 text-2xs font-medium text-text-secondary /40">
                           {form.category || "UI/UX & Product Design"}
                         </span>
                         <span className="rounded-control bg-brand-soft px-2 py-0.5 text-2xs font-semibold text-brand">
@@ -3231,7 +3231,7 @@ export default function JobFormWizard({
                       </p>
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border-default/40 pt-3 text-xs sm:grid-cols-4">
+                    <div className="mt-4 grid grid-cols-2 gap-3 /40 pt-3 text-xs sm:grid-cols-4">
                       <div>
                         <span className="text-text-muted block text-3xs uppercase font-semibold">
                           Location
@@ -3409,7 +3409,7 @@ export default function JobFormWizard({
           <div className="space-y-4">
             {/* Step list */}
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-control border border-border-default/60 bg-surface-subtle p-3.5">
+              <div className="rounded-control /60 bg-surface-subtle p-3.5">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control bg-brand/10 text-xs font-bold text-brand">
                     1
@@ -3423,7 +3423,7 @@ export default function JobFormWizard({
                 </p>
               </div>
 
-              <div className="rounded-control border border-border-default/60 bg-surface-subtle p-3.5">
+              <div className="rounded-control /60 bg-surface-subtle p-3.5">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control bg-brand/10 text-xs font-bold text-brand">
                     2
@@ -3437,7 +3437,7 @@ export default function JobFormWizard({
                 </p>
               </div>
 
-              <div className="rounded-control border border-border-default/60 bg-surface-subtle p-3.5">
+              <div className="rounded-control /60 bg-surface-subtle p-3.5">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control bg-brand/10 text-xs font-bold text-brand">
                     3
@@ -3451,7 +3451,7 @@ export default function JobFormWizard({
                 </p>
               </div>
 
-              <div className="rounded-control border border-border-default/60 bg-surface-subtle p-3.5">
+              <div className="rounded-control /60 bg-surface-subtle p-3.5">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control bg-brand/10 text-xs font-bold text-brand">
                     4

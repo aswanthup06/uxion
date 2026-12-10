@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
@@ -117,7 +116,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               Reload application
             </button>
 
-            <Link
+            <a
               href="/"
               style={{
                 backgroundColor: "#1f2937",
@@ -133,7 +132,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               }}
             >
               Return home
-            </Link>
+            </a>
           </div>
         </div>
       </body>

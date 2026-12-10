@@ -70,7 +70,7 @@ export default function AiReviewCard({
     <div
       role="region"
       aria-label="AI suggestion review"
-      className="rounded-panel border border-border-strong bg-brand-soft/45 p-4 shadow-subtle"
+      className="rounded-panel bg-brand-soft/45 p-4 shadow-subtle"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
@@ -107,7 +107,7 @@ export default function AiReviewCard({
       {/* Improve Summary */}
       {suggestion.type === "improve-summary" && (
         <div className="mt-3 space-y-3">
-          <div className="rounded-control border border-border-default bg-surface-card p-3 text-xs leading-relaxed text-text-primary">
+          <div className="rounded-control bg-surface-card p-3 text-xs leading-relaxed text-text-primary">
             {suggestion.suggestedSummary}
           </div>
           {suggestion.rationale && (
@@ -139,7 +139,7 @@ export default function AiReviewCard({
       {/* Rewrite Bullets */}
       {suggestion.type === "rewrite-bullets" && (
         <div className="mt-3 space-y-3">
-          <ul className="space-y-1.5 rounded-control border border-border-default bg-surface-card p-3 text-xs text-text-primary">
+          <ul className="space-y-1.5 rounded-control bg-surface-card p-3 text-xs text-text-primary">
             {suggestion.bullets.map((bullet, idx) => (
               <li key={idx} className="flex items-start gap-2 leading-relaxed">
                 <span className="text-brand">•</span>
@@ -192,7 +192,7 @@ export default function AiReviewCard({
       {suggestion.type === "suggest-skills" && (
         <div className="mt-3 space-y-3">
           {suggestion.suggestedSkills.length === 0 ? (
-            <p className="rounded-control border border-border-default bg-surface-card p-3 text-xs text-text-secondary">
+            <p className="rounded-control bg-surface-card p-3 text-xs text-text-secondary">
               Your skills list already covers the key technologies and competencies
               found in your experience and projects.
             </p>
@@ -253,7 +253,7 @@ export default function AiReviewCard({
       {suggestion.type === "tailor-to-jd" && (
         <div className="mt-3 space-y-3">
           {suggestion.summarySuggestion && (
-            <div className="rounded-control border border-border-default bg-surface-card p-3">
+            <div className="rounded-control bg-surface-card p-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-text-primary">
                   Tailored Summary Proposal
@@ -282,7 +282,7 @@ export default function AiReviewCard({
             return (
               <div
                 key={expItem.experienceId}
-                className="rounded-control border border-border-default bg-surface-card p-3"
+                className="rounded-control bg-surface-card p-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-text-primary">

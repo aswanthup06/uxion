@@ -10,7 +10,7 @@ export function TemplateThumbnail({
   active: boolean;
 }) {
   const frameClass = `relative aspect-[4/5] w-11 shrink-0 overflow-hidden rounded-none border bg-surface-card ${
-    active ? "border-brand ring-1 ring-brand/30" : "border-border-default"
+    active ?"border-brand ring-1 ring-brand/30" :"border-transparent"
   }`;
 
   if (template === "bold") {
@@ -80,7 +80,7 @@ export function TemplateThumbnail({
     return (
       <div className={`${frameClass} bg-surface-subtle`} aria-hidden="true">
         <div className="flex h-full flex-col justify-between p-1.5">
-          <div className="flex items-center justify-between border-b border-border-default pb-1">
+          <div className="flex items-center justify-between pb-1">
             <span className="h-1 w-4 rounded-[1px] bg-[#12231B]" />
             <span className="h-1 w-1 rounded-full bg-brand-accent" />
           </div>
@@ -90,7 +90,7 @@ export function TemplateThumbnail({
             <span className="block h-1 w-7 rounded-[1px] bg-[#12231B]/70" />
             <span className="block h-2 w-0.5 bg-brand" />
           </div>
-          <div className="flex items-center justify-between border-t border-border-default pt-1">
+          <div className="flex items-center justify-between pt-1">
             <span className="h-2 w-2 rounded-[1px] bg-[#12231B]/85" />
             <span className="h-1 w-3 rounded-[1px] bg-brand/70" />
           </div>
@@ -111,13 +111,13 @@ export function TemplateThumbnail({
             <span className="block h-1.5 w-4 rounded-[1px] bg-[#12231B]" />
             <span className="block h-1.5 w-6 rounded-[1px] bg-brand" />
             <span className="block h-1 w-7 rounded-[1px] bg-[#12231B]/75" />
-            <div className="grid grid-cols-3 border-y border-border-strong py-1">
+            <div className="grid grid-cols-3 py-1">
               <span className="h-1.5 border-r border-[#C8DDD0]" />
               <span className="h-1.5 border-r border-[#C8DDD0]" />
               <span className="h-1.5" />
             </div>
           </div>
-          <div className="flex items-center justify-between border-t border-border-strong bg-brand-soft px-1.5 py-1">
+          <div className="flex items-center justify-between bg-brand-soft px-1.5 py-1">
             <span className="h-2 w-2 rounded-[1px] bg-[#0C2D20]" />
             <span className="h-1 w-3 rounded-[1px] bg-brand/75" />
           </div>

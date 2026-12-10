@@ -338,7 +338,7 @@ function CandidateCardItem({
                     e.stopPropagation();
                     onHideOwnProfile();
                   }}
-                  className="inline-flex h-7.5 cursor-pointer items-center justify-center rounded-control border border-border-default px-2.5 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-7.5 cursor-pointer items-center justify-center rounded-control px-2.5 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isHidingProfile ? "Hiding..." : "Hide profile"}
                 </button>

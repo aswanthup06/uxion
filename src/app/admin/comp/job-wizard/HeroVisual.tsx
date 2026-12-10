@@ -14,7 +14,7 @@ export function HeroVisual() {
   return (
     <div className="relative mx-auto flex w-full max-w-[460px] flex-col items-center justify-center sm:py-8">
       {/* Main Job Listing Preview Card */}
-      <div className="relative z-10 w-full rounded-panel border border-border-default bg-surface-card p-6 shadow-card space-y-5">
+      <div className="relative z-10 w-full rounded-panel bg-surface-card p-6 shadow-card space-y-5">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider text-brand">
@@ -28,7 +28,7 @@ export function HeroVisual() {
 
         {/* Role & Company */}
         <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-border-default bg-brand-soft text-brand">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
             <RiBriefcase2Fill size={18} />
           </div>
           <div className="min-w-0">
@@ -76,7 +76,7 @@ export function HeroVisual() {
       </div>
 
       {/* Single subtle floating badge */}
-      <div className="mt-3 flex items-center gap-2 rounded-card border border-border-default bg-surface-card px-3.5 py-2.5 text-2xs font-semibold text-text-primary shadow-subtle sm:mt-0 sm:absolute sm:-bottom-1 sm:-left-4 sm:z-20">
+      <div className="mt-3 flex items-center gap-2 rounded-card bg-surface-card px-3.5 py-2.5 text-2xs font-semibold text-text-primary shadow-subtle sm:mt-0 sm:absolute sm:-bottom-1 sm:-left-4 sm:z-20">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-pill bg-brand-soft text-brand">
           <RiTimeFill size={13} />
         </span>

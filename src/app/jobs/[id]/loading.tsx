@@ -1,6 +1,6 @@
 export default function JobDetailsLoading() {
   return (
-    <main className="min-h-screen bg-surface-base text-text-primary">
+    <div className="flex-1 bg-surface-base text-text-primary">
       <div className="mx-auto w-full max-w-4xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12 animate-pulse">
         {/* Header Skeleton (matches JobDetailsClient header pb-2) */}
         <header className="pb-2">
@@ -91,7 +91,7 @@ export default function JobDetailsLoading() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 

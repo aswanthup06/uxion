@@ -15,8 +15,8 @@ function hue(s: string) {
 /** Wraps rows in one bordered table with a column header (desktop). */
 export function JobTable({ children }: { children: React.ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-panel border border-border-default bg-surface-card shadow-subtle">
-      <div className={`hidden border-b border-border-default bg-surface-subtle px-5 py-2.5 text-xs font-medium text-text-secondary ${COLS}`}>
+    <div className="overflow-hidden rounded-panel  bg-surface-card shadow-subtle">
+      <div className={`hidden  bg-surface-subtle px-5 py-2.5 text-xs font-medium text-text-secondary ${COLS}`}>
         <span>Role</span>
         <span>Location</span>
         <span>Experience</span>

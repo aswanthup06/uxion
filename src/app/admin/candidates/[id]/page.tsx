@@ -288,7 +288,7 @@ export default function AdminCandidateDetailPage() {
 
   if (error || !candidate) {
     return (
-      <div className="min-h-screen bg-surface-base px-4 py-12">
+      <div className="flex-1 bg-surface-base px-4 py-12">
         <div className="mx-auto max-w-xl text-center">
           <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-status-error-bg text-status-error">
             <RiAlertFill size={24} />
@@ -334,7 +334,7 @@ export default function AdminCandidateDetailPage() {
       .toUpperCase() || "C";
 
   return (
-    <div className="min-h-screen bg-surface-base text-text-primary antialiased">
+    <div className="flex-1 bg-surface-base text-text-primary antialiased">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         {/* HERO CARD */}
         <div className="rounded-panel bg-surface-card p-6 sm:p-8">

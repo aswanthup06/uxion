@@ -212,7 +212,7 @@ export default function AiSidekickDrawer({
   return (
     <aside
       aria-label="AI Recruiter Sidekick"
-      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col border-l border-border-default bg-surface-card shadow-2xl transition-all duration-200 sm:w-[440px]"
+      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col bg-surface-card shadow-2xl transition-all duration-200 sm:w-[440px]"
     >
       {/* Header */}
       <div className="flex shrink-0 items-center justify-between border-b border-border-subtle bg-surface-card px-4 py-3.5">
@@ -375,7 +375,7 @@ export default function AiSidekickDrawer({
               {autoFixableChecks.map((check) => (
                 <div
                   key={check.id}
-                  className="rounded-control border border-border-default bg-surface-base p-2.5 shadow-2xs space-y-1.5"
+                  className="rounded-control bg-surface-base p-2.5 shadow-2xs space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-2xs font-semibold text-text-primary">
@@ -431,7 +431,7 @@ export default function AiSidekickDrawer({
               {nonFixableChecks.slice(0, 5).map((check) => (
                 <div
                   key={check.id}
-                  className="rounded-control border border-border-default bg-surface-subtle/50 p-2.5 text-xs space-y-1"
+                  className="rounded-control bg-surface-subtle/50 p-2.5 text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-text-primary">
@@ -507,7 +507,7 @@ export default function AiSidekickDrawer({
                   className={`max-w-[90%] rounded-card px-3.5 py-2.5 text-xs leading-relaxed ${
                     msg.sender === "user"
                       ? "bg-brand text-text-inverse font-medium"
-                      : "border border-border-default bg-surface-subtle text-text-primary"
+                      :" bg-surface-subtle text-text-primary"
                   }`}
                 >
                   <p>{msg.text}</p>
@@ -515,7 +515,7 @@ export default function AiSidekickDrawer({
 
                 {/* Proposed Summary Diff Card */}
                 {msg.proposedSummary && (
-                  <div className="mt-2 w-full rounded-control border border-border-strong bg-surface-base p-3 shadow-2xs space-y-2">
+                  <div className="mt-2 w-full rounded-control bg-surface-base p-3 shadow-2xs space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-2xs font-bold text-text-primary">
                         Suggested Professional Summary:
@@ -542,7 +542,7 @@ export default function AiSidekickDrawer({
 
                 {/* Proposed Bullets Diff Card */}
                 {msg.proposedBullets && (
-                  <div className="mt-2 w-full rounded-control border border-border-strong bg-surface-base p-3 shadow-2xs space-y-2">
+                  <div className="mt-2 w-full rounded-control bg-surface-base p-3 shadow-2xs space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-2xs font-bold text-text-primary">
                         Suggested Bullets ({msg.proposedBullets.roleLabel}):
@@ -614,7 +614,7 @@ export default function AiSidekickDrawer({
                 onKeyDown={handleKeyDown}
                 placeholder="Ask co-pilot to polish bullets, add metrics..."
                 disabled={isAiLoading}
-                className="min-w-0 flex-1 rounded-control border border-border-default bg-surface-base px-3 py-2 text-xs text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                className="min-w-0 flex-1 rounded-control bg-surface-base px-3 py-2 text-xs text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
               />
               <button
                 type="button"
@@ -654,7 +654,7 @@ export default function AiSidekickDrawer({
               value={targetJobDescription}
               onChange={(e) => onJobDescriptionChange(e.target.value)}
               placeholder="Paste requirements, responsibilities, or keywords from the job posting..."
-              className="min-h-[110px] w-full rounded-control border border-border-default bg-surface-base p-2.5 text-xs text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+              className="min-h-[110px] w-full rounded-control bg-surface-base p-2.5 text-xs text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             />
             <div className="text-right text-3xs tabular-nums text-text-muted">
               {targetJobDescription.length} / 8,000
@@ -664,7 +664,7 @@ export default function AiSidekickDrawer({
           {targetJobDescription.trim() ? (
             <div className="space-y-3">
               {/* Match Score Card */}
-              <div className="flex items-center justify-between rounded-card border border-border-default bg-surface-subtle p-3">
+              <div className="flex items-center justify-between rounded-card bg-surface-subtle p-3">
                 <div>
                   <span className="text-2xs font-semibold text-text-secondary">
                     Estimated Term Coverage
@@ -718,7 +718,7 @@ export default function AiSidekickDrawer({
                     {atsAnalysis.keywordAnalysis.missingKeywords.slice(0, 12).map((kw) => (
                       <span
                         key={kw}
-                        className="rounded bg-surface-subtle px-2 py-0.5 text-2xs font-medium text-text-secondary border border-border-default"
+                        className="rounded bg-surface-subtle px-2 py-0.5 text-2xs font-medium text-text-secondary"
                       >
                         {kw}
                       </span>

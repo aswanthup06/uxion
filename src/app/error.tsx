@@ -21,7 +21,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <main className="fixed inset-0 flex h-dvh w-full flex-col overflow-hidden bg-surface-base text-text-primary">
+    <div className="flex flex-1 w-full flex-col overflow-y-auto bg-surface-base text-text-primary">
       {/* Minimal header */}
       <header className="flex shrink-0 items-center justify-between px-6 py-5 sm:px-10 sm:py-7">
         <Link
@@ -121,6 +121,6 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
           ZENOWAY
         </span>
       </footer>
-    </main>
+    </div>
   );
 }

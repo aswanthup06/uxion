@@ -9,7 +9,6 @@ import {
   RiEyeFill,
   RiLayoutGridFill,
   RiPencilFill,
-  RiStarFill,
   RiStarLine,
 } from "react-icons/ri";
 import type { CandidateProject } from "@/context/AuthContext";
@@ -109,15 +108,7 @@ export function FeaturedProjectSection({
   return (
     <section className="space-y-3.5 pb-8 pt-2 sm:pb-10">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <SectionHeading>Featured project</SectionHeading>
-          {editable && (
-            <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2 py-0.5 text-3xs font-semibold text-brand">
-              <RiStarFill size={10} />
-              <span>Pinned</span>
-            </span>
-          )}
-        </div>
+        <SectionHeading>Featured project</SectionHeading>
 
         {editable && (
           <div className="flex items-center gap-2">
@@ -252,18 +243,7 @@ export function MoreProjectsSection({
   if (editable && totalProjectsCount === 0) {
     return (
       <section className="space-y-4">
-        <div className="flex items-baseline justify-between gap-2">
-          <SectionHeading>Projects</SectionHeading>
-          {onAddNew && (
-            <button
-              type="button"
-              onClick={onAddNew}
-              className="text-xs font-semibold text-brand hover:underline cursor-pointer"
-            >
-              + Add project
-            </button>
-          )}
-        </div>
+        <SectionHeading>Projects</SectionHeading>
 
         <div className="rounded-control bg-surface-card p-5 text-center">
           <p className="text-xs text-text-muted">
@@ -288,18 +268,7 @@ export function MoreProjectsSection({
   if (editable && otherProjects.length === 0) {
     return (
       <section className="space-y-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <SectionHeading>More projects</SectionHeading>
-          {onAddNew && (
-            <button
-              type="button"
-              onClick={onAddNew}
-              className="text-xs font-semibold text-brand hover:underline cursor-pointer"
-            >
-              + Add project
-            </button>
-          )}
-        </div>
+        <SectionHeading>More projects</SectionHeading>
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-surface-card px-4 py-3 text-xs">
           <span className="text-text-muted">
             Add more projects to list below and switch which one is featured at the top.
@@ -541,7 +510,7 @@ export function ProjectPreviewModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control border border-border-default bg-surface-base px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle"
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-control bg-surface-base px-4 text-xs font-semibold text-text-secondary transition hover:bg-surface-subtle"
               >
                 Close
               </button>

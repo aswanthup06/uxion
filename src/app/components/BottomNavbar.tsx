@@ -44,11 +44,11 @@ export default function BottomNavbar() {
   const profileHref = user || authLoading ? ownProfilePath : "/login";
 
   return (
-    <div
-      aria-label="Mobile Navigation"
-      className="fixed inset-x-3 bottom-[max(0.6rem,env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-md transition-all duration-200 md:hidden"
-    >
-      <nav className="relative flex h-[62px] items-center justify-around rounded-xl border border-border-default/80 bg-surface-card/90 px-1.5 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.12),0_4px_10px_-2px_rgba(0,0,0,0.06)] backdrop-blur-2xl transition-colors dark:border-white/10 dark:bg-surface-card/92 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+    <div className="fixed inset-x-3 bottom-[max(0.6rem,env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-md transition-all duration-200 md:hidden">
+      <nav
+        aria-label="Mobile Navigation"
+        className="relative flex h-[62px] items-center justify-around rounded-xl /80 bg-surface-card/90 px-1.5 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.12),0_4px_10px_-2px_rgba(0,0,0,0.06)] backdrop-blur-2xl transition-colors dark:border-white/10 dark:bg-surface-card/92 dark:shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
+      >
         {/* 1. Jobs Tab */}
         <Link
           href="/jobs"
@@ -109,7 +109,7 @@ export default function BottomNavbar() {
             onClick={() => pathname !== "/post-job" && setPendingPath("/post-job")}
             aria-label="Post a Job"
             aria-current={isPostJob ? "page" : undefined}
-            className="group flex h-10 w-10 items-center justify-center rounded-full bg-brand text-text-inverse shadow-subtle transition-all duration-200 active:scale-95 hover:bg-brand-hover"
+            className="group flex h-11 w-11 items-center justify-center rounded-full bg-brand text-text-inverse shadow-subtle transition-all duration-200 active:scale-95 hover:bg-brand-hover"
           >
             <RiAddLine
               size={20}

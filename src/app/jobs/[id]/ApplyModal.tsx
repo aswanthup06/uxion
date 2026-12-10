@@ -445,7 +445,7 @@ export default function ApplyModal({
 
       <div className="mt-4 space-y-3">
         {/* Email Card */}
-        <div className="rounded-card border border-border-default bg-surface-subtle p-3">
+        <div className="rounded-card bg-surface-subtle p-3">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-text-muted">
               Employer recruitment email
@@ -616,7 +616,7 @@ export default function ApplyModal({
         {isUnlocked && (
           <div className="space-y-3">
             {/* Suggested subject line */}
-            <div className="rounded-card border border-border-default bg-surface-subtle p-3.5">
+            <div className="rounded-card bg-surface-subtle p-3.5">
               <p className="text-xs font-medium text-text-muted">
                 Suggested subject line
               </p>

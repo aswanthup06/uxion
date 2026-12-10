@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  RiArrowLeftLine,
   RiArrowRightUpLine,
   RiBriefcase4Fill,
   RiBuilding2Fill,
@@ -18,11 +17,13 @@ import {
   RiLinkedinBoxFill,
   RiLockFill,
   RiLockUnlockFill,
+  RiMailFill,
   RiMapPin2Fill,
+  RiPhoneFill,
   RiStackFill,
 } from "react-icons/ri";
 import { useAuth, type CandidateProject } from "@/context/AuthContext";
-import { getPublicProfilePath } from "@/lib/validation/username";
+import { LinkPlatformIcon } from "@/app/profile/LinkPlatformIcon";
 import CandidateDetailSkeleton from "@/app/components/CandidateDetailSkeleton";
 import Modal from "@/app/components/Modal";
 import {
@@ -104,6 +105,8 @@ export default function ProfilePreviewPage() {
     headline,
     location,
     phone,
+    expectedSalary,
+    noticePeriod,
     summary,
     resumeUrl,
     resumeName,
@@ -134,7 +137,7 @@ export default function ProfilePreviewPage() {
     activeLinks.length > 0;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
+    <div className="flex-1 overflow-x-hidden bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
       <style>{`
         @keyframes hero-in {
           from { opacity: 0; transform: translateY(10px); }
@@ -193,18 +196,6 @@ export default function ProfilePreviewPage() {
                 <span>Unlocked</span>
               </button>
             </div>
-
-            <Link
-              href={
-                user
-                  ? getPublicProfilePath({ id: user.id, username: profile?.username })
-                  : "/profile"
-              }
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
-            >
-              <RiArrowLeftLine size={13} />
-              <span>Back to Edit</span>
-            </Link>
           </div>
         </div>
       </div>
@@ -287,14 +278,14 @@ export default function ProfilePreviewPage() {
                 )}
                 {activeLinks.map((l) => (
                   <a
-                    key={l.label}
+                    key={`${l.label}-${l.href}`}
                     href={l.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-text-secondary transition hover:text-brand"
+                    className="inline-flex items-center gap-1.5 font-medium text-brand transition hover:underline"
                   >
-                    {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
-                    {l.label}
+                    <LinkPlatformIcon url={l.href} size={13} />
+                    <span>{l.label}</span>
                   </a>
                 ))}
               </div>
@@ -316,16 +307,27 @@ export default function ProfilePreviewPage() {
             >
               {isUnlockedPreview ? (
                 resumeUrl ? (
-                  <a
-                    href="/api/profile/resume?download=1"
-                    download={resumeName}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
-                  >
-                    <RiDownloadLine size={13} />
-                    <span>Download Resume PDF</span>
-                  </a>
+                  <>
+                    <a
+                      href="/api/profile/resume"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
+                    >
+                      <RiEyeFill size={13} />
+                      <span>View Resume</span>
+                    </a>
+                    <a
+                      href="/api/profile/resume?download=1"
+                      download={resumeName}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-4 text-xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand active:scale-[0.98]"
+                    >
+                      <RiDownloadLine size={13} />
+                      <span>Download PDF</span>
+                    </a>
+                  </>
                 ) : (
                   <span className="inline-flex h-9 items-center gap-2 rounded-control bg-brand-soft px-4 text-xs font-semibold text-brand">
                     <span
@@ -412,37 +414,70 @@ export default function ProfilePreviewPage() {
             </section>
 
             {isUnlockedPreview ? (
-              <section className="space-y-2.5 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
-                <Heading>Contact Info</Heading>
-                <div className="space-y-2 text-xs">
-                  <div className="inline-flex items-center gap-1.5 text-2xs font-semibold text-brand">
-                    <span
-                      aria-hidden="true"
-                      className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand text-text-inverse"
-                    >
-                      <RiCheckLine size={10} />
-                    </span>
-                    <span>Visible when unlocked</span>
-                  </div>
-                  <div className="space-y-1 font-medium">
-                    {email && (
-                      <a
-                        href={`mailto:${email}`}
-                        className="block break-all text-brand hover:underline"
-                      >
-                        {email}
-                      </a>
-                    )}
-                    {phone && (
-                      <a
-                        href={`tel:${phone.replace(/\s/g, "")}`}
-                        className="block text-text-secondary hover:text-brand"
-                      >
-                        {phone}
-                      </a>
-                    )}
-                  </div>
+              <section className="rounded-control bg-surface-card p-3.5 text-xs space-y-2.5">
+                <div className="flex items-center gap-1.5 font-semibold text-brand">
+                  <RiLockUnlockFill size={12} />
+                  <span>Direct Contact Unlocked</span>
                 </div>
+                <div className="space-y-1.5 text-2xs">
+                  {email && (
+                    <a
+                      href={`mailto:${email}`}
+                      className="flex items-center gap-1.5 font-medium text-text-primary hover:text-brand hover:underline break-all"
+                    >
+                      <RiMailFill size={12} className="shrink-0 text-brand" />
+                      <span>{email}</span>
+                    </a>
+                  )}
+                  {phone && (
+                    <a
+                      href={`tel:${phone.replace(/\s/g, "")}`}
+                      className="flex items-center gap-1.5 font-medium text-text-primary hover:text-brand hover:underline"
+                    >
+                      <RiPhoneFill size={12} className="shrink-0 text-brand" />
+                      <span>{phone}</span>
+                    </a>
+                  )}
+                  {expectedSalary && (
+                    <p className="text-text-secondary">
+                      Expected CTC:{" "}
+                      <span className="font-semibold text-text-primary">
+                        {expectedSalary}
+                      </span>
+                    </p>
+                  )}
+                  {noticePeriod && (
+                    <p className="text-text-secondary">
+                      Notice Period:{" "}
+                      <span className="font-semibold text-text-primary">
+                        {noticePeriod}
+                      </span>
+                    </p>
+                  )}
+                </div>
+                {resumeUrl && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <a
+                      href="/api/profile/resume"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-control bg-brand-soft py-1.5 text-2xs font-semibold text-brand transition hover:bg-brand-soft/80"
+                    >
+                      <RiEyeFill size={12} />
+                      <span>View Resume</span>
+                    </a>
+                    <a
+                      href="/api/profile/resume?download=1"
+                      download={resumeName || "Resume.pdf"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-control bg-surface-subtle py-1.5 text-2xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand"
+                    >
+                      <RiDownloadLine size={12} />
+                      <span>Download PDF</span>
+                    </a>
+                  </div>
+                )}
               </section>
             ) : (
               <section className="rounded-control bg-surface-card p-3.5 text-xs">
@@ -672,17 +707,17 @@ export default function ProfilePreviewPage() {
                 <div className="grid gap-3 sm:grid-cols-3">
                   {activeLinks.map((l) => (
                     <a
-                      key={l.label}
+                      key={`${l.label}-${l.href}`}
                       href={l.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-text-secondary transition-colors hover:bg-brand-soft hover:text-brand"
+                      className="flex items-center justify-between rounded-control bg-surface-card p-3 text-xs text-brand transition-colors hover:bg-brand-soft"
                     >
-                      <span className="flex items-center gap-2">
-                        {LINK_ICONS[l.label] || <RiExternalLinkLine size={13} />}
-                        <span className="font-semibold">{l.label}</span>
+                      <span className="flex items-center gap-2 min-w-0">
+                        <LinkPlatformIcon url={l.href} size={13} className="shrink-0" />
+                        <span className="font-semibold truncate">{l.label}</span>
                       </span>
-                      <RiArrowRightUpLine size={13} />
+                      <RiArrowRightUpLine size={13} className="shrink-0" />
                     </a>
                   ))}
                 </div>

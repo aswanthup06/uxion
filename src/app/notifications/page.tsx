@@ -10,6 +10,7 @@ import {
   RiBuilding2Fill,
   RiCheckLine,
   RiDownloadLine,
+  RiEyeFill,
   RiLoader4Line,
   RiLockFill,
   RiMailFill,
@@ -287,7 +288,7 @@ export default function NotificationsPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-surface-base">
+      <div className="flex-1 bg-surface-base">
         <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-4">
           <div className="h-8 w-44 animate-pulse rounded-control bg-surface-subtle" />
           <div className="h-28 animate-pulse rounded-card bg-surface-card" />
@@ -340,7 +341,7 @@ export default function NotificationsPage() {
     selectedNotification?.actor || null;
 
   return (
-    <div className="min-h-screen bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
+    <div className="flex-1 bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
       {/* MAIN STREAM */}
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         <h1 className="sr-only">Notifications</h1>
@@ -671,17 +672,29 @@ export default function NotificationsPage() {
                           item.type === "contact_approved" &&
                           shared?.hasResume &&
                           downloadCandidateId && (
-                            <a
-                              href={`/api/profile/resume?candidateId=${encodeURIComponent(downloadCandidateId)}&download=1`}
-                              download={shared.resumeName || "Resume.pdf"}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
-                            >
-                              <RiDownloadLine size={12} />
-                              <span>Download Resume PDF</span>
-                            </a>
+                            <>
+                              <a
+                                href={`/api/profile/resume?candidateId=${encodeURIComponent(downloadCandidateId)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
+                              >
+                                <RiEyeFill size={12} />
+                                <span>View Resume</span>
+                              </a>
+                              <a
+                                href={`/api/profile/resume?candidateId=${encodeURIComponent(downloadCandidateId)}&download=1`}
+                                download={shared.resumeName || "Resume.pdf"}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand"
+                              >
+                                <RiDownloadLine size={12} />
+                                <span>Download PDF</span>
+                              </a>
+                            </>
                           )}
                       </div>
                     </div>
@@ -808,7 +821,7 @@ export default function NotificationsPage() {
                 placeholder="e.g. ₹18 – 24 LPA"
                 value={inlineExpectedSalary}
                 onChange={(e) => setInlineExpectedSalary(e.target.value)}
-                className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
               />
             </div>
 
@@ -826,7 +839,7 @@ export default function NotificationsPage() {
                 placeholder="e.g. 30 days"
                 value={inlineNoticePeriod}
                 onChange={(e) => setInlineNoticePeriod(e.target.value)}
-                className="h-9 w-full rounded-control border border-border-default bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {NOTICE_PERIOD_OPTIONS.map((opt) => (
@@ -847,7 +860,7 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-border-default bg-surface-card px-5 py-3 sm:px-6">
+          <div className="flex items-center justify-end gap-2.5 bg-surface-card px-5 py-3 sm:px-6">
             <button
               type="button"
               disabled={isSubmittingInlineDetails}

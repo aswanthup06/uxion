@@ -348,7 +348,7 @@ export default function LocationInput({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           autoComplete="off"
-          className={`h-9 w-full rounded-control border border-border-default bg-surface-base px-3 pr-8 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition ${className}`}
+          className={`h-9 w-full rounded-control bg-surface-base px-3 pr-8 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition ${className}`}
         />
 
         {/* Right action indicator */}
@@ -385,7 +385,7 @@ export default function LocationInput({
             maxHeight: `${coords.maxHeight}px`,
             zIndex: 9999,
           }}
-          className="overflow-y-auto rounded-control border border-border-default bg-surface-card p-1 text-xs shadow-dropdown animate-in fade-in-50 duration-100"
+          className="overflow-y-auto rounded-control bg-surface-card p-1 text-xs shadow-dropdown animate-in fade-in-50 duration-100"
         >
           {!query.trim() ? (
             <div className="px-2.5 py-1 text-3xs font-semibold uppercase tracking-wider text-text-muted">

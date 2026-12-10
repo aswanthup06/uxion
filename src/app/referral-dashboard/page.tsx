@@ -72,7 +72,7 @@ function Card({
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: reduce ? 0 : delay }}
-            className={`min-w-0 rounded-panel border border-border-default bg-surface-card shadow-subtle ${className}`}
+            className={`min-w-0 rounded-panel  bg-surface-card shadow-subtle ${className}`}
         >
             {children}
         </motion.div>
@@ -174,7 +174,7 @@ export default function ReferralDashboardPage() {
     if (!authLoading && !user) {
         return (
             <main className="flex min-h-[60vh] w-full items-center justify-center bg-surface-base px-4">
-                <div className="w-full max-w-md rounded-panel border border-border-default bg-surface-card p-6 text-center shadow-card sm:p-8">
+                <div className="w-full max-w-md rounded-panel  bg-surface-card p-6 text-center shadow-card sm:p-8">
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand">
                         <RiWallet3Fill size={24} />
                     </div>
@@ -390,7 +390,7 @@ export default function ReferralDashboardPage() {
                         <Card delay={0.26} className="p-4 sm:p-6">
                             <SectionTitle hint="Eligible unlocks × ₹2">Earnings by job</SectionTitle>
                             {d.jobs.length === 0 ? (
-                                <div className="mt-6 rounded-card border border-dashed border-border-default p-6 text-center">
+                                <div className="mt-6 rounded-card border border-dashed border-transparent p-6 text-center">
                                     <p className="text-xs text-text-muted">No unlocks yet. Share your first job listing to start earning!</p>
                                     <Link
                                         href="/jobs"
@@ -441,7 +441,7 @@ export default function ReferralDashboardPage() {
                                             ))}
                                         </tbody>
                                         <tfoot>
-                                            <tr className="border-t border-border-default text-xs-compact font-medium">
+                                            <tr className=" text-xs-compact font-medium">
                                                 <td className="pt-3.5 pr-2">Total</td>
                                                 <td className="pt-3.5 px-2 text-right tabular-nums whitespace-nowrap">{fmt(d.totalUnlocks)}</td>
                                                 <td className="pt-3.5 pl-2 text-right tabular-nums text-brand whitespace-nowrap">₹{fmt(d.totalEarned)}</td>
@@ -523,7 +523,7 @@ export default function ReferralDashboardPage() {
                             <SectionTitle>Your referral link</SectionTitle>
 
                             {/* Clean Link Input with Coming Soon state */}
-                            <div className="mt-4 flex items-center gap-2 rounded-control border border-border-default bg-surface-subtle p-1.5 pl-3 opacity-80">
+                            <div className="mt-4 flex items-center gap-2 rounded-control  bg-surface-subtle p-1.5 pl-3 opacity-80">
                                 <RiLinkM size={15} className="shrink-0 text-text-muted" />
                                 <span className="min-w-0 flex-1 truncate font-mono text-xs text-text-muted">
                                     Coming soon — referral links are paused
@@ -640,7 +640,7 @@ export default function ReferralDashboardPage() {
                                 onChange={(e) => setUpiInput(e.target.value)}
                                 disabled={isSubmittingPayout}
                                 required
-                                className="mt-1.5 w-full rounded-control border border-border-default bg-surface-card px-3 py-2 text-xs text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                                className="mt-1.5 w-full rounded-control  bg-surface-card px-3 py-2 text-xs text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                             />
                             <p className="mt-1 text-3xs text-text-muted">
                                 Make sure your UPI ID is active and ready to receive payments.

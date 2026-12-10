@@ -464,7 +464,7 @@ function JobsViewContent({
         {/* Work Mode Switcher & Filter Toolbar */}
         <div className="mt-5 flex min-w-0 max-w-full items-center justify-between gap-2.5 sm:gap-3">
           {/* Scrollable Work Mode Switcher Box */}
-          <div className="flex h-9.5 min-w-0 flex-1 sm:flex-initial items-center gap-1 overflow-x-auto overscroll-x-contain rounded-control border border-border-default bg-surface-card p-1 shadow-xs no-scrollbar">
+          <div className="flex h-9.5 min-w-0 flex-1 sm:flex-initial items-center gap-1 overflow-x-auto overscroll-x-contain rounded-control  bg-surface-card p-1 shadow-xs no-scrollbar">
             {[
               { id: "All work modes", label: "All" },
               { id: "Remote", label: "Remote", icon: RiGlobalFill },
@@ -553,7 +553,7 @@ function JobsViewContent({
               </button>
             </div>
           ) : filteredJobs.length === 0 ? (
-            <div className="rounded-panel border border-dashed border-border-default bg-surface-card px-5 py-16 text-center">
+            <div className="rounded-panel border border-dashed border-transparent bg-surface-card px-5 py-16 text-center">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-pill bg-surface-muted text-text-muted">
                 {noUnlockedYet ? <RiLockUnlockFill className="h-5 w-5" /> : <RiSearchLine className="h-5 w-5" />}
               </div>
@@ -610,7 +610,7 @@ function JobsViewContent({
         </div>
 
         {/* Footer info banner */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border-default pt-5 text-xs text-text-muted sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3  pt-5 text-xs text-text-muted sm:flex-row">
           <span>Find your next career opportunity with Zenoway.</span>
           <span>Verified listings · Direct applications</span>
         </div>

@@ -223,7 +223,7 @@ export default function RoleInput({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           autoComplete="off"
-          className="w-full rounded-control border border-border-default bg-surface-base py-2 pl-8 pr-8 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+          className="w-full rounded-control bg-surface-base py-2 pl-8 pr-8 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
         />
         {query && (
           <button
@@ -257,7 +257,7 @@ export default function RoleInput({
               maxHeight: coords.maxHeight,
               zIndex: 9999,
             }}
-            className="overflow-y-auto rounded-panel border border-border-default bg-surface-card p-1 shadow-lg animate-in fade-in duration-100"
+            className="overflow-y-auto rounded-panel bg-surface-card p-1 shadow-lg animate-in fade-in duration-100"
           >
             <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
               {trimmedQuery ? "Matching Roles" : "Popular Tech & Design Roles"}

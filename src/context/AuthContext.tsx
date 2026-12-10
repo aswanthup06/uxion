@@ -55,6 +55,12 @@ import {
 } from "@/lib/validation/visibility";
 export { resolveProfileVisibility, type ProfileVisibilityMode };
 
+export type CandidateCustomLink = {
+  id: string;
+  label: string;
+  url: string;
+};
+
 export type CandidateProfile = {
   id: string;
   username?: string | null;
@@ -79,7 +85,9 @@ export type CandidateProfile = {
   work_modes?: string[] | null;
   linkedin_url: string | null;
   github_url: string | null;
+  behance_url?: string | null;
   portfolio_url: string | null;
+  custom_links?: CandidateCustomLink[] | null;
   role: string | null;
   is_public?: boolean | null;
   visibility?: ProfileVisibilityMode | null;
@@ -214,6 +222,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               : Array.isArray(meta.projects)
                 ? meta.projects
                 : [],
+          behance_url:
+            typeof profileRecord.behance_url === "string" && profileRecord.behance_url
+              ? profileRecord.behance_url
+              : typeof meta.behance_url === "string"
+                ? meta.behance_url
+                : null,
+          custom_links:
+            Array.isArray(profileRecord.custom_links) && profileRecord.custom_links.length > 0
+              ? profileRecord.custom_links
+              : Array.isArray(meta.custom_links)
+                ? meta.custom_links
+                : [],
           is_public:
             typeof profileRecord.is_public === "boolean"
               ? profileRecord.is_public
@@ -272,7 +292,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           work_modes: meta.work_modes || [],
           linkedin_url: null,
           github_url: null,
+          behance_url:
+            typeof meta.behance_url === "string" ? meta.behance_url : null,
           portfolio_url: null,
+          custom_links: Array.isArray(meta.custom_links) ? meta.custom_links : [],
           role: "candidate",
           is_public:
             typeof meta.is_public === "boolean" ? meta.is_public : true,

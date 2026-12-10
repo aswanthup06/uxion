@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverErrorResponse } from "@/lib/api/error-response";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
 import { getJobById, isJobExpired } from "@/lib/supabase/jobs";
 import {
@@ -159,14 +160,10 @@ export async function POST(req: Request) {
       keyId,
     });
   } catch (error: unknown) {
-    console.error("Create Razorpay order error:", error);
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Failed to initiate payment. Please verify your Razorpay credentials.";
-    return NextResponse.json(
-      { error: message },
-      { status: 500 }
+    return serverErrorResponse(
+      "POST /api/payments/razorpay/create-order",
+      error,
+      "Failed to initiate payment. Please try again."
     );
   }
 }

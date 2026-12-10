@@ -3,7 +3,7 @@ import { Button } from "@/app/components/Button";
 
 export function EmptyState({ onClear, canClear }: { onClear: () => void; canClear: boolean }) {
   return (
-    <div className="rounded-panel border border-dashed border-border-default bg-surface-card px-6 py-16 text-center">
+    <div className="rounded-panel border border-dashed border-transparent bg-surface-card px-6 py-16 text-center">
       <div className="mx-auto grid h-12 w-12 place-items-center rounded-pill bg-surface-muted text-text-muted">
         <RiSearchEyeLine className="h-5 w-5" aria-hidden />
       </div>

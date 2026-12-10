@@ -41,7 +41,7 @@ const values = [
 export default function AboutPage() {
   return (
     <>
-      <div className="min-h-screen bg-surface-page text-text-primary">
+      <div className="flex-1 bg-surface-page text-text-primary">
         <div className="mx-auto w-full max-w-5xl px-5 pb-16 pt-8 sm:px-8 sm:pt-10 lg:px-10 lg:pb-24">
 
           {/* Hero */}

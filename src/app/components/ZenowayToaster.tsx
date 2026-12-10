@@ -28,7 +28,7 @@ export default function ZenowayToaster() {
         return (
           <div
             {...t.ariaProps}
-            className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-panel border border-border-default bg-surface-card px-3.5 py-3 shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-200 ease-out sm:max-w-md ${
+            className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-panel bg-surface-card px-3.5 py-3 shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-200 ease-out sm:max-w-md ${
               t.visible
                 ? "translate-y-0 opacity-100 scale-100"
                 : "-translate-y-2 opacity-0 scale-95 pointer-events-none"

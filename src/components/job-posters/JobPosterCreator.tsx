@@ -609,7 +609,7 @@ export function JobPosterCreator({
             </button>
           </div>
         ) : jobs.length === 0 && !selectedJob ? (
-          <div className="rounded-card border border-dashed border-border-default bg-surface-card p-6 text-center">
+          <div className="rounded-card border border-dashed border-transparent bg-surface-card p-6 text-center">
             <div className="mx-auto grid h-10 w-10 place-items-center rounded-pill bg-surface-muted text-text-muted">
               <RiBriefcase2Fill size={16} />
             </div>
@@ -948,7 +948,7 @@ export function JobPosterCreator({
                 <div
                   role="radiogroup"
                   aria-label="Export resolution"
-                  className="inline-flex rounded-control border border-border-default bg-surface-subtle p-0.5"
+                  className="inline-flex rounded-control bg-surface-subtle p-0.5"
                 >
                   {([
                     { scale: 1 as PosterQualityScale, label: "1× · Standard" },
@@ -1082,7 +1082,7 @@ export function JobPosterCreator({
             <div
               role="radiogroup"
               aria-label="Format on mobile"
-              className="inline-flex rounded-control border border-border-default bg-surface-subtle p-0.5"
+              className="inline-flex rounded-control bg-surface-subtle p-0.5"
             >
               {(["feed", "story", "square"] as PosterFormatId[]).map((f) => {
                 const active = format === f;
@@ -1173,7 +1173,7 @@ export function JobPosterCreator({
           className="flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center p-3 sm:p-6 lg:p-8"
         >
           {!selectedJob ? (
-            <div className="flex w-full max-w-md flex-col items-center justify-center rounded-card border border-dashed border-border-default bg-surface-card px-6 py-16 text-center">
+            <div className="flex w-full max-w-md flex-col items-center justify-center rounded-card border border-dashed border-transparent bg-surface-card px-6 py-16 text-center">
               <div className="grid h-11 w-11 place-items-center rounded-pill bg-brand-soft text-brand">
                 <RiImageAddFill size={19} />
               </div>
@@ -1195,7 +1195,7 @@ export function JobPosterCreator({
             </div>
           ) : previewScale <= 0 ? (
             <div
-              className={`w-full max-w-[440px] animate-pulse rounded-control border border-border-default bg-surface-card ${
+              className={`w-full max-w-[440px] animate-pulse rounded-control bg-surface-card ${
                 format === "story"
                   ? "aspect-[9/16] max-h-[680px]"
                   : format === "square"

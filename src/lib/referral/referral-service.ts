@@ -457,6 +457,14 @@ export async function requestPayout(
         error: "Unable to process payout request. Please try again later.",
       };
     }
+
+    if (rpcErr && process.env.NODE_ENV === "production") {
+      console.error("Atomic payout RPC is missing in production:", rpcErr);
+      return {
+        success: false,
+        error: "Unable to process payout request. Please try again later.",
+      };
+    }
   }
 
   const dashboard = await getPartnerDashboardData(userId, origin);
@@ -595,6 +603,14 @@ export async function redeemReferralBalanceForJobUnlock(
 
     if (rpcErr && !rpcErr.message.includes("Could not find the function")) {
       console.error("Atomic referral balance unlock RPC failed:", rpcErr);
+      return {
+        success: false,
+        error: "Unable to process balance unlock right now. Please try again.",
+      };
+    }
+
+    if (rpcErr && process.env.NODE_ENV === "production") {
+      console.error("Atomic referral balance unlock RPC is missing in production:", rpcErr);
       return {
         success: false,
         error: "Unable to process balance unlock right now. Please try again.",

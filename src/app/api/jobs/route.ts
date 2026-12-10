@@ -18,7 +18,7 @@ import {
 import type { Job } from "@/app/types/job";
 import { validateEmailDomain } from "@/lib/validation/email";
 import { normalizeHttpUrl } from "@/lib/validation/url";
-import { checkRateLimit } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit } from "@/lib/security/rate-limit";
 import {
   createServerAuthClient,
   getServiceSupabase,
@@ -365,7 +365,7 @@ export async function POST(req: NextRequest) {
       }
 
       // Anti-spam burst limiter (stops automated spam scripts firing dozens of requests concurrently)
-      const burstLimit = checkRateLimit("post-job-burst", posterUserId, {
+      const burstLimit = await checkDistributedRateLimit("post-job-burst", posterUserId, {
         windowMs: 10 * 1000,
         maxRequests: 3,
       });

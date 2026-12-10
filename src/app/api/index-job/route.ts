@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { serverErrorResponse } from "@/lib/api/error-response";
 import { google } from "googleapis";
 import { isAuthorizedAdminRequest } from "@/lib/auth/admin";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 
 const ALLOWED_HOSTS = new Set([
   "zenoway.online",
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
 
     // 2. IP rate limiting to avoid exceeding Google Indexing API quotas
     const clientIp = getClientIp(request);
-    const limit = checkRateLimit("index-job", clientIp, {
+    const limit = await checkDistributedRateLimit("index-job", clientIp, {
       windowMs: 60 * 1000,
       maxRequests: 10,
     });
@@ -110,12 +111,10 @@ export async function POST(request: Request) {
       data: response.data,
     });
   } catch (error) {
-    console.error("Google Indexing API Error:", error);
-    const errorMessage =
-      error instanceof Error ? error.message : "An unknown error occurred";
-    return NextResponse.json(
-      { success: false, error: errorMessage },
-      { status: 500 }
+    return serverErrorResponse(
+      "POST /api/index-job",
+      error,
+      "Unable to notify Google Indexing API right now."
     );
   }
 }

@@ -5,7 +5,7 @@ import { RiArrowLeftLine, RiArrowRightDownLine, RiArrowRightUpLine } from "react
 
 export default function NotFound() {
   return (
-    <main className="fixed inset-0 flex h-dvh w-full flex-col overflow-hidden bg-surface-base text-text-primary">
+    <div className="flex flex-1 w-full flex-col overflow-y-auto bg-surface-base text-text-primary">
       {/* Minimal header */}
       <header className="flex shrink-0 items-center justify-between px-6 py-5 sm:px-10 sm:py-7">
         <Link
@@ -71,7 +71,7 @@ export default function NotFound() {
 
             <Link
               href="/jobs"
-              className="group inline-flex cursor-pointer items-center gap-2 border-b border-border-default pb-1.5 text-sm font-medium text-text-secondary transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4"
+              className="group inline-flex cursor-pointer items-center gap-2  pb-1.5 text-sm font-medium text-text-secondary transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4"
             >
               Explore jobs
               <RiArrowRightUpLine
@@ -98,6 +98,6 @@ export default function NotFound() {
           ZENOWAY
         </span>
       </footer>
-    </main>
+    </div>
   );
 }

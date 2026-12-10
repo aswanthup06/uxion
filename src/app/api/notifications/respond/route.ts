@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
     const nowIso = new Date().toISOString();
 
     if (action === "decline") {
-      await serviceSupabase
+      const { error: declineErr } = await serviceSupabase
         .from("candidate_access_requests")
         .update({
           status: "declined",
@@ -111,13 +111,25 @@ export async function POST(req: NextRequest) {
         })
         .eq("id", requestId);
 
-      await serviceSupabase
+      if (declineErr) {
+        return serverErrorResponse(
+          "POST /api/notifications/respond (decline)",
+          declineErr,
+          "Failed to decline request."
+        );
+      }
+
+      const { error: readErr } = await serviceSupabase
         .from("notifications")
         .update({ is_read: true })
         .eq("request_id", requestId)
         .eq("user_id", user.id);
 
-      await serviceSupabase.from("notifications").insert({
+      if (readErr && !isMissingDbObjectError(readErr)) {
+        console.warn("Could not mark notification as read on decline:", readErr);
+      }
+
+      const { error: notifErr } = await serviceSupabase.from("notifications").insert({
         user_id: requestRow.requester_id,
         actor_id: user.id,
         request_id: requestId,
@@ -132,6 +144,14 @@ export async function POST(req: NextRequest) {
         metadata: { actor: candidateActorPayload },
         is_read: false,
       });
+
+      if (notifErr && !isMissingDbObjectError(notifErr)) {
+        return serverErrorResponse(
+          "POST /api/notifications/respond (decline notify)",
+          notifErr,
+          "Failed to send decline notification."
+        );
+      }
 
       return NextResponse.json(
         { success: true, status: "declined" },
@@ -198,7 +218,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Approve request row
-    await serviceSupabase
+    const { error: approveErr } = await serviceSupabase
       .from("candidate_access_requests")
       .update({
         status: "approved",
@@ -207,9 +227,17 @@ export async function POST(req: NextRequest) {
       })
       .eq("id", requestId);
 
+    if (approveErr) {
+      return serverErrorResponse(
+        "POST /api/notifications/respond (approve)",
+        approveErr,
+        "Failed to approve request."
+      );
+    }
+
     // Direct Contact approval also auto-unlocks any pending Basic Details request for the same requester
     if (requestRow.request_type === "contact_request") {
-      await serviceSupabase
+      const { error: basicApproveErr } = await serviceSupabase
         .from("candidate_access_requests")
         .update({
           status: "approved",
@@ -220,18 +248,34 @@ export async function POST(req: NextRequest) {
         .eq("candidate_id", user.id)
         .eq("request_type", "basic_request");
 
-      await serviceSupabase
+      if (basicApproveErr) {
+        return serverErrorResponse(
+          "POST /api/notifications/respond (approve basic)",
+          basicApproveErr,
+          "Failed to approve related basic request."
+        );
+      }
+
+      const { error: readErr } = await serviceSupabase
         .from("notifications")
         .update({ is_read: true })
         .eq("user_id", user.id)
         .eq("actor_id", requestRow.requester_id)
         .in("type", ["basic_request", "contact_request"]);
+
+      if (readErr && !isMissingDbObjectError(readErr)) {
+        console.warn("Could not mark notifications as read on approve:", readErr);
+      }
     } else {
-      await serviceSupabase
+      const { error: readErr } = await serviceSupabase
         .from("notifications")
         .update({ is_read: true })
         .eq("request_id", requestId)
         .eq("user_id", user.id);
+
+      if (readErr && !isMissingDbObjectError(readErr)) {
+        console.warn("Could not mark notification as read on approve:", readErr);
+      }
     }
 
     const isContact = requestRow.request_type === "contact_request";
@@ -248,7 +292,7 @@ export async function POST(req: NextRequest) {
       if (candidateEmail) summaryParts.push(`Email: ${candidateEmail}`);
     }
 
-    await serviceSupabase.from("notifications").insert({
+    const { error: notifErr } = await serviceSupabase.from("notifications").insert({
       user_id: requestRow.requester_id,
       actor_id: user.id,
       request_id: requestId,
@@ -274,6 +318,14 @@ export async function POST(req: NextRequest) {
       },
       is_read: false,
     });
+
+    if (notifErr && !isMissingDbObjectError(notifErr)) {
+      return serverErrorResponse(
+        "POST /api/notifications/respond (approve notify)",
+        notifErr,
+        "Failed to send approval notification."
+      );
+    }
 
     return NextResponse.json(
       { success: true, status: "approved" },

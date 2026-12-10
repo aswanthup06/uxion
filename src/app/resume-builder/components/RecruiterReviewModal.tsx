@@ -52,7 +52,7 @@ export default function RecruiterReviewModal({
       {/* Scorecard Overview: Spacious 2-Column Responsive Grid */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* Pillar 1: Language */}
-        <div className="flex flex-col justify-between rounded-card border border-border-default/80 bg-surface-subtle p-3.5 sm:p-4">
+        <div className="flex flex-col justify-between rounded-card /80 bg-surface-subtle p-3.5 sm:p-4">
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -80,7 +80,7 @@ export default function RecruiterReviewModal({
         </div>
 
         {/* Pillar 2: Experience */}
-        <div className="flex flex-col justify-between rounded-card border border-border-default/80 bg-surface-subtle p-3.5 sm:p-4">
+        <div className="flex flex-col justify-between rounded-card /80 bg-surface-subtle p-3.5 sm:p-4">
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -108,7 +108,7 @@ export default function RecruiterReviewModal({
         </div>
 
         {/* Pillar 3: Job Match */}
-        <div className="flex flex-col justify-between rounded-card border border-border-default/80 bg-surface-subtle p-3.5 sm:p-4">
+        <div className="flex flex-col justify-between rounded-card /80 bg-surface-subtle p-3.5 sm:p-4">
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -125,7 +125,7 @@ export default function RecruiterReviewModal({
                     ? "border border-status-success-border bg-status-success-bg text-brand"
                     : analysis.scorecard.jobMatch.status === "Needs review"
                       ? "border border-status-warning-border bg-status-warning-bg text-status-warning"
-                      : "border border-border-default bg-surface-card text-text-muted"
+                      :" bg-surface-card text-text-muted"
                 }`}
               >
                 {analysis.scorecard.jobMatch.status}
@@ -138,7 +138,7 @@ export default function RecruiterReviewModal({
         </div>
 
         {/* Pillar 4: PDF Readiness */}
-        <div className="flex flex-col justify-between rounded-card border border-border-default/80 bg-surface-subtle p-3.5 sm:p-4">
+        <div className="flex flex-col justify-between rounded-card /80 bg-surface-subtle p-3.5 sm:p-4">
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">

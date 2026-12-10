@@ -373,5 +373,28 @@ describe("Referral Program Logic", () => {
       expect(payoutInserted).toBe(true);
       expect(emailUpserted).toBe(true);
     });
+
+    it("fails closed in production when atomic RPCs are missing", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      try {
+        (getServiceSupabase as unknown as { mockReturnValue: (v: unknown) => void }).mockReturnValue({
+          rpc: vi.fn().mockResolvedValue({
+            data: null,
+            error: { message: "Could not find the function public.redeem_referral_balance_for_job_unlock" },
+          }),
+          from: vi.fn(),
+        });
+
+        const unlockResult = await redeemReferralBalanceForJobUnlock("user-1", "job-1");
+        expect(unlockResult.success).toBe(false);
+        expect(unlockResult.error).toContain("Unable to process balance unlock");
+
+        const payoutResult = await requestPayout("user-1", "aswanth@okhdfcbank");
+        expect(payoutResult.success).toBe(false);
+        expect(payoutResult.error).toContain("Unable to process payout request");
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
   });
 });

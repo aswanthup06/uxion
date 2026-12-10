@@ -153,7 +153,7 @@ export default function MyPostedJobsPage() {
 
   if (!loading && unauthorized) {
     return (
-      <div className="min-h-screen bg-surface-base text-text-primary">
+      <div className="flex-1 bg-surface-base text-text-primary">
         <div className="mx-auto max-w-xl px-4 py-20 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand">
             <RiBriefcase2Fill size={22} />
@@ -184,13 +184,13 @@ export default function MyPostedJobsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-base text-text-primary">
+    <div className="flex-1 bg-surface-base text-text-primary">
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 space-y-6">
         {/* Header */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
-              My Posted Jobs
+              Posted Jobs
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
               Track review status, inspect details, and manage your submitted job postings.
@@ -210,19 +210,19 @@ export default function MyPostedJobsPage() {
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-panel border border-border-default bg-surface-card p-4">
+          <div className="rounded-panel bg-surface-card p-4">
             <p className="text-xs font-medium text-text-muted">Total Posted</p>
             <p className="mt-1 text-2xl font-bold tabular-nums text-text-primary">
               {counts.all}
             </p>
           </div>
-          <div className="rounded-panel border border-border-default bg-surface-card p-4">
+          <div className="rounded-panel bg-surface-card p-4">
             <p className="text-xs font-medium text-text-muted">Published</p>
             <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
               {counts.published}
             </p>
           </div>
-          <div className="rounded-panel border border-border-default bg-surface-card p-4">
+          <div className="rounded-panel bg-surface-card p-4">
             <p className="text-xs font-medium text-text-muted">Pending Review</p>
             <p className="mt-1 text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
               {counts.pending}
@@ -231,7 +231,7 @@ export default function MyPostedJobsPage() {
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-border-default pb-3">
+        <div className="flex flex-wrap items-center gap-2 pb-3">
           {(
             [
               { key: "all", label: `All (${counts.all})` },
@@ -287,7 +287,7 @@ export default function MyPostedJobsPage() {
             ))}
           </div>
         ) : filteredJobs.length === 0 ? (
-          <div className="rounded-panel border border-border-default bg-surface-card p-12 text-center">
+          <div className="rounded-panel bg-surface-card p-12 text-center">
             <RiBriefcase2Fill size={28} className="mx-auto text-text-secondary" />
             <h2 className="mt-3 text-base font-semibold text-text-primary">
               {jobs.length === 0 ? "No jobs posted yet" : "No jobs in this status"}
@@ -314,7 +314,7 @@ export default function MyPostedJobsPage() {
               return (
                 <div
                   key={job.id}
-                  className="rounded-panel border border-border-default bg-surface-card p-5 transition hover:border-border-strong"
+                  className="rounded-panel bg-surface-card p-5 transition"
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 space-y-2">

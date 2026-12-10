@@ -10,7 +10,7 @@ function Shimmer({ className }: { className?: string }) {
 
 export function CandidateDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-surface-base text-text-primary antialiased">
+    <div className="flex-1 bg-surface-base text-text-primary antialiased">
       {/* ── Hero (matches FullCandidateProfile & CandidatePublicClient) ── */}
       <div className="mx-auto max-w-5xl px-4 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
         <div className="flex flex-col items-center text-center sm:items-start sm:text-left">

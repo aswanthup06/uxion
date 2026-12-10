@@ -11,7 +11,7 @@ import {
 
 function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-pill border border-border-default bg-surface-card py-1 pl-3 pr-1.5 text-xs font-medium text-text-primary">
+    <span className="inline-flex items-center gap-1 rounded-pill  bg-surface-card py-1 pl-3 pr-1.5 text-xs font-medium text-text-primary">
       {label}
       <button
         type="button"
@@ -73,7 +73,7 @@ export function SortSelect({ value, onChange }: { value: Sort; onChange: (s: Sor
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as Sort)}
-        className="appearance-none rounded-control border border-border-default bg-surface-card py-1.5 pl-3 pr-8 text-sm font-medium text-text-primary outline-none focus:border-brand-accent focus:ring-4 focus:ring-focus-ring"
+        className="appearance-none rounded-control  bg-surface-card py-1.5 pl-3 pr-8 text-sm font-medium text-text-primary outline-none focus:border-brand-accent focus:ring-4 focus:ring-focus-ring"
       >
         <option value="newest">Newest</option>
         <option value="oldest">Oldest</option>

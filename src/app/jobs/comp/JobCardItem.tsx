@@ -32,7 +32,7 @@ export function JobCardItem({
       tabIndex={0}
       role="button"
       aria-label={`View ${job.title} at ${job.company}`}
-      className="group relative flex cursor-pointer flex-col justify-between rounded-card border border-border-default bg-surface-card p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      className="group relative flex cursor-pointer flex-col justify-between rounded-card bg-surface-card p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
       <div>
         {/* Top: Job Title + Unlocked Badge */}

@@ -232,7 +232,7 @@ export default function Navbar() {
 
   return (
     <header
-      className="sticky top-0 z-50 shrink-0 border-b border-border-default bg-surface-card/95 backdrop-blur-sm"
+      className="sticky top-0 z-50 shrink-0 bg-surface-card/95 backdrop-blur-sm"
       onMouseLeave={() => setDropdown(null)}
     >
       <div className="mx-auto flex h-nav-height w-full items-center justify-between px-3.5 sm:px-6 lg:px-8">
@@ -331,7 +331,7 @@ export default function Navbar() {
 
                 {dropdown === "jobs" && (
                   <div className="absolute left-0 top-full pt-1.5 w-[580px] origin-top-left z-50 animate-in fade-in-0 duration-150 motion-reduce:animate-none">
-                      <div className="rounded-panel border border-border-default bg-surface-card shadow-modal overflow-hidden">
+                      <div className="rounded-panel bg-surface-card shadow-modal overflow-hidden">
                         <div className="grid grid-cols-2 divide-x divide-border-subtle p-3.5">
                           {/* Left column: Explore by Domain */}
                           <div className="pr-3">
@@ -487,7 +487,7 @@ export default function Navbar() {
 
                 {dropdown === "employers" && (
                   <div className="absolute left-0 top-full pt-1.5 w-[250px] origin-top-left z-50 animate-in fade-in-0 duration-150 motion-reduce:animate-none">
-                      <div className="rounded-panel border border-border-default bg-surface-card p-2 shadow-modal overflow-hidden">
+                      <div className="rounded-panel bg-surface-card p-2 shadow-modal overflow-hidden">
                         <Link
                           href={LEARN_POSTING}
                           onClick={closeMenus}
@@ -689,7 +689,7 @@ export default function Navbar() {
 
                 {dropdown === "user" && (
                   <div className="absolute right-0 top-full pt-1.5 w-56 origin-top-right z-50 animate-in fade-in-0 duration-150 motion-reduce:animate-none">
-                      <div className="rounded-panel border border-border-default bg-surface-card p-1.5 shadow-modal">
+                      <div className="rounded-panel bg-surface-card p-1.5 shadow-modal">
                         <div className="px-2.5 py-2">
                           <p className="truncate text-xs font-semibold text-text-primary">
                             {navDisplayName}
@@ -733,7 +733,7 @@ export default function Navbar() {
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
                               <RiBriefcase2Fill size={14} />
                             </span>
-                            <span>My Posted Jobs</span>
+                            <span>Posted Jobs</span>
                           </Link>
 
                           <Link
@@ -909,7 +909,7 @@ export default function Navbar() {
 
       {/* Mobile navigation */}
       {mobileOpen && (
-        <div className="absolute inset-x-0 top-full overflow-hidden border-b border-border-default bg-surface-card shadow-dropdown md:hidden animate-in fade-in-0 duration-150 motion-reduce:animate-none">
+        <div className="absolute inset-x-0 top-full overflow-hidden bg-surface-card shadow-dropdown md:hidden animate-in fade-in-0 duration-150 motion-reduce:animate-none">
             <div className="max-h-[calc(100dvh-var(--spacing-nav-height))] overflow-y-auto px-5 pb-6">
               {!isAdminRoute ? (
                 <>
@@ -986,7 +986,7 @@ export default function Navbar() {
                             </Link>
                           ))}
 
-                          <div className="my-2 border-t border-border-default" />
+                          <div className="my-2" />
 
                           <p className="px-2.5 pb-1 pt-1 text-3xs font-bold uppercase tracking-[1.4px] text-text-muted">
                             Candidate resources
@@ -1126,7 +1126,7 @@ export default function Navbar() {
                   )}
 
                   {/* Mobile actions */}
-                  <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border-default pt-5">
+                  <div className="mt-5 grid grid-cols-2 gap-3 pt-5">
                     {authLoading ? (
                       <>
                         <div
@@ -1203,7 +1203,7 @@ export default function Navbar() {
                         className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
                         <RiBriefcase2Fill size={14} />
-                        My Posted Jobs
+                        Posted Jobs
                       </Link>
 
                       <Link
@@ -1291,7 +1291,7 @@ export default function Navbar() {
                     Candidates
                   </Link>
 
-                  <div className="my-3 border-t border-border-default pt-2">
+                  <div className="my-3 pt-2">
                     <button
                       type="button"
                       disabled={loggingOut}

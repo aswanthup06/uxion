@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverErrorResponse } from "@/lib/api/error-response";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
 import { getJobById } from "@/lib/supabase/jobs";
 import {
@@ -187,14 +188,10 @@ export async function POST(req: Request) {
       email: (job.mail || "").trim(),
     });
   } catch (error: unknown) {
-    console.error("Payment verification error:", error);
-    const message =
-      error instanceof Error
-        ? error.message
-        : "An unexpected error occurred while verifying your payment.";
-    return NextResponse.json(
-      { error: message },
-      { status: 500 }
+    return serverErrorResponse(
+      "POST /api/payments/razorpay/verify",
+      error,
+      "An unexpected error occurred while verifying your payment."
     );
   }
 }

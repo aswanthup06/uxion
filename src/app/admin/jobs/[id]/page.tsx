@@ -215,7 +215,7 @@ export default function AdminJobDetailsPage() {
   const safeCompanyUrl = normalizeHttpUrl(job.companyLink);
 
   return (
-    <div className="min-h-screen bg-surface-base text-text-primary">
+    <div className="flex-1 bg-surface-base text-text-primary">
       <div className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 space-y-8">
         {/* Page Header */}
         <header>
@@ -244,14 +244,14 @@ export default function AdminJobDetailsPage() {
                     Draft
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-control border border-border-default bg-surface-subtle px-2.5 py-0.5 text-xs font-semibold text-text-secondary">
+                  <span className="inline-flex items-center gap-1.5 rounded-control bg-surface-subtle px-2.5 py-0.5 text-xs font-semibold text-text-secondary">
                     <span className="h-1.5 w-1.5 rounded-full bg-border-strong" />
                     {status.charAt(0).toUpperCase() + status.slice(1)}
                   </span>
                 )}
 
                 {job.category && (
-                  <span className="inline-flex items-center gap-1 rounded-control border border-border-default bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary">
+                  <span className="inline-flex items-center gap-1 rounded-control bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary">
                     <RiPriceTag3Fill size={11} className="text-text-secondary" />
                     {job.category}
                   </span>
@@ -359,7 +359,7 @@ export default function AdminJobDetailsPage() {
 
         {/* Key Metrics Row */}
         <section className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-card border border-border-default bg-surface-card p-4.5 shadow-subtle">
+          <div className="rounded-card bg-surface-card p-4.5 shadow-subtle">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">Total Views</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
@@ -371,7 +371,7 @@ export default function AdminJobDetailsPage() {
             </p>
           </div>
 
-          <div className="rounded-card border border-border-default bg-surface-card p-4.5 shadow-subtle">
+          <div className="rounded-card bg-surface-card p-4.5 shadow-subtle">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">Total Unlocks</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
@@ -388,7 +388,7 @@ export default function AdminJobDetailsPage() {
             </div>
           </div>
 
-          <div className="rounded-card border border-border-default bg-surface-card p-4.5 shadow-subtle">
+          <div className="rounded-card bg-surface-card p-4.5 shadow-subtle">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">Work Mode</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
@@ -400,7 +400,7 @@ export default function AdminJobDetailsPage() {
             </p>
           </div>
 
-          <div className="rounded-card border border-border-default bg-surface-card p-4.5 shadow-subtle">
+          <div className="rounded-card bg-surface-card p-4.5 shadow-subtle">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">Experience</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-control bg-brand-soft text-brand">
@@ -418,7 +418,7 @@ export default function AdminJobDetailsPage() {
           {/* Main Column (2 cols on lg) */}
           <div className="space-y-8 lg:col-span-2">
             {/* Job Description Card */}
-            <section className="rounded-card border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle">
+            <section className="rounded-card bg-surface-card p-6 sm:p-7 shadow-subtle">
               <div className="flex items-center justify-between border-b border-border-subtle pb-4">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
                   <RiFileTextFill size={17} className="text-brand" />
@@ -434,7 +434,7 @@ export default function AdminJobDetailsPage() {
             </section>
 
             {/* Unlocked By Candidates Card */}
-            <section className="rounded-card border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle">
+            <section className="rounded-card bg-surface-card p-6 sm:p-7 shadow-subtle">
               <div className="flex items-center justify-between border-b border-border-subtle pb-4">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
                   <RiLockUnlockFill size={17} className="text-brand" />
@@ -488,7 +488,7 @@ export default function AdminJobDetailsPage() {
             </section>
 
             {/* Application Channels Card */}
-            <section className="rounded-card border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle">
+            <section className="rounded-card bg-surface-card p-6 sm:p-7 shadow-subtle">
               <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary border-b border-border-subtle pb-4">
                 <RiShareFill size={17} className="text-brand" />
                 Application Methods
@@ -501,7 +501,7 @@ export default function AdminJobDetailsPage() {
                     External Application URL
                   </label>
                   {safeApplyUrl ? (
-                    <div className="mt-1.5 flex items-center justify-between rounded-control border border-border-default bg-surface-base px-3.5 py-2.5">
+                    <div className="mt-1.5 flex items-center justify-between rounded-control bg-surface-base px-3.5 py-2.5">
                       <a
                         href={safeApplyUrl}
                         target="_blank"
@@ -536,7 +536,7 @@ export default function AdminJobDetailsPage() {
                     Recruiter / HR Contact Email
                   </label>
                   {job.mail ? (
-                    <div className="mt-1.5 flex items-center justify-between rounded-control border border-border-default bg-surface-base px-3.5 py-2.5">
+                    <div className="mt-1.5 flex items-center justify-between rounded-control bg-surface-base px-3.5 py-2.5">
                       <a
                         href={`mailto:${job.mail}`}
                         className="truncate text-xs font-medium text-text-primary hover:text-brand"
@@ -570,7 +570,7 @@ export default function AdminJobDetailsPage() {
               job.primaryCountry ||
               job.remoteEligibilityType ||
               job.rawLocation) && (
-              <section className="rounded-card border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle">
+              <section className="rounded-card bg-surface-card p-6 sm:p-7 shadow-subtle">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary border-b border-border-subtle pb-4">
                   <RiMapPin2Fill size={17} className="text-brand" />
                   Structured Location & Eligibility
@@ -626,7 +626,7 @@ export default function AdminJobDetailsPage() {
           {/* Right Sidebar Column */}
           <div className="space-y-6">
             {/* Company Card */}
-            <section className="rounded-card border border-border-default bg-surface-card p-6 shadow-subtle">
+            <section className="rounded-card bg-surface-card p-6 shadow-subtle">
               <h3 className="text-sm font-semibold text-text-primary border-b border-border-subtle pb-3">
                 Company Details
               </h3>
@@ -656,7 +656,7 @@ export default function AdminJobDetailsPage() {
             </section>
 
             {/* Compensation & Contract Card */}
-            <section className="rounded-card border border-border-default bg-surface-card p-6 shadow-subtle">
+            <section className="rounded-card bg-surface-card p-6 shadow-subtle">
               <h3 className="text-sm font-semibold text-text-primary border-b border-border-subtle pb-3">
                 Role Overview
               </h3>
@@ -694,14 +694,14 @@ export default function AdminJobDetailsPage() {
             </section>
 
             {/* Admin Metadata & Audit Card */}
-            <section className="rounded-card border border-border-default bg-surface-card p-6 shadow-subtle">
+            <section className="rounded-card bg-surface-card p-6 shadow-subtle">
               <h3 className="text-sm font-semibold text-text-primary border-b border-border-subtle pb-3">
                 System & Audit Information
               </h3>
               <dl className="mt-4 space-y-3">
                 <div>
                   <dt className="text-xs text-text-muted">Listing ID</dt>
-                  <dd className="mt-1 flex items-center justify-between rounded-control border border-border-default bg-surface-base px-2.5 py-1.5">
+                  <dd className="mt-1 flex items-center justify-between rounded-control bg-surface-base px-2.5 py-1.5">
                     <span className="font-mono text-xs text-text-secondary truncate">
                       {job.id}
                     </span>

@@ -36,7 +36,7 @@ const sections = [
 
 export default function CancellationRefundPage() {
   return (
-    <div className="min-h-dvh bg-surface-page text-text-primary">
+    <div className="flex-1 bg-surface-page text-text-primary">
       <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-12 lg:px-10 lg:py-16">
 
         {/* Header */}
@@ -82,7 +82,7 @@ export default function CancellationRefundPage() {
         </section>
 
         {/* Contact */}
-        <section className="mt-10 border-t border-border-default pt-8 sm:mt-12 sm:pt-10">
+        <section className="mt-10 pt-8 sm:mt-12 sm:pt-10">
           <div className="flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
               <RiMailFill size={19} />

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { normalizeHttpUrl } from "@/lib/validation/url";
 
 // Initialize Resend
@@ -25,7 +25,7 @@ const MAX_POST_JOB_BYTES = 100 * 1024; // 100 KB
 export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
-    const limit = checkRateLimit("post-job-email", clientIp, {
+    const limit = await checkDistributedRateLimit("post-job-email", clientIp, {
       windowMs: 10 * 60 * 1000,
       maxRequests: 5,
     });
@@ -95,24 +95,28 @@ export async function POST(req: Request) {
     if (contactNumber) html += `<p><strong>Contact Number:</strong> ${escapeHtml(contactNumber)}</p>`;
 
     // Send email
-    if (resend && process.env.RECEIVER_MAIL) {
-      const fromAddress =
-        process.env.RESEND_FROM_EMAIL?.trim() || "Zenoway <onboarding@resend.dev>";
-      const { error: sendError } = await resend.emails.send({
-        from: fromAddress,
-        to: process.env.RECEIVER_MAIL,
-        subject: `New Job Posted: ${escapeHtml(title)}`,
-        html,
-      });
-      if (sendError) {
-        console.error("Resend rejected job post notification email:", sendError);
-        return NextResponse.json(
-          { error: "Unable to deliver job posting notification email." },
-          { status: 502 }
-        );
-      }
-    } else {
-      console.warn("Email not sent. Resend client or RECEIVER_MAIL is missing.");
+    if (!resend || !process.env.RECEIVER_MAIL) {
+      console.error("Email not sent. Resend client or RECEIVER_MAIL is missing.");
+      return NextResponse.json(
+        { error: "Job posting email service is not configured." },
+        { status: 503 }
+      );
+    }
+
+    const fromAddress =
+      process.env.RESEND_FROM_EMAIL?.trim() || "Zenoway <onboarding@resend.dev>";
+    const { error: sendError } = await resend.emails.send({
+      from: fromAddress,
+      to: process.env.RECEIVER_MAIL,
+      subject: `New Job Posted: ${escapeHtml(title)}`,
+      html,
+    });
+    if (sendError) {
+      console.error("Resend rejected job post notification email:", sendError);
+      return NextResponse.json(
+        { error: "Unable to deliver job posting notification email." },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json({ success: true });

@@ -478,7 +478,7 @@ export function cleanDescriptionText(raw: string): string {
 }
 
 export const inputClass =
-  "w-full rounded-control border border-border-default bg-surface-card px-3.5 py-2.5 text-sm text-text-primary outline-none transition placeholder:text-text-muted hover:border-border-strong focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:bg-surface-subtle";
+  "w-full rounded-control bg-surface-card px-3.5 py-2.5 text-sm text-text-primary outline-none transition placeholder:text-text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:bg-surface-subtle";
 
 export const labelClass =
   "mb-1.5 block text-xs font-semibold text-text-secondary";

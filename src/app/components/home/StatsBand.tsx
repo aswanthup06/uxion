@@ -61,7 +61,7 @@ export default function StatsBand({
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-card border border-border-default bg-surface-card px-4 py-5 sm:px-5 sm:py-6"
+              className="rounded-card  bg-surface-card px-4 py-5 sm:px-5 sm:py-6"
             >
               <dd className="text-2xl font-semibold leading-tight tracking-tight text-brand sm:text-3xl">
                 {"text" in stat ? (

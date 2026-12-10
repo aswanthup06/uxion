@@ -326,7 +326,7 @@ export default function ResumeUploadModal({
                     className={`flex cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed p-8 text-center transition-colors ${
                       isDragging
                         ? "border-brand bg-brand-soft/50"
-                        : "border-border-default bg-surface-subtle/50 hover:border-brand hover:bg-surface-subtle"
+                        :"border-transparent bg-surface-subtle/50 hover:border-brand hover:bg-surface-subtle"
                     }`}
                   >
                     <div className="grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand">
@@ -341,22 +341,22 @@ export default function ResumeUploadModal({
                     </p>
 
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-2xs font-medium text-text-secondary">
-                      <span className="rounded bg-surface-card px-2 py-0.5 border border-border-default">
+                      <span className="rounded bg-surface-card px-2 py-0.5">
                         PDF
                       </span>
-                      <span className="rounded bg-surface-card px-2 py-0.5 border border-border-default">
+                      <span className="rounded bg-surface-card px-2 py-0.5">
                         DOCX
                       </span>
-                      <span className="rounded bg-surface-card px-2 py-0.5 border border-border-default">
+                      <span className="rounded bg-surface-card px-2 py-0.5">
                         TXT / MD
                       </span>
-                      <span className="rounded bg-surface-card px-2 py-0.5 border border-border-default">
+                      <span className="rounded bg-surface-card px-2 py-0.5">
                         JSON
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between gap-3 rounded-card border border-border-default bg-surface-card p-3.5 shadow-2xs">
+                  <div className="flex items-center justify-between gap-3 rounded-card bg-surface-card p-3.5 shadow-2xs">
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-surface-subtle">
                         {getFileIcon(selectedFile.name)}
@@ -405,7 +405,7 @@ export default function ResumeUploadModal({
                   placeholder="Paste your resume contents here (contact info, work experience, education, skills, projects)..."
                   rows={9}
                   disabled={isProcessing}
-                  className="min-h-[180px] w-full rounded-control border border-border-default bg-surface-base p-3 text-xs leading-relaxed text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                  className="min-h-[180px] w-full rounded-control bg-surface-base p-3 text-xs leading-relaxed text-text-primary outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                 />
                 <div className="flex items-center justify-between gap-2 text-2xs text-text-muted">
                   <p>
@@ -420,7 +420,7 @@ export default function ResumeUploadModal({
 
             {/* Import Mode Options (only shown if current draft has data) */}
             {hasExistingData && (
-              <div className="rounded-card border border-border-default bg-surface-subtle p-3.5 space-y-2">
+              <div className="rounded-card bg-surface-subtle p-3.5 space-y-2">
                 <p className="text-xs font-semibold text-text-primary">
                   Import Destination
                 </p>
@@ -429,7 +429,7 @@ export default function ResumeUploadModal({
                     className={`flex cursor-pointer items-center gap-2.5 rounded-control border p-2.5 text-xs transition-colors ${
                       importMode === "replace"
                         ? "border-brand bg-brand-soft/60 font-semibold text-brand"
-                        : "border-border-default bg-surface-card text-text-secondary hover:text-text-primary"
+                        :"border-transparent bg-surface-card text-text-secondary hover:text-text-primary"
                     }`}
                   >
                     <input
@@ -447,7 +447,7 @@ export default function ResumeUploadModal({
                     className={`flex cursor-pointer items-center gap-2.5 rounded-control border p-2.5 text-xs transition-colors ${
                       importMode === "merge"
                         ? "border-brand bg-brand-soft/60 font-semibold text-brand"
-                        : "border-border-default bg-surface-card text-text-secondary hover:text-text-primary"
+                        :"border-transparent bg-surface-card text-text-secondary hover:text-text-primary"
                     }`}
                   >
                     <input
@@ -532,7 +532,7 @@ export default function ResumeUploadModal({
             </div>
 
             {/* Summary Card */}
-            <div className="rounded-card border border-border-default bg-surface-card p-4 space-y-3.5 shadow-2xs">
+            <div className="rounded-card bg-surface-card p-4 space-y-3.5 shadow-2xs">
               <div className="flex items-start justify-between gap-3 border-b border-border-subtle pb-3">
                 <div className="flex items-center gap-2.5">
                   <div className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-brand-soft text-brand">

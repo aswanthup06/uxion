@@ -43,6 +43,8 @@ export const PROFILE_LIMITS = {
   projImpactMax: 200,
   projTagsMaxCount: 8,
   projTagMaxLen: 50,
+  customLinksMaxCount: 5,
+  customLinkLabelMax: 40,
 } as const;
 
 export interface ProfilePayloadInput {
@@ -63,6 +65,8 @@ export interface ProfilePayloadInput {
   portfolio_url?: unknown;
   linkedin_url?: unknown;
   github_url?: unknown;
+  behance_url?: unknown;
+  custom_links?: unknown;
   experiences?: unknown;
   educations?: unknown;
   projects?: unknown;
@@ -257,12 +261,51 @@ export function validateAndSanitizeProfilePayload(
     ["portfolio_url", "Portfolio URL"],
     ["linkedin_url", "LinkedIn URL"],
     ["github_url", "GitHub URL"],
+    ["behance_url", "Behance URL"],
   ] as const) {
     if (key in body) {
       const res = cleanOptionalUrl(body[key], label);
       if (res.error) return { error: res.error };
       out[key] = res.value;
     }
+  }
+
+  if ("custom_links" in body) {
+    if (!Array.isArray(body.custom_links)) {
+      return { error: "Custom links must be an array." };
+    }
+    if (body.custom_links.length > PROFILE_LIMITS.customLinksMaxCount) {
+      return {
+        error: `You can add up to ${PROFILE_LIMITS.customLinksMaxCount} additional links.`,
+      };
+    }
+    const sanitizedLinks: { id: string; label: string; url: string }[] = [];
+    for (const item of body.custom_links) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        return { error: "Invalid custom link entry." };
+      }
+      const linkObj = item as Record<string, unknown>;
+      const urlRes = cleanOptionalUrl(linkObj.url, "Link URL");
+      if (urlRes.error || !urlRes.value) {
+        return { error: urlRes.error || "Please enter a valid http(s) URL for each link." };
+      }
+      const labelRes = cleanOptionalText(
+        linkObj.label,
+        PROFILE_LIMITS.customLinkLabelMax,
+        "Link label"
+      );
+      if (labelRes.error) return { error: labelRes.error };
+
+      sanitizedLinks.push({
+        id:
+          typeof linkObj.id === "string"
+            ? linkObj.id.slice(0, 64)
+            : `link_${sanitizedLinks.length}`,
+        label: labelRes.value || "Website",
+        url: urlRes.value,
+      });
+    }
+    out.custom_links = sanitizedLinks;
   }
 
   if ("skills" in body) {

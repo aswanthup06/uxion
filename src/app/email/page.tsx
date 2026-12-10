@@ -92,7 +92,7 @@ function CheckItem({ children }: { children: React.ReactNode }) {
 
 export default function EmailGuidePage() {
   return (
-    <main className="min-h-screen bg-surface-base text-text-primary">
+    <div className="flex-1 bg-surface-base text-text-primary">
       <div className="mx-auto w-full max-w-5xl px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14 lg:px-10">
 
         {/* Hero */}
@@ -243,7 +243,7 @@ export default function EmailGuidePage() {
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-panel border border-border-default bg-surface-card">
+          <div className="overflow-hidden rounded-panel  bg-surface-card">
             {/* Email header */}
             <div className="flex items-center gap-3 border-b border-border-subtle bg-surface-subtle px-5 py-4 sm:px-7">
               <RiMailFill
@@ -334,7 +334,7 @@ export default function EmailGuidePage() {
         {/* Common mistakes */}
         <section
           aria-labelledby="mistakes-heading"
-          className="border-t border-border-default pt-10 sm:pt-12"
+          className=" pt-10 sm:pt-12"
         >
           <div className="flex items-start gap-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
@@ -369,7 +369,7 @@ export default function EmailGuidePage() {
         </section>
 
         {/* Closing */}
-        <footer className="mt-14 border-t border-border-default pt-6">
+        <footer className="mt-14  pt-6">
           <p className="text-sm leading-7 text-text-secondary">
             A thoughtful email is a small step toward presenting your
             application professionally.
@@ -389,6 +389,6 @@ export default function EmailGuidePage() {
         </footer>
          
       </div> <SiteFooter />
-    </main>
+    </div>
   );
 }

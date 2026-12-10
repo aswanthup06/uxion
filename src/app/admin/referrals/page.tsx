@@ -141,7 +141,7 @@ export default function AdminReferralsPage() {
 
   if (error && !data) {
     return (
-      <div className="min-h-screen bg-surface-base px-4 py-12 text-text-primary">
+      <div className="flex-1 bg-surface-base px-4 py-12 text-text-primary">
         <div className="mx-auto max-w-md rounded-card border border-status-error-border bg-status-error-bg p-6 text-center">
           <RiErrorWarningFill className="mx-auto mb-2 text-status-error" size={24} />
           <p className="text-sm font-semibold">{error}</p>
@@ -172,7 +172,7 @@ export default function AdminReferralsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-surface-base text-text-primary">
+    <div className="flex-1 bg-surface-base text-text-primary">
       <div className="mx-auto w-full max-w-[1360px] space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         {/* Header */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

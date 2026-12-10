@@ -97,8 +97,8 @@
   --zw-brand-hover: #066640;
   --zw-brand-accent: #087f50;
   --zw-brand-dark: #164e3b;
-  --zw-brand-soft: #edf7f1;
-  --zw-brand-soft-hover: #e3f2e8;
+  --zw-brand-soft: #e6f4ec;
+  --zw-brand-soft-hover: #d3ebdd;
 
   /* Surfaces & Backgrounds (Light - tonal separation for borderless elevation) */
   --zw-surface-base: #f3f5f4;
@@ -246,18 +246,18 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border-default);
+  background: color-mix(in srgb, var(--color-text-muted) 32%, transparent);
   border-radius: var(--radius-pill);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-border-strong);
+  background: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
 }
 
 @supports (scrollbar-width: thin) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-border-default) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-text-muted) 32%, transparent) transparent;
   }
 }
 

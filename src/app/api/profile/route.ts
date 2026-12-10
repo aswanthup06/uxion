@@ -85,6 +85,8 @@ export async function PUT(req: NextRequest) {
       "experiences",
       "educations",
       "projects",
+      "behance_url",
+      "custom_links",
     ];
 
     let upsertDone = false;
@@ -135,6 +137,8 @@ export async function PUT(req: NextRequest) {
       "experiences",
       "educations",
       "projects",
+      "behance_url",
+      "custom_links",
     ]) {
       if (metaKey in clean) {
         metaUpdates[metaKey] = clean[metaKey];

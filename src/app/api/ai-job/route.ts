@@ -1,7 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
+import { serverErrorResponse } from "@/lib/api/error-response";
 import { JOB_CATEGORIES, matchJobCategory } from "@/data/categories";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { isAuthorizedAdminRequest } from "@/lib/auth/admin";
 import { parseSalaryFromJob } from "@/app/admin/comp/job-wizard/wizard-utils";
 
@@ -379,7 +380,7 @@ export async function POST(req: NextRequest) {
     }
 
     const clientIp = getClientIp(req);
-    const limit = checkRateLimit("ai-job", clientIp, RATE_LIMIT_CONFIG);
+    const limit = await checkDistributedRateLimit("ai-job", clientIp, RATE_LIMIT_CONFIG);
     if (!limit.allowed) {
       return NextResponse.json(
         {
@@ -627,13 +628,10 @@ ${job}
       isAiPowered: Boolean(aiText),
     });
   } catch (err) {
-    console.error("AI Job Route Error:", err);
-    return NextResponse.json(
-      {
-        success: false,
-        error: err instanceof Error ? err.message : "AI operation failed",
-      },
-      { status: 500 }
+    return serverErrorResponse(
+      "POST /api/ai-job",
+      err,
+      "AI operation failed. Please try again."
     );
   }
 }

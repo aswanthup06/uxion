@@ -72,7 +72,7 @@ export default function SavedResumesModal({
     >
       {!isAuthenticated ? (
         <div className="space-y-4">
-          <div className="rounded-card border border-border-default bg-surface-subtle p-4 text-xs leading-relaxed text-text-secondary">
+          <div className="rounded-card bg-surface-subtle p-4 text-xs leading-relaxed text-text-secondary">
             Your current work is stored locally in this browser only. Sign in with your
             Zenoway account to save, retrieve, and manage resumes securely on the server.
           </div>
@@ -155,7 +155,7 @@ export default function SavedResumesModal({
           {isLoading ? (
             <Spinner size="md" label="Loading saved resumes..." className="py-10" />
           ) : resumes.length === 0 ? (
-            <div className="rounded-card border border-dashed border-border-default bg-surface-subtle p-8 text-center">
+            <div className="rounded-card border border-dashed border-transparent bg-surface-subtle p-8 text-center">
               <RiFileTextFill size={18} className="mx-auto text-text-secondary" />
               <p className="mt-2 text-xs font-semibold text-text-primary">
                 No saved resumes yet
@@ -176,7 +176,7 @@ export default function SavedResumesModal({
                     className={`flex flex-wrap items-center justify-between gap-3 rounded-card border p-3.5 transition-colors ${
                       isActive
                         ? "border-brand bg-brand-soft/35"
-                        : "border-border-default bg-surface-card hover:border-border-strong"
+                        :"border-transparent bg-surface-card"
                     }`}
                   >
                     <div className="min-w-0 flex-1">

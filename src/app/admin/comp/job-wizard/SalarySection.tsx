@@ -146,7 +146,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
   });
 
   return (
-    <div className="rounded-card border border-border-default/80 bg-surface-card p-5 shadow-card transition-all">
+    <div className="rounded-card /80 bg-surface-card p-5 shadow-card transition-all">
       {/* Header & Disclose Toggle */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
@@ -164,7 +164,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
         {/* Toggle Switch */}
         <label
           htmlFor={toggleId}
-          className="inline-flex cursor-pointer select-none items-center gap-2.5 self-start rounded-control border border-border-default/60 bg-surface-subtle/80 px-3 py-1.5 transition hover:bg-surface-subtle sm:self-auto"
+          className="inline-flex cursor-pointer select-none items-center gap-2.5 self-start rounded-control /60 bg-surface-subtle/80 px-3 py-1.5 transition hover:bg-surface-subtle sm:self-auto"
         >
           <input
             id={toggleId}
@@ -192,7 +192,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
 
       {/* When Hidden / Undisclosed */}
       {!isDisclosed ? (
-        <div className="mt-4 flex flex-col gap-3 rounded-control border border-dashed border-border-default bg-surface-subtle/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 rounded-control border border-dashed border-transparent bg-surface-subtle/50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 text-xs text-text-muted">
             <RiEyeOffFill size={14} className="shrink-0 text-text-muted/80" />
             <span>
@@ -215,7 +215,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
             {/* Pay Frequency */}
             <div>
               <span className={labelClass}>Frequency</span>
-              <div className="flex rounded-control border border-border-default/70 bg-surface-subtle p-0.5 text-xs">
+              <div className="flex rounded-control /70 bg-surface-subtle p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => handlePeriodChange("YEAR")}
@@ -255,7 +255,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
             {/* Salary Type (Range / Fixed / Up To) */}
             <div>
               <span className={labelClass}>Structure</span>
-              <div className="flex rounded-control border border-border-default/70 bg-surface-subtle p-0.5 text-xs">
+              <div className="flex rounded-control /70 bg-surface-subtle p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => handleTypeChange("RANGE")}
@@ -295,7 +295,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
             {/* Currency */}
             <div>
               <span className={labelClass}>Currency</span>
-              <div className="flex rounded-control border border-border-default/70 bg-surface-subtle p-0.5 text-xs">
+              <div className="flex rounded-control /70 bg-surface-subtle p-0.5 text-xs">
                 {CURRENCIES.map((c) => (
                   <button
                     key={c.code}
@@ -450,7 +450,7 @@ export default function SalarySection({ form, setForm, error }: SalarySectionPro
           </div>
 
           {/* Live Preview Box */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border-default/60 bg-surface-subtle px-3.5 py-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-control /60 bg-surface-subtle px-3.5 py-2 text-xs">
             <div className="flex items-center gap-2">
               <span className="text-text-muted">Candidate Card Badge:</span>
               <span className="inline-flex items-center gap-1.5 rounded-control bg-brand/10 px-2.5 py-1 font-semibold text-brand">

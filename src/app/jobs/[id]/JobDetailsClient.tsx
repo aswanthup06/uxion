@@ -365,9 +365,11 @@ export default function JobDetailsClient({
     const parsedPostedDate = new Date(job.postedDate);
     if (Number.isNaN(parsedPostedDate.getTime())) return null;
 
-    const optionalExpiry = job.validThrough ? new Date(job.validThrough) : null;
-
-    if (optionalExpiry && Number.isNaN(optionalExpiry.getTime())) return null;
+    const rawOptionalExpiry = job.validThrough ? new Date(job.validThrough) : null;
+    const optionalExpiry =
+      rawOptionalExpiry && !Number.isNaN(rawOptionalExpiry.getTime())
+        ? rawOptionalExpiry
+        : null;
 
     const locationParts = (job.location || "")
       .split(",")
@@ -476,6 +478,10 @@ export default function JobDetailsClient({
         return {
           ...baseSchema,
           jobLocationType: "TELECOMMUTE",
+          applicantLocationRequirements: {
+            "@type": "Country",
+            name: "Worldwide",
+          },
         };
       }
 
@@ -574,7 +580,7 @@ export default function JobDetailsClient({
   const canApply = Boolean(job.mail?.trim()) && !expired;
 
   return (
-    <main className="min-h-screen bg-surface-base text-text-primary">
+    <div className="flex-1 bg-surface-base text-text-primary">
       {schema && (
         <script
           type="application/ld+json"
@@ -591,7 +597,7 @@ export default function JobDetailsClient({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="fixed left-1/2 top-5 z-[80] -translate-x-1/2 rounded-panel border border-border-default bg-surface-card px-4 py-3 text-sm font-medium text-text-primary shadow-modal"
+            className="fixed left-1/2 top-5 z-[80] -translate-x-1/2 rounded-panel bg-surface-card px-4 py-3 text-sm font-medium text-text-primary shadow-modal"
           >
             {toast}
           </motion.div>
@@ -602,7 +608,7 @@ export default function JobDetailsClient({
         {expired && (
           <div
             role="status"
-            className="mb-6 rounded-panel border border-border-default bg-surface-subtle px-4 py-3 text-xs font-medium text-text-secondary"
+            className="mb-6 rounded-panel bg-surface-subtle px-4 py-3 text-xs font-medium text-text-secondary"
           >
             This job posting has expired and is no longer accepting applications.
           </div>
@@ -801,7 +807,7 @@ export default function JobDetailsClient({
         {matchedGroup && (
           <section
             aria-label="Job community group"
-            className="mt-12 rounded-panel border border-border-default bg-surface-card p-6 sm:p-7 shadow-subtle relative overflow-hidden"
+            className="mt-12 rounded-panel bg-surface-card p-6 sm:p-7 shadow-subtle relative overflow-hidden"
           >
             {/* Ambient brand glow */}
             <div
@@ -928,6 +934,6 @@ export default function JobDetailsClient({
           setUnlockedEmailOverride(newEmail);
         }}
       />
-    </main>
+    </div>
   );
 }

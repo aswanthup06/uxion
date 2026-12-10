@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateResumePdfBytes } from "@/lib/resume/pdf";
 import { sanitizeResumeData, validateResumeData } from "@/lib/resume/validation";
 import { requireAuthenticatedResumeClient } from "@/lib/resume/server-db";
-import { checkRateLimit } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     const auth = await requireAuthenticatedResumeClient();
     if (!auth.ok) return auth.response;
 
-    const rate = checkRateLimit("resume-pdf", `user:${auth.user.id}`, RESUME_PDF_RATE_LIMIT);
+    const rate = await checkDistributedRateLimit("resume-pdf", `user:${auth.user.id}`, RESUME_PDF_RATE_LIMIT);
     if (!rate.allowed) {
       return NextResponse.json(
         {

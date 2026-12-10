@@ -84,7 +84,7 @@ export default function HowItWorks() {
                     type="button"
                     onClick={() => setActive(index)}
                     aria-pressed={selected}
-                    className="group flex w-full cursor-pointer gap-3 border-t border-border-default py-4 text-left last:border-b outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+                    className="group flex w-full cursor-pointer gap-3 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
                   >
                     <span
                       className={`mt-0.5 w-6 shrink-0 text-xs tabular-nums font-medium ${
@@ -150,9 +150,9 @@ export default function HowItWorks() {
 
           {/* Right: Animated job preview */}
           <div className="flex min-w-0 items-center">
-            <div className="relative w-full overflow-hidden rounded-panel border border-border-default bg-surface-subtle p-4 sm:p-6">
+            <div className="relative w-full overflow-hidden rounded-panel  bg-surface-subtle p-4 sm:p-6">
               {/* Preview header */}
-              <div className="flex items-center justify-between border-b border-border-default pb-4">
+              <div className="flex items-center justify-between  pb-4">
                 <span className="text-xs font-semibold text-text-primary">
                   {["Job search", "Role details", "Application"][active]}
                 </span>
@@ -178,7 +178,7 @@ export default function HowItWorks() {
                   {/* Step 1: Search jobs */}
                   {active === 0 && (
                     <div>
-                      <div className="flex items-center gap-2 rounded-control border border-border-default bg-surface-card px-3 py-2.5">
+                      <div className="flex items-center gap-2 rounded-control  bg-surface-card px-3 py-2.5">
                         <RiSearchLine
                           size={15}
                           className="shrink-0 text-text-muted"
@@ -197,7 +197,7 @@ export default function HowItWorks() {
                         {JOBS.map(([title, meta], index) => (
                           <div
                             key={title}
-                            className="flex items-center gap-3 rounded-card border border-border-default bg-surface-card p-3 shadow-subtle"
+                            className="flex items-center gap-3 rounded-card  bg-surface-card p-3 shadow-subtle"
                           >
                             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-control bg-brand-soft text-xs font-semibold text-brand">
                               {title[0]}
@@ -226,7 +226,7 @@ export default function HowItWorks() {
 
                   {/* Step 2: Read role details */}
                   {active === 1 && (
-                    <div className="rounded-card border border-border-default bg-surface-card p-4 sm:p-5 shadow-subtle">
+                    <div className="rounded-card  bg-surface-card p-4 sm:p-5 shadow-subtle">
                       <span className="text-xs font-semibold text-brand">
                         DESIGN · FULL-TIME
                       </span>
@@ -272,7 +272,7 @@ export default function HowItWorks() {
 
                   {/* Step 3: Contact the employer */}
                   {active === 2 && (
-                    <div className="rounded-card border border-border-default bg-surface-card p-4 sm:p-5 shadow-subtle">
+                    <div className="rounded-card  bg-surface-card p-4 sm:p-5 shadow-subtle">
                       <div className="flex items-center gap-3">
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-brand-soft text-sm font-semibold text-brand">
                           A

@@ -253,7 +253,7 @@ export const CompanyCitySelector = forwardRef<
       </div>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-control border border-border-default bg-surface-card shadow-modal">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-control bg-surface-card shadow-modal">
           {suggestions.map((item, idx) => (
             <button
               key={`${item.city}-${item.state}-${idx}`}
@@ -283,7 +283,7 @@ export const CompanyCitySelector = forwardRef<
               onClick={() => {
                 commitQuery();
               }}
-              className={`flex w-full items-center gap-1.5 border-t border-border-default px-3.5 py-2 text-left text-xs transition-colors ${
+              className={`flex w-full items-center gap-1.5 px-3.5 py-2 text-left text-xs transition-colors ${
                 highlightedIndex === suggestions.length
                   ? "bg-brand-soft text-brand font-semibold"
                   : "text-brand hover:bg-brand-soft"

@@ -2,7 +2,8 @@ import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
 import { sanitizeResumeData } from "@/lib/resume/validation";
 import { requireAuthenticatedResumeClient } from "@/lib/resume/server-db";
-import { checkRateLimit } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit } from "@/lib/security/rate-limit";
+import { serverErrorResponse } from "@/lib/api/error-response";
 import zlib from "zlib";
 
 export const runtime = "nodejs";
@@ -253,7 +254,7 @@ export async function POST(request: NextRequest) {
     const auth = await requireAuthenticatedResumeClient();
     if (!auth.ok) return auth.response;
 
-    const limitCheck = checkRateLimit(
+    const limitCheck = await checkDistributedRateLimit(
       "resume-parse",
       `user:${auth.user.id}`,
       RESUME_PARSE_RATE_LIMIT
@@ -512,9 +513,20 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Resume parse API error:", error);
     const message = humanizeGeminiError(error);
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    const isKnownFriendly =
+      message.includes("AI parsing service") ||
+      message.includes("quota") ||
+      message.includes("Failed to parse resume");
+    if (isKnownFriendly) {
+      console.error("Resume parse API error:", error);
+      return NextResponse.json({ success: false, error: message }, { status: 500 });
+    }
+    return serverErrorResponse(
+      "POST /api/resume/parse",
+      error,
+      "An unexpected error occurred while parsing the resume."
+    );
   }
 }
 

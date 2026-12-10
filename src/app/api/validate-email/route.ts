@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateEmailDomain } from "@/lib/validation/email";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,7 @@ const VALIDATE_RATE_LIMIT = {
 export async function GET(req: NextRequest) {
   try {
     const clientIp = getClientIp(req);
-    const limit = checkRateLimit("validate-email", clientIp, VALIDATE_RATE_LIMIT);
+    const limit = await checkDistributedRateLimit("validate-email", clientIp, VALIDATE_RATE_LIMIT);
     if (!limit.allowed) {
       return NextResponse.json(
         { valid: false, reason: "Too many email validation requests. Please wait a moment." },
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const clientIp = getClientIp(req);
-    const limit = checkRateLimit("validate-email", clientIp, VALIDATE_RATE_LIMIT);
+    const limit = await checkDistributedRateLimit("validate-email", clientIp, VALIDATE_RATE_LIMIT);
     if (!limit.allowed) {
       return NextResponse.json(
         { valid: false, reason: "Too many email validation requests. Please wait a moment." },

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminToken, timingSafeEqualStrings } from "@/lib/auth/admin";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 
 // Rate limit: 5 failed attempts per 15 minutes per IP
 const LOGIN_RATE_LIMIT = {
@@ -11,7 +11,7 @@ const LOGIN_RATE_LIMIT = {
 export async function POST(request: NextRequest) {
   try {
     const clientIp = getClientIp(request);
-    const limit = checkRateLimit("admin-login", clientIp, LOGIN_RATE_LIMIT);
+    const limit = await checkDistributedRateLimit("admin-login", clientIp, LOGIN_RATE_LIMIT);
 
     if (!limit.allowed) {
       return NextResponse.json(

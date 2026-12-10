@@ -116,7 +116,7 @@ export function JobLocationBar({
   return (
     <>
       {/* Search Bar */}
-      <div className="mt-4 grid grid-cols-1 rounded-control border border-border-default bg-surface-card transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-focus-ring sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 rounded-control  bg-surface-card transition-colors focus-within:border-brand focus-within:ring-4 focus-within:ring-focus-ring sm:grid-cols-2">
         <label className="flex items-center gap-3 px-4 py-3.5">
           <RiSearchLine className="h-4 w-4 shrink-0 text-brand" />
           <span className="sr-only">Search job title, skill or company</span>
@@ -139,7 +139,7 @@ export function JobLocationBar({
         </label>
 
         {/* Location Search Input with Custom Dropdown Popover */}
-        <div ref={locDropdownRef} className="relative border-t border-border-default sm:border-l sm:border-t-0">
+        <div ref={locDropdownRef} className="relative  sm:border-l sm:border-t-0">
           <div className="flex h-full items-center gap-3 px-4 py-3.5">
             <RiMapPin2Fill className="h-4 w-4 shrink-0 text-brand" />
             <span className="sr-only">Location</span>
@@ -180,7 +180,7 @@ export function JobLocationBar({
           {locDropdownOpen && (
             <div
               id="location-listbox"
-              className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-control border border-border-default bg-surface-card shadow-modal ring-1 ring-black/5 animate-in fade-in-50 zoom-in-95 duration-100"
+              className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-control  bg-surface-card shadow-modal ring-1 ring-black/5 animate-in fade-in-50 zoom-in-95 duration-100"
               role="listbox"
             >
               <div className="flex items-center justify-between border-b border-border-subtle bg-surface-subtle/50 px-3.5 py-2 text-2xs font-semibold uppercase tracking-wider text-text-muted">

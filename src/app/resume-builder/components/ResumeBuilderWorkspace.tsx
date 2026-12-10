@@ -835,7 +835,7 @@ export default function ResumeBuilderWorkspace() {
     <div className="min-h-full bg-surface-page text-text-primary lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden">
       <h1 className="sr-only">Zenoway ATS Resume Builder & Recruiter Studio</h1>
       {/* Top Workspace Toolbar */}
-      <div className="shrink-0 border-b border-border-default bg-surface-card px-4 py-3 sm:px-6">
+      <div className="shrink-0 bg-surface-card px-4 py-3 sm:px-6">
         <div className="mx-auto flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Title & Storage Status */}
           <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -853,7 +853,7 @@ export default function ResumeBuilderWorkspace() {
                 }}
                 aria-label="Resume document title"
                 placeholder="Untitled Resume"
-                className="min-w-0 max-w-[240px] rounded-control border border-transparent bg-transparent px-2 py-1 text-sm font-semibold text-text-primary outline-none transition-colors hover:border-border-default focus:border-brand focus:bg-surface-base"
+                className="min-w-0 max-w-[240px] rounded-control border border-transparent bg-transparent px-2 py-1 text-sm font-semibold text-text-primary outline-none transition-colors focus:border-brand focus:bg-surface-base"
               />
             </div>
 
@@ -863,7 +863,7 @@ export default function ResumeBuilderWorkspace() {
                   aria-hidden="true"
                   className="zw-auth-authed h-6 w-32 animate-pulse rounded-pill bg-surface-subtle"
                 />
-                <span className="zw-auth-guest inline-flex items-center gap-1.5 rounded-pill border border-border-default bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
+                <span className="zw-auth-guest inline-flex items-center gap-1.5 rounded-pill bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
                   <RiHardDrive2Fill size={12} />
                   Saved in this browser
                 </span>
@@ -881,13 +881,13 @@ export default function ResumeBuilderWorkspace() {
                   {lastCloudSavedAt ? "" : ""}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-pill border border-border-default bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
+                <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
                   <RiHardDrive2Fill size={12} />
                   {activeResumeId ? "Unsaved changes (local backup)" : "Local draft · not synced"}
                 </span>
               )
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-pill border border-border-default bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface-subtle px-2.5 py-1 text-2xs font-medium text-text-secondary">
                 <RiHardDrive2Fill size={12} />
                 Saved in this browser
               </span>
@@ -1041,7 +1041,7 @@ export default function ResumeBuilderWorkspace() {
         </div>
 
         {/* Mobile Mode Switcher */}
-        <div className="mt-3 grid grid-cols-3 gap-1 rounded-control border border-border-default bg-surface-subtle p-1 lg:hidden">
+        <div className="mt-3 grid grid-cols-3 gap-1 rounded-control bg-surface-subtle p-1 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileTab("build")}
@@ -1087,13 +1087,13 @@ export default function ResumeBuilderWorkspace() {
         <div
           className={`${
             mobileTab === "preview" ? "hidden lg:flex" : "flex"
-          } min-h-0 min-w-0 max-w-full flex-col border-border-default bg-surface-base lg:border-r`}
+          } min-h-0 min-w-0 max-w-full flex-col border-transparent bg-surface-base lg:border-r`}
         >
           {/* Desktop Sub-Tabs & Progress Header */}
           <div className="min-w-0 max-w-full shrink-0 border-b border-border-subtle bg-surface-card px-4 py-3 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Desktop Tabs */}
-              <div className="hidden items-center gap-1 rounded-control border border-border-default bg-surface-subtle p-0.5 lg:inline-flex">
+              <div className="hidden items-center gap-1 rounded-control bg-surface-subtle p-0.5 lg:inline-flex">
                 <button
                   type="button"
                   onClick={() => setDesktopTab("build")}

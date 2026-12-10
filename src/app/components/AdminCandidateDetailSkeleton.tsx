@@ -10,7 +10,7 @@ function Shimmer({ className }: { className?: string }) {
 
 export function AdminCandidateDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-surface-base text-text-primary antialiased">
+    <div className="flex-1 bg-surface-base text-text-primary antialiased">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         {/* HERO CARD (borderless) */}
         <div className="rounded-panel bg-surface-card p-6 sm:p-8 animate-pulse">

@@ -33,6 +33,7 @@ vi.mock("@/lib/validation/email", () => ({
 
 vi.mock("@/lib/security/rate-limit", () => ({
   checkRateLimit: vi.fn().mockReturnValue({ allowed: true }),
+  checkDistributedRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
 vi.mock("next/cache", () => ({
