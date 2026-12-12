@@ -10,7 +10,6 @@ import {
   RiCheckLine,
   RiCloseLine,
   RiEqualizerFill,
-  RiFlightTakeoffFill,
   RiGroupFill,
   RiMapPin2Fill,
   RiRestartLine,
@@ -97,13 +96,11 @@ function getLocationMatchTier(
 
   if (scope === "preferred") {
     if (isPreferred) return 2;
-    if (candidate.readyToRelocate) return 3;
     return null;
   }
 
   if (isExact) return 1;
   if (isPreferred) return 2;
-  if (candidate.readyToRelocate) return 3;
   return null;
 }
 
@@ -217,9 +214,6 @@ function CandidateCardItem({
   const preferenceParts: string[] = [];
   if (displayPreferred.length > 0) {
     preferenceParts.push(`Prefers: ${displayPreferred.slice(0, 2).join(", ")}`);
-  }
-  if (candidate.readyToRelocate) {
-    preferenceParts.push("Open to relocate");
   }
 
   return (
@@ -362,33 +356,32 @@ function CandidateCardItem({
           )
         ) : (
           <>
-            {/* Clean Editorial Metadata: Work Mode · Experience · Projects */}
-            {(candidate.workMode ||
-              candidate.experienceYears > 0 ||
-              candidate.projectsCount > 0) && (
+            {/* Clean Editorial Metadata: Experience · Projects · Immediate */}
+            {(candidate.experienceYears > 0 ||
+              candidate.projectsCount > 0 ||
+              candidate.noticePeriod === "Immediate") && (
               <div className="mt-3.5 flex items-center gap-x-2 overflow-hidden whitespace-nowrap text-xs text-text-secondary">
-                {candidate.workMode && (
-                  <span className="font-semibold text-brand">
-                    {candidate.workMode}
-                  </span>
-                )}
                 {candidate.experienceYears > 0 && (
-                  <>
-                    {candidate.workMode && (
-                      <span className="text-border-strong select-none">·</span>
-                    )}
-                    <span>{candidate.experienceYears} yrs exp</span>
-                  </>
+                  <span>{candidate.experienceYears} yrs exp</span>
                 )}
                 {candidate.projectsCount > 0 && (
                   <>
-                    {(candidate.workMode || candidate.experienceYears > 0) && (
+                    {candidate.experienceYears > 0 && (
                       <span className="text-border-strong select-none">·</span>
                     )}
                     <span className="text-text-muted">
                       {candidate.projectsCount}{" "}
                       {candidate.projectsCount === 1 ? "project" : "projects"}
                     </span>
+                  </>
+                )}
+                {candidate.noticePeriod === "Immediate" && (
+                  <>
+                    {(candidate.experienceYears > 0 ||
+                      candidate.projectsCount > 0) && (
+                      <span className="text-border-strong select-none">·</span>
+                    )}
+                    <span className="font-semibold text-brand">Immediate</span>
                   </>
                 )}
               </div>
@@ -527,8 +520,9 @@ export default function CandidatesDirectoryClient({
   const [workMode, setWorkMode] = useState<string>("All modes");
   const [category, setCategory] = useState<string>("All categories");
   const [experience, setExperience] = useState<string>("Any experience");
-  const [relocateOnly, setRelocateOnly] = useState(false);
   const [shortlistedOnly, setShortlistedOnly] = useState(false);
+  const [completeOnly, setCompleteOnly] = useState(false);
+  const [immediateOnly, setImmediateOnly] = useState(false);
   const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeCandidate, setActiveCandidate] =
@@ -613,11 +607,6 @@ export default function CandidatesDirectoryClient({
     return counts;
   }, [talents]);
 
-  const relocateCount = useMemo(
-    () => talents.filter((c) => c.readyToRelocate).length,
-    [talents]
-  );
-
   // Build autocomplete suggestions only when the dropdown is open, and only count the <= 8 visible items
   const locationSuggestions = useMemo(() => {
     if (!locDropdownOpen) return [];
@@ -654,8 +643,9 @@ export default function CandidatesDirectoryClient({
     (workMode !== "All modes" ? 1 : 0) +
     (category !== "All categories" ? 1 : 0) +
     (experience !== "Any experience" ? 1 : 0) +
-    (relocateOnly ? 1 : 0) +
-    (shortlistedOnly ? 1 : 0);
+    (shortlistedOnly ? 1 : 0) +
+    (completeOnly ? 1 : 0) +
+    (immediateOnly ? 1 : 0);
 
   const hasActiveCriteria =
     activeFilters > 0 ||
@@ -670,8 +660,9 @@ export default function CandidatesDirectoryClient({
     setWorkMode("All modes");
     setCategory("All categories");
     setExperience("Any experience");
-    setRelocateOnly(false);
     setShortlistedOnly(false);
+    setCompleteOnly(false);
+    setImmediateOnly(false);
   };
 
   const filteredCandidates = useMemo(() => {
@@ -684,7 +675,8 @@ export default function CandidatesDirectoryClient({
 
     for (const c of talents) {
       if (shortlistedOnly && !shortlistedIds.includes(c.id)) continue;
-      if (relocateOnly && !c.readyToRelocate) continue;
+      if (completeOnly && !c.isProfileComplete) continue;
+      if (immediateOnly && c.noticePeriod !== "Immediate") continue;
       if (
         workMode !== "All modes" &&
         !c.workModes.some((m) => m.toLowerCase() === workMode.toLowerCase())
@@ -736,8 +728,9 @@ export default function CandidatesDirectoryClient({
     workMode,
     category,
     experience,
-    relocateOnly,
     shortlistedOnly,
+    completeOnly,
+    immediateOnly,
     shortlistedIds,
   ]);
 
@@ -750,7 +743,7 @@ export default function CandidatesDirectoryClient({
   );
   const hasMore = visibleCount < filteredCandidates.length;
 
-  const filterKey = `${search}|${location}|${locationScope}|${workMode}|${category}|${experience}|${relocateOnly}|${shortlistedOnly}`;
+  const filterKey = `${search}|${location}|${locationScope}|${workMode}|${category}|${experience}|${shortlistedOnly}|${completeOnly}|${immediateOnly}`;
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (filterKey !== prevFilterKey) {
     setPrevFilterKey(filterKey);
@@ -828,26 +821,28 @@ export default function CandidatesDirectoryClient({
             </button>
           </nav>
 
-          <div className="space-y-6 pt-2">
+          <div className="space-y-5 pt-1">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
-                Relocation
+                Availability
               </p>
               <div className="mt-3">
                 <button
                   type="button"
-                  onClick={() => setRelocateOnly((prev) => !prev)}
+                  onClick={() => setImmediateOnly((prev) => !prev)}
                   className={`flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
-                    relocateOnly
+                    immediateOnly
                       ? "bg-brand text-text-inverse font-semibold shadow-subtle"
                       : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
                   }`}
                 >
                   <span className="inline-flex items-center gap-2">
-                    <RiFlightTakeoffFill className="h-3 w-3" />
-                    Open to relocate
+                    <RiCheckLine className="h-3.5 w-3.5" />
+                    Immediate joiners
                   </span>
-                  <span className="text-[11px] opacity-75">{relocateCount}</span>
+                  <span className="text-[11px] opacity-75">
+                    {talents.filter((c) => c.noticePeriod === "Immediate").length}
+                  </span>
                 </button>
               </div>
             </div>
@@ -981,23 +976,39 @@ export default function CandidatesDirectoryClient({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setFiltersOpen((v) => !v)}
-            className={`inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-3 text-xs font-medium transition-colors duration-200 lg:hidden ${
-              filtersOpen
-                ? "bg-brand-soft text-brand-dark"
-                : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
-            }`}
-          >
-            <RiEqualizerFill className="h-3 w-3" />
-            <span>Filters</span>
-            {activeFilters > 0 && (
-              <span className="grid h-4 min-w-4 place-items-center rounded-pill bg-brand-dark px-1 text-3xs text-white">
-                {activeFilters}
-              </span>
-            )}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCompleteOnly((v) => !v)}
+              aria-pressed={completeOnly}
+              className={`inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-3 text-xs font-medium transition-colors duration-200 ${
+                completeOnly
+                  ? "bg-brand-soft text-brand-dark font-semibold"
+                  : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+              }`}
+            >
+              <RiVerifiedBadgeFill className="h-3.5 w-3.5" />
+              <span>100% Completed</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((v) => !v)}
+              className={`inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-3 text-xs font-medium transition-colors duration-200 lg:hidden ${
+                filtersOpen
+                  ? "bg-brand-soft text-brand-dark"
+                  : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+              }`}
+            >
+              <RiEqualizerFill className="h-3 w-3" />
+              <span>Filters</span>
+              {activeFilters > 0 && (
+                <span className="grid h-4 min-w-4 place-items-center rounded-pill bg-brand-dark px-1 text-3xs text-white">
+                  {activeFilters}
+                </span>
+              )}
+            </button>
+          </div>
         </header>
 
         {/* Search & Location Bar */}
@@ -1121,8 +1132,8 @@ export default function CandidatesDirectoryClient({
             {locationScope === "exact"
               ? "(exact current location only)."
               : locationScope === "preferred"
-              ? "(preferred locations & open to relocate)."
-              : "— ranked by current city, preferred cities, then open to relocate."}
+              ? "(preferred locations)."
+              : "— ranked by current city, then preferred cities."}
           </p>
         )}
 
@@ -1147,7 +1158,7 @@ export default function CandidatesDirectoryClient({
               </Link>
             </div>
           ) : filteredCandidates.length === 0 ? (
-            <div className="rounded-panel bg-surface-card px-5 py-16 text-center">
+            <div className="px-5 py-16 text-center">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-pill bg-surface-muted text-text-muted">
                 <RiGroupFill className="h-5 w-5" />
               </div>

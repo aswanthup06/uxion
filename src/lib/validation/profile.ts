@@ -12,7 +12,7 @@ export const PROFILE_LIMITS = {
   summaryMax: 500,
   urlMax: 300,
   resumeNameMax: 160,
-  skillsMaxCount: 50,
+  skillsMaxCount: 15,
   skillMaxLen: 80,
   categoriesMaxCount: 3,
   categoryMaxLen: 80,
@@ -34,7 +34,7 @@ export const PROFILE_LIMITS = {
   eduGradeMax: 60,
   eduMinYear: 1950,
   eduMaxYear: 2035,
-  projectsMaxCount: 20,
+  projectsMaxCount: 3,
   projTitleMax: 140,
   projCategoryMax: 80,
   projRoleMax: 100,
@@ -66,6 +66,7 @@ export interface ProfilePayloadInput {
   linkedin_url?: unknown;
   github_url?: unknown;
   behance_url?: unknown;
+  experience_years?: unknown;
   custom_links?: unknown;
   experiences?: unknown;
   educations?: unknown;
@@ -270,6 +271,23 @@ export function validateAndSanitizeProfilePayload(
     }
   }
 
+  if ("experience_years" in body) {
+    if (body.experience_years === null || body.experience_years === "") {
+      out.experience_years = null;
+    } else {
+      const num =
+        typeof body.experience_years === "number"
+          ? body.experience_years
+          : Number(body.experience_years);
+      if (!Number.isFinite(num) || num < 0 || num > 50) {
+        return {
+          error: "Total years of experience must be between 0 and 50.",
+        };
+      }
+      out.experience_years = Math.round(num * 10) / 10;
+    }
+  }
+
   if ("custom_links" in body) {
     if (!Array.isArray(body.custom_links)) {
       return { error: "Custom links must be an array." };
@@ -420,6 +438,10 @@ export function validateAndSanitizeProfilePayload(
         role: role.value,
         company: company.value,
         company_url: companyUrl.value,
+        employment_type:
+          typeof exp.employment_type === "string" && exp.employment_type.trim()
+            ? exp.employment_type.trim().slice(0, 40)
+            : null,
         start_date: startDate.value || "",
         end_date: isCurrent ? null : endDate.value,
         is_current: isCurrent,

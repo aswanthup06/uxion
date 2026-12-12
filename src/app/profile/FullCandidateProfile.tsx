@@ -4,6 +4,38 @@ import { useEffect, useState, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PROFILE_LIMITS } from "@/lib/validation/profile";
+
+function computeExperienceYears(experiences: WorkExperience[]): number {
+  if (!experiences || experiences.length === 0) return 0;
+  const now = new Date();
+  const currentMonths = now.getFullYear() * 12 + now.getMonth();
+  let totalMonths = 0;
+
+  for (const exp of experiences) {
+    const parts = (exp.start_date || "").split("-");
+    const year = Number(parts[0]);
+    const month = Number(parts[1] || 1) - 1;
+    if (!Number.isFinite(year)) continue;
+    const start = year * 12 + month;
+
+    let end = currentMonths;
+    if (!exp.is_current && exp.end_date) {
+      const endParts = exp.end_date.split("-");
+      const endYear = Number(endParts[0]);
+      const endMonth = Number(endParts[1] || 1) - 1;
+      if (Number.isFinite(endYear)) {
+        end = endYear * 12 + endMonth;
+      }
+    }
+
+    if (end >= start) {
+      totalMonths += Math.max(1, end - start + 1);
+    }
+  }
+
+  return Math.max(0, Math.round((totalMonths / 12) * 10) / 10);
+}
 import {
   RiAddLine,
   RiArrowRightUpLine,
@@ -195,6 +227,7 @@ export default function FullCandidateProfile() {
     role: "",
     company: "",
     companyUrl: "",
+    employmentType: "Full-time",
     startDate: "",
     endDate: "",
     isCurrent: false,
@@ -248,6 +281,7 @@ export default function FullCandidateProfile() {
     linkedinUrl: "",
     githubUrl: "",
     behanceUrl: "",
+    experienceYears: "",
   });
 
   // Snapshot of initial values to detect changes (dirty state)
@@ -265,6 +299,7 @@ export default function FullCandidateProfile() {
     linkedinUrl: "",
     githubUrl: "",
     behanceUrl: "",
+    experienceYears: "",
   });
 
   const MAX_CUSTOM_LINKS = 5;
@@ -538,6 +573,10 @@ export default function FullCandidateProfile() {
         (typeof user?.user_metadata?.behance_url === "string"
           ? user.user_metadata.behance_url
           : ""),
+      experienceYears:
+        typeof (profile as { experience_years?: number | null })?.experience_years === "number"
+          ? String((profile as { experience_years?: number | null }).experience_years)
+          : "",
     };
     const baseSkills = profile?.skills || [];
     const baseCategories =
@@ -603,6 +642,10 @@ export default function FullCandidateProfile() {
     const trimmed = val.replace(/,/g, "").trim();
     if (!trimmed) return;
     if (!skillsList.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+      if (skillsList.length >= PROFILE_LIMITS.skillsMaxCount) {
+        toast.error(`You can add up to ${PROFILE_LIMITS.skillsMaxCount} skills`);
+        return;
+      }
       setSkillsList((prev) => [...prev, trimmed]);
     }
     setNewSkillInput("");
@@ -921,6 +964,10 @@ export default function FullCandidateProfile() {
         linkedin_url: linkedinNormalized,
         github_url: githubNormalized,
         behance_url: behanceNormalized,
+        experience_years:
+          form.experienceYears.trim() === ""
+            ? null
+            : Number(form.experienceYears),
         custom_links: sanitizedCustomLinks,
       };
 
@@ -954,6 +1001,7 @@ export default function FullCandidateProfile() {
         role: exp.role,
         company: exp.company,
         companyUrl: exp.company_url || "",
+        employmentType: exp.employment_type || "Full-time",
         startDate: exp.start_date || "",
         endDate: exp.end_date || "",
         isCurrent: Boolean(exp.is_current),
@@ -965,6 +1013,7 @@ export default function FullCandidateProfile() {
         role: "",
         company: "",
         companyUrl: "",
+        employmentType: "Full-time",
         startDate: "",
         endDate: "",
         isCurrent: false,
@@ -1006,6 +1055,10 @@ export default function FullCandidateProfile() {
 
   const handleSaveExperience = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!expForm.id && experiences.length >= PROFILE_LIMITS.experiencesMaxCount) {
+      toast.error(`You can add up to ${PROFILE_LIMITS.experiencesMaxCount} experiences`);
+      return;
+    }
     if (!expForm.role.trim() || !expForm.company.trim() || !expForm.startDate.trim()) {
       toast.error("Please fill in role, company, and start date.");
       return;
@@ -1027,6 +1080,7 @@ export default function FullCandidateProfile() {
       role: expForm.role.trim(),
       company: expForm.company.trim(),
       company_url: normalizedCompanyUrl,
+      employment_type: expForm.employmentType || null,
       start_date: expForm.startDate.trim(),
       end_date: expForm.isCurrent ? null : expForm.endDate.trim(),
       is_current: expForm.isCurrent,
@@ -1111,6 +1165,10 @@ export default function FullCandidateProfile() {
 
   const handleSaveEducation = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!eduForm.id && educations.length >= PROFILE_LIMITS.educationsMaxCount) {
+      toast.error(`You can add up to ${PROFILE_LIMITS.educationsMaxCount} education entries`);
+      return;
+    }
     if (
       !eduForm.degree.trim() ||
       !eduForm.institution.trim() ||
@@ -1317,6 +1375,10 @@ export default function FullCandidateProfile() {
 
   const handleSaveProject = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!projectForm.id && projects.length >= PROFILE_LIMITS.projectsMaxCount) {
+      toast.error(`You can add up to ${PROFILE_LIMITS.projectsMaxCount} projects`);
+      return;
+    }
     if (!projectForm.title.trim() || !projectForm.description.trim()) {
       toast.error("Please enter a project title and description.");
       return;
@@ -1468,7 +1530,8 @@ export default function FullCandidateProfile() {
     form.location.trim() !== initialForm.location.trim() ||
     form.phone.trim() !== initialForm.phone.trim() ||
     form.expectedSalary.trim() !== initialForm.expectedSalary.trim() ||
-    form.noticePeriod.trim() !== initialForm.noticePeriod.trim();
+    form.noticePeriod.trim() !== initialForm.noticePeriod.trim() ||
+    form.experienceYears.trim() !== initialForm.experienceYears.trim();
   const canSaveBasics = isBasicsValid && hasBasicsChanged && !isSaving;
 
   const hasBioChanged = form.summary.trim() !== initialForm.summary.trim();
@@ -1497,6 +1560,7 @@ export default function FullCandidateProfile() {
 
   const hasLinksChanged =
     form.portfolioUrl.trim() !== initialForm.portfolioUrl.trim() ||
+    form.experienceYears.trim() !== initialForm.experienceYears.trim() ||
     form.linkedinUrl.trim() !== initialForm.linkedinUrl.trim() ||
     form.githubUrl.trim() !== initialForm.githubUrl.trim() ||
     form.behanceUrl.trim() !== initialForm.behanceUrl.trim() ||
@@ -1787,6 +1851,21 @@ export default function FullCandidateProfile() {
                 </button>
               )}
 
+              {(form.experienceYears.trim() !== "" ||
+                computeExperienceYears(experiences) > 0) && (
+                  <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                    <RiBriefcase4Fill size={13} className="text-brand" />
+                    {form.experienceYears.trim() !== ""
+                      ? form.experienceYears
+                      : computeExperienceYears(experiences)}{" "}
+                    yrs experience
+                  </span>
+                )}
+
+              {activeLinks.length > 0 && (
+                <div className="basis-full h-0" aria-hidden="true" />
+              )}
+
               {activeLinks.map((l) => (
                 <a
                   key={`${l.label}-${l.href}`}
@@ -1929,7 +2008,7 @@ export default function FullCandidateProfile() {
             />
 
             {/* At a glance (Mobile responsive 2-column or desktop stack) */}
-            <section className="space-y-3 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
+            <section className="space-y-4 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
               <div className="flex items-baseline justify-between gap-2">
                 <Heading>At a glance</Heading>
                 <button
@@ -1986,7 +2065,7 @@ export default function FullCandidateProfile() {
             </section>
 
             {/* Contact Details */}
-            <section className="space-y-2.5 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
+            <section className="space-y-4 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
               <Heading>Contact</Heading>
               <div className="space-y-1.5 text-xs sm:text-sm">
                 <a
@@ -2022,7 +2101,7 @@ export default function FullCandidateProfile() {
             </section>
 
             {/* Account & Privacy */}
-            <section className="space-y-3 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
+            <section className="space-y-4 rounded-control bg-surface-card p-4 lg:rounded-none lg:bg-transparent lg:p-0">
               <Heading>Account &amp; Privacy</Heading>
               <div className="space-y-3.5 text-xs">
                 {/* Custom /in/<username> Public URL */}
@@ -2164,13 +2243,21 @@ export default function FullCandidateProfile() {
                                 href={exp.company_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-0.5 transition hover:text-brand hover:underline"
+                                className="inline-flex items-center gap-0.5 text-brand transition hover:underline"
                               >
                                 <span>{exp.company}</span>
                                 <RiArrowRightUpLine size={11} />
                               </a>
                             ) : (
                               exp.company
+                            )}
+                            {exp.employment_type && (
+                              <>
+                                <span className="mx-1.5 text-text-muted">·</span>
+                                <span className="text-text-secondary font-normal">
+                                  {exp.employment_type}
+                                </span>
+                              </>
                             )}
                             <span className="mx-1.5 text-text-muted">·</span>
                             <span className="text-text-muted font-normal">
@@ -2325,7 +2412,7 @@ export default function FullCandidateProfile() {
             />
 
             {/* Job Preferences & Matching Communities */}
-            <section className="space-y-5">
+            <section className="space-y-4">
               <div className="flex items-baseline justify-between gap-2">
                 <Heading>Job Preferences</Heading>
                 <button
@@ -2447,7 +2534,7 @@ export default function FullCandidateProfile() {
             </section>
 
             {/* Skills Section */}
-            <section className="space-y-3.5">
+            <section className="space-y-4">
               <div className="flex items-baseline justify-between gap-2">
                 <Heading>Skills</Heading>
                 <button
@@ -2488,7 +2575,7 @@ export default function FullCandidateProfile() {
             </section>
 
             {/* Resume Section */}
-            <section className="space-y-3.5">
+            <section className="space-y-4">
               <div className="flex items-baseline justify-between gap-2">
                 <Heading>Resume &amp; Documents</Heading>
                 <button
@@ -2562,7 +2649,7 @@ export default function FullCandidateProfile() {
             </section>
 
             {/* Portfolios & Online Links */}
-            <section className="space-y-3.5">
+            <section className="space-y-4">
               <div className="flex items-baseline justify-between gap-2">
                 <Heading>Online Portfolios &amp; Links</Heading>
                 <button
@@ -2622,7 +2709,7 @@ export default function FullCandidateProfile() {
 
             {/* Matching WhatsApp Groups (Last Section) */}
             {visibleRecommendedGroups.length > 0 && (
-              <section className="space-y-3.5">
+              <section className="space-y-4">
                 <div className="flex items-baseline justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <RiWhatsappFill size={13} className="text-brand" />
@@ -2701,6 +2788,74 @@ export default function FullCandidateProfile() {
                 }
                 className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
               />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Total Experience
+                </label>
+                <span className="text-[11px] text-text-muted">
+                  Auto-calculated: {computeExperienceYears(experiences)} yrs
+                </span>
+              </div>
+              {(() => {
+                const autoExp = computeExperienceYears(experiences);
+                const autoY = Math.floor(autoExp);
+                const autoM = Math.round((autoExp - autoY) * 12);
+                const raw = form.experienceYears.trim();
+                const parsed = raw !== "" ? Number(raw) : null;
+                const yVal =
+                  parsed !== null && Number.isFinite(parsed)
+                    ? String(Math.floor(parsed))
+                    : "";
+                const mVal =
+                  parsed !== null && Number.isFinite(parsed)
+                    ? String(Math.round((parsed - Math.floor(parsed)) * 12))
+                    : "";
+                const updateExp = (nextY: string, nextM: string) => {
+                  if (nextY.trim() === "" && nextM.trim() === "") {
+                    setForm({ ...form, experienceYears: "" });
+                    return;
+                  }
+                  const y = Math.max(0, Math.min(50, Math.floor(Number(nextY) || 0)));
+                  const m = Math.max(0, Math.min(11, Math.floor(Number(nextM) || 0)));
+                  const combined = Math.round((y + m / 12) * 10) / 10;
+                  setForm({ ...form, experienceYears: String(combined) });
+                };
+                return (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min={0}
+                        max={50}
+                        placeholder={String(autoY)}
+                        value={yVal}
+                        onChange={(e) => updateExp(e.target.value, mVal)}
+                        className="h-9 w-full rounded-control bg-surface-base pl-3 pr-12 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      />
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-text-muted">
+                        yrs
+                      </span>
+                    </div>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min={0}
+                        max={11}
+                        placeholder={String(autoM)}
+                        value={mVal}
+                        onChange={(e) => updateExp(yVal, e.target.value)}
+                        className="h-9 w-full rounded-control bg-surface-base pl-3 pr-12 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      />
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-text-muted">
+                        mos
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             <div>
@@ -3046,7 +3201,7 @@ export default function FullCandidateProfile() {
                             key={loc}
                             className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-medium ${isRemote
                               ? "border-emerald-500/20 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-300"
-                              :"border-transparent bg-surface-card text-text-primary"
+                              : "border-transparent bg-surface-card text-text-primary"
                               }`}
                           >
                             {isRemote && <RiComputerFill size={11} />}
@@ -3264,16 +3419,46 @@ export default function FullCandidateProfile() {
 
             <div>
               <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                Work Type <span className="text-status-error">*</span>
+              </label>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {["Full-time", "Part-time", "Contract", "Freelance", "Internship"].map((type) => {
+                  const active = expForm.employmentType === type;
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() =>
+                        setExpForm({
+                          ...expForm,
+                          employmentType: type,
+                        })
+                      }
+                      className={`cursor-pointer rounded-control px-3 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? "bg-brand text-text-inverse font-semibold shadow-subtle"
+                          : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
+                      }`}
+                    >
+                      {type}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Company Website <span className="font-normal normal-case">(Optional)</span>
               </label>
-              <input
-                type="url"
-                maxLength={300}
-                placeholder="https://company.com"
-                value={expForm.companyUrl}
-                onChange={(e) => setExpForm({ ...expForm, companyUrl: e.target.value })}
-                className={inputClass}
-              />
+                <input
+                  type="url"
+                  maxLength={300}
+                  placeholder="https://company.com"
+                  value={expForm.companyUrl}
+                  onChange={(e) => setExpForm({ ...expForm, companyUrl: e.target.value })}
+                  className={inputClass}
+                />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -3828,7 +4013,7 @@ export default function FullCandidateProfile() {
                 }}
                 className={`relative cursor-pointer rounded-card border-2 border-dashed p-6 text-center transition ${isDraggingResume
                   ? "border-brand bg-brand-soft/20 scale-[1.01]"
-                  :"border-transparent hover:border-brand bg-surface-subtle/40 hover:bg-surface-subtle/70"
+                  : "border-transparent hover:border-brand bg-surface-subtle/40 hover:bg-surface-subtle/70"
                   } ${isUploadingResume ? "pointer-events-none opacity-60" : ""}`}
               >
                 {isUploadingResume ? (

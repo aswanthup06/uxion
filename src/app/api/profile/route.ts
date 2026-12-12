@@ -86,6 +86,7 @@ export async function PUT(req: NextRequest) {
       "educations",
       "projects",
       "behance_url",
+      "experience_years",
       "custom_links",
     ];
 
@@ -138,6 +139,7 @@ export async function PUT(req: NextRequest) {
       "educations",
       "projects",
       "behance_url",
+      "experience_years",
       "custom_links",
     ]) {
       if (metaKey in clean) {

@@ -32,6 +32,7 @@ export interface DirectoryTalent {
   workMode: string;
   workModes: string[];
   experienceYears: number;
+  noticePeriod: string | null;
   experienceLevel: ExperienceLevel;
   bio: string;
   skills: string[];
@@ -251,6 +252,8 @@ const DIRECTORY_PROFILE_COLUMNS = [
   "summary",
   "skills",
   "experiences",
+  "experience_years",
+  "notice_period",
   "educations",
   "projects",
   "categories",
@@ -310,7 +313,10 @@ async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]>
           projects.length > 0
       );
 
-      const expYears = computeExperienceYears(experiences);
+      const expYears =
+        typeof row.experience_years === "number"
+          ? row.experience_years
+          : computeExperienceYears(experiences);
       const expLevel = getExperienceLevel(expYears);
       const active = formatRelativeActive(merged.updated_at || merged.created_at);
       const featuredProj =
@@ -344,6 +350,7 @@ async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]>
         workMode: workModes[0] || "",
         workModes,
         experienceYears: expYears,
+        noticePeriod: typeof row.notice_period === "string" ? row.notice_period : null,
         experienceLevel: expLevel,
         bio: merged.summary || "",
         skills: merged.skills || [],

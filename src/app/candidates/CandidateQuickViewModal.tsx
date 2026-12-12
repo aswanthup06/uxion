@@ -150,8 +150,7 @@ export function CandidateQuickViewModal({
               {(current.workModes.length > 0 ||
                 current.experienceYears > 0 ||
                 current.projectsCount > 0 ||
-                current.location ||
-                current.readyToRelocate) && (
+                current.location) && (
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-text-secondary">
                   {current.workModes.length > 0 && (
                     <span className="font-semibold text-brand">
@@ -191,17 +190,6 @@ export function CandidateQuickViewModal({
                       </span>
                     </>
                   )}
-                  {current.readyToRelocate && (
-                    <>
-                      {(current.workModes.length > 0 ||
-                        current.experienceYears > 0 ||
-                        current.projectsCount > 0 ||
-                        current.location) && (
-                        <span className="select-none text-border-strong">·</span>
-                      )}
-                      <span className="text-text-muted">Open to relocate</span>
-                    </>
-                  )}
                 </div>
               )}
 
@@ -234,19 +222,9 @@ export function CandidateQuickViewModal({
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
                     Skills
                   </h3>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-text-secondary">
-                    {current.skills.map((skill, idx) => (
-                      <span
-                        key={skill}
-                        className="inline-flex items-center gap-2"
-                      >
-                        {idx > 0 && (
-                          <span className="select-none text-border-strong">
-                            ·
-                          </span>
-                        )}
-                        <span>{skill}</span>
-                      </span>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-text-secondary">
+                    {current.skills.map((skill) => (
+                      <span key={skill}>{skill}</span>
                     ))}
                   </div>
                 </div>

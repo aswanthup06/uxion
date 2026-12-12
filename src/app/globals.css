@@ -235,6 +235,11 @@ body {
   }
 }
 
+/* Reserve scrollbar space to prevent horizontal layout shift when content height changes */
+html {
+  overflow-y: scroll;
+}
+
 /* Subtle, unobtrusive scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

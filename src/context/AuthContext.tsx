@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { clearUserSwrCache } from "@/lib/swr/user";
 
 export type WorkExperience = {
+  employment_type?: string | null;
   id: string;
   role: string;
   company: string;
