@@ -25,7 +25,6 @@ import {
   RiSettings3Fill,
   RiSparklingFill,
   RiUser3Fill,
-  RiWallet3Fill,
   RiWhatsappFill,
 } from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
@@ -712,22 +711,6 @@ export default function Navbar() {
                           </Link>
 
                           <Link
-                            href="/notifications"
-                            onClick={closeMenus}
-                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
-                          >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                              <RiNotification3Fill size={14} />
-                            </span>
-                            <span className="flex-1">Notifications</span>
-                            {unreadNotifCount > 0 && (
-                              <span className="rounded-pill bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
-                                {unreadNotifCount}
-                              </span>
-                            )}
-                          </Link>
-
-                          <Link
                             href="/my-jobs"
                             onClick={closeMenus}
                             className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
@@ -736,20 +719,6 @@ export default function Navbar() {
                               <RiBriefcase2Fill size={14} />
                             </span>
                             <span>Posted Jobs</span>
-                          </Link>
-
-                          <Link
-                            href="/referral-dashboard"
-                            onClick={closeMenus}
-                            className="group flex cursor-pointer items-center gap-2.5 rounded-card px-2.5 py-2 text-xs font-medium text-text-secondary transition-colors duration-150 hover:text-brand"
-                          >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-text-secondary transition-colors duration-150 group-hover:text-brand">
-                              <RiWallet3Fill size={14} />
-                            </span>
-                            <span className="flex-1">Partner Program</span>
-                            <span className="rounded-pill bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
-                              Soon
-                            </span>
                           </Link>
 
                           <Link
@@ -1199,35 +1168,12 @@ export default function Navbar() {
                   {user && (
                     <>
                       <Link
-                        href="/notifications"
+                        href="/my-jobs"
                         onClick={closeMenus}
                         className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
                       >
-                        <RiNotification3Fill size={14} />
-                        <span>Notifications</span>
-                        {unreadNotifCount > 0 && (
-                          <span className="rounded-pill bg-brand px-1.5 py-0.5 text-[10px] font-bold text-text-inverse">
-                            {unreadNotifCount}
-                          </span>
-                        )}
-                      </Link>
-
-                      <Link
-                        href="/my-jobs"
-                        onClick={closeMenus}
-                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
-                      >
                         <RiBriefcase2Fill size={14} />
                         Posted Jobs
-                      </Link>
-
-                      <Link
-                        href="/referral-dashboard"
-                        onClick={closeMenus}
-                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
-                      >
-                        <RiWallet3Fill size={14} />
-                        Partner Program
                       </Link>
 
                       <Link
