@@ -964,7 +964,7 @@ export default function CandidatesDirectoryClient({
 
       {/* Main Content */}
       <div className="min-w-0 bg-surface-base px-5 py-5 pb-24 sm:px-8 lg:px-10 lg:py-6">
-        <header className="flex items-start justify-between gap-3">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-2xl font-semibold tracking-[-0.04em] text-text-primary sm:text-[1.75rem]">
