@@ -215,13 +215,13 @@ export function CandidateQuickViewModal({
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
                     Links
                   </h3>
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
                     {current.portfolioUrl && (
                       <a
                         href={current.portfolioUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                       >
                         <span>Portfolio</span>
                         <RiExternalLinkLine className="h-3 w-3 shrink-0" />
@@ -232,7 +232,7 @@ export function CandidateQuickViewModal({
                         href={current.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                       >
                         <span>LinkedIn</span>
                         <RiExternalLinkLine className="h-3 w-3 shrink-0" />
@@ -243,7 +243,7 @@ export function CandidateQuickViewModal({
                         href={current.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                       >
                         <span>GitHub</span>
                         <RiExternalLinkLine className="h-3 w-3 shrink-0" />
@@ -254,7 +254,7 @@ export function CandidateQuickViewModal({
                         href={current.behanceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                       >
                         <span>Behance</span>
                         <RiExternalLinkLine className="h-3 w-3 shrink-0" />
@@ -276,10 +276,10 @@ export function CandidateQuickViewModal({
                         src={current.featuredProjectThumbnail}
                         alt={current.featuredProjectTitle}
                         loading="lazy"
-                        className="h-14 w-20 shrink-0 rounded-control object-cover bg-surface-muted"
+                        className="h-20 w-28 shrink-0 rounded-control object-cover bg-surface-muted"
                       />
                     ) : (
-                      <div className="grid h-14 w-20 shrink-0 place-items-center rounded-control bg-surface-muted text-brand">
+                      <div className="grid h-20 w-28 shrink-0 place-items-center rounded-control bg-surface-muted text-brand">
                         <RiFolder3Fill className="h-5 w-5" />
                       </div>
                     )}
