@@ -185,9 +185,6 @@ export function JobLocationBar({
             >
               <div className="flex items-center justify-between border-b border-border-subtle bg-surface-subtle/50 px-3.5 py-2 text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 <span>Suggested Locations</span>
-                <span className="font-normal normal-case tracking-normal text-text-muted">
-                  {filteredLocationSuggestions.length} found
-                </span>
               </div>
 
               <div className="max-h-64 overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:thin]">
@@ -249,22 +246,9 @@ export function JobLocationBar({
                         <span>{item.name}</span>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        {isSelected && (
-                          <RiCheckLine className="h-3.5 w-3.5 text-brand" />
-                        )}
-                        <span
-                          className={`rounded-control px-2 py-0.5 text-xs font-semibold tabular-nums ${
-                            item.count > 0
-                              ? isSelected
-                                ? "bg-brand/15 text-brand"
-                                : "bg-surface-muted text-text-secondary"
-                              : "text-text-muted font-normal"
-                          }`}
-                        >
-                          {item.count} {item.count === 1 ? "role" : "roles"}
-                        </span>
-                      </div>
+                      {isSelected && (
+                        <RiCheckLine className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      )}
                     </button>
                   );
                 })}

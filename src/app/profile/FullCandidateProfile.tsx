@@ -1991,7 +1991,7 @@ export default function FullCandidateProfile() {
         <div className="grid gap-6 pt-2 sm:gap-10 sm:pt-4 lg:grid-cols-[17rem_1fr] lg:gap-14">
 
           {/* ---------- LEFT: Recruiter Facts & Account Details ---------- */}
-          <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-14 lg:self-start lg:space-y-7">
+          <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-[calc(var(--spacing-nav-height)+1.5rem)] lg:self-start lg:space-y-7">
 
             {/* Profile completion progress */}
             <ProfileProgress

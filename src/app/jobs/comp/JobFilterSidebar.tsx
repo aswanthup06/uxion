@@ -163,15 +163,6 @@ export function JobFilterSidebar({
                 }`}
               >
                 <span>All</span>
-                <span
-                  className={`text-xs ${
-                    category === "All categories"
-                      ? "font-semibold text-brand"
-                      : "text-text-muted"
-                  }`}
-                >
-                  {totalJobsCount}
-                </span>
               </button>
             </li>
 
@@ -193,13 +184,6 @@ export function JobFilterSidebar({
                     }`}
                   >
                     <span className="truncate pr-2">{c}</span>
-                    <span
-                      className={`text-xs shrink-0 ${
-                        active ? "font-semibold text-brand" : "text-text-muted"
-                      }`}
-                    >
-                      {count}
-                    </span>
                   </button>
                 </li>
               );

@@ -585,20 +585,22 @@ export default function CandidatesDirectoryClient({
     );
   };
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const c of JOB_CATEGORIES) {
-      counts[c] = talents.filter((item) => item.categories.includes(c)).length;
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of talents) {
+      for (const c of item.categories) {
+        set.add(c);
+      }
     }
-    return counts;
+    return set;
   }, [talents]);
 
-  // Build autocomplete suggestions only when the dropdown is open, and only count the <= 8 visible items
+  // Build autocomplete suggestions only when the dropdown is open
   const locationSuggestions = useMemo(() => {
     if (!locDropdownOpen) return [];
 
     const q = location.trim();
-    const candidateNames = !q
+    return !q
       ? POPULAR_CITIES
       : Array.from(
           new Set([
@@ -613,17 +615,7 @@ export default function CandidatesDirectoryClient({
             ...findMatchingCanonicalCities(q).map((c) => c.name),
           ])
         ).slice(0, 8);
-
-    return candidateNames.map((name) => {
-      let count = 0;
-      for (const c of talents) {
-        if (getLocationMatchTier(c, name, "all") !== null) {
-          count += 1;
-        }
-      }
-      return { name, count };
-    });
-  }, [locDropdownOpen, location, talents]);
+  }, [locDropdownOpen, location]);
 
   const activeFilters =
     (workMode !== "All modes" ? 1 : 0) +
@@ -822,7 +814,7 @@ export default function CandidatesDirectoryClient({
                 <button
                   type="button"
                   onClick={() => setImmediateOnly((prev) => !prev)}
-                  className={`flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
+                  className={`flex w-full cursor-pointer items-center rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
                     immediateOnly
                       ? "bg-brand text-text-inverse font-semibold shadow-subtle"
                       : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
@@ -832,15 +824,12 @@ export default function CandidatesDirectoryClient({
                     <RiCheckLine className="h-3.5 w-3.5" />
                     Immediate joiners
                   </span>
-                  <span className="text-[11px] opacity-75">
-                    {talents.filter((c) => c.noticePeriod === "Immediate").length}
-                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setCompleteOnly((prev) => !prev)}
                   aria-pressed={completeOnly}
-                  className={`flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
+                  className={`flex w-full cursor-pointer items-center rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
                     completeOnly
                       ? "bg-brand text-text-inverse font-semibold shadow-subtle"
                       : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
@@ -850,15 +839,12 @@ export default function CandidatesDirectoryClient({
                     <RiVerifiedBadgeFill className="h-3.5 w-3.5" />
                     100% Completed
                   </span>
-                  <span className="text-[11px] opacity-75">
-                    {talents.filter((c) => c.isProfileComplete).length}
-                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setProjectsOnly((prev) => !prev)}
                   aria-pressed={projectsOnly}
-                  className={`flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
+                  className={`flex w-full cursor-pointer items-center rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
                     projectsOnly
                       ? "bg-brand text-text-inverse font-semibold shadow-subtle"
                       : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
@@ -867,9 +853,6 @@ export default function CandidatesDirectoryClient({
                   <span className="inline-flex items-center gap-2">
                     <RiCheckLine className="h-3.5 w-3.5" />
                     Has Projects
-                  </span>
-                  <span className="text-[11px] opacity-75">
-                    {talents.filter((c) => (c.projectsCount ?? 0) > 0).length}
                   </span>
                 </button>
               </div>
@@ -910,21 +893,11 @@ export default function CandidatesDirectoryClient({
                     }`}
                   >
                     <span>All</span>
-                    <span
-                      className={`text-xs ${
-                        category === "All categories"
-                          ? "font-semibold text-brand"
-                          : "text-text-muted"
-                      }`}
-                    >
-                      {talents.length}
-                    </span>
                   </button>
                 </li>
 
                 {JOB_CATEGORIES.map((c) => {
-                  const count = categoryCounts[c] ?? 0;
-                  if (count === 0) return null;
+                  if (!availableCategories.has(c)) return null;
                   const active = category === c;
 
                   return (
@@ -939,13 +912,6 @@ export default function CandidatesDirectoryClient({
                         }`}
                       >
                         <span className="truncate pr-2">{c}</span>
-                        <span
-                          className={`shrink-0 text-xs ${
-                            active ? "font-semibold text-brand" : "text-text-muted"
-                          }`}
-                        >
-                          {count}
-                        </span>
                       </button>
                     </li>
                   );
@@ -1106,15 +1072,15 @@ export default function CandidatesDirectoryClient({
                     ? "Matching cities (current + preferred)"
                     : "Popular cities"}
                 </p>
-                {locationSuggestions.map((item) => {
+                {locationSuggestions.map((cityName) => {
                   const selected =
-                    location.trim().toLowerCase() === item.name.toLowerCase();
+                    location.trim().toLowerCase() === cityName.toLowerCase();
                   return (
                     <button
-                      key={item.name}
+                      key={cityName}
                       type="button"
                       onClick={() => {
-                        setLocation(item.name);
+                        setLocation(cityName);
                         setLocDropdownOpen(false);
                       }}
                       className={`flex w-full cursor-pointer items-center justify-between rounded-control px-2.5 py-2 text-left text-xs transition-colors ${
@@ -1125,12 +1091,9 @@ export default function CandidatesDirectoryClient({
                     >
                       <span className="flex items-center gap-2 truncate">
                         <RiMapPin2Fill className="h-3 w-3 shrink-0 text-text-secondary" />
-                        <span className="truncate">{item.name}</span>
+                        <span className="truncate">{cityName}</span>
                       </span>
-                      <span className="flex items-center gap-1.5 text-[11px] text-text-muted">
-                        {item.count > 0 && <span>{item.count}</span>}
-                        {selected && <RiCheckLine className="h-3.5 w-3.5 text-brand" />}
-                      </span>
+                      {selected && <RiCheckLine className="h-3.5 w-3.5 shrink-0 text-brand" />}
                     </button>
                   );
                 })}
