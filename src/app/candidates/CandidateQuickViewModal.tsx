@@ -7,6 +7,7 @@ import {
   RiArrowRightUpLine,
   RiBookmarkFill,
   RiCloseLine,
+  RiExternalLinkLine,
   RiFolder3Fill,
   RiMapPin2Fill,
   RiVerifiedBadgeFill,

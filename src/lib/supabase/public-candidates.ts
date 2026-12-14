@@ -41,6 +41,10 @@ export interface DirectoryTalent {
   featuredProjectDescription?: string | null;
   featuredProjectThumbnail?: string | null;
   featuredProjectUrl?: string | null;
+  portfolioUrl?: string | null;
+  linkedinUrl?: string | null;
+  githubUrl?: string | null;
+  behanceUrl?: string | null;
   lastActive: string;
   activeDaysAgo: number;
   isDummy: boolean;
@@ -367,7 +371,11 @@ async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]>
         featuredProjectTitle: featuredProj?.title || null,
         featuredProjectDescription: featuredProj?.description || null,
         featuredProjectThumbnail: featuredProj?.thumbnail_url || null,
-        featuredProjectUrl: featuredProj?.project_url || null,
+        featuredProjectUrl: featuredProj?.demo_url || null,
+        portfolioUrl: normalizeHttpUrl(merged.portfolio_url),
+        linkedinUrl: normalizeHttpUrl(merged.linkedin_url),
+        githubUrl: normalizeHttpUrl(merged.github_url),
+        behanceUrl: normalizeHttpUrl(merged.behance_url),
         lastActive: active.label,
         activeDaysAgo: active.daysAgo,
         isDummy: merged.email.toLowerCase().endsWith("@zenoway.local"),
