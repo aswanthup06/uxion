@@ -89,7 +89,15 @@ const STEPS: ProgressStep[] = [
         p?.projects && p.projects.length > 0
           ? p.projects
           : (u?.user_metadata?.projects as unknown[] | undefined) || [];
-      return exps.length > 0 || projs.length > 0;
+      const expYears =
+        typeof (p as { experience_years?: unknown })?.experience_years === "number"
+          ? (p as { experience_years: number }).experience_years
+          : typeof u?.user_metadata?.experience_years === "number"
+            ? (u.user_metadata.experience_years as number)
+            : null;
+      const hasExplicitExpYears =
+        expYears !== null && Number.isFinite(expYears) && expYears >= 0;
+      return exps.length > 0 || projs.length > 0 || hasExplicitExpYears;
     },
     modal: "experience",
   },

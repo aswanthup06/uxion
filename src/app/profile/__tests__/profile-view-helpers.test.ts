@@ -175,6 +175,14 @@ describe("profile-view-helpers (projects)", () => {
         experiences: [],
       });
       expect(fresherWithProject.isComplete).toBe(true);
+
+      const fresherNoProjects = computeProfileCompletion({
+        ...completeProfile,
+        experiences: [],
+        projects: [],
+        experience_years: 0,
+      } as Parameters<typeof computeProfileCompletion>[0]);
+      expect(fresherNoProjects.isComplete).toBe(true);
       expect(fresherWithProject.pct).toBe(100);
     });
 

@@ -232,6 +232,7 @@ export default function FullCandidateProfile() {
     endDate: "",
     isCurrent: false,
     description: "",
+    experienceYears: "",
   });
 
   // Education modal form state
@@ -995,6 +996,10 @@ export default function FullCandidateProfile() {
 
   // Work Experience handlers
   const openExperienceModal = (exp?: WorkExperience) => {
+    const currentExpYears =
+      typeof (profile as { experience_years?: number | null })?.experience_years === "number"
+        ? String((profile as { experience_years?: number | null }).experience_years)
+        : "";
     if (exp) {
       setExpForm({
         id: exp.id,
@@ -1006,6 +1011,7 @@ export default function FullCandidateProfile() {
         endDate: exp.end_date || "",
         isCurrent: Boolean(exp.is_current),
         description: exp.description || "",
+        experienceYears: currentExpYears,
       });
     } else {
       setExpForm({
@@ -1018,12 +1024,17 @@ export default function FullCandidateProfile() {
         endDate: "",
         isCurrent: false,
         description: "",
+        experienceYears: currentExpYears,
       });
     }
     setActiveModal("experience");
   };
 
-  const saveExperiencesList = async (updatedList: WorkExperience[], successMsg: string) => {
+  const saveExperiencesList = async (
+    updatedList: WorkExperience[],
+    successMsg: string,
+    experienceYears?: number | null
+  ) => {
     if (!user) return;
     setIsSaving(true);
     try {
@@ -1031,10 +1042,15 @@ export default function FullCandidateProfile() {
         (b.start_date || "").localeCompare(a.start_date || "")
       );
 
+      const payload: Record<string, unknown> = { experiences: sorted };
+      if (experienceYears !== undefined) {
+        payload.experience_years = experienceYears;
+      }
+
       const res = await fetch("/api/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ experiences: sorted }),
+        body: JSON.stringify(payload),
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -1091,9 +1107,15 @@ export default function FullCandidateProfile() {
       ? experiences.map((item) => (item.id === expForm.id ? entry : item))
       : [...experiences, entry];
 
+    const expYearsValue =
+      expForm.experienceYears.trim() === ""
+        ? null
+        : Number(expForm.experienceYears);
+
     await saveExperiencesList(
       updatedList,
-      expForm.id ? "Experience updated!" : "Experience added!"
+      expForm.id ? "Experience updated!" : "Experience added!",
+      expYearsValue
     );
   };
 
@@ -1697,7 +1719,7 @@ export default function FullCandidateProfile() {
   }
 
   const inputClass =
-    "mt-1 w-full rounded-control bg-surface-base px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none";
+    "mt-1 min-h-9 w-full rounded-control bg-surface-base px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none";
 
   return (
     <div className="flex-1 overflow-x-hidden bg-surface-base text-text-primary antialiased selection:bg-brand-soft selection:text-brand">
@@ -1852,15 +1874,18 @@ export default function FullCandidateProfile() {
               )}
 
               {(form.experienceYears.trim() !== "" ||
-                computeExperienceYears(experiences) > 0) && (
-                  <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
-                    <RiBriefcase4Fill size={13} className="text-brand" />
-                    {form.experienceYears.trim() !== ""
-                      ? form.experienceYears
-                      : computeExperienceYears(experiences)}{" "}
-                    yrs experience
-                  </span>
-                )}
+                computeExperienceYears(experiences) > 0) && (() => {
+                  const displayYears =
+                    form.experienceYears.trim() !== ""
+                      ? Number(form.experienceYears)
+                      : computeExperienceYears(experiences);
+                  return (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                      <RiBriefcase4Fill size={13} className="text-brand" />
+                      {displayYears === 0 ? "Fresher" : `${displayYears} yrs experience`}
+                    </span>
+                  );
+                })()}
 
               {activeLinks.length > 0 && (
                 <div className="basis-full h-0" aria-hidden="true" />
@@ -2823,36 +2848,51 @@ export default function FullCandidateProfile() {
                   const combined = Math.round((y + m / 12) * 10) / 10;
                   setForm({ ...form, experienceYears: String(combined) });
                 };
+                const isFresher = parsed === 0;
                 return (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min={0}
-                        max={50}
-                        placeholder={String(autoY)}
-                        value={yVal}
-                        onChange={(e) => updateExp(e.target.value, mVal)}
-                        className="h-9 w-full rounded-control bg-surface-base pl-3 pr-12 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-text-muted">
-                        yrs
-                      </span>
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="relative">
+                        <input
+                          type="number"
+                          min={0}
+                          max={50}
+                          placeholder={String(autoY)}
+                          value={yVal}
+                          onChange={(e) => updateExp(e.target.value, mVal)}
+                          className="h-9 w-full rounded-control bg-surface-base pl-3 pr-12 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        />
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-text-muted">
+                          yrs
+                        </span>
+                      </div>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          min={0}
+                          max={11}
+                          placeholder={String(autoM)}
+                          value={mVal}
+                          onChange={(e) => updateExp(yVal, e.target.value)}
+                          className="h-9 w-full rounded-control bg-surface-base pl-3 pr-12 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        />
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-text-muted">
+                          mos
+                        </span>
+                      </div>
                     </div>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min={0}
-                        max={11}
-                        placeholder={String(autoM)}
-                        value={mVal}
-                        onChange={(e) => updateExp(yVal, e.target.value)}
-                        className="h-9 w-full rounded-control bg-surface-base pl-3 pr-12 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-text-muted">
-                        mos
-                      </span>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm({ ...form, experienceYears: isFresher ? "" : "0" })
+                      }
+                      className={`cursor-pointer rounded-pill px-2.5 py-1 text-3xs font-semibold transition ${isFresher
+                          ? "bg-brand text-text-inverse"
+                          : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
+                        }`}
+                    >
+                      Fresher (0 yrs)
+                    </button>
                   </div>
                 );
               })()}
@@ -3434,11 +3474,10 @@ export default function FullCandidateProfile() {
                           employmentType: type,
                         })
                       }
-                      className={`cursor-pointer rounded-control px-3 py-1.5 text-xs font-medium transition-colors ${
-                        active
+                      className={`cursor-pointer rounded-control px-3 py-1.5 text-xs font-medium transition-colors ${active
                           ? "bg-brand text-text-inverse font-semibold shadow-subtle"
                           : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
-                      }`}
+                        }`}
                     >
                       {type}
                     </button>
@@ -3451,14 +3490,14 @@ export default function FullCandidateProfile() {
               <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                 Company Website <span className="font-normal normal-case">(Optional)</span>
               </label>
-                <input
-                  type="url"
-                  maxLength={300}
-                  placeholder="https://company.com"
-                  value={expForm.companyUrl}
-                  onChange={(e) => setExpForm({ ...expForm, companyUrl: e.target.value })}
-                  className={inputClass}
-                />
+              <input
+                type="url"
+                maxLength={300}
+                placeholder="https://company.com"
+                value={expForm.companyUrl}
+                onChange={(e) => setExpForm({ ...expForm, companyUrl: e.target.value })}
+                className={inputClass}
+              />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -3519,6 +3558,42 @@ export default function FullCandidateProfile() {
               <div className="mt-1 text-right text-2xs tabular-nums text-text-muted">
                 {expForm.description.length} / 500
               </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  Total Years of Experience
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpForm({
+                      ...expForm,
+                      experienceYears: expForm.experienceYears.trim() === "0" ? "" : "0",
+                    })
+                  }
+                  className={`cursor-pointer rounded-pill px-2.5 py-1 text-3xs font-semibold transition ${expForm.experienceYears.trim() === "0"
+                      ? "bg-brand text-text-inverse"
+                      : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
+                    }`}
+                >
+                  Fresher (0 yrs)
+                </button>
+              </div>
+              <input
+                type="number"
+                min={0}
+                max={60}
+                step="0.5"
+                placeholder="e.g. 0 for fresher, or 2.5"
+                value={expForm.experienceYears}
+                onChange={(e) => setExpForm({ ...expForm, experienceYears: e.target.value })}
+                className={`${inputClass} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
+              />
+              <p className="mt-1 text-2xs text-text-muted">
+                Shown on your profile. Leave blank to auto-calculate from your work history.
+              </p>
             </div>
           </div>
 

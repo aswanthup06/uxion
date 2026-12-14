@@ -133,7 +133,16 @@ export function computeProfileCompletion(
     meta.projects
   );
   const hasEducation = educations.length > 0;
-  const hasExperienceOrProject = experiences.length > 0 || projects.length > 0;
+  const experienceYears =
+    typeof (profile as { experience_years?: unknown })?.experience_years === "number"
+      ? (profile as { experience_years: number }).experience_years
+      : typeof meta.experience_years === "number"
+        ? meta.experience_years
+        : null;
+  const hasExplicitExperienceYears =
+    experienceYears !== null && Number.isFinite(experienceYears) && experienceYears >= 0;
+  const hasExperienceOrProject =
+    experiences.length > 0 || projects.length > 0 || hasExplicitExperienceYears;
 
   const hasResume = Boolean(
     profile?.resume_url?.trim() ||

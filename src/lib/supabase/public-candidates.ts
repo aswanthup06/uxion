@@ -193,6 +193,12 @@ export function mergeProfileRowWithMeta(
     notice_period:
       (row?.notice_period as string | null) ||
       (typeof meta.notice_period === "string" ? meta.notice_period : null),
+    experience_years:
+      typeof row?.experience_years === "number"
+        ? row.experience_years
+        : typeof meta.experience_years === "number"
+          ? meta.experience_years
+          : null,
     summary: (row?.summary as string | null) || null,
     resume_url:
       (row?.resume_url as string | null) ||

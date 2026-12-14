@@ -223,7 +223,7 @@ export default function RoleInput({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           autoComplete="off"
-          className="w-full rounded-control bg-surface-base py-2 pl-8 pr-8 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+          className="min-h-9 w-full rounded-control bg-surface-base py-2 pl-8 pr-8 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
         />
         {query && (
           <button
