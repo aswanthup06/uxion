@@ -73,6 +73,7 @@ export type CandidateProfile = {
   location: string | null;
   expected_salary?: string | null;
   notice_period?: string | null;
+  experience_years?: number | null;
   summary: string | null;
   resume_url: string | null;
   resume_name: string | null;
