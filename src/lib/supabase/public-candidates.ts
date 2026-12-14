@@ -38,6 +38,9 @@ export interface DirectoryTalent {
   skills: string[];
   projectsCount: number;
   featuredProjectTitle: string | null;
+  featuredProjectDescription?: string | null;
+  featuredProjectThumbnail?: string | null;
+  featuredProjectUrl?: string | null;
   lastActive: string;
   activeDaysAgo: number;
   isDummy: boolean;
@@ -362,6 +365,9 @@ async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]>
         skills: merged.skills || [],
         projectsCount: projects.length,
         featuredProjectTitle: featuredProj?.title || null,
+        featuredProjectDescription: featuredProj?.description || null,
+        featuredProjectThumbnail: featuredProj?.thumbnail_url || null,
+        featuredProjectUrl: featuredProj?.project_url || null,
         lastActive: active.label,
         activeDaysAgo: active.daysAgo,
         isDummy: merged.email.toLowerCase().endsWith("@zenoway.local"),

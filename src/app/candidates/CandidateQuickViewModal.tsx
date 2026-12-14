@@ -205,14 +205,105 @@ export function CandidateQuickViewModal({
                 </div>
               )}
 
+              {/* Candidate Links */}
+              {(current.portfolioUrl ||
+                current.linkedinUrl ||
+                current.githubUrl ||
+                current.behanceUrl) && (
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                    Links
+                  </h3>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {current.portfolioUrl && (
+                      <a
+                        href={current.portfolioUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                      >
+                        <span>Portfolio</span>
+                        <RiExternalLinkLine className="h-3 w-3 shrink-0" />
+                      </a>
+                    )}
+                    {current.linkedinUrl && (
+                      <a
+                        href={current.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                      >
+                        <span>LinkedIn</span>
+                        <RiExternalLinkLine className="h-3 w-3 shrink-0" />
+                      </a>
+                    )}
+                    {current.githubUrl && (
+                      <a
+                        href={current.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                      >
+                        <span>GitHub</span>
+                        <RiExternalLinkLine className="h-3 w-3 shrink-0" />
+                      </a>
+                    )}
+                    {current.behanceUrl && (
+                      <a
+                        href={current.behanceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-brand-soft hover:text-brand"
+                      >
+                        <span>Behance</span>
+                        <RiExternalLinkLine className="h-3 w-3 shrink-0" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Featured Project */}
               {current.featuredProjectTitle && (
-                <div className="flex items-center gap-2 text-xs">
-                  <RiFolder3Fill className="h-4 w-4 shrink-0 text-brand" />
-                  <span className="text-text-muted">Featured project:</span>
-                  <span className="truncate font-semibold text-text-primary">
-                    {current.featuredProjectTitle}
-                  </span>
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                    Featured Project
+                  </h3>
+                  <div className="mt-2 flex items-center gap-3">
+                    {current.featuredProjectThumbnail ? (
+                      <img
+                        src={current.featuredProjectThumbnail}
+                        alt={current.featuredProjectTitle}
+                        loading="lazy"
+                        className="h-14 w-20 shrink-0 rounded-control object-cover bg-surface-muted"
+                      />
+                    ) : (
+                      <div className="grid h-14 w-20 shrink-0 place-items-center rounded-control bg-surface-muted text-brand">
+                        <RiFolder3Fill className="h-5 w-5" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-text-primary">
+                        {current.featuredProjectTitle}
+                      </p>
+                      {current.featuredProjectDescription && (
+                        <p className="mt-0.5 line-clamp-2 text-2xs leading-relaxed text-text-secondary">
+                          {current.featuredProjectDescription}
+                        </p>
+                      )}
+                      {current.featuredProjectUrl && (
+                        <a
+                          href={current.featuredProjectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex items-center gap-1 text-2xs font-semibold text-brand hover:underline"
+                        >
+                          <span>View project</span>
+                          <RiExternalLinkLine className="h-3 w-3 shrink-0" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 

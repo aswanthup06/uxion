@@ -522,6 +522,7 @@ export default function CandidatesDirectoryClient({
   const [experience, setExperience] = useState<string>("Any experience");
   const [shortlistedOnly, setShortlistedOnly] = useState(false);
   const [completeOnly, setCompleteOnly] = useState(false);
+  const [projectsOnly, setProjectsOnly] = useState(false);
   const [immediateOnly, setImmediateOnly] = useState(false);
   const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -645,6 +646,7 @@ export default function CandidatesDirectoryClient({
     (experience !== "Any experience" ? 1 : 0) +
     (shortlistedOnly ? 1 : 0) +
     (completeOnly ? 1 : 0) +
+    (projectsOnly ? 1 : 0) +
     (immediateOnly ? 1 : 0);
 
   const hasActiveCriteria =
@@ -662,6 +664,7 @@ export default function CandidatesDirectoryClient({
     setExperience("Any experience");
     setShortlistedOnly(false);
     setCompleteOnly(false);
+    setProjectsOnly(false);
     setImmediateOnly(false);
   };
 
@@ -676,6 +679,7 @@ export default function CandidatesDirectoryClient({
     for (const c of talents) {
       if (shortlistedOnly && !shortlistedIds.includes(c.id)) continue;
       if (completeOnly && !c.isProfileComplete) continue;
+      if (projectsOnly && (c.projectsCount ?? 0) === 0) continue;
       if (immediateOnly && c.noticePeriod !== "Immediate") continue;
       if (
         workMode !== "All modes" &&
@@ -689,7 +693,9 @@ export default function CandidatesDirectoryClient({
       ) {
         continue;
       }
-      if (
+      if (experience === "Fresher") {
+        if (c.experienceYears !== 0) continue;
+      } else if (
         experience !== "Any experience" &&
         c.experienceLevel !== (experience as ExperienceLevel)
       ) {
@@ -730,6 +736,7 @@ export default function CandidatesDirectoryClient({
     experience,
     shortlistedOnly,
     completeOnly,
+    projectsOnly,
     immediateOnly,
     shortlistedIds,
   ]);
@@ -743,7 +750,7 @@ export default function CandidatesDirectoryClient({
   );
   const hasMore = visibleCount < filteredCandidates.length;
 
-  const filterKey = `${search}|${location}|${locationScope}|${workMode}|${category}|${experience}|${shortlistedOnly}|${completeOnly}|${immediateOnly}`;
+  const filterKey = `${search}|${location}|${locationScope}|${workMode}|${category}|${experience}|${shortlistedOnly}|${completeOnly}|${projectsOnly}|${immediateOnly}`;
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (filterKey !== prevFilterKey) {
     setPrevFilterKey(filterKey);
@@ -824,9 +831,9 @@ export default function CandidatesDirectoryClient({
           <div className="space-y-5 pt-1">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
-                Availability
+                Quick Filters
               </p>
-              <div className="mt-3">
+              <div className="mt-3 space-y-2">
                 <button
                   type="button"
                   onClick={() => setImmediateOnly((prev) => !prev)}
@@ -842,6 +849,42 @@ export default function CandidatesDirectoryClient({
                   </span>
                   <span className="text-[11px] opacity-75">
                     {talents.filter((c) => c.noticePeriod === "Immediate").length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCompleteOnly((prev) => !prev)}
+                  aria-pressed={completeOnly}
+                  className={`flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
+                    completeOnly
+                      ? "bg-brand text-text-inverse font-semibold shadow-subtle"
+                      : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <RiVerifiedBadgeFill className="h-3.5 w-3.5" />
+                    100% Completed
+                  </span>
+                  <span className="text-[11px] opacity-75">
+                    {talents.filter((c) => c.isProfileComplete).length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProjectsOnly((prev) => !prev)}
+                  aria-pressed={projectsOnly}
+                  className={`flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
+                    projectsOnly
+                      ? "bg-brand text-text-inverse font-semibold shadow-subtle"
+                      : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <RiCheckLine className="h-3.5 w-3.5" />
+                    Has Projects
+                  </span>
+                  <span className="text-[11px] opacity-75">
+                    {talents.filter((c) => (c.projectsCount ?? 0) > 0).length}
                   </span>
                 </button>
               </div>
@@ -934,6 +977,7 @@ export default function CandidatesDirectoryClient({
                   className={`${selectCls} font-normal normal-case tracking-normal`}
                 >
                   <option value="Any experience">Any experience</option>
+                  <option value="Fresher">Fresher (0 yrs)</option>
                   {EXPERIENCE_LEVELS.map((lvl) => (
                     <option key={lvl} value={lvl}>
                       {lvl}
@@ -977,20 +1021,6 @@ export default function CandidatesDirectoryClient({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCompleteOnly((v) => !v)}
-              aria-pressed={completeOnly}
-              className={`inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-3 text-xs font-medium transition-colors duration-200 ${
-                completeOnly
-                  ? "bg-brand-soft text-brand-dark font-semibold"
-                  : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
-              }`}
-            >
-              <RiVerifiedBadgeFill className="h-3.5 w-3.5" />
-              <span>100% Completed</span>
-            </button>
-
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
