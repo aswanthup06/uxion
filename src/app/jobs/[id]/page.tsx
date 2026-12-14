@@ -1,7 +1,9 @@
 // src/app/jobs/[id]/page.tsx
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import JobDetailsClient from "./JobDetailsClient";
+import JobDetailsLoading from "./loading";
 import { getJobById, isJobExpired, maskPublicJob } from "@/lib/supabase/jobs";
 import { formatLocationLabel } from "@/lib/supabase/locations-data";
 import { getRelatedJobs } from "@/lib/jobs/related";
@@ -69,40 +71,38 @@ export async function generateMetadata({
   };
 }
 
-export default async function JobDetailsPage({ params }: JobDetailsPageProps) {
-  const { id } = await params;
-  const job = await getJobById(id);
+async function JobDetailsContent({ id }: { id: string }) {
+  const [job, userId] = await Promise.all([
+    getJobById(id),
+    (async () => {
+      try {
+        const authClient = await createServerAuthClient();
+        const {
+          data: { user },
+        } = await authClient.auth.getUser();
+        return user?.id ?? null;
+      } catch (err) {
+        console.warn("Unable to check auth status on server:", err);
+        return null;
+      }
+    })(),
+  ]);
 
   if (!job) {
     notFound();
   }
 
-  // Check auth and email unlock status
-  let isUnlocked = false;
-  try {
-    const authClient = await createServerAuthClient();
-    const {
-      data: { user },
-    } = await authClient.auth.getUser();
-
-    if (user) {
-      isUnlocked = await isJobEmailUnlocked(user.id, job.id);
-    }
-  } catch (err) {
-    // Graceful fallback if cookies or DB check fails
-    console.warn("Unable to check email unlock status on server:", err);
-  }
+  const [isUnlocked, relatedJobs, matchedGroup] = await Promise.all([
+    userId ? isJobEmailUnlocked(userId, job.id).catch(() => false) : Promise.resolve(false),
+    getRelatedJobs(job, 3),
+    matchCommunityGroupFromDb(job),
+  ]);
 
   // Securely mask email on server if not unlocked
   const clientJob = {
     ...job,
     mail: isUnlocked ? job.mail : maskEmail(job.mail),
   };
-
-  const [relatedJobs, matchedGroup] = await Promise.all([
-    getRelatedJobs(job, 3),
-    matchCommunityGroupFromDb(job),
-  ]);
 
   const expired = isJobExpired(job);
   const plainDescription = (job.description || "")
@@ -196,5 +196,15 @@ export default async function JobDetailsPage({ params }: JobDetailsPageProps) {
         isEmailUnlocked={isUnlocked}
       />
     </>
+  );
+}
+
+export default async function JobDetailsPage({ params }: JobDetailsPageProps) {
+  const { id } = await params;
+
+  return (
+    <Suspense fallback={<JobDetailsLoading />}>
+      <JobDetailsContent id={id} />
+    </Suspense>
   );
 }

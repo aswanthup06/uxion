@@ -4,6 +4,7 @@ import type { ReactNode, CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import Navbar from "./components/Navbar";
 import BottomNavbar from "./components/BottomNavbar";
+import TopNavProgress from "./components/TopNavProgress";
 import { AuthProvider } from "@/context/AuthContext";
 
 interface MainLayoutProps {
@@ -29,6 +30,7 @@ export default function MainLayout({
 
   return (
     <AuthProvider>
+      <TopNavProgress />
       {isAuthPage ? (
         <div className="h-dvh overflow-hidden bg-surface-subtle">
           {children}

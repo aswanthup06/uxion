@@ -470,51 +470,49 @@ function buildPublicCandidateView(
   };
 }
 
-/**
- * Fetches a single public candidate profile by ID for direct link access.
- * Talents listing restriction is enforced separately in `getPublicDirectoryTalents()`.
- * Strictly strips email, phone, and raw resume URL from public responses.
- */
-export const getPublicCandidateById = cache(async function getPublicCandidateById(
-  id: string,
-  viewerUserId?: string | null
-): Promise<PublicCandidateView | null> {
+const fetchMergedCandidateById = cache(async function fetchMergedCandidateById(
+  id: string
+): Promise<CandidateProfile | null> {
   if (!id) return null;
   try {
     const supabase = getServiceSupabase();
-    const [profileRes, authRes] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
-      supabase.auth.admin.getUserById(id).catch(() => ({ data: { user: null } })),
-    ]);
+    const { data: profileRow, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
 
-    const merged = mergeProfileRowWithMeta(
-      (profileRes.data as Record<string, unknown> | null) || null,
+    const hasFullName =
+      typeof profileRow?.full_name === "string" &&
+      profileRow.full_name.trim().length > 0;
+    const authRes =
+      profileRow && hasFullName
+        ? { data: { user: null } }
+        : await supabase.auth.admin
+            .getUserById(id)
+            .catch(() => ({ data: { user: null } }));
+
+    if (error && !authRes.data?.user) return null;
+
+    return mergeProfileRowWithMeta(
+      (profileRow as Record<string, unknown> | null) || null,
       authRes.data?.user || null
     );
-    return buildPublicCandidateView(merged, viewerUserId);
   } catch (err) {
     console.warn("Could not load public candidate profile:", err);
     return null;
   }
 });
 
-/**
- * Fetches a single public candidate profile by unique `/in/<username>` slug.
- * Rejects invalid/reserved slugs before querying Supabase.
- */
-export const getPublicCandidateByUsername = cache(async function getPublicCandidateByUsername(
-  username: string,
-  viewerUserId?: string | null
-): Promise<PublicCandidateView | null> {
-  const check = validateUsername(username);
-  if (!check.valid) return null;
-
+const fetchMergedCandidateByUsername = cache(async function fetchMergedCandidateByUsername(
+  normalizedUsername: string
+): Promise<CandidateProfile | null> {
   try {
     const supabase = getServiceSupabase();
     const { data: profileRow, error: profileErr } = await supabase
       .from("profiles")
       .select("*")
-      .ilike("username", check.normalized)
+      .ilike("username", normalizedUsername)
       .maybeSingle();
 
     if (profileErr || !profileRow?.id) {
@@ -529,13 +527,40 @@ export const getPublicCandidateByUsername = cache(async function getPublicCandid
       : await supabase.auth.admin
           .getUserById(profileRow.id as string)
           .catch(() => ({ data: { user: null } }));
-    const merged = mergeProfileRowWithMeta(
+    return mergeProfileRowWithMeta(
       profileRow as Record<string, unknown>,
       authRes.data?.user || null
     );
-    return buildPublicCandidateView(merged, viewerUserId);
   } catch (err) {
     console.warn("Could not load public candidate by username:", err);
     return null;
   }
+});
+
+/**
+ * Fetches a single public candidate profile by ID for direct link access.
+ * Talents listing restriction is enforced separately in `getPublicDirectoryTalents()`.
+ * Strictly strips email, phone, and raw resume URL from public responses.
+ */
+export const getPublicCandidateById = cache(async function getPublicCandidateById(
+  id: string,
+  viewerUserId?: string | null
+): Promise<PublicCandidateView | null> {
+  const merged = await fetchMergedCandidateById(id);
+  return buildPublicCandidateView(merged, viewerUserId);
+});
+
+/**
+ * Fetches a single public candidate profile by unique `/in/<username>` slug.
+ * Rejects invalid/reserved slugs before querying Supabase.
+ */
+export const getPublicCandidateByUsername = cache(async function getPublicCandidateByUsername(
+  username: string,
+  viewerUserId?: string | null
+): Promise<PublicCandidateView | null> {
+  const check = validateUsername(username);
+  if (!check.valid) return null;
+
+  const merged = await fetchMergedCandidateByUsername(check.normalized);
+  return buildPublicCandidateView(merged, viewerUserId);
 });

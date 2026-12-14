@@ -84,6 +84,13 @@ export default function Navbar() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [returnPath, setReturnPath] = useState("");
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    if (pendingPath) setPendingPath(null);
+  }
+  const effectivePath = pendingPath ?? pathname;
   const { user, profile, navHint, isLoading: authLoading, signOut } = useAuth();
 
   const matchedHint = user && navHint?.id === user.id ? navHint : null;
@@ -182,7 +189,7 @@ export default function Navbar() {
   };
 
   const linkClass = (href: string) =>
-    `cursor-pointer text-sm transition-colors duration-200 ${pathname === href ? "font-semibold text-brand" : "font-medium text-text-secondary hover:text-brand"
+    `cursor-pointer text-sm transition-colors duration-200 ${effectivePath === href ? "font-semibold text-brand" : "font-medium text-text-secondary hover:text-brand"
     }`;
 
   const isAdminActive = (href: string) => {
@@ -273,7 +280,10 @@ export default function Navbar() {
                 href="/"
                 prefetch={true}
                 onMouseEnter={() => setDropdown(null)}
-                onClick={closeMenus}
+                onClick={() => {
+                  if (pathname !== "/") setPendingPath("/");
+                  closeMenus();
+                }}
                 className={linkClass("/")}
               >
                 Home
@@ -283,7 +293,10 @@ export default function Navbar() {
                 href="/jobs"
                 prefetch={true}
                 onMouseEnter={() => setDropdown(null)}
-                onClick={closeMenus}
+                onClick={() => {
+                  if (pathname !== "/jobs") setPendingPath("/jobs");
+                  closeMenus();
+                }}
                 className={linkClass("/jobs")}
               >
                 Explore Jobs
@@ -293,7 +306,10 @@ export default function Navbar() {
                 href="/candidates"
                 prefetch={true}
                 onMouseEnter={() => setDropdown(null)}
-                onClick={closeMenus}
+                onClick={() => {
+                  if (pathname !== "/candidates") setPendingPath("/candidates");
+                  closeMenus();
+                }}
                 className={linkClass("/candidates")}
               >
                 Talents
@@ -303,7 +319,10 @@ export default function Navbar() {
                 href="/communities"
                 prefetch={true}
                 onMouseEnter={() => setDropdown(null)}
-                onClick={closeMenus}
+                onClick={() => {
+                  if (pathname !== "/communities") setPendingPath("/communities");
+                  closeMenus();
+                }}
                 className={linkClass("/communities")}
               >
                 Community

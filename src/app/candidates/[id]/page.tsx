@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createServerAuthClient } from "@/lib/supabase/server";
 import { getPublicCandidateById } from "@/lib/supabase/public-candidates";
 import { getCandidateViewerAccess } from "@/lib/supabase/candidate-requests";
 import { buildCandidateMetadata } from "@/lib/seo/candidate-metadata";
+import { CandidateDetailSkeleton } from "@/app/components/CandidateDetailSkeleton";
 import CandidatePublicClient from "./CandidatePublicClient";
 
 export const dynamic = "force-dynamic";
@@ -20,11 +22,7 @@ export async function generateMetadata({
   return buildCandidateMetadata(candidate);
 }
 
-export default async function CandidatePublicProfilePage({
-  params,
-}: CandidatePageProps) {
-  const { id } = await params;
-
+async function CandidateDetailContent({ id }: { id: string }) {
   let viewerUserId: string | null = null;
   try {
     const authSupabase = await createServerAuthClient();
@@ -53,5 +51,17 @@ export default async function CandidatePublicProfilePage({
       candidate={candidate}
       initialAccess={initialAccess}
     />
+  );
+}
+
+export default async function CandidatePublicProfilePage({
+  params,
+}: CandidatePageProps) {
+  const { id } = await params;
+
+  return (
+    <Suspense fallback={<CandidateDetailSkeleton />}>
+      <CandidateDetailContent id={id} />
+    </Suspense>
   );
 }

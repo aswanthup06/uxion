@@ -529,26 +529,11 @@ export default function CandidatesDirectoryClient({
   const [activeCandidate, setActiveCandidate] =
     useState<DirectoryTalent | null>(null);
 
-  useEffect(() => {
-    const handlePopState = () => {
-      setActiveCandidate(null);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
-
   const openCandidatePreview = (candidate: DirectoryTalent) => {
     setActiveCandidate(candidate);
-    if (!window.history.state?.candidatePreview) {
-      window.history.pushState({ candidatePreview: candidate.id }, "");
-    }
   };
 
   const closeCandidatePreview = () => {
-    if (window.history.state?.candidatePreview) {
-      window.history.back();
-      return;
-    }
     setActiveCandidate(null);
   };
 

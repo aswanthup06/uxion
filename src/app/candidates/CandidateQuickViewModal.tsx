@@ -1,20 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import Link, { useLinkStatus } from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   RiArrowRightUpLine,
   RiBookmarkFill,
   RiCloseLine,
   RiExternalLinkLine,
   RiFolder3Fill,
+  RiLoader4Line,
   RiMapPin2Fill,
   RiVerifiedBadgeFill,
 } from "react-icons/ri";
 import Modal from "@/app/components/Modal";
 import type { DirectoryTalent } from "@/lib/supabase/public-candidates";
 import { getPublicProfilePath } from "@/lib/validation/username";
+
+function ProfileLinkArrow() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <RiLoader4Line className="h-4 w-4 animate-spin" />
+  ) : (
+    <RiArrowRightUpLine className="h-4 w-4" />
+  );
+}
 
 interface CandidateQuickViewModalProps {
   activeCandidate: DirectoryTalent | null;
@@ -35,6 +46,7 @@ export function CandidateQuickViewModal({
   isHidingProfile = false,
   isOwnCard,
 }: CandidateQuickViewModalProps) {
+  const router = useRouter();
   const [cachedCandidate, setCachedCandidate] =
     useState<DirectoryTalent | null>(activeCandidate);
 
@@ -43,12 +55,19 @@ export function CandidateQuickViewModal({
   }
 
   const current = activeCandidate || cachedCandidate;
-  if (!current) return null;
-
-  const profileHref =
-    isOwnCard && !current.username
+  const profileHref = current
+    ? isOwnCard && !current.username
       ? "/profile"
-      : getPublicProfilePath(current);
+      : getPublicProfilePath(current)
+    : null;
+
+  useEffect(() => {
+    if (activeCandidate && profileHref) {
+      router.prefetch(profileHref);
+    }
+  }, [activeCandidate, profileHref, router]);
+
+  if (!current || !profileHref) return null;
 
   const initials = current.name
     .split(" ")
@@ -367,10 +386,12 @@ export function CandidateQuickViewModal({
                 )}
                 <Link
                   href={profileHref}
+                  prefetch={true}
+                  onClick={onClose}
                   className="inline-flex h-9 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
                 >
                   <span>Complete profile</span>
-                  <RiArrowRightUpLine className="h-4 w-4" />
+                  <ProfileLinkArrow />
                 </Link>
               </>
             ) : (
@@ -390,10 +411,12 @@ export function CandidateQuickViewModal({
 
                 <Link
                   href={profileHref}
+                  prefetch={true}
+                  onClick={onClose}
                   className="inline-flex h-9 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse shadow-subtle transition-colors hover:bg-brand-hover"
                 >
                   <span>Open full profile</span>
-                  <RiArrowRightUpLine className="h-4 w-4" />
+                  <ProfileLinkArrow />
                 </Link>
               </>
             )}
