@@ -7,7 +7,14 @@ import Script from "next/script";
 import logoImg from "../../../public/logo.png";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FcGoogle } from "react-icons/fc";
-import { RiArrowRightUpLine, RiErrorWarningFill, RiLoader4Line } from "react-icons/ri";
+import {
+  RiArrowRightUpLine,
+  RiCheckLine,
+  RiErrorWarningFill,
+  RiExternalLinkLine,
+  RiFileCopyLine,
+  RiLoader4Line,
+} from "react-icons/ri";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "next-themes";
@@ -76,6 +83,26 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
       : decodeURIComponent(errorParam);
   });
   const [isGsiRendered, setIsGsiRendered] = useState(false);
+  const [inAppInfo, setInAppInfo] = useState<{
+    isInApp: boolean;
+    isAndroid: boolean;
+  }>({ isInApp: false, isAndroid: false });
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined") return;
+    const ua = navigator.userAgent || "";
+    const isKnownInApp =
+      /LinkedInApp|Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Snapchat|Line\/|Twitter|MicroMessenger|BytedanceWebview|TikTok|; wv\)/i.test(
+        ua
+      );
+    const isIosWebView =
+      /(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(ua);
+    setInAppInfo({
+      isInApp: isKnownInApp || isIosWebView,
+      isAndroid: /Android/i.test(ua),
+    });
+  }, []);
 
   const googleButtonRef = useRef<HTMLDivElement>(null);
   const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -212,7 +239,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
 
   // Trigger One Tap at most once per mount (deferred past React Strict Mode double-mount to prevent FedCM AbortError)
   useEffect(() => {
-    if (!isGsiRendered || gsiPromptedRef.current || user) return;
+    if (!isGsiRendered || gsiPromptedRef.current || user || inAppInfo.isInApp) return;
 
     const timer = window.setTimeout(() => {
       if (gsiPromptedRef.current || !window.google?.accounts?.id) return;
@@ -224,7 +251,27 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
       }
     }, 150);
 
-    return () => window.clearTimeout(timer);
+    const handleOpenExternalBrowser = () => {
+    if (typeof window === "undefined") return;
+    const { host, pathname, search } = window.location;
+    if (inAppInfo.isAndroid) {
+      window.location.href = `intent://${host}${pathname}${search}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
+    }
+  };
+
+  const handleCopyLoginLink = async () => {
+    if (typeof window === "undefined") return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // Fallback if clipboard API is restricted
+      window.prompt("Copy this link and open it in Safari or Chrome:", window.location.href);
+    }
+  };
+
+  return () => window.clearTimeout(timer);
   }, [isGsiRendered, user]);
 
   // Fallback OAuth redirect if GSI is not configured or blocked
@@ -261,6 +308,26 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
         err instanceof Error ? err.message : "Failed to initiate Google sign in.";
       setErrorMessage(msg);
       setIsLoading(false);
+    }
+  };
+
+  const handleOpenExternalBrowser = () => {
+    if (typeof window === "undefined") return;
+    const { host, pathname, search } = window.location;
+    if (inAppInfo.isAndroid) {
+      window.location.href = `intent://${host}${pathname}${search}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
+    }
+  };
+
+  const handleCopyLoginLink = async () => {
+    if (typeof window === "undefined") return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // Fallback if clipboard API is restricted
+      window.prompt("Copy this link and open it in Safari or Chrome:", window.location.href);
     }
   };
 
@@ -386,6 +453,48 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
                     : "Continue to explore opportunities made for you."}
                 </p>
               </div>
+
+              {inAppInfo.isInApp && (
+                <div className="mb-5 rounded-control border border-brand/25 bg-brand-soft/60 p-3.5 text-xs text-text-primary">
+                  <p className="font-semibold text-text-primary">
+                    Open in your browser to sign in with Google
+                  </p>
+                  <p className="mt-1 leading-relaxed text-text-secondary">
+                    {inAppInfo.isAndroid
+                      ? "In-app browsers block Google Sign-In. Open this page in Chrome or your default browser."
+                      : "In-app browsers block Google Sign-In. Tap ••• or Share, then choose \"Open in Safari\", or copy the link below."}
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {inAppInfo.isAndroid && (
+                      <button
+                        type="button"
+                        onClick={handleOpenExternalBrowser}
+                        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-brand px-3 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
+                      >
+                        <RiExternalLinkLine size={13} />
+                        <span>Open in Browser</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleCopyLoginLink}
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control bg-surface-card px-3 text-xs font-semibold text-text-primary shadow-subtle transition hover:bg-surface-subtle"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <RiCheckLine size={13} className="text-brand" />
+                          <span>Link copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <RiFileCopyLine size={13} />
+                          <span>Copy link</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {errorMessage && (
                 <div className="mb-5 flex items-start gap-2.5 rounded-control border border-status-error/30 bg-status-error-bg p-3 text-xs text-status-error">
