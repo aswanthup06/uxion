@@ -8,7 +8,10 @@ import {
   isMissingDbObjectError,
   type AccessRequestType,
 } from "@/lib/supabase/candidate-requests";
-import { mergeProfileRowWithMeta } from "@/lib/supabase/public-candidates";
+import {
+  getRequestedCandidatesSummaryForViewer,
+  mergeProfileRowWithMeta,
+} from "@/lib/supabase/public-candidates";
 import { getPublicProfilePath } from "@/lib/validation/username";
 
 export const dynamic = "force-dynamic";
@@ -17,13 +20,15 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * GET /api/candidates/requests?candidateId=<uuid>
- * Returns the authenticated viewer's request status and any approved details.
+ * GET /api/candidates/requests?candidateId=<uuid> | ?mine=1
+ * Returns the authenticated viewer's request status and any approved details,
+ * or (when `mine=1`) all candidates requested by the authenticated viewer.
  */
 export async function GET(req: NextRequest) {
   try {
+    const mine = req.nextUrl.searchParams.get("mine") === "1";
     const candidateId = req.nextUrl.searchParams.get("candidateId")?.trim() || "";
-    if (!UUID_RE.test(candidateId)) {
+    if (!mine && !UUID_RE.test(candidateId)) {
       return NextResponse.json(
         { error: "Valid candidateId is required." },
         { status: 400 }
@@ -36,6 +41,11 @@ export async function GET(req: NextRequest) {
         { error: "Unauthorized. Please sign in to check or send requests." },
         { status: 401 }
       );
+    }
+
+    if (mine) {
+      const summary = await getRequestedCandidatesSummaryForViewer(user.id);
+      return NextResponse.json(summary, { status: 200 });
     }
 
     const access = await getCandidateViewerAccess(candidateId, user.id);

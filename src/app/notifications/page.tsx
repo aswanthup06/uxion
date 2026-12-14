@@ -82,6 +82,7 @@ export default function NotificationsPage() {
   } | null>(null);
   const [inlineExpectedSalary, setInlineExpectedSalary] = useState("");
   const [inlineNoticePeriod, setInlineNoticePeriod] = useState("");
+  const [inlinePhone, setInlinePhone] = useState("");
   const [isSubmittingInlineDetails, setIsSubmittingInlineDetails] =
     useState(false);
 
@@ -208,6 +209,7 @@ export default function NotificationsPage() {
         setInlineNoticePeriod(
           payload.noticePeriod || profile?.notice_period || ""
         );
+        setInlinePhone(payload.phone || profile?.phone || "");
         setPendingApproveRequest({
           requestId: item.requestId,
           actorName: item.actor.name,
@@ -243,8 +245,14 @@ export default function NotificationsPage() {
 
     const salary = inlineExpectedSalary.trim();
     const notice = inlineNoticePeriod.trim();
-    if (!salary || !notice) {
-      toast.error("Please enter both Expected CTC and Notice Period.");
+    const phone = inlinePhone.trim();
+    const isContact = pendingApproveRequest.requestType === "contact_request";
+    if (!salary || !notice || (isContact && !phone)) {
+      toast.error(
+        isContact
+          ? "Please enter Expected CTC, Notice Period, and Phone Number."
+          : "Please enter both Expected CTC and Notice Period."
+      );
       return;
     }
 
@@ -262,6 +270,7 @@ export default function NotificationsPage() {
           action: "approve",
           expectedSalary: salary,
           noticePeriod: notice,
+          ...(isContact ? { phone } : {}),
         }),
       });
       const payload = await res.json().catch(() => null);
@@ -798,15 +807,41 @@ export default function NotificationsPage() {
         variant="auto"
         headerClassName="px-5 py-4 border-b border-border-subtle"
         bodyClassName="p-0 overflow-hidden"
-        title="Add Hiring Expectations"
+        title={
+          pendingApproveRequest?.requestType === "contact_request"
+            ? "Add Contact & Hiring Details"
+            : "Add Hiring Expectations"
+        }
         description={
           pendingApproveRequest
-            ? `Save your Expected CTC & Notice Period before sharing details with ${pendingApproveRequest.actorName}.`
+            ? pendingApproveRequest.requestType === "contact_request"
+              ? `Save your Expected CTC, Notice Period & Phone Number before sharing contact details with ${pendingApproveRequest.actorName}.`
+              : `Save your Expected CTC & Notice Period before sharing details with ${pendingApproveRequest.actorName}.`
             : undefined
         }
       >
         <form onSubmit={handleSubmitInlineHiringDetails} className="flex flex-col">
           <div className="p-5 sm:p-6 space-y-4">
+            {pendingApproveRequest?.requestType === "contact_request" && (
+              <div>
+                <label
+                  htmlFor="inline-phone"
+                  className="mb-1.5 block text-2xs font-semibold uppercase tracking-wider text-text-muted"
+                >
+                  Phone Number <span className="text-status-error">*</span>
+                </label>
+                <input
+                  id="inline-phone"
+                  type="tel"
+                  required
+                  placeholder="e.g. +91 98765 43210"
+                  value={inlinePhone}
+                  onChange={(e) => setInlinePhone(e.target.value)}
+                  className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
+                />
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="inline-expected-salary"
@@ -874,7 +909,9 @@ export default function NotificationsPage() {
               disabled={
                 isSubmittingInlineDetails ||
                 !inlineExpectedSalary.trim() ||
-                !inlineNoticePeriod.trim()
+                !inlineNoticePeriod.trim() ||
+                (pendingApproveRequest?.requestType === "contact_request" &&
+                  !inlinePhone.trim())
               }
               className="inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover disabled:opacity-40"
             >

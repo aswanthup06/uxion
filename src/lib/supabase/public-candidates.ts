@@ -251,9 +251,96 @@ const DIRECTORY_PROFILE_COLUMNS = [
   "portfolio_url",
   "github_url",
   "is_public",
+  "visibility",
   "created_at",
   "updated_at",
 ].join(", ");
+
+function buildDirectoryTalentFromRow(
+  row: Record<string, unknown>
+): DirectoryTalent | null {
+  const id = row.id as string | undefined;
+  if (!id) return null;
+
+  const merged = mergeProfileRowWithMeta(row);
+  if (!merged) return null;
+
+  const experiences = merged.experiences || [];
+  const educations = merged.educations || [];
+  const projects = merged.projects || [];
+  const categories = merged.categories || [];
+  const targetLocations = merged.target_locations || [];
+  const workModes = merged.work_modes || [];
+
+  const completion = computeProfileCompletion(merged);
+  const hasProfileDetails = Boolean(
+    merged.headline?.trim() ||
+      merged.summary?.trim() ||
+      (merged.skills || []).length > 0 ||
+      experiences.length > 0 ||
+      educations.length > 0 ||
+      projects.length > 0
+  );
+
+  const explicitExpYears = parseExperienceYears(merged.experience_years);
+  const expYears =
+    explicitExpYears !== null
+      ? explicitExpYears
+      : computeExperienceYears(experiences);
+  const expLevel = getExperienceLevel(expYears);
+  const active = formatRelativeActive(merged.updated_at || merged.created_at);
+  const featuredProj =
+    projects.find((p) => p.is_featured) ?? projects[0] ?? null;
+
+  const currentCity = (merged.location || "").split(",")[0]?.trim().toLowerCase() || "";
+  const readyToRelocate =
+    targetLocations.length > 1 ||
+    targetLocations.some((l) => {
+      const lower = l.trim().toLowerCase();
+      const targetCity = lower.split(",")[0]?.trim() || "";
+      return (
+        (currentCity && targetCity && targetCity !== currentCity) ||
+        lower.includes("remote") ||
+        lower.includes("pan-india") ||
+        lower.includes("worldwide")
+      );
+    });
+
+  return {
+    id: merged.id,
+    username: merged.username || null,
+    name: merged.full_name || "Candidate",
+    role: merged.headline || "Tech & Design Talent",
+    category: categories[0] || "Other Tech & Creative",
+    categories,
+    avatarUrl: merged.avatar_url || "",
+    location: merged.location || "",
+    preferredLocations: targetLocations,
+    readyToRelocate,
+    workMode: workModes[0] || "",
+    workModes,
+    experienceYears: expYears,
+    noticePeriod: typeof row.notice_period === "string" ? row.notice_period : null,
+    experienceLevel: expLevel,
+    bio: merged.summary || "",
+    skills: merged.skills || [],
+    projectsCount: projects.length,
+    featuredProjectTitle: featuredProj?.title || null,
+    featuredProjectDescription: featuredProj?.description || null,
+    featuredProjectThumbnail: featuredProj?.thumbnail_url || null,
+    featuredProjectUrl: featuredProj?.demo_url || null,
+    portfolioUrl: normalizeHttpUrl(merged.portfolio_url),
+    linkedinUrl: normalizeHttpUrl(merged.linkedin_url),
+    githubUrl: normalizeHttpUrl(merged.github_url),
+    behanceUrl: normalizeHttpUrl(merged.behance_url),
+    lastActive: active.label,
+    activeDaysAgo: active.daysAgo,
+    isDummy: merged.email.toLowerCase().endsWith("@zenoway.local"),
+    isProfileComplete: completion.isComplete,
+    completionPct: completion.pct,
+    hasProfileDetails,
+  };
+}
 
 /**
  * Fetches all public candidate profiles for the /candidates directory.
@@ -276,87 +363,9 @@ async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]>
     const talents: DirectoryTalent[] = [];
 
     for (const row of data as unknown as Record<string, unknown>[]) {
-      const id = row.id as string | undefined;
-      if (!id) continue;
-
-      const merged = mergeProfileRowWithMeta(row);
-      if (!merged || !merged.is_public) continue;
-
-      const experiences = merged.experiences || [];
-      const educations = merged.educations || [];
-      const projects = merged.projects || [];
-      const categories = merged.categories || [];
-      const targetLocations = merged.target_locations || [];
-      const workModes = merged.work_modes || [];
-
-      const completion = computeProfileCompletion(merged);
-      const hasProfileDetails = Boolean(
-        merged.headline?.trim() ||
-          merged.summary?.trim() ||
-          (merged.skills || []).length > 0 ||
-          experiences.length > 0 ||
-          educations.length > 0 ||
-          projects.length > 0
-      );
-
-      const explicitExpYears = parseExperienceYears(merged.experience_years);
-      const expYears =
-        explicitExpYears !== null
-          ? explicitExpYears
-          : computeExperienceYears(experiences);
-      const expLevel = getExperienceLevel(expYears);
-      const active = formatRelativeActive(merged.updated_at || merged.created_at);
-      const featuredProj =
-        projects.find((p) => p.is_featured) ?? projects[0] ?? null;
-
-      const currentCity = (merged.location || "").split(",")[0]?.trim().toLowerCase() || "";
-      const readyToRelocate =
-        targetLocations.length > 1 ||
-        targetLocations.some((l) => {
-          const lower = l.trim().toLowerCase();
-          const targetCity = lower.split(",")[0]?.trim() || "";
-          return (
-            (currentCity && targetCity && targetCity !== currentCity) ||
-            lower.includes("remote") ||
-            lower.includes("pan-india") ||
-            lower.includes("worldwide")
-          );
-        });
-
-      talents.push({
-        id: merged.id,
-        username: merged.username || null,
-        name: merged.full_name || "Candidate",
-        role: merged.headline || "Tech & Design Talent",
-        category: categories[0] || "Other Tech & Creative",
-        categories,
-        avatarUrl: merged.avatar_url || "",
-        location: merged.location || "",
-        preferredLocations: targetLocations,
-        readyToRelocate,
-        workMode: workModes[0] || "",
-        workModes,
-        experienceYears: expYears,
-        noticePeriod: typeof row.notice_period === "string" ? row.notice_period : null,
-        experienceLevel: expLevel,
-        bio: merged.summary || "",
-        skills: merged.skills || [],
-        projectsCount: projects.length,
-        featuredProjectTitle: featuredProj?.title || null,
-        featuredProjectDescription: featuredProj?.description || null,
-        featuredProjectThumbnail: featuredProj?.thumbnail_url || null,
-        featuredProjectUrl: featuredProj?.demo_url || null,
-        portfolioUrl: normalizeHttpUrl(merged.portfolio_url),
-        linkedinUrl: normalizeHttpUrl(merged.linkedin_url),
-        githubUrl: normalizeHttpUrl(merged.github_url),
-        behanceUrl: normalizeHttpUrl(merged.behance_url),
-        lastActive: active.label,
-        activeDaysAgo: active.daysAgo,
-        isDummy: merged.email.toLowerCase().endsWith("@zenoway.local"),
-        isProfileComplete: completion.isComplete,
-        completionPct: completion.pct,
-        hasProfileDetails,
-      });
+      if (row.is_public === false) continue;
+      const talent = buildDirectoryTalentFromRow(row);
+      if (talent) talents.push(talent);
     }
 
     talents.sort((a, b) => {
@@ -388,15 +397,37 @@ export const getPublicDirectoryTalents = unstable_cache(
   }
 );
 
+async function hasApprovedCandidateAccess(
+  candidateId: string,
+  viewerUserId: string
+): Promise<boolean> {
+  try {
+    const supabase = getServiceSupabase();
+    const { data, error } = await supabase
+      .from("candidate_access_requests")
+      .select("id")
+      .eq("requester_id", viewerUserId)
+      .eq("candidate_id", candidateId)
+      .eq("status", "approved")
+      .limit(1);
+
+    if (error || !Array.isArray(data)) return false;
+    return data.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function buildPublicCandidateView(
   merged: CandidateProfile | null,
-  viewerUserId?: string | null
+  viewerUserId?: string | null,
+  allowPrivateAccess = false
 ): PublicCandidateView | null {
   if (!merged) return null;
 
   const isOwner = Boolean(viewerUserId && viewerUserId === merged.id);
   const visibility = resolveProfileVisibility(merged.visibility, merged.is_public);
-  if (visibility === "private" && !isOwner) {
+  if (visibility === "private" && !isOwner && !allowPrivateAccess) {
     return null;
   }
 
@@ -515,6 +546,22 @@ const fetchMergedCandidateByUsername = cache(async function fetchMergedCandidate
   }
 });
 
+async function resolvePublicCandidateView(
+  merged: CandidateProfile | null,
+  viewerUserId?: string | null
+): Promise<PublicCandidateView | null> {
+  if (!merged) return null;
+
+  const isOwner = Boolean(viewerUserId && viewerUserId === merged.id);
+  const visibility = resolveProfileVisibility(merged.visibility, merged.is_public);
+  const allowPrivateAccess =
+    visibility === "private" && !isOwner && viewerUserId
+      ? await hasApprovedCandidateAccess(merged.id, viewerUserId)
+      : false;
+
+  return buildPublicCandidateView(merged, viewerUserId, allowPrivateAccess);
+}
+
 /**
  * Fetches a single public candidate profile by ID for direct link access.
  * Talents listing restriction is enforced separately in `getPublicDirectoryTalents()`.
@@ -525,7 +572,7 @@ export const getPublicCandidateById = cache(async function getPublicCandidateByI
   viewerUserId?: string | null
 ): Promise<PublicCandidateView | null> {
   const merged = await fetchMergedCandidateById(id);
-  return buildPublicCandidateView(merged, viewerUserId);
+  return resolvePublicCandidateView(merged, viewerUserId);
 });
 
 /**
@@ -540,5 +587,91 @@ export const getPublicCandidateByUsername = cache(async function getPublicCandid
   if (!check.valid) return null;
 
   const merged = await fetchMergedCandidateByUsername(check.normalized);
-  return buildPublicCandidateView(merged, viewerUserId);
+  return resolvePublicCandidateView(merged, viewerUserId);
 });
+
+const STATUS_PRIORITY: Record<string, number> = {
+  approved: 3,
+  pending: 2,
+  declined: 1,
+};
+
+export async function getRequestedCandidatesSummaryForViewer(
+  viewerUserId: string
+): Promise<{
+  requestedIds: string[];
+  statusByCandidateId: Record<string, "pending" | "approved" | "declined">;
+  requestedTalents: DirectoryTalent[];
+}> {
+  if (!viewerUserId) {
+    return { requestedIds: [], statusByCandidateId: {}, requestedTalents: [] };
+  }
+
+  try {
+    const supabase = getServiceSupabase();
+    const { data: reqRows, error: reqErr } = await supabase
+      .from("candidate_access_requests")
+      .select("candidate_id, status")
+      .eq("requester_id", viewerUserId)
+      .order("created_at", { ascending: false });
+
+    if (reqErr || !Array.isArray(reqRows) || reqRows.length === 0) {
+      return { requestedIds: [], statusByCandidateId: {}, requestedTalents: [] };
+    }
+
+    const statusByCandidateId: Record<string, "pending" | "approved" | "declined"> = {};
+    const orderedIds: string[] = [];
+
+    for (const row of reqRows as Array<{ candidate_id?: string; status?: string }>) {
+      const cid = row.candidate_id;
+      if (!cid) continue;
+      const status =
+        row.status === "approved" || row.status === "pending" || row.status === "declined"
+          ? row.status
+          : "pending";
+      if (!statusByCandidateId[cid]) {
+        orderedIds.push(cid);
+        statusByCandidateId[cid] = status;
+      } else if ((STATUS_PRIORITY[status] || 0) > (STATUS_PRIORITY[statusByCandidateId[cid]] || 0)) {
+        statusByCandidateId[cid] = status;
+      }
+    }
+
+    if (orderedIds.length === 0) {
+      return { requestedIds: [], statusByCandidateId: {}, requestedTalents: [] };
+    }
+
+    const { data: profileRows } = await supabase
+      .from("profiles")
+      .select(DIRECTORY_PROFILE_COLUMNS)
+      .in("id", orderedIds);
+
+    const talentById = new Map<string, DirectoryTalent>();
+    for (const row of (profileRows || []) as unknown as Record<string, unknown>[]) {
+      const id = row.id as string | undefined;
+      if (!id) continue;
+      const visibility = resolveProfileVisibility(row.visibility, row.is_public);
+      if (visibility === "private" && statusByCandidateId[id] !== "approved") {
+        continue;
+      }
+      const talent = buildDirectoryTalentFromRow(row);
+      if (talent) {
+        talentById.set(id, talent);
+      }
+    }
+
+    const visibleIds = orderedIds.filter((id) => talentById.has(id));
+    const requestedTalents = visibleIds
+      .map((id) => talentById.get(id))
+      .filter((t): t is DirectoryTalent => Boolean(t));
+
+    return {
+      requestedIds: visibleIds,
+      statusByCandidateId,
+      requestedTalents,
+    };
+  } catch (err) {
+    console.warn("Could not load requested candidates summary:", err);
+    return { requestedIds: [], statusByCandidateId: {}, requestedTalents: [] };
+  }
+}

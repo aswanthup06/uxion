@@ -118,4 +118,132 @@ describe("POST /api/notifications/respond", () => {
     const res = await POST(req);
     expect(res.status).toBe(500);
   });
+
+  it("returns 422 with missingPhone when approving contact_request without a phone number", async () => {
+    const mockFrom = vi.fn((table: string) => {
+      if (table === "candidate_access_requests") {
+        return {
+          select: vi.fn().mockReturnThis(),
+          eq: vi.fn().mockReturnThis(),
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: {
+              id: "req-1",
+              candidate_id: "cand-1",
+              requester_id: "rec-1",
+              request_type: "contact_request",
+            },
+            error: null,
+          }),
+        };
+      }
+      return {
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+      };
+    });
+
+    (getServiceSupabase as ReturnType<typeof vi.fn>).mockReturnValue({ from: mockFrom });
+
+    const req = new NextRequest("http://localhost:3000/api/notifications/respond", {
+      method: "POST",
+      body: JSON.stringify({ requestId: "req-1", action: "approve" }),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    const res = await POST(req);
+    const body = await res.json();
+    expect(res.status).toBe(422);
+    expect(body.code).toBe("MISSING_HIRING_DETAILS");
+    expect(body.missingPhone).toBe(true);
+  });
+
+  it("saves inline phone on contact_request approval and includes it in notification", async () => {
+    const upsertMock = vi.fn().mockResolvedValue({ error: null });
+    const insertNotifMock = vi.fn().mockResolvedValue({ error: null });
+    const updateUserByIdMock = vi.fn().mockResolvedValue({ error: null });
+
+    const mockFrom = vi.fn((table: string) => {
+      if (table === "candidate_access_requests") {
+        return {
+          select: vi.fn().mockReturnThis(),
+          eq: vi.fn().mockReturnThis(),
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: {
+              id: "req-1",
+              candidate_id: "cand-1",
+              requester_id: "rec-1",
+              request_type: "contact_request",
+            },
+            error: null,
+          }),
+          update: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                eq: vi.fn().mockResolvedValue({ error: null }),
+              }),
+              then: (resolve: (val: { error: null }) => void) =>
+                resolve({ error: null }),
+            }),
+          }),
+        };
+      }
+      if (table === "profiles") {
+        return {
+          select: vi.fn().mockReturnThis(),
+          eq: vi.fn().mockReturnThis(),
+          maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+          upsert: upsertMock,
+        };
+      }
+      if (table === "notifications") {
+        return {
+          update: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              eq: vi.fn().mockReturnValue({
+                in: vi.fn().mockResolvedValue({ error: null }),
+              }),
+            }),
+          }),
+          insert: insertNotifMock,
+        };
+      }
+      return {
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+      };
+    });
+
+    (getServiceSupabase as ReturnType<typeof vi.fn>).mockReturnValue({
+      from: mockFrom,
+      auth: { admin: { updateUserById: updateUserByIdMock } },
+    });
+
+    const req = new NextRequest("http://localhost:3000/api/notifications/respond", {
+      method: "POST",
+      body: JSON.stringify({
+        requestId: "req-1",
+        action: "approve",
+        phone: "+91 98765 43210",
+      }),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect(upsertMock).toHaveBeenCalledWith(
+      expect.objectContaining({ phone: "+91 98765 43210" }),
+      { onConflict: "id" }
+    );
+    expect(insertNotifMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          sharedDetails: expect.objectContaining({
+            phone: "+91 98765 43210",
+          }),
+        }),
+      })
+    );
+  });
 });

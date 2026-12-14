@@ -160,6 +160,7 @@ export async function POST(req: NextRequest) {
     }
 
     // action === "approve"
+    const isContact = requestRow.request_type === "contact_request";
     const inputSalary =
       typeof body?.expectedSalary === "string"
         ? body.expectedSalary.trim().slice(0, 120)
@@ -168,52 +169,65 @@ export async function POST(req: NextRequest) {
       typeof body?.noticePeriod === "string"
         ? body.noticePeriod.trim().slice(0, 80)
         : "";
+    const inputPhone =
+      typeof body?.phone === "string"
+        ? body.phone.trim().slice(0, 30)
+        : "";
 
     const finalExpectedSalary =
       inputSalary || candidate?.expected_salary?.trim() || "";
     const finalNoticePeriod =
       inputNotice || candidate?.notice_period?.trim() || "";
+    const finalPhone = inputPhone || candidate?.phone?.trim() || "";
+    const missingPhone = isContact && !finalPhone;
 
-    if (!finalExpectedSalary || !finalNoticePeriod) {
+    if (!finalExpectedSalary || !finalNoticePeriod || missingPhone) {
       return NextResponse.json(
         {
           code: "MISSING_HIRING_DETAILS",
-          error:
-            "Please fill your Expected CTC and Notice Period before sharing details.",
+          error: isContact
+            ? "Please fill your Expected CTC, Notice Period, and Phone Number before sharing contact details."
+            : "Please fill your Expected CTC and Notice Period before sharing details.",
           missingExpectedSalary: !finalExpectedSalary,
           missingNoticePeriod: !finalNoticePeriod,
+          missingPhone,
           expectedSalary: finalExpectedSalary,
           noticePeriod: finalNoticePeriod,
+          phone: finalPhone,
         },
         { status: 422 }
       );
     }
 
-    // If user provided salary/notice inline during approval, save back to Profile Basics
-    if (inputSalary || inputNotice) {
+    // If user provided salary/notice/phone inline during approval, save back to Profile Basics
+    if (inputSalary || inputNotice || (isContact && inputPhone)) {
+      const profileUpdatePayload: Record<string, unknown> = {
+        id: user.id,
+        email: candidate?.email || user.email || "",
+        expected_salary: finalExpectedSalary,
+        notice_period: finalNoticePeriod,
+        updated_at: nowIso,
+      };
+      const metadataUpdatePayload: Record<string, unknown> = {
+        ...(user.user_metadata || {}),
+        expected_salary: finalExpectedSalary,
+        notice_period: finalNoticePeriod,
+      };
+      if (isContact && finalPhone) {
+        profileUpdatePayload.phone = finalPhone;
+        metadataUpdatePayload.phone = finalPhone;
+      }
+
       const { error: profUpdateErr } = await serviceSupabase
         .from("profiles")
-        .upsert(
-          {
-            id: user.id,
-            email: candidate?.email || user.email || "",
-            expected_salary: finalExpectedSalary,
-            notice_period: finalNoticePeriod,
-            updated_at: nowIso,
-          },
-          { onConflict: "id" }
-        );
+        .upsert(profileUpdatePayload, { onConflict: "id" });
 
       if (profUpdateErr && !isMissingDbObjectError(profUpdateErr)) {
-        console.warn("Could not save expected salary/notice to profiles:", profUpdateErr);
+        console.warn("Could not save expected salary/notice/phone to profiles:", profUpdateErr);
       }
 
       await serviceSupabase.auth.admin.updateUserById(user.id, {
-        user_metadata: {
-          ...(user.user_metadata || {}),
-          expected_salary: finalExpectedSalary,
-          notice_period: finalNoticePeriod,
-        },
+        user_metadata: metadataUpdatePayload,
       });
     }
 
@@ -278,9 +292,8 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const isContact = requestRow.request_type === "contact_request";
     const candidateEmail = candidate?.email || user.email || "";
-    const candidatePhone = candidate?.phone || null;
+    const candidatePhone = finalPhone || null;
     const hasResume = Boolean(candidate?.resume_url);
 
     const summaryParts = [

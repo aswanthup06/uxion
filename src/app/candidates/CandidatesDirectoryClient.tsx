@@ -14,10 +14,12 @@ import {
   RiMapPin2Fill,
   RiRestartLine,
   RiSearchLine,
+  RiSendPlaneFill,
   RiUser3Fill,
   RiVerifiedBadgeFill,
 } from "react-icons/ri";
 import { useAuth } from "@/context/AuthContext";
+import { createClient } from "@/lib/supabase/client";
 import {
   findMatchingCanonicalCities,
   INDIAN_STATES,
@@ -63,6 +65,7 @@ const EXPERIENCE_LEVELS: ExperienceLevel[] = [
 
 type LocationMatchTier = 0 | 1 | 2 | 3;
 type LocationScope = "all" | "exact" | "preferred";
+type TalentViewMode = "all" | "shortlisted" | "requested";
 
 function matchesAliases(text: string, aliases: string[]): boolean {
   const lower = text.toLowerCase();
@@ -520,14 +523,54 @@ export default function CandidatesDirectoryClient({
   const [workMode, setWorkMode] = useState<string>("All modes");
   const [category, setCategory] = useState<string>("All categories");
   const [experience, setExperience] = useState<string>("Any experience");
-  const [shortlistedOnly, setShortlistedOnly] = useState(false);
+  const [viewMode, setViewMode] = useState<TalentViewMode>("all");
   const [completeOnly, setCompleteOnly] = useState(false);
   const [projectsOnly, setProjectsOnly] = useState(false);
   const [immediateOnly, setImmediateOnly] = useState(false);
   const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
+  const [requestedIds, setRequestedIds] = useState<string[]>([]);
+  const [requestedTalents, setRequestedTalents] = useState<DirectoryTalent[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeCandidate, setActiveCandidate] =
     useState<DirectoryTalent | null>(null);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setRequestedIds([]);
+      setRequestedTalents([]);
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const supabase = createClient();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const headers: Record<string, string> = session?.access_token
+          ? { Authorization: `Bearer ${session.access_token}` }
+          : {};
+        const res = await fetch("/api/candidates/requests?mine=1", { headers });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          requestedIds?: string[];
+          requestedTalents?: DirectoryTalent[];
+        };
+        if (cancelled) return;
+        setRequestedIds(Array.isArray(data.requestedIds) ? data.requestedIds : []);
+        setRequestedTalents(
+          Array.isArray(data.requestedTalents) ? data.requestedTalents : []
+        );
+      } catch {
+        // Ignore transient fetch errors
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, activeCandidate]);
 
   const openCandidatePreview = (candidate: DirectoryTalent) => {
     setActiveCandidate(candidate);
@@ -621,7 +664,7 @@ export default function CandidatesDirectoryClient({
     (workMode !== "All modes" ? 1 : 0) +
     (category !== "All categories" ? 1 : 0) +
     (experience !== "Any experience" ? 1 : 0) +
-    (shortlistedOnly ? 1 : 0) +
+    (viewMode !== "all" ? 1 : 0) +
     (completeOnly ? 1 : 0) +
     (projectsOnly ? 1 : 0) +
     (immediateOnly ? 1 : 0);
@@ -639,7 +682,7 @@ export default function CandidatesDirectoryClient({
     setWorkMode("All modes");
     setCategory("All categories");
     setExperience("Any experience");
-    setShortlistedOnly(false);
+    setViewMode("all");
     setCompleteOnly(false);
     setProjectsOnly(false);
     setImmediateOnly(false);
@@ -647,14 +690,17 @@ export default function CandidatesDirectoryClient({
 
   const filteredCandidates = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const sourceTalents =
+      viewMode === "requested" ? requestedTalents : talents;
 
     const matched: Array<{
       candidate: DirectoryTalent;
       matchTier: LocationMatchTier;
     }> = [];
 
-    for (const c of talents) {
-      if (shortlistedOnly && !shortlistedIds.includes(c.id)) continue;
+    for (const c of sourceTalents) {
+      if (viewMode === "shortlisted" && !shortlistedIds.includes(c.id)) continue;
+      if (viewMode === "requested" && !requestedIds.includes(c.id)) continue;
       if (completeOnly && !c.isProfileComplete) continue;
       if (projectsOnly && (c.projectsCount ?? 0) === 0) continue;
       if (immediateOnly && c.noticePeriod !== "Immediate") continue;
@@ -705,17 +751,19 @@ export default function CandidatesDirectoryClient({
     return matched.sort((a, b) => a.matchTier - b.matchTier);
   }, [
     talents,
+    requestedTalents,
     search,
     location,
     locationScope,
     workMode,
     category,
     experience,
-    shortlistedOnly,
+    viewMode,
     completeOnly,
     projectsOnly,
     immediateOnly,
     shortlistedIds,
+    requestedIds,
   ]);
 
   const [visibleCount, setVisibleCount] = useState(TALENTS_PAGE_SIZE);
@@ -727,7 +775,7 @@ export default function CandidatesDirectoryClient({
   );
   const hasMore = visibleCount < filteredCandidates.length;
 
-  const filterKey = `${search}|${location}|${locationScope}|${workMode}|${category}|${experience}|${shortlistedOnly}|${completeOnly}|${projectsOnly}|${immediateOnly}`;
+  const filterKey = `${search}|${location}|${locationScope}|${workMode}|${category}|${experience}|${viewMode}|${completeOnly}|${projectsOnly}|${immediateOnly}`;
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (filterKey !== prevFilterKey) {
     setPrevFilterKey(filterKey);
@@ -780,10 +828,10 @@ export default function CandidatesDirectoryClient({
             <button
               type="button"
               onClick={() => {
-                setShortlistedOnly(false);
+                setViewMode("all");
                 setFiltersOpen(false);
               }}
-              className={navCls(!shortlistedOnly)}
+              className={navCls(viewMode === "all")}
             >
               <RiGroupFill className="h-3 w-3" /> All talents{" "}
               <span className="ml-auto text-xs opacity-60">
@@ -793,14 +841,27 @@ export default function CandidatesDirectoryClient({
             <button
               type="button"
               onClick={() => {
-                setShortlistedOnly(true);
+                setViewMode("shortlisted");
                 setFiltersOpen(false);
               }}
-              className={navCls(shortlistedOnly)}
+              className={navCls(viewMode === "shortlisted")}
             >
               <RiBookmarkFill className="h-3 w-3" /> Shortlisted{" "}
               <span className="ml-auto text-xs opacity-60">
                 {shortlistedIds.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode("requested");
+                setFiltersOpen(false);
+              }}
+              className={navCls(viewMode === "requested")}
+            >
+              <RiSendPlaneFill className="h-3 w-3" /> Requested{" "}
+              <span className="ml-auto text-xs opacity-60">
+                {requestedIds.length}
               </span>
             </button>
           </nav>
@@ -1141,10 +1202,16 @@ export default function CandidatesDirectoryClient({
                 <RiGroupFill className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-text-primary">
-                No matching talents
+                {viewMode === "requested" && requestedIds.length === 0
+                  ? "No requested talents yet"
+                  : "No matching talents"}
               </h3>
               <p className="mt-1 text-sm text-text-secondary">
-                Try adjusting your search, location, or active filters.
+                {viewMode === "requested" && requestedIds.length === 0
+                  ? user
+                    ? "Candidates you send a Basic Details or Direct Contact request to will appear here."
+                    : "Sign in to view candidates you have requested details from."
+                  : "Try adjusting your search, location, or active filters."}
               </p>
               <button
                 type="button"
