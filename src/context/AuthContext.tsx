@@ -404,7 +404,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setNavHint(null);
       writeNavHint(null);
       await clearUserSwrCache();
-      window.location.href = "/";
+      window.location.reload();
     } catch (err) {
       console.error("Sign out error:", err);
     }

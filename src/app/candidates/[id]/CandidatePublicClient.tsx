@@ -93,11 +93,6 @@ export default function CandidatePublicClient({
   )}`;
 
   const handleOpenAccessModal = () => {
-    if (!user) {
-      toast("Please sign in to send a request.");
-      router.push(loginRedirectHref);
-      return;
-    }
     setIsAccessModalOpen(true);
   };
 
@@ -462,14 +457,6 @@ export default function CandidatePublicClient({
                   <RiPencilFill size={13} />
                   <span>Edit Profile</span>
                 </Link>
-              ) : !authLoading && !user ? (
-                <Link
-                  href={loginRedirectHref}
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-control bg-brand px-5 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
-                >
-                  <RiLockFill size={13} />
-                  <span>Sign in to Request</span>
-                </Link>
               ) : access.contactStatus === "approved" ? (
                 hasResume ? (
                   <>
@@ -707,22 +694,13 @@ export default function CandidatePublicClient({
                   Direct email, phone, and resume PDF remain private until {firstName} approves your request.
                 </p>
                 {!isOwner && (
-                  !authLoading && !user ? (
-                    <Link
-                      href={loginRedirectHref}
-                      className="mt-2.5 inline-flex items-center text-2xs font-semibold text-brand hover:underline"
-                    >
-                      Sign in to request details →
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleOpenAccessModal}
-                      className="mt-2.5 inline-flex cursor-pointer items-center text-2xs font-semibold text-brand hover:underline"
-                    >
-                      Request contact &amp; details →
-                    </button>
-                  )
+                  <button
+                    type="button"
+                    onClick={handleOpenAccessModal}
+                    className="mt-2.5 inline-flex cursor-pointer items-center text-2xs font-semibold text-brand hover:underline"
+                  >
+                    Request contact &amp; details →
+                  </button>
                 )}
               </section>
             )}
@@ -1033,7 +1011,7 @@ export default function CandidatePublicClient({
 
       {/* UNIFIED REQUEST & GIVE DETAILS MODAL */}
       <Modal
-        isOpen={Boolean(user && isAccessModalOpen)}
+        isOpen={isAccessModalOpen}
         onClose={() => {
           if (!submittingType && !isCancellingRequest) {
             setIsAccessModalOpen(false);
@@ -1072,8 +1050,9 @@ export default function CandidatePublicClient({
             </ul>
           </div>
 
-          {(access.contactStatus === "locked" ||
-            access.contactStatus === "declined") && (
+          {user &&
+            (access.contactStatus === "locked" ||
+              access.contactStatus === "declined") && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label
@@ -1154,6 +1133,14 @@ export default function CandidatePublicClient({
                   <span>Cancel Request</span>
                 )}
               </button>
+            ) : !user ? (
+              <Link
+                href={loginRedirectHref}
+                className="inline-flex h-8.5 items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover active:scale-[0.98]"
+              >
+                <RiLockFill size={13} />
+                <span>Sign in to Request</span>
+              </Link>
             ) : (
               <button
                 type="button"
