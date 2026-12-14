@@ -15,6 +15,13 @@ import {
 } from "@/lib/validation/visibility";
 import { normalizeHttpUrl } from "@/lib/validation/url";
 import { validateUsername } from "@/lib/validation/username";
+import {
+  computeExperienceYears,
+  parseExperienceYears,
+  resolveDisplayExperienceYears,
+} from "@/lib/validation/profile";
+
+export { computeExperienceYears };
 
 export type ExperienceLevel = "Junior" | "Mid-Level" | "Senior" | "Lead";
 
@@ -63,6 +70,7 @@ export interface PublicCandidateView {
   summary: string;
   skills: string[];
   experiences: WorkExperience[];
+  experienceYears: number | null;
   educations: CandidateEducation[];
   projects: CandidateProject[];
   categories: string[];
@@ -88,38 +96,6 @@ function pickNonEmptyArray<T>(primary: unknown, fallback: unknown): T[] {
   if (Array.isArray(primary) && primary.length > 0) return primary as T[];
   if (Array.isArray(fallback) && fallback.length > 0) return fallback as T[];
   return [];
-}
-
-function parseYmToMonths(ym?: string | null): number | null {
-  if (!ym) return null;
-  const match = /^(\d{4})-(\d{1,2})$/.exec(ym.trim());
-  if (!match) return null;
-  const year = parseInt(match[1], 10);
-  const month = parseInt(match[2], 10);
-  if (!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12) {
-    return null;
-  }
-  return year * 12 + (month - 1);
-}
-
-export function computeExperienceYears(experiences: WorkExperience[]): number {
-  if (!experiences || experiences.length === 0) return 0;
-  const now = new Date();
-  const currentMonths = now.getFullYear() * 12 + now.getMonth();
-  let totalMonths = 0;
-
-  for (const exp of experiences) {
-    const start = parseYmToMonths(exp.start_date);
-    if (start === null) continue;
-    const end = exp.is_current
-      ? currentMonths
-      : parseYmToMonths(exp.end_date) ?? currentMonths;
-    if (end >= start) {
-      totalMonths += Math.max(1, end - start + 1);
-    }
-  }
-
-  return Math.max(0, Math.round((totalMonths / 12) * 10) / 10);
 }
 
 export function getExperienceLevel(years: number): ExperienceLevel {
@@ -201,11 +177,8 @@ export function mergeProfileRowWithMeta(
       (row?.notice_period as string | null) ||
       (typeof meta.notice_period === "string" ? meta.notice_period : null),
     experience_years:
-      typeof row?.experience_years === "number"
-        ? row.experience_years
-        : typeof meta.experience_years === "number"
-          ? meta.experience_years
-          : null,
+      parseExperienceYears(row?.experience_years) ??
+      parseExperienceYears(meta.experience_years),
     summary: (row?.summary as string | null) || null,
     resume_url:
       (row?.resume_url as string | null) ||
@@ -326,9 +299,10 @@ async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]>
           projects.length > 0
       );
 
+      const explicitExpYears = parseExperienceYears(merged.experience_years);
       const expYears =
-        typeof row.experience_years === "number"
-          ? row.experience_years
+        explicitExpYears !== null
+          ? explicitExpYears
           : computeExperienceYears(experiences);
       const expLevel = getExperienceLevel(expYears);
       const active = formatRelativeActive(merged.updated_at || merged.created_at);
@@ -438,6 +412,10 @@ function buildPublicCandidateView(
     summary: merged.summary || "",
     skills: merged.skills || [],
     experiences: merged.experiences || [],
+    experienceYears: resolveDisplayExperienceYears(
+      merged.experience_years,
+      merged.experiences || []
+    ),
     educations: merged.educations || [],
     projects: merged.projects || [],
     categories: merged.categories || [],

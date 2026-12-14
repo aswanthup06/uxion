@@ -272,6 +272,7 @@ export default function CandidatePublicClient({
   const {
     headline,
     location,
+    experienceYears,
     summary,
     skills,
     experiences,
@@ -403,7 +404,7 @@ export default function CandidatePublicClient({
               </p>
             )}
 
-            {(location || links.length > 0) && (
+            {(location || experienceYears !== null || links.length > 0) && (
               <div
                 className="hero-in mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:mt-5 sm:justify-start sm:gap-x-5 sm:text-sm"
                 style={{ "--d": "320ms" } as React.CSSProperties}
@@ -412,6 +413,15 @@ export default function CandidatePublicClient({
                   <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
                     <RiMapPin2Fill size={14} className="text-brand" />
                     {location}
+                  </span>
+                )}
+
+                {experienceYears !== null && (
+                  <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                    <RiBriefcase4Fill size={13} className="text-brand" />
+                    {experienceYears === 0
+                      ? "Fresher"
+                      : `${experienceYears} yrs experience`}
                   </span>
                 )}
 

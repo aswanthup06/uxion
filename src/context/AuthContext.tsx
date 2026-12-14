@@ -12,6 +12,7 @@ import {
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { clearUserSwrCache } from "@/lib/swr/user";
+import { parseExperienceYears } from "@/lib/validation/profile";
 
 export type WorkExperience = {
   employment_type?: string | null;
@@ -186,6 +187,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           notice_period:
             profileRecord.notice_period ||
             (typeof meta.notice_period === "string" ? meta.notice_period : null),
+          experience_years:
+            parseExperienceYears(profileRecord.experience_years) ??
+            parseExperienceYears(meta.experience_years),
           resume_url: profileRecord.resume_url || meta.resume_url || null,
           resume_name: profileRecord.resume_name || meta.resume_name || null,
           categories:
@@ -281,6 +285,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             typeof meta.expected_salary === "string" ? meta.expected_salary : null,
           notice_period:
             typeof meta.notice_period === "string" ? meta.notice_period : null,
+          experience_years: parseExperienceYears(meta.experience_years),
           summary: null,
           resume_url: meta.resume_url || null,
           resume_name: meta.resume_name || null,

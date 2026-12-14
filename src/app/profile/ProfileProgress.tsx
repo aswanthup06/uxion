@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { RiCheckLine } from "react-icons/ri";
 import { type CandidateProfile } from "@/context/AuthContext";
+import { parseExperienceYears } from "@/lib/validation/profile";
 import { type User } from "@supabase/supabase-js";
 
 // ─── Step Definition ────────────────────────────────────────────────────────
@@ -90,13 +91,10 @@ const STEPS: ProgressStep[] = [
           ? p.projects
           : (u?.user_metadata?.projects as unknown[] | undefined) || [];
       const expYears =
-        typeof (p as { experience_years?: unknown })?.experience_years === "number"
-          ? (p as { experience_years: number }).experience_years
-          : typeof u?.user_metadata?.experience_years === "number"
-            ? (u.user_metadata.experience_years as number)
-            : null;
-      const hasExplicitExpYears =
-        expYears !== null && Number.isFinite(expYears) && expYears >= 0;
+        parseExperienceYears(
+          (p as { experience_years?: unknown })?.experience_years
+        ) ?? parseExperienceYears(u?.user_metadata?.experience_years);
+      const hasExplicitExpYears = expYears !== null;
       return exps.length > 0 || projs.length > 0 || hasExplicitExpYears;
     },
     modal: "experience",

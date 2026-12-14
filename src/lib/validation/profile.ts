@@ -47,6 +47,86 @@ export const PROFILE_LIMITS = {
   customLinkLabelMax: 40,
 } as const;
 
+export interface ExperienceDateRange {
+  start_date?: string | null;
+  end_date?: string | null;
+  is_current?: boolean | null;
+}
+
+/**
+ * Parses an optional experience_years value (number or numeric string) within [0, 50],
+ * rounded to one decimal place. Returns null for null/empty/invalid inputs.
+ */
+export function parseExperienceYears(raw: unknown): number | null {
+  if (raw === null || raw === undefined || typeof raw === "boolean") {
+    return null;
+  }
+  let num: number;
+  if (typeof raw === "number") {
+    num = raw;
+  } else if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    num = Number(trimmed);
+  } else {
+    return null;
+  }
+  if (!Number.isFinite(num) || num < 0 || num > 50) {
+    return null;
+  }
+  return Math.round(num * 10) / 10;
+}
+
+function parseYmToMonths(ym?: string | null): number | null {
+  if (!ym) return null;
+  const match = /^(\d{4})-(\d{1,2})$/.exec(ym.trim());
+  if (!match) return null;
+  const year = parseInt(match[1], 10);
+  const month = parseInt(match[2], 10);
+  if (!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12) {
+    return null;
+  }
+  return year * 12 + (month - 1);
+}
+
+/**
+ * Auto-calculates total years of experience from work history entries (YYYY-MM),
+ * rounded to one decimal place.
+ */
+export function computeExperienceYears(experiences: ExperienceDateRange[]): number {
+  if (!experiences || experiences.length === 0) return 0;
+  const now = new Date();
+  const currentMonths = now.getFullYear() * 12 + now.getMonth();
+  let totalMonths = 0;
+
+  for (const exp of experiences) {
+    const start = parseYmToMonths(exp.start_date);
+    if (start === null) continue;
+    const end = exp.is_current
+      ? currentMonths
+      : parseYmToMonths(exp.end_date) ?? currentMonths;
+    if (end >= start) {
+      totalMonths += Math.max(1, end - start + 1);
+    }
+  }
+
+  return Math.max(0, Math.round((totalMonths / 12) * 10) / 10);
+}
+
+/**
+ * Resolves the experience years to display: uses explicit manual override when set
+ * (including 0 for Fresher), otherwise falls back to auto-calculated history if > 0.
+ */
+export function resolveDisplayExperienceYears(
+  explicitYears: unknown,
+  experiences: ExperienceDateRange[]
+): number | null {
+  const manual = parseExperienceYears(explicitYears);
+  if (manual !== null) return manual;
+  const auto = computeExperienceYears(experiences);
+  return auto > 0 ? auto : null;
+}
+
 export interface ProfilePayloadInput {
   full_name?: unknown;
   headline?: unknown;
@@ -272,19 +352,20 @@ export function validateAndSanitizeProfilePayload(
   }
 
   if ("experience_years" in body) {
-    if (body.experience_years === null || body.experience_years === "") {
+    if (
+      body.experience_years === null ||
+      body.experience_years === undefined ||
+      (typeof body.experience_years === "string" && body.experience_years.trim() === "")
+    ) {
       out.experience_years = null;
     } else {
-      const num =
-        typeof body.experience_years === "number"
-          ? body.experience_years
-          : Number(body.experience_years);
-      if (!Number.isFinite(num) || num < 0 || num > 50) {
+      const parsed = parseExperienceYears(body.experience_years);
+      if (parsed === null) {
         return {
           error: "Total years of experience must be between 0 and 50.",
         };
       }
-      out.experience_years = Math.round(num * 10) / 10;
+      out.experience_years = parsed;
     }
   }
 

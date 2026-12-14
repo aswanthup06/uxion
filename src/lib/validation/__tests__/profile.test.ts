@@ -1,5 +1,11 @@
-import { describe, it, expect } from "vitest";
-import { PROFILE_LIMITS, validateAndSanitizeProfilePayload } from "../profile";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  PROFILE_LIMITS,
+  computeExperienceYears,
+  parseExperienceYears,
+  resolveDisplayExperienceYears,
+  validateAndSanitizeProfilePayload,
+} from "../profile";
 import { isValidUpiId } from "@/lib/referral/constants";
 
 describe("Profile Validation & Character-Limit Boundaries", () => {
@@ -84,5 +90,52 @@ describe("Profile Validation & Character-Limit Boundaries", () => {
     expect(isValidUpiId("aarav@okhdfcbank")).toBe(true);
     expect(isValidUpiId("a@b")).toBe(false);
     expect(isValidUpiId(`${"a".repeat(95)}@okhdfcbank`)).toBe(false);
+  });
+
+  describe("experience_years parsing and resolution", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-14T12:00:00Z"));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("parses valid numbers and numeric strings and rejects invalid values", () => {
+      expect(parseExperienceYears(3)).toBe(3);
+      expect(parseExperienceYears(0)).toBe(0);
+      expect(parseExperienceYears("3")).toBe(3);
+      expect(parseExperienceYears("3.0")).toBe(3);
+      expect(parseExperienceYears(" 2.24 ")).toBe(2.2);
+      expect(parseExperienceYears(null)).toBeNull();
+      expect(parseExperienceYears(undefined)).toBeNull();
+      expect(parseExperienceYears("")).toBeNull();
+      expect(parseExperienceYears("   ")).toBeNull();
+      expect(parseExperienceYears(false)).toBeNull();
+      expect(parseExperienceYears(-1)).toBeNull();
+      expect(parseExperienceYears(51)).toBeNull();
+      expect(parseExperienceYears("abc")).toBeNull();
+    });
+
+    it("prefers explicit manual experience_years over auto-calculated history", () => {
+      // Nov 2023 -> Dec 2026 inclusive = 38 months => 3.2 yrs auto-calculated
+      const experiences = [{ start_date: "2023-11", is_current: true }];
+      expect(computeExperienceYears(experiences)).toBe(3.2);
+      expect(resolveDisplayExperienceYears(3, experiences)).toBe(3);
+      expect(resolveDisplayExperienceYears("3.0", experiences)).toBe(3);
+      expect(resolveDisplayExperienceYears(0, experiences)).toBe(0);
+      expect(resolveDisplayExperienceYears(null, experiences)).toBe(3.2);
+      expect(resolveDisplayExperienceYears(null, [])).toBeNull();
+    });
+
+    it("validates and sanitizes experience_years in profile payloads", () => {
+      expect(validateAndSanitizeProfilePayload({ experience_years: 3 }).data?.experience_years).toBe(3);
+      expect(validateAndSanitizeProfilePayload({ experience_years: 0 }).data?.experience_years).toBe(0);
+      expect(validateAndSanitizeProfilePayload({ experience_years: "   " }).data?.experience_years).toBeNull();
+      expect(validateAndSanitizeProfilePayload({ experience_years: null }).data?.experience_years).toBeNull();
+      expect(validateAndSanitizeProfilePayload({ experience_years: false }).error).toBeDefined();
+      expect(validateAndSanitizeProfilePayload({ experience_years: -1 }).error).toBeDefined();
+    });
   });
 });

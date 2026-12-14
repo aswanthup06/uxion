@@ -106,6 +106,74 @@ describe("profile-view-helpers (projects)", () => {
         extractCandidateViewData({ ...profileWithProjects, projects: [] }, user).projects
       ).toEqual([metaProj]);
     });
+
+    it("uses explicit manual experience_years over auto-calculated work history and falls back to metadata", () => {
+      const userWithMetaExp = {
+        id: "u1",
+        email: "test@example.com",
+        user_metadata: { experience_years: 3 },
+      } as unknown as User;
+
+      const baseProfile = {
+        id: "u1",
+        email: "test@example.com",
+        full_name: "Aarav",
+        avatar_url: null,
+        headline: null,
+        phone: null,
+        location: null,
+        summary: null,
+        resume_url: null,
+        resume_name: null,
+        skills: [],
+        linkedin_url: null,
+        github_url: null,
+        portfolio_url: null,
+        role: "candidate",
+        experiences: [
+          {
+            id: "e1",
+            role: "Designer",
+            company: "Uxion",
+            start_date: "2023-11",
+            end_date: "2026-11",
+            is_current: false,
+          },
+        ],
+      } as CandidateProfile;
+
+      // Explicit DB override wins over auto-calculated 3.1 yrs
+      const withDbOverride = extractCandidateViewData(
+        { ...baseProfile, experience_years: 3 },
+        null
+      );
+      expect(withDbOverride.experienceYears).toBe(3);
+      expect(withDbOverride.displayExperienceYears).toBe(3);
+
+      // Explicit 0 (Fresher) wins over work history
+      const withFresherOverride = extractCandidateViewData(
+        { ...baseProfile, experience_years: 0 },
+        null
+      );
+      expect(withFresherOverride.experienceYears).toBe(0);
+      expect(withFresherOverride.displayExperienceYears).toBe(0);
+
+      // Metadata fallback when DB column is null/missing
+      const withMetaFallback = extractCandidateViewData(
+        { ...baseProfile, experience_years: null },
+        userWithMetaExp
+      );
+      expect(withMetaFallback.experienceYears).toBe(3);
+      expect(withMetaFallback.displayExperienceYears).toBe(3);
+
+      // Auto-calculation applies only when no manual override is set
+      const autoOnly = extractCandidateViewData(
+        { ...baseProfile, experience_years: null },
+        null
+      );
+      expect(autoOnly.experienceYears).toBeNull();
+      expect(autoOnly.displayExperienceYears).toBe(3.1);
+    });
   });
 
   describe("computeProfileCompletion", () => {

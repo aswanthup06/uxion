@@ -112,6 +112,7 @@ export default function ProfilePreviewPage() {
     resumeName,
     skills,
     experiences,
+    displayExperienceYears,
     educations,
     projects,
     categories,
@@ -265,7 +266,7 @@ export default function ProfilePreviewPage() {
               </p>
             )}
 
-            {(location || activeLinks.length > 0) && (
+            {(location || displayExperienceYears !== null || activeLinks.length > 0) && (
               <div
                 className="hero-in mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:mt-5 sm:justify-start sm:gap-x-5 sm:text-sm"
                 style={{ "--d": "320ms" } as React.CSSProperties}
@@ -274,6 +275,14 @@ export default function ProfilePreviewPage() {
                   <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
                     <RiMapPin2Fill size={14} className="text-brand" />
                     {location}
+                  </span>
+                )}
+                {displayExperienceYears !== null && (
+                  <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                    <RiBriefcase4Fill size={13} className="text-brand" />
+                    {displayExperienceYears === 0
+                      ? "Fresher"
+                      : `${displayExperienceYears} yrs experience`}
                   </span>
                 )}
                 {activeLinks.map((l) => (

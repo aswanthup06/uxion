@@ -4,38 +4,10 @@ import { useEffect, useState, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PROFILE_LIMITS } from "@/lib/validation/profile";
-
-function computeExperienceYears(experiences: WorkExperience[]): number {
-  if (!experiences || experiences.length === 0) return 0;
-  const now = new Date();
-  const currentMonths = now.getFullYear() * 12 + now.getMonth();
-  let totalMonths = 0;
-
-  for (const exp of experiences) {
-    const parts = (exp.start_date || "").split("-");
-    const year = Number(parts[0]);
-    const month = Number(parts[1] || 1) - 1;
-    if (!Number.isFinite(year)) continue;
-    const start = year * 12 + month;
-
-    let end = currentMonths;
-    if (!exp.is_current && exp.end_date) {
-      const endParts = exp.end_date.split("-");
-      const endYear = Number(endParts[0]);
-      const endMonth = Number(endParts[1] || 1) - 1;
-      if (Number.isFinite(endYear)) {
-        end = endYear * 12 + endMonth;
-      }
-    }
-
-    if (end >= start) {
-      totalMonths += Math.max(1, end - start + 1);
-    }
-  }
-
-  return Math.max(0, Math.round((totalMonths / 12) * 10) / 10);
-}
+import {
+  PROFILE_LIMITS,
+  computeExperienceYears,
+} from "@/lib/validation/profile";
 import {
   RiAddLine,
   RiArrowRightUpLine,
@@ -575,9 +547,7 @@ export default function FullCandidateProfile() {
           ? user.user_metadata.behance_url
           : ""),
       experienceYears:
-        typeof (profile as { experience_years?: number | null })?.experience_years === "number"
-          ? String((profile as { experience_years?: number | null }).experience_years)
-          : "",
+        savedExperienceYears !== null ? String(savedExperienceYears) : "",
     };
     const baseSkills = profile?.skills || [];
     const baseCategories =
@@ -946,7 +916,7 @@ export default function FullCandidateProfile() {
         });
       }
 
-      const payload = {
+      const payload: Record<string, unknown> = {
         full_name: form.fullName.trim() || null,
         headline: form.headline.trim() || null,
         location: form.location.trim() || null,
@@ -965,10 +935,14 @@ export default function FullCandidateProfile() {
         linkedin_url: linkedinNormalized,
         github_url: githubNormalized,
         behance_url: behanceNormalized,
-        experience_years:
-          form.experienceYears.trim() === ""
-            ? null
-            : Number(form.experienceYears),
+        ...(activeModal === "basics"
+          ? {
+              experience_years:
+                form.experienceYears.trim() === ""
+                  ? null
+                  : Number(form.experienceYears),
+            }
+          : {}),
         custom_links: sanitizedCustomLinks,
       };
 
@@ -997,9 +971,7 @@ export default function FullCandidateProfile() {
   // Work Experience handlers
   const openExperienceModal = (exp?: WorkExperience) => {
     const currentExpYears =
-      typeof (profile as { experience_years?: number | null })?.experience_years === "number"
-        ? String((profile as { experience_years?: number | null }).experience_years)
-        : "";
+      savedExperienceYears !== null ? String(savedExperienceYears) : "";
     if (exp) {
       setExpForm({
         id: exp.id,
@@ -1582,7 +1554,6 @@ export default function FullCandidateProfile() {
 
   const hasLinksChanged =
     form.portfolioUrl.trim() !== initialForm.portfolioUrl.trim() ||
-    form.experienceYears.trim() !== initialForm.experienceYears.trim() ||
     form.linkedinUrl.trim() !== initialForm.linkedinUrl.trim() ||
     form.githubUrl.trim() !== initialForm.githubUrl.trim() ||
     form.behanceUrl.trim() !== initialForm.behanceUrl.trim() ||
@@ -1646,6 +1617,8 @@ export default function FullCandidateProfile() {
     resumeName,
     skills,
     experiences,
+    experienceYears: savedExperienceYears,
+    displayExperienceYears,
     educations,
     projects,
     categories,
@@ -1873,19 +1846,14 @@ export default function FullCandidateProfile() {
                 </button>
               )}
 
-              {(form.experienceYears.trim() !== "" ||
-                computeExperienceYears(experiences) > 0) && (() => {
-                  const displayYears =
-                    form.experienceYears.trim() !== ""
-                      ? Number(form.experienceYears)
-                      : computeExperienceYears(experiences);
-                  return (
-                    <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
-                      <RiBriefcase4Fill size={13} className="text-brand" />
-                      {displayYears === 0 ? "Fresher" : `${displayYears} yrs experience`}
-                    </span>
-                  );
-                })()}
+              {displayExperienceYears !== null && (
+                <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                  <RiBriefcase4Fill size={13} className="text-brand" />
+                  {displayExperienceYears === 0
+                    ? "Fresher"
+                    : `${displayExperienceYears} yrs experience`}
+                </span>
+              )}
 
               {activeLinks.length > 0 && (
                 <div className="basis-full h-0" aria-hidden="true" />
@@ -2881,18 +2849,29 @@ export default function FullCandidateProfile() {
                         </span>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm({ ...form, experienceYears: isFresher ? "" : "0" })
-                      }
-                      className={`cursor-pointer rounded-pill px-2.5 py-1 text-3xs font-semibold transition ${isFresher
-                          ? "bg-brand text-text-inverse"
-                          : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
-                        }`}
-                    >
-                      Fresher (0 yrs)
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm({ ...form, experienceYears: isFresher ? "" : "0" })
+                        }
+                        className={`cursor-pointer rounded-pill px-2.5 py-1 text-3xs font-semibold transition ${isFresher
+                            ? "bg-brand text-text-inverse"
+                            : "bg-surface-subtle text-text-secondary hover:bg-brand-soft hover:text-brand"
+                          }`}
+                      >
+                        Fresher (0 yrs)
+                      </button>
+                      {raw !== "" && (
+                        <button
+                          type="button"
+                          onClick={() => setForm({ ...form, experienceYears: "" })}
+                          className="cursor-pointer rounded-pill bg-surface-subtle px-2.5 py-1 text-3xs font-semibold text-text-muted transition hover:bg-surface-muted hover:text-text-primary"
+                        >
+                          Reset to auto
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })()}
@@ -3584,8 +3563,8 @@ export default function FullCandidateProfile() {
               <input
                 type="number"
                 min={0}
-                max={60}
-                step="0.5"
+                max={50}
+                step="0.1"
                 placeholder="e.g. 0 for fresher, or 2.5"
                 value={expForm.experienceYears}
                 onChange={(e) => setExpForm({ ...expForm, experienceYears: e.target.value })}

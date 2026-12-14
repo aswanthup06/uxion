@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
 import { serverErrorResponse } from "@/lib/api/error-response";
 import { validateAndSanitizeProfilePayload } from "@/lib/validation/profile";
@@ -156,6 +157,9 @@ export async function PUT(req: NextRequest) {
         console.warn("Could not sync profile updates to auth metadata:", metaErr);
       }
     }
+
+    revalidateTag("public-directory-talents", { expire: 0 });
+    revalidatePath("/candidates");
 
     return NextResponse.json({ success: true });
   } catch (err) {
