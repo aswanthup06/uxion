@@ -90,7 +90,7 @@ export function JobFilterSidebar({
         filtersOpen ? "flex" : "hidden"
       } bg-surface-card lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:self-start lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] lg:shrink-0`}
     >
-      <div className="flex w-full flex-col gap-7 p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:p-6 lg:pb-8 [&>*]:shrink-0">
+      <div className="flex w-full flex-col gap-6 p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:p-6 lg:pb-8 [&>*]:shrink-0">
         <div className="flex items-center justify-between lg:hidden">
           <span className="text-sm font-semibold text-text-primary">Filters</span>
           <button
@@ -128,7 +128,7 @@ export function JobFilterSidebar({
         </button>
       </nav>
 
-      <div className="space-y-6 border-t border-border-subtle pt-6">
+      <div className="space-y-6">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
             Job type

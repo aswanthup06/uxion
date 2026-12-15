@@ -536,10 +536,12 @@ function JobsViewContent({
           location={location}
           setLocation={setLocation}
           availableLocations={availableLocations}
+          locationScope={locationScope}
+          setLocationScope={setLocationScope}
         />
 
         {location.trim() && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs md:hidden">
             <div
               role="group"
               aria-label="Location match scope"

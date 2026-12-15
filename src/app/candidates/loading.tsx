@@ -2,13 +2,13 @@ export default function CandidatesLoading() {
   return (
     <div className="min-h-full bg-surface-page text-text-primary lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       {/* Left Sticky Filter Sidebar Skeleton (borderless) */}
-      <aside className="hidden flex-col gap-7 bg-surface-card p-6 lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] animate-pulse">
+      <aside className="hidden flex-col gap-6 bg-surface-card p-6 lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] animate-pulse">
         <div className="space-y-1.5">
           <div className="h-9 w-full rounded-control bg-brand-soft/60" />
           <div className="h-9 w-full rounded-control bg-surface-subtle/60" />
         </div>
 
-        <div className="space-y-6 pt-2">
+        <div className="space-y-6">
           <div className="space-y-2.5">
             <div className="h-3 w-20 rounded-control bg-surface-muted" />
             <div className="h-9 w-full rounded-control bg-surface-subtle" />

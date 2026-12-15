@@ -5,7 +5,7 @@ export default function JobsLoading() {
     <div className="min-h-full bg-surface-page text-text-primary lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       {/* Sidebar Skeleton (Matches JobFilterSidebar) */}
       <aside className="hidden bg-surface-card lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:self-start lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] lg:shrink-0">
-        <div className="flex w-full animate-pulse flex-col gap-7 p-6 pb-8 [&>*]:shrink-0">
+        <div className="flex w-full animate-pulse flex-col gap-6 p-6 pb-8 [&>*]:shrink-0">
           {/* Navigation views: All jobs & Unlocked */}
           <nav className="space-y-1">
             <div className="flex h-9 w-full items-center justify-between rounded-control bg-brand-soft px-3">
@@ -19,7 +19,7 @@ export default function JobsLoading() {
           </nav>
 
           {/* Filters */}
-          <div className="space-y-6 border-t border-surface-muted/60 pt-6">
+          <div className="space-y-6">
             {/* Job Type */}
             <div>
               <div className="h-3 w-16 rounded-control bg-surface-muted" />

@@ -6,7 +6,7 @@ import {
   RiCloseLine,
   RiMapPin2Fill,
   RiRestartLine,
-  RiSearchLine,
+  RiSearch2Fill,
 } from "react-icons/ri";
 import { resolveLocationAliases } from "@/lib/supabase/locations-data";
 import { POPULAR_LOCATIONS } from "./jobs-client-utils";
@@ -23,6 +23,8 @@ interface JobLocationBarProps {
   location: string;
   setLocation: (location: string) => void;
   availableLocations: LocationOption[];
+  locationScope?: "all" | "exact";
+  setLocationScope?: (scope: "all" | "exact") => void;
 }
 
 export function JobLocationBar({
@@ -31,13 +33,15 @@ export function JobLocationBar({
   location,
   setLocation,
   availableLocations,
+  locationScope = "all",
+  setLocationScope,
 }: JobLocationBarProps) {
   const [locDropdownOpen, setLocDropdownOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
   const locDropdownRef = useRef<HTMLDivElement>(null);
   const locInputRef = useRef<HTMLInputElement>(null);
 
-  // Close location dropdown on click outside
+  // Close location dropdown on click outside or page scroll
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -47,8 +51,23 @@ export function JobLocationBar({
         setLocDropdownOpen(false);
       }
     }
+    function handleScroll(event: Event) {
+      if (
+        locDropdownRef.current &&
+        !locDropdownRef.current.contains(event.target as Node)
+      ) {
+        setLocDropdownOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("scroll", handleScroll, {
+      capture: true,
+      passive: true,
+    });
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("scroll", handleScroll, true);
+    };
   }, []);
 
   const filteredLocationSuggestions = useMemo(() => {
@@ -116,9 +135,9 @@ export function JobLocationBar({
   return (
     <>
       {/* Search Bar */}
-      <div className="mt-4 grid grid-cols-1 rounded-control bg-surface-card transition-colors focus-within:ring-4 focus-within:ring-focus-ring sm:grid-cols-2">
-        <label className="flex items-center gap-3 px-4 py-3.5">
-          <RiSearchLine className="h-4 w-4 shrink-0 text-brand" />
+      <div className="mt-4 grid grid-cols-1 rounded-control bg-surface-card transition-colors has-[input:focus]:ring-2 has-[input:focus]:ring-focus-ring sm:h-12 sm:grid-cols-2">
+        <label className="flex items-center gap-3 px-4 py-3 sm:py-0">
+          <RiSearch2Fill className="h-3.5 w-3.5 shrink-0 text-text-muted" />
           <span className="sr-only">Search job title, skill or company</span>
           <input
             value={search}
@@ -140,8 +159,8 @@ export function JobLocationBar({
 
         {/* Location Search Input with Custom Dropdown Popover */}
         <div ref={locDropdownRef} className="relative">
-          <div className="flex h-full items-center gap-3 px-4 py-3.5">
-            <RiMapPin2Fill className="h-4 w-4 shrink-0 text-brand" />
+          <div className="flex h-full items-center gap-3 px-4 py-3 sm:py-0">
+            <RiMapPin2Fill className="h-3.5 w-3.5 shrink-0 text-text-muted" />
             <span className="sr-only">Location</span>
             <input
               ref={locInputRef}
@@ -174,6 +193,40 @@ export function JobLocationBar({
                 <RiCloseLine className="h-3.5 w-3.5" />
               </button>
             )}
+
+            {/* Desktop inline scope toggle */}
+            {location.trim() && setLocationScope && (
+              <div
+                role="group"
+                aria-label="Location match scope"
+                className="hidden shrink-0 items-center gap-0.5 rounded-pill bg-surface-subtle p-0.5 md:inline-flex"
+              >
+                <button
+                  type="button"
+                  aria-pressed={locationScope === "all"}
+                  onClick={() => setLocationScope("all")}
+                  className={`cursor-pointer rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    locationScope === "all"
+                      ? "bg-surface-card text-text-primary shadow-subtle"
+                      : "text-text-muted hover:text-text-primary"
+                  }`}
+                >
+                  All (incl. Remote)
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={locationScope === "exact"}
+                  onClick={() => setLocationScope("exact")}
+                  className={`cursor-pointer rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    locationScope === "exact"
+                      ? "bg-brand text-text-inverse"
+                      : "text-text-muted hover:text-text-primary"
+                  }`}
+                >
+                  Exact
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Custom Popover Dropdown */}
@@ -200,7 +253,7 @@ export function JobLocationBar({
                       className="flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-left text-sm text-brand transition-colors hover:bg-brand-soft/70"
                     >
                       <div className="flex items-center gap-2.5">
-                        <RiSearchLine className="h-3.5 w-3.5 shrink-0" />
+                        <RiSearch2Fill className="h-3.5 w-3.5 shrink-0" />
                         <span className="font-medium">Filter by &ldquo;{location.trim()}&rdquo;</span>
                       </div>
                       <span className="text-xs text-brand/80">Custom</span>
@@ -227,7 +280,7 @@ export function JobLocationBar({
                         setLocation(item.name);
                         setLocDropdownOpen(false);
                       }}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-left text-sm transition-colors duration-150 ${
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-left text-xs transition-colors duration-150 ${
                         isSelected
                           ? "bg-brand-soft font-semibold text-brand"
                           : isHighlighted
@@ -237,14 +290,7 @@ export function JobLocationBar({
                       role="option"
                       aria-selected={isSelected}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <RiMapPin2Fill
-                          className={`h-3.5 w-3.5 shrink-0 ${
-                            isSelected ? "text-brand" : "text-text-secondary"
-                          }`}
-                        />
-                        <span>{item.name}</span>
-                      </div>
+                      <span className="truncate">{item.name}</span>
 
                       {isSelected && (
                         <RiCheckLine className="h-3.5 w-3.5 shrink-0 text-brand" />

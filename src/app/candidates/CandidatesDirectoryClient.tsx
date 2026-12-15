@@ -14,7 +14,7 @@ import {
   RiLockUnlockFill,
   RiMapPin2Fill,
   RiRestartLine,
-  RiSearchLine,
+  RiSearch2Fill,
   RiSendPlaneFill,
   RiTimeFill,
   RiUser3Fill,
@@ -66,7 +66,7 @@ const EXPERIENCE_LEVELS: ExperienceLevel[] = [
 ];
 
 type LocationMatchTier = 0 | 1 | 2 | 3;
-type LocationScope = "all" | "exact" | "preferred";
+type LocationScope = "all" | "exact";
 type TalentViewMode = "all" | "shortlisted" | "requested";
 
 function matchesAliases(text: string, aliases: string[]): boolean {
@@ -99,21 +99,15 @@ function getLocationMatchTier(
     return isExact ? 1 : null;
   }
 
-  if (scope === "preferred") {
-    if (isPreferred) return 2;
-    return null;
-  }
-
   if (isExact) return 1;
   if (isPreferred) return 2;
   return null;
 }
 
 const navCls = (active: boolean) =>
-  `flex w-full cursor-pointer items-center gap-3 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
-    active
-      ? "bg-brand-soft text-brand font-semibold"
-      : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+  `flex w-full cursor-pointer items-center gap-3 rounded-control px-3 py-2 text-sm font-medium transition-colors ${active
+    ? "bg-brand-soft text-brand font-semibold"
+    : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
   }`;
 
 const selectCls =
@@ -132,11 +126,10 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex cursor-pointer items-center rounded-control px-3 py-1.5 text-xs font-medium transition-colors duration-200 ${
-        active
+      className={`inline-flex cursor-pointer items-center rounded-control px-3 py-1.5 text-xs font-medium transition-colors duration-200 ${active
           ? "bg-brand text-text-inverse font-semibold shadow-subtle"
           : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
-      }`}
+        }`}
     >
       {children}
     </button>
@@ -289,11 +282,10 @@ function CandidateCardItem({
               </div>
               <p className="mt-0.5 flex items-center text-xs text-text-muted">
                 <span
-                  className={`truncate font-medium ${
-                    candidate.hasProfileDetails
+                  className={`truncate font-medium ${candidate.hasProfileDetails
                       ? "text-text-secondary"
                       : "text-text-muted"
-                  }`}
+                    }`}
                 >
                   {candidate.hasProfileDetails
                     ? candidate.role
@@ -331,11 +323,10 @@ function CandidateCardItem({
               }}
               aria-label={isShortlisted ? "Remove from shortlist" : "Shortlist talent"}
               aria-pressed={isShortlisted}
-              className={`shrink-0 cursor-pointer rounded-control p-1.5 transition-colors ${
-                isShortlisted
+              className={`shrink-0 cursor-pointer rounded-control p-1.5 transition-colors ${isShortlisted
                   ? "text-brand"
                   : "text-text-muted hover:text-text-primary"
-              }`}
+                }`}
             >
               <RiBookmarkFill
                 className={`h-3 w-3 ${isShortlisted ? "fill-brand" : ""}`}
@@ -387,32 +378,32 @@ function CandidateCardItem({
             {(candidate.experienceYears > 0 ||
               candidate.projectsCount > 0 ||
               candidate.isImmediateJoiner) && (
-              <div className="mt-3.5 flex items-center gap-x-2 overflow-hidden whitespace-nowrap text-xs text-text-secondary">
-                {candidate.experienceYears > 0 && (
-                  <span>{candidate.experienceYears} yrs exp</span>
-                )}
-                {candidate.projectsCount > 0 && (
-                  <>
-                    {candidate.experienceYears > 0 && (
-                      <span className="text-border-strong select-none">·</span>
-                    )}
-                    <span className="text-text-muted">
-                      {candidate.projectsCount}{" "}
-                      {candidate.projectsCount === 1 ? "project" : "projects"}
-                    </span>
-                  </>
-                )}
-                {candidate.isImmediateJoiner && (
-                  <>
-                    {(candidate.experienceYears > 0 ||
-                      candidate.projectsCount > 0) && (
-                      <span className="text-border-strong select-none">·</span>
-                    )}
-                    <span className="font-semibold text-brand">Immediate</span>
-                  </>
-                )}
-              </div>
-            )}
+                <div className="mt-3.5 flex items-center gap-x-2 overflow-hidden whitespace-nowrap text-xs text-text-secondary">
+                  {candidate.experienceYears > 0 && (
+                    <span>{candidate.experienceYears} yrs exp</span>
+                  )}
+                  {candidate.projectsCount > 0 && (
+                    <>
+                      {candidate.experienceYears > 0 && (
+                        <span className="text-border-strong select-none">·</span>
+                      )}
+                      <span className="text-text-muted">
+                        {candidate.projectsCount}{" "}
+                        {candidate.projectsCount === 1 ? "project" : "projects"}
+                      </span>
+                    </>
+                  )}
+                  {candidate.isImmediateJoiner && (
+                    <>
+                      {(candidate.experienceYears > 0 ||
+                        candidate.projectsCount > 0) && (
+                          <span className="text-border-strong select-none">·</span>
+                        )}
+                      <span className="font-semibold text-brand">Immediate</span>
+                    </>
+                  )}
+                </div>
+              )}
 
             {/* Compact Skills */}
             {visibleSkills.length > 0 && (
@@ -437,11 +428,10 @@ function CandidateCardItem({
             {/* Preferred Locations & Relocate Status */}
             {preferenceParts.length > 0 && (
               <p
-                className={`mt-2.5 truncate text-[11px] ${
-                  matchTier === 2 || matchTier === 3
+                className={`mt-2.5 truncate text-[11px] ${matchTier === 2 || matchTier === 3
                     ? "font-medium text-brand"
                     : "text-text-muted"
-                }`}
+                  }`}
               >
                 {preferenceParts.join(" · ")}
               </p>
@@ -472,9 +462,8 @@ function CandidateCardItem({
           >
             <RiMapPin2Fill className="h-3 w-3 shrink-0 text-brand" />
             <span
-              className={`truncate font-medium ${
-                matchTier === 1 ? "text-brand" : "text-text-secondary"
-              }`}
+              className={`truncate font-medium ${matchTier === 1 ? "text-brand" : "text-text-secondary"
+                }`}
             >
               {candidate.location}
             </span>
@@ -652,8 +641,23 @@ export default function CandidatesDirectoryClient({
         setLocDropdownOpen(false);
       }
     }
+    function handleScroll(event: Event) {
+      if (
+        locDropdownRef.current &&
+        !locDropdownRef.current.contains(event.target as Node)
+      ) {
+        setLocDropdownOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("scroll", handleScroll, {
+      capture: true,
+      passive: true,
+    });
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("scroll", handleScroll, true);
+    };
   }, []);
 
   const toggleShortlist = (id: string) => {
@@ -680,18 +684,18 @@ export default function CandidatesDirectoryClient({
     return !q
       ? POPULAR_CITIES
       : Array.from(
-          new Set([
-            ...INDIAN_STATES.filter(
-              (s) =>
-                s.name.toLowerCase().includes(q.toLowerCase()) ||
-                s.code.toLowerCase() === q.toLowerCase()
-            ).map((s) => s.name),
-            ...POPULAR_CITIES.filter((p) =>
-              p.toLowerCase().includes(q.toLowerCase())
-            ),
-            ...findMatchingCanonicalCities(q).map((c) => c.name),
-          ])
-        ).slice(0, 8);
+        new Set([
+          ...INDIAN_STATES.filter(
+            (s) =>
+              s.name.toLowerCase().includes(q.toLowerCase()) ||
+              s.code.toLowerCase() === q.toLowerCase()
+          ).map((s) => s.name),
+          ...POPULAR_CITIES.filter((p) =>
+            p.toLowerCase().includes(q.toLowerCase())
+          ),
+          ...findMatchingCanonicalCities(q).map((c) => c.name),
+        ])
+      ).slice(0, 8);
   }, [locDropdownOpen, location]);
 
   const activeFilters =
@@ -841,11 +845,10 @@ export default function CandidatesDirectoryClient({
     <div className="min-h-full bg-surface-page text-text-primary lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       {/* Left Sticky Filter Sidebar */}
       <aside
-        className={`${
-          filtersOpen ? "flex" : "hidden"
-        } bg-surface-card lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:self-start lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] lg:shrink-0`}
+        className={`${filtersOpen ? "flex" : "hidden"
+          } bg-surface-card lg:flex lg:sticky lg:top-[calc(var(--spacing-nav-height)+1px)] lg:self-start lg:h-[calc(100vh-var(--spacing-nav-height)-1px)] lg:w-[272px] lg:shrink-0`}
       >
-        <div className="flex w-full flex-col gap-7 p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:p-6 lg:pb-8 [&>*]:shrink-0">
+        <div className="flex w-full flex-col gap-6 p-5 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:p-6 lg:pb-8 [&>*]:shrink-0">
           <div className="flex items-center justify-between lg:hidden">
             <span className="text-sm font-semibold text-text-primary">Filters</span>
             <button
@@ -900,7 +903,7 @@ export default function CandidatesDirectoryClient({
             </button>
           </nav>
 
-          <div className="space-y-5 pt-1">
+          <div className="space-y-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
                 Quick Filters
@@ -909,11 +912,10 @@ export default function CandidatesDirectoryClient({
                 <button
                   type="button"
                   onClick={() => setImmediateOnly((prev) => !prev)}
-                  className={`flex w-full cursor-pointer items-center rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
-                    immediateOnly
+                  className={`flex w-full cursor-pointer items-center rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${immediateOnly
                       ? "bg-brand text-text-inverse font-semibold shadow-subtle"
                       : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
-                  }`}
+                    }`}
                 >
                   <span className="inline-flex items-center gap-2">
                     <RiCheckLine className="h-3.5 w-3.5" />
@@ -924,11 +926,10 @@ export default function CandidatesDirectoryClient({
                   type="button"
                   onClick={() => setCompleteOnly((prev) => !prev)}
                   aria-pressed={completeOnly}
-                  className={`flex w-full cursor-pointer items-center rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
-                    completeOnly
+                  className={`flex w-full cursor-pointer items-center rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${completeOnly
                       ? "bg-brand text-text-inverse font-semibold shadow-subtle"
                       : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
-                  }`}
+                    }`}
                 >
                   <span className="inline-flex items-center gap-2">
                     <RiVerifiedBadgeFill className="h-3.5 w-3.5" />
@@ -939,11 +940,10 @@ export default function CandidatesDirectoryClient({
                   type="button"
                   onClick={() => setProjectsOnly((prev) => !prev)}
                   aria-pressed={projectsOnly}
-                  className={`flex w-full cursor-pointer items-center rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${
-                    projectsOnly
+                  className={`flex w-full cursor-pointer items-center rounded-control px-3 py-2 text-xs font-medium transition-colors duration-200 ${projectsOnly
                       ? "bg-brand text-text-inverse font-semibold shadow-subtle"
                       : "bg-surface-subtle text-text-secondary hover:bg-surface-muted hover:text-text-primary"
-                  }`}
+                    }`}
                 >
                   <span className="inline-flex items-center gap-2">
                     <RiCheckLine className="h-3.5 w-3.5" />
@@ -981,11 +981,10 @@ export default function CandidatesDirectoryClient({
                   <button
                     type="button"
                     onClick={() => setCategory("All categories")}
-                    className={`flex w-full cursor-pointer items-center justify-between py-1 text-left text-sm transition-colors ${
-                      category === "All categories"
+                    className={`flex w-full cursor-pointer items-center justify-between py-1 text-left text-sm transition-colors ${category === "All categories"
                         ? "font-semibold text-brand"
                         : "text-text-secondary hover:text-text-primary"
-                    }`}
+                      }`}
                   >
                     <span>All</span>
                   </button>
@@ -1000,11 +999,10 @@ export default function CandidatesDirectoryClient({
                       <button
                         type="button"
                         onClick={() => setCategory(active ? "All categories" : c)}
-                        className={`flex w-full cursor-pointer items-center justify-between py-1 text-left text-sm transition-colors ${
-                          active
+                        className={`flex w-full cursor-pointer items-center justify-between py-1 text-left text-sm transition-colors ${active
                             ? "font-semibold text-brand"
                             : "text-text-secondary hover:text-text-primary"
-                        }`}
+                          }`}
                       >
                         <span className="truncate pr-2">{c}</span>
                       </button>
@@ -1070,11 +1068,10 @@ export default function CandidatesDirectoryClient({
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
-              className={`inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-3 text-xs font-medium transition-colors duration-200 lg:hidden ${
-                filtersOpen
+              className={`inline-flex h-9.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control px-3 text-xs font-medium transition-colors duration-200 lg:hidden ${filtersOpen
                   ? "bg-brand-soft text-brand-dark"
                   : "bg-surface-card text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
-              }`}
+                }`}
             >
               <RiEqualizerFill className="h-3 w-3" />
               <span>Filters</span>
@@ -1087,36 +1084,35 @@ export default function CandidatesDirectoryClient({
           </div>
         </header>
 
-        {/* Search & Location Bar */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_330px]">
-          <div className="relative">
-            <RiSearchLine
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-            />
+        {/* Search & Location Bar (Unified, matching Jobs) */}
+        <div className="mt-4 grid grid-cols-1 rounded-control bg-surface-card transition-colors has-[input:focus]:ring-2 has-[input:focus]:ring-focus-ring sm:h-12 sm:grid-cols-2">
+          <label className="flex items-center gap-3 px-4 py-3 sm:py-0">
+            <RiSearch2Fill className="h-3.5 w-3.5 shrink-0 text-text-muted" />
+            <span className="sr-only">
+              Search talents, roles, projects, or skills
+            </span>
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search talents, roles, projects, or skills..."
-              className="h-10.5 w-full rounded-control bg-surface-card pl-10 pr-9 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted focus:ring-2 focus:ring-brand/40"
+              className="w-full bg-transparent text-sm text-text-primary outline-none placeholder:text-text-muted"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-control p-1 text-text-muted hover:bg-surface-subtle hover:text-text-primary"
+                className="cursor-pointer rounded-full p-1 text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary"
               >
                 <RiCloseLine className="h-3.5 w-3.5" />
               </button>
             )}
-          </div>
+          </label>
 
           <div ref={locDropdownRef} className="relative">
-            <div className="flex h-10.5 w-full items-center rounded-control bg-surface-card pl-3.5 pr-1.5 transition-colors focus-within:ring-2 focus-within:ring-brand/40">
-              <RiMapPin2Fill
-                className="mr-2.5 h-3 w-3 shrink-0 text-text-secondary"
-              />
+            <div className="flex h-full items-center gap-3 px-4 py-3 sm:py-0">
+              <RiMapPin2Fill className="h-3.5 w-3.5 shrink-0 text-text-muted" />
               <input
                 type="text"
                 value={location}
@@ -1136,35 +1132,50 @@ export default function CandidatesDirectoryClient({
                     setLocDropdownOpen(false);
                   }}
                   aria-label="Clear location"
-                  className="mr-1 shrink-0 cursor-pointer rounded-control p-1 text-text-muted hover:bg-surface-subtle hover:text-text-primary"
+                  className="shrink-0 cursor-pointer rounded-full p-1 text-text-muted transition-colors hover:bg-surface-subtle hover:text-text-primary"
                 >
                   <RiCloseLine className="h-3.5 w-3.5" />
                 </button>
               )}
 
-              {/* Inline Scope Selector inside location input */}
-              <div className="relative shrink-0">
-                <select
+              {/* Desktop inline scope toggle */}
+              {location.trim() && (
+                <div
+                  role="group"
                   aria-label="Location match scope"
-                  value={locationScope}
-                  onChange={(e) =>
-                    setLocationScope(e.target.value as LocationScope)
-                  }
-                  className="h-7.5 cursor-pointer appearance-none rounded-control bg-surface-subtle pl-2.5 pr-6 text-[11px] font-semibold text-text-secondary outline-none transition-colors hover:bg-surface-muted hover:text-text-primary"
+                  className="hidden shrink-0 items-center gap-0.5 rounded-pill bg-surface-subtle p-0.5 md:inline-flex"
                 >
-                  <option value="all">All</option>
-                  <option value="preferred">Preferred</option>
-                  <option value="exact">Exact</option>
-                </select>
-                <RiArrowDownSLine className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
-              </div>
+                  <button
+                    type="button"
+                    aria-pressed={locationScope === "all"}
+                    onClick={() => setLocationScope("all")}
+                    className={`cursor-pointer rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors ${locationScope === "all"
+                        ? "bg-surface-card text-text-primary shadow-subtle"
+                        : "text-text-muted hover:text-text-primary"
+                      }`}
+                  >
+                    All (incl. preferred)
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={locationScope === "exact"}
+                    onClick={() => setLocationScope("exact")}
+                    className={`cursor-pointer rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors ${locationScope === "exact"
+                        ? "bg-brand text-text-inverse"
+                        : "text-text-muted hover:text-text-primary"
+                      }`}
+                  >
+                    Exact
+                  </button>
+                </div>
+              )}
             </div>
 
             {locDropdownOpen && locationSuggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-64 overflow-y-auto rounded-panel bg-surface-card p-1.5 shadow-dropdown">
-                <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+              <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-64 overflow-y-auto rounded-panel bg-surface-card p-2 shadow-dropdown">
+                <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
                   {location.trim()
-                    ? "Matching cities (current + preferred)"
+                    ? "Matching cities"
                     : "Popular cities"}
                 </p>
                 {locationSuggestions.map((cityName) => {
@@ -1178,17 +1189,15 @@ export default function CandidatesDirectoryClient({
                         setLocation(cityName);
                         setLocDropdownOpen(false);
                       }}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-control px-2.5 py-2 text-left text-xs transition-colors ${
-                        selected
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-control px-3 py-2 text-left text-xs transition-colors ${selected
                           ? "bg-brand-soft font-semibold text-brand"
                           : "text-text-primary hover:bg-surface-subtle"
-                      }`}
+                        }`}
                     >
-                      <span className="flex items-center gap-2 truncate">
-                        <RiMapPin2Fill className="h-3 w-3 shrink-0 text-text-secondary" />
-                        <span className="truncate">{cityName}</span>
-                      </span>
-                      {selected && <RiCheckLine className="h-3.5 w-3.5 shrink-0 text-brand" />}
+                      <span className="truncate">{cityName}</span>
+                      {selected && (
+                        <RiCheckLine className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      )}
                     </button>
                   );
                 })}
@@ -1197,17 +1206,43 @@ export default function CandidatesDirectoryClient({
           </div>
         </div>
 
+        {/* Mobile-only scope bar below search */}
         {location.trim() && (
-          <p className="mt-2.5 text-xs text-text-muted">
-            Showing <span className="font-semibold text-text-primary">{filteredCandidates.length}</span>{" "}
-            {filteredCandidates.length === 1 ? "talent" : "talents"} for{" "}
-            <span className="font-medium text-text-primary">{location.trim()}</span>{" "}
-            {locationScope === "exact"
-              ? "(exact current location only)."
-              : locationScope === "preferred"
-              ? "(preferred locations)."
-              : "— ranked by current city, then preferred cities."}
-          </p>
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs md:hidden">
+            <div
+              role="group"
+              aria-label="Location match scope"
+              className="inline-flex items-center gap-1 rounded-control bg-surface-card p-1 shadow-xs"
+            >
+              {(
+                [
+                  { id: "all", label: "All (incl. preferred)" },
+                  { id: "exact", label: `Exact: ${location.trim()}` },
+                ] as const
+              ).map(({ id, label }) => {
+                const active = locationScope === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setLocationScope(id)}
+                    className={`cursor-pointer rounded-control px-2.5 py-1 text-xs font-medium transition-colors ${active
+                        ? "bg-brand-soft text-brand font-semibold"
+                        : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
+                      }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="text-2xs text-text-muted">
+              {locationScope === "all"
+                ? "Current city matches shown first, followed by preferred cities."
+                : `Showing talents currently in ${location.trim()}.`}
+            </span>
+          </div>
         )}
 
         {/* Grid / Empty State */}
