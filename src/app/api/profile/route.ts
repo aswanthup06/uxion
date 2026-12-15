@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { createServerAuthClient, getServiceSupabase } from "@/lib/supabase/server";
 import { serverErrorResponse } from "@/lib/api/error-response";
 import { validateAndSanitizeProfilePayload } from "@/lib/validation/profile";
+import { buildUsernameSlug, USERNAME_MAX_LENGTH } from "@/lib/validation/username";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,34 @@ export async function PUT(req: NextRequest) {
       "experience_years",
       "custom_links",
     ];
+
+    if (!compatPayload.username) {
+      const { data: existing } = await serviceSupabase
+        .from("profiles")
+        .select("username, full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!existing?.username) {
+        const base = buildUsernameSlug(
+          (compatPayload.full_name as string | undefined) || existing?.full_name,
+          user.id
+        );
+        let candidate = base;
+        for (let attempt = 2; attempt <= 20; attempt++) {
+          const { data: taken } = await serviceSupabase
+            .from("profiles")
+            .select("id")
+            .eq("username", candidate)
+            .neq("id", user.id)
+            .maybeSingle();
+          if (!taken) break;
+          const suffix = `-${attempt}`;
+          candidate = `${base.slice(0, USERNAME_MAX_LENGTH - suffix.length)}${suffix}`;
+        }
+        compatPayload.username = candidate;
+      }
+    }
 
     let upsertDone = false;
     while (!upsertDone) {

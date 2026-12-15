@@ -194,3 +194,28 @@ export function getPublicProfilePath(candidate: {
   }
   return `/candidates/${candidate.id}`;
 }
+
+/**
+ * Builds a valid base username slug from a display name, falling back to a short user ID.
+ */
+export function buildUsernameSlug(
+  fullName?: string | null,
+  fallbackId?: string | null
+): string {
+  const raw = (fullName || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, USERNAME_MAX_LENGTH)
+    .replace(/-+$/g, "");
+
+  if (raw.length >= USERNAME_MIN_LENGTH && !RESERVED_USERNAMES.has(raw)) {
+    return raw;
+  }
+
+  const shortId = (fallbackId || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, 6);
+  return `user-${shortId || "member"}`;
+}

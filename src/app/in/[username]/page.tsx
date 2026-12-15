@@ -20,6 +20,9 @@ const FullCandidateProfile = nextDynamic(
 
 export const dynamic = "force-dynamic";
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface UsernameProfilePageProps {
   params: Promise<{ username: string }>;
 }
@@ -28,6 +31,9 @@ export async function generateMetadata({
   params,
 }: UsernameProfilePageProps): Promise<Metadata> {
   const { username } = await params;
+  if (UUID_RE.test(username)) {
+    permanentRedirect(`/candidates/${username}`);
+  }
   const check = validateUsername(username);
   if (!check.valid) {
     return buildCandidateMetadata(null);
