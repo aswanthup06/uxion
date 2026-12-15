@@ -159,6 +159,7 @@ function CandidateAvatar({
       alt={name}
       width={40}
       height={40}
+      unoptimized
       referrerPolicy="no-referrer"
       onError={() => setImgError(true)}
       className="h-10 w-10 shrink-0 rounded-full bg-surface-subtle object-cover"

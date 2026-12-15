@@ -139,6 +139,7 @@ export default function JobRow({
                 alt=""
                 width={20}
                 height={20}
+                unoptimized
                 referrerPolicy="no-referrer"
                 className="h-5 w-5 shrink-0 rounded-full object-cover"
               />

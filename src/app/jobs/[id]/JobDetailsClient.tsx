@@ -445,15 +445,17 @@ export default function JobDetailsClient({
       };
     };
 
+    const effectiveExpiry =
+      optionalExpiry ??
+      new Date(parsedPostedDate.getTime() + 30 * 24 * 60 * 60 * 1000);
+
     const baseSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
       "@type": "JobPosting",
       title: job.title,
       description,
       datePosted: parsedPostedDate.toISOString().split("T")[0],
-      ...(optionalExpiry
-        ? { validThrough: optionalExpiry.toISOString().split("T")[0] }
-        : {}),
+      validThrough: effectiveExpiry.toISOString().split("T")[0],
       ...(employmentType && allowedEmploymentTypes.has(employmentType)
         ? { employmentType }
         : {}),

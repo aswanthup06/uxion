@@ -501,6 +501,7 @@ export default function NotificationsPage() {
                           alt={item.actor.name}
                           width={48}
                           height={48}
+                          unoptimized
                           referrerPolicy="no-referrer"
                           className="h-11 w-11 rounded-full object-cover sm:h-12 sm:w-12"
                         />
@@ -743,6 +744,7 @@ export default function NotificationsPage() {
                   alt={selectedActor.name}
                   width={56}
                   height={56}
+                  unoptimized
                   referrerPolicy="no-referrer"
                   className="h-14 w-14 rounded-full object-cover"
                 />

@@ -125,6 +125,15 @@ async function JobDetailsContent({ id }: { id: string }) {
     employmentTypeMap[(job.employmentType || "FULL_TIME").toUpperCase()] ||
     "FULL_TIME";
 
+  const fallbackValidThrough = (() => {
+    if (job.validThrough) return job.validThrough;
+    if (!job.postedDate) return undefined;
+    const d = new Date(job.postedDate);
+    if (Number.isNaN(d.getTime())) return undefined;
+    d.setUTCDate(d.getUTCDate() + 30);
+    return d.toISOString().split("T")[0];
+  })();
+
   const jobPostingJsonLd = !expired
     ? {
         "@context": "https://schema.org",
@@ -134,7 +143,7 @@ async function JobDetailsContent({ id }: { id: string }) {
           plainDescription ||
           `Apply for ${job.title} at ${job.company} in ${formatLocationLabel(job)}.`,
         datePosted: job.postedDate,
-        ...(job.validThrough ? { validThrough: job.validThrough } : {}),
+        ...(fallbackValidThrough ? { validThrough: fallbackValidThrough } : {}),
         employmentType: normalizedEmpType,
         directApply: true,
         url: `https://www.zenoway.online/jobs/${job.id}`,

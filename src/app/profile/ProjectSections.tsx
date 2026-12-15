@@ -95,6 +95,7 @@ function ProjectThumbnail({
             alt={`${project.title} thumbnail`}
             fill
             sizes="(max-width: 640px) 100vw, 400px"
+            unoptimized
             onError={() => setFailedUrl(safeThumb)}
             className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
@@ -501,6 +502,7 @@ export function ProjectPreviewModal({
                   alt={`${project.title} preview`}
                   fill
                   sizes="(max-width: 768px) 100vw, 640px"
+                  unoptimized
                   onError={() => setFailedUrl(safeThumb)}
                   className="object-cover"
                 />
