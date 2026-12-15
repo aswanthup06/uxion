@@ -3,12 +3,16 @@ import nextDynamic from "next/dynamic";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createServerAuthClient } from "@/lib/supabase/server";
-import { getPublicCandidateByUsername } from "@/lib/supabase/public-candidates";
+import {
+  getPublicCandidateByUsername,
+  getPublicCandidateLookupByUsername,
+} from "@/lib/supabase/public-candidates";
 import { getCandidateViewerAccess } from "@/lib/supabase/candidate-requests";
 import { validateUsername } from "@/lib/validation/username";
 import { buildCandidateMetadata } from "@/lib/seo/candidate-metadata";
 import CandidatePublicClient from "@/app/candidates/[id]/CandidatePublicClient";
 import { CandidateDetailSkeleton } from "@/app/components/CandidateDetailSkeleton";
+import PrivateProfileView from "@/app/components/PrivateProfileView";
 
 const FullCandidateProfile = nextDynamic(
   () => import("@/app/profile/FullCandidateProfile")
@@ -47,13 +51,17 @@ async function UsernameProfileContent({
     // Anonymous visitor
   }
 
-  const candidate = await getPublicCandidateByUsername(
+  const lookup = await getPublicCandidateLookupByUsername(
     normalizedUsername,
     viewerUserId
   );
-  if (!candidate) {
+  if (lookup.status === "not_found") {
     notFound();
   }
+  if (lookup.status === "private") {
+    return <PrivateProfileView isSignedIn={Boolean(viewerUserId)} />;
+  }
+  const candidate = lookup.candidate;
 
   if (candidate.isOwner) {
     return <FullCandidateProfile />;

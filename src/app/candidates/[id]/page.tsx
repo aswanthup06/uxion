@@ -2,10 +2,14 @@ import { Suspense } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createServerAuthClient } from "@/lib/supabase/server";
-import { getPublicCandidateById } from "@/lib/supabase/public-candidates";
+import {
+  getPublicCandidateById,
+  getPublicCandidateLookupById,
+} from "@/lib/supabase/public-candidates";
 import { getCandidateViewerAccess } from "@/lib/supabase/candidate-requests";
 import { buildCandidateMetadata } from "@/lib/seo/candidate-metadata";
 import { CandidateDetailSkeleton } from "@/app/components/CandidateDetailSkeleton";
+import PrivateProfileView from "@/app/components/PrivateProfileView";
 import CandidatePublicClient from "./CandidatePublicClient";
 
 export const dynamic = "force-dynamic";
@@ -32,10 +36,14 @@ async function CandidateDetailContent({ id }: { id: string }) {
     // Anonymous visitor
   }
 
-  const candidate = await getPublicCandidateById(id, viewerUserId);
-  if (!candidate) {
+  const lookup = await getPublicCandidateLookupById(id, viewerUserId);
+  if (lookup.status === "not_found") {
     notFound();
   }
+  if (lookup.status === "private") {
+    return <PrivateProfileView isSignedIn={Boolean(viewerUserId)} />;
+  }
+  const candidate = lookup.candidate;
 
   if (candidate.username) {
     permanentRedirect(`/in/${candidate.username}`);

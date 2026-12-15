@@ -580,11 +580,16 @@ const fetchMergedCandidateByUsername = cache(async function fetchMergedCandidate
   }
 });
 
-async function resolvePublicCandidateView(
+export type CandidateLookupResult =
+  | { status: "found"; candidate: PublicCandidateView }
+  | { status: "private" }
+  | { status: "not_found" };
+
+async function resolveCandidateLookup(
   merged: CandidateProfile | null,
   viewerUserId?: string | null
-): Promise<PublicCandidateView | null> {
-  if (!merged) return null;
+): Promise<CandidateLookupResult> {
+  if (!merged) return { status: "not_found" };
 
   const isOwner = Boolean(viewerUserId && viewerUserId === merged.id);
   const visibility = resolveProfileVisibility(merged.visibility, merged.is_public);
@@ -593,7 +598,19 @@ async function resolvePublicCandidateView(
       ? await hasApprovedCandidateAccess(merged.id, viewerUserId)
       : false;
 
-  return buildPublicCandidateView(merged, viewerUserId, allowPrivateAccess);
+  const view = buildPublicCandidateView(merged, viewerUserId, allowPrivateAccess);
+  if (!view) {
+    return { status: "private" };
+  }
+  return { status: "found", candidate: view };
+}
+
+async function resolvePublicCandidateView(
+  merged: CandidateProfile | null,
+  viewerUserId?: string | null
+): Promise<PublicCandidateView | null> {
+  const result = await resolveCandidateLookup(merged, viewerUserId);
+  return result.status === "found" ? result.candidate : null;
 }
 
 /**
@@ -609,6 +626,16 @@ export const getPublicCandidateById = cache(async function getPublicCandidateByI
   return resolvePublicCandidateView(merged, viewerUserId);
 });
 
+export const getPublicCandidateLookupById = cache(
+  async function getPublicCandidateLookupById(
+    id: string,
+    viewerUserId?: string | null
+  ): Promise<CandidateLookupResult> {
+    const merged = await fetchMergedCandidateById(id);
+    return resolveCandidateLookup(merged, viewerUserId);
+  }
+);
+
 /**
  * Fetches a single public candidate profile by unique `/in/<username>` slug.
  * Rejects invalid/reserved slugs before querying Supabase.
@@ -623,6 +650,19 @@ export const getPublicCandidateByUsername = cache(async function getPublicCandid
   const merged = await fetchMergedCandidateByUsername(check.normalized);
   return resolvePublicCandidateView(merged, viewerUserId);
 });
+
+export const getPublicCandidateLookupByUsername = cache(
+  async function getPublicCandidateLookupByUsername(
+    username: string,
+    viewerUserId?: string | null
+  ): Promise<CandidateLookupResult> {
+    const check = validateUsername(username);
+    if (!check.valid) return { status: "not_found" };
+
+    const merged = await fetchMergedCandidateByUsername(check.normalized);
+    return resolveCandidateLookup(merged, viewerUserId);
+  }
+);
 
 const STATUS_PRIORITY: Record<string, number> = {
   approved: 3,

@@ -16,6 +16,8 @@ import { getServiceSupabase } from "@/lib/supabase/server";
 import {
   getPublicCandidateById,
   getPublicCandidateByUsername,
+  getPublicCandidateLookupById,
+  getPublicCandidateLookupByUsername,
 } from "../public-candidates";
 
 const PRIVATE_PROFILE_ROW = {
@@ -213,5 +215,39 @@ describe("public-candidates private visibility with approved access", () => {
     const res = await getPublicCandidateById("cand-private-1", null);
     expect(res).not.toBeNull();
     expect(res?.isImmediateJoiner).toBe(false);
+  });
+
+  it("returns status='private' for lookup on a private profile without approved access", async () => {
+    (getServiceSupabase as ReturnType<typeof vi.fn>).mockReturnValue(
+      createSupabaseMock([])
+    );
+
+    const byId = await getPublicCandidateLookupById("cand-private-1", null);
+    expect(byId).toEqual({ status: "private" });
+
+    const byUsername = await getPublicCandidateLookupByUsername("gikhin", "recruiter-1");
+    expect(byUsername).toEqual({ status: "private" });
+  });
+
+  it("returns status='not_found' for lookup when profile does not exist", async () => {
+    const mock = createSupabaseMock([]);
+    mock.from = vi.fn(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+        }),
+      }),
+    }));
+    (getServiceSupabase as ReturnType<typeof vi.fn>).mockReturnValue({
+      ...mock,
+      auth: {
+        admin: {
+          getUserById: vi.fn().mockResolvedValue({ data: { user: null } }),
+        },
+      },
+    });
+
+    const res = await getPublicCandidateLookupById("missing-id", null);
+    expect(res).toEqual({ status: "not_found" });
   });
 });

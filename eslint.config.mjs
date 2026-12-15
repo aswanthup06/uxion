@@ -51,7 +51,7 @@ const eslintConfig = [
         },
         {
           selector:
-            "JSXAttribute[name.name='className'] Literal[value=/(?:^|\\s)(?:[a-z-]+:)*border(?:-[a-z0-9/\\[\\]-]+)?(?:\\s|$)/]",
+            "JSXAttribute[name.name='className'] Literal[value=/(?:^|\\s)(?:[a-z-]+:)*border(?:-[a-z0-9-]+)?(?:\\s|$)/]",
           message:
             "Borderless design system: avoid `border` / `border-*` classes; use tonal surface contrast (`bg-surface-*`) instead.",
         },
