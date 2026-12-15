@@ -8,9 +8,11 @@ import toast from "react-hot-toast";
 import {
   RiArrowRightUpLine,
   RiBuilding2Fill,
+  RiCheckboxCircleFill,
   RiCheckLine,
   RiDownloadLine,
   RiEyeFill,
+  RiFileTextFill,
   RiLoader4Line,
   RiLockFill,
   RiMailFill,
@@ -18,6 +20,7 @@ import {
   RiNotification3Fill,
   RiPhoneFill,
   RiShieldCheckFill,
+  RiUpload2Line,
 } from "react-icons/ri";
 import Modal from "@/app/components/Modal";
 import { useAuth } from "@/context/AuthContext";
@@ -83,6 +86,9 @@ export default function NotificationsPage() {
   const [inlineExpectedSalary, setInlineExpectedSalary] = useState("");
   const [inlineNoticePeriod, setInlineNoticePeriod] = useState("");
   const [inlinePhone, setInlinePhone] = useState("");
+  const [inlineHasResume, setInlineHasResume] = useState(false);
+  const [inlineResumeName, setInlineResumeName] = useState("");
+  const [isUploadingInlineResume, setIsUploadingInlineResume] = useState(false);
   const [isSubmittingInlineDetails, setIsSubmittingInlineDetails] =
     useState(false);
 
@@ -210,6 +216,8 @@ export default function NotificationsPage() {
           payload.noticePeriod || profile?.notice_period || ""
         );
         setInlinePhone(payload.phone || profile?.phone || "");
+        setInlineHasResume(Boolean(payload.hasResume ?? profile?.resume_url));
+        setInlineResumeName(profile?.resume_name || "Resume.pdf");
         setPendingApproveRequest({
           requestId: item.requestId,
           actorName: item.actor.name,
@@ -247,10 +255,10 @@ export default function NotificationsPage() {
     const notice = inlineNoticePeriod.trim();
     const phone = inlinePhone.trim();
     const isContact = pendingApproveRequest.requestType === "contact_request";
-    if (!salary || !notice || (isContact && !phone)) {
+    if (!salary || !notice || (isContact && (!phone || !inlineHasResume))) {
       toast.error(
         isContact
-          ? "Please enter Expected CTC, Notice Period, and Phone Number."
+          ? "Please enter Expected CTC, Notice Period, Phone Number, and upload your Resume PDF."
           : "Please enter both Expected CTC and Notice Period."
       );
       return;
@@ -815,7 +823,7 @@ export default function NotificationsPage() {
         description={
           pendingApproveRequest
             ? pendingApproveRequest.requestType === "contact_request"
-              ? `Save your Expected CTC, Notice Period & Phone Number before sharing contact details with ${pendingApproveRequest.actorName}.`
+              ? `Save your Expected CTC, Notice Period, Phone Number & Resume PDF before sharing contact details with ${pendingApproveRequest.actorName}.`
               : `Save your Expected CTC & Notice Period before sharing details with ${pendingApproveRequest.actorName}.`
             : undefined
         }
@@ -823,23 +831,103 @@ export default function NotificationsPage() {
         <form onSubmit={handleSubmitInlineHiringDetails} className="flex flex-col">
           <div className="p-5 sm:p-6 space-y-4">
             {pendingApproveRequest?.requestType === "contact_request" && (
-              <div>
-                <label
-                  htmlFor="inline-phone"
-                  className="mb-1.5 block text-2xs font-semibold uppercase tracking-wider text-text-muted"
-                >
-                  Phone Number <span className="text-status-error">*</span>
-                </label>
-                <input
-                  id="inline-phone"
-                  type="tel"
-                  required
-                  placeholder="e.g. +91 98765 43210"
-                  value={inlinePhone}
-                  onChange={(e) => setInlinePhone(e.target.value)}
-                  className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition"
-                />
-              </div>
+              <>
+                <div>
+                  <label
+                    htmlFor="inline-phone"
+                    className="mb-1.5 block text-2xs font-semibold uppercase tracking-wider text-text-muted"
+                  >
+                    Phone Number <span className="text-status-error">*</span>
+                  </label>
+                  <input
+                    id="inline-phone"
+                    type="tel"
+                    required
+                    placeholder="e.g. +91 98765 43210"
+                    value={inlinePhone}
+                    onChange={(e) => setInlinePhone(e.target.value)}
+                    className="h-9 w-full rounded-control bg-surface-base px-3 text-xs text-text-primary placeholder:text-text-muted focus:bg-surface-subtle focus:outline-none transition"
+                  />
+                </div>
+
+                <div>
+                  <span className="mb-1.5 block text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                    Resume PDF <span className="text-status-error">*</span>
+                  </span>
+                  {inlineHasResume ? (
+                    <div className="flex items-center justify-between gap-2 rounded-control bg-surface-base px-3 py-2 text-xs">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-text-primary">
+                        <RiCheckboxCircleFill size={14} className="shrink-0 text-brand" />
+                        <span className="truncate">{inlineResumeName || "Resume.pdf"}</span>
+                      </span>
+                      <span className="shrink-0 text-2xs font-semibold text-brand">
+                        Attached
+                      </span>
+                    </div>
+                  ) : (
+                    <label className="flex cursor-pointer items-center justify-between gap-2 rounded-control bg-surface-base px-3 py-2.5 text-xs transition hover:bg-surface-subtle">
+                      <span className="inline-flex items-center gap-2 font-medium text-text-secondary">
+                        {isUploadingInlineResume ? (
+                          <RiLoader4Line size={14} className="animate-spin text-brand" />
+                        ) : (
+                          <RiFileTextFill size={14} className="text-brand" />
+                        )}
+                        <span>
+                          {isUploadingInlineResume
+                            ? "Uploading PDF..."
+                            : "Upload Resume PDF (max 1 MB)"}
+                        </span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-1 text-3xs font-semibold text-brand">
+                        <RiUpload2Line size={11} />
+                        <span>Choose PDF</span>
+                      </span>
+                      <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        disabled={isUploadingInlineResume}
+                        className="sr-only"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+                            toast.error("Please select a PDF file.");
+                            return;
+                          }
+                          if (file.size > 1024 * 1024) {
+                            toast.error("Resume PDF must be 1 MB or smaller.");
+                            return;
+                          }
+                          setIsUploadingInlineResume(true);
+                          try {
+                            const formData = new FormData();
+                            formData.append("file", file);
+                            const authHeaders = await getBearerHeader();
+                            const res = await fetch("/api/profile/resume", {
+                              method: "POST",
+                              headers: authHeaders,
+                              body: formData,
+                            });
+                            const uploadPayload = await res.json().catch(() => null);
+                            if (!res.ok) {
+                              throw new Error(uploadPayload?.error || "Failed to upload resume.");
+                            }
+                            setInlineHasResume(true);
+                            setInlineResumeName(file.name);
+                            await refreshProfile();
+                            toast.success("Resume PDF uploaded!");
+                          } catch (err) {
+                            toast.error(err instanceof Error ? err.message : "Error uploading resume.");
+                          } finally {
+                            setIsUploadingInlineResume(false);
+                          }
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+              </>
             )}
 
             <div>
@@ -908,10 +996,11 @@ export default function NotificationsPage() {
               type="submit"
               disabled={
                 isSubmittingInlineDetails ||
+                isUploadingInlineResume ||
                 !inlineExpectedSalary.trim() ||
                 !inlineNoticePeriod.trim() ||
                 (pendingApproveRequest?.requestType === "contact_request" &&
-                  !inlinePhone.trim())
+                  (!inlinePhone.trim() || !inlineHasResume))
               }
               className="inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover disabled:opacity-40"
             >

@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## UI & Styling Rules
+
+- **Borderless design system:** Never add `border`, `border-*`, or `focus:border-*` utility classes to cards, containers, inputs, or buttons. Use tonal surface contrast (`bg-surface-*`, `bg-white/10`, `focus:bg-white/15`, etc.) per [src/app/globals.css](file:///c:/Users/PAVLION/uxion/src/app/globals.css).
+- **Reuse shared UI components:** Always check `src/app/components/` and sibling modals before writing raw form controls—for example, always use [Checkbox](file:///c:/Users/PAVLION/uxion/src/app/components/Checkbox.tsx) instead of a raw `<input type="checkbox">`.

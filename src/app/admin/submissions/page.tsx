@@ -22,7 +22,6 @@ import {
 } from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import { Button } from "@/app/components/Button";
-import TableSkeleton from "@/app/components/TableSkeleton";
 
 function formatDate(iso?: string) {
   if (!iso) return "Date unavailable";
@@ -186,11 +185,37 @@ export default function SubmissionsPage() {
         {/* Content Section */}
         <section>
           {loading ? (
-            <div className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
-              <TableSkeleton rows={5} showHeader />
+            <div className="space-y-4">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="animate-pulse rounded-panel bg-surface-card p-5 sm:p-6"
+                >
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex-1 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="h-3 w-28 rounded-control bg-surface-subtle" />
+                        <div className="h-3 w-16 rounded-control bg-surface-subtle" />
+                        <div className="h-3 w-20 rounded-control bg-surface-subtle" />
+                      </div>
+                      <div className="h-5 w-2/3 max-w-md rounded-control bg-surface-muted" />
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <div className="h-3.5 w-28 rounded-control bg-surface-subtle" />
+                        <div className="h-3.5 w-24 rounded-control bg-surface-subtle" />
+                        <div className="h-3.5 w-20 rounded-control bg-surface-subtle" />
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <div className="h-8 w-20 rounded-control bg-surface-subtle" />
+                      <div className="h-8 w-24 rounded-control bg-surface-muted" />
+                      <div className="h-8 w-20 rounded-control bg-surface-subtle" />
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : error ? (
-            <div className="rounded-panel bg-surface-card p-10 text-center ring-1 ring-surface-muted">
+            <div className="rounded-panel bg-surface-card p-10 text-center">
               <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6 text-status-error" />
               <p className="text-sm font-semibold text-status-error">{error}</p>
               <button
@@ -202,7 +227,7 @@ export default function SubmissionsPage() {
               </button>
             </div>
           ) : submissions.length === 0 ? (
-            <div className="rounded-panel bg-surface-card py-16 text-center ring-1 ring-surface-muted">
+            <div className="rounded-panel bg-surface-card py-16 text-center">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-control bg-brand-soft text-brand">
                 <RiInboxFill size={22} />
               </span>
@@ -222,7 +247,7 @@ export default function SubmissionsPage() {
                 return (
                   <div
                     key={job.id}
-                    className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/35 hover:shadow-card"
+                    className="overflow-hidden rounded-panel bg-surface-card transition-all duration-150"
                   >
                     <div className="p-5 sm:p-6">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -428,7 +453,7 @@ export default function SubmissionsPage() {
           aria-labelledby="reject-submission-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
         >
-          <div className="w-full max-w-md rounded-modal bg-surface-card p-6 shadow-modal ring-1 ring-surface-muted">
+          <div className="w-full max-w-md rounded-modal bg-surface-card p-6 shadow-modal">
             <h2
               id="reject-submission-title"
               className="text-base font-semibold text-text-primary"

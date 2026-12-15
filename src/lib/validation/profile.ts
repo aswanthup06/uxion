@@ -134,6 +134,7 @@ export interface ProfilePayloadInput {
   phone?: unknown;
   expected_salary?: unknown;
   notice_period?: unknown;
+  show_immediate_badge?: unknown;
   summary?: unknown;
   resume_url?: unknown;
   resume_name?: unknown;
@@ -318,6 +319,18 @@ export function validateAndSanitizeProfilePayload(
     );
     if (res.error) return { error: res.error };
     out.notice_period = res.value;
+  }
+
+  if ("show_immediate_badge" in body) {
+    if (
+      body.show_immediate_badge !== undefined &&
+      typeof body.show_immediate_badge !== "boolean"
+    ) {
+      return { error: "Show immediate badge must be a boolean." };
+    }
+    if (typeof body.show_immediate_badge === "boolean") {
+      out.show_immediate_badge = body.show_immediate_badge;
+    }
   }
 
   if ("summary" in body) {

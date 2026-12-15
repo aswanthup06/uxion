@@ -207,7 +207,7 @@ export default function AdminReferralsPage() {
         </header>
 
         {error && !data ? (
-          <div className="rounded-panel bg-surface-card p-10 text-center ring-1 ring-surface-muted">
+          <div className="rounded-panel bg-surface-card p-10 text-center">
             <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6 text-status-error" />
             <p className="text-sm font-semibold text-status-error">{error}</p>
             <button
@@ -222,7 +222,7 @@ export default function AdminReferralsPage() {
           <>
             {/* Overview Cards */}
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
+              <div className="rounded-panel bg-surface-card p-4 transition-all duration-150">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                     Pending Payouts
@@ -237,7 +237,7 @@ export default function AdminReferralsPage() {
                 </p>
               </div>
 
-              <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
+              <div className="rounded-panel bg-surface-card p-4 transition-all duration-150">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                     Active Partners
@@ -252,7 +252,7 @@ export default function AdminReferralsPage() {
                 </p>
               </div>
 
-              <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
+              <div className="rounded-panel bg-surface-card p-4 transition-all duration-150">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
                     Attributed Unlocks
@@ -269,8 +269,8 @@ export default function AdminReferralsPage() {
             </section>
 
             {/* Payout Requests Section */}
-            <section className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
-              <div className="border-b border-surface-muted p-4 sm:p-5">
+            <section className="overflow-hidden rounded-panel bg-surface-card">
+              <div className="p-4 sm:p-5">
                 <h2 className="text-base font-semibold text-text-primary">
                   Payout Requests (Monthly Settlement)
                 </h2>
@@ -288,7 +288,7 @@ export default function AdminReferralsPage() {
                   {/* Desktop Table */}
                   <div className="hidden overflow-x-auto md:block">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-surface-muted bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                      <thead className="bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
                         <tr>
                           <th className="py-3.5 pl-6 pr-4">Date / Month</th>
                           <th className="px-4 py-3.5">Partner / Candidate</th>
@@ -588,7 +588,7 @@ export default function AdminReferralsPage() {
                   value={transactionRef}
                   onChange={(e) => setTransactionRef(e.target.value)}
                   disabled={isSettling}
-                  className="mt-1 w-full rounded-control bg-surface-card px-3 py-2 text-xs text-text-primary outline-none ring-1 ring-surface-muted transition placeholder:text-text-muted focus:ring-2 focus:ring-brand/40"
+                  className="mt-1 w-full rounded-control bg-surface-subtle px-3 py-2 text-xs text-text-primary outline-none transition placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
                 />
               </div>
 
@@ -603,7 +603,7 @@ export default function AdminReferralsPage() {
                   value={adminNotes}
                   onChange={(e) => setAdminNotes(e.target.value)}
                   disabled={isSettling}
-                  className="mt-1 w-full rounded-control bg-surface-card px-3 py-2 text-xs text-text-primary outline-none ring-1 ring-surface-muted transition placeholder:text-text-muted focus:ring-2 focus:ring-brand/40"
+                  className="mt-1 w-full rounded-control bg-surface-subtle px-3 py-2 text-xs text-text-primary outline-none transition placeholder:text-text-muted focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
                 />
               </div>
             </div>

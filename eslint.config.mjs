@@ -37,6 +37,41 @@ const eslintConfig = [
       ],
     },
   },
+  {
+    files: ["src/app/**/*.tsx"],
+    ignores: ["src/app/components/Checkbox.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "warn",
+        {
+          selector:
+            "JSXOpeningElement[name.name='input']:has(JSXAttribute[name.name='type'][value.value='checkbox'])",
+          message:
+            "Use the shared <Checkbox /> component from '@/app/components/Checkbox' instead of a raw <input type=\"checkbox\">.",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] Literal[value=/(?:^|\\s)(?:[a-z-]+:)*border(?:-[a-z0-9/\\[\\]-]+)?(?:\\s|$)/]",
+          message:
+            "Borderless design system: avoid `border` / `border-*` classes; use tonal surface contrast (`bg-surface-*`) instead.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/app/profile/modals/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXOpeningElement[name.name='input']:has(JSXAttribute[name.name='type'][value.value='checkbox'])",
+          message:
+            "Use the shared <Checkbox /> component from '@/app/components/Checkbox' instead of a raw <input type=\"checkbox\">.",
+        },
+      ],
+    },
+  },
 ];
 
 export default eslintConfig;

@@ -139,4 +139,79 @@ describe("public-candidates private visibility with approved access", () => {
     expect(res?.isOwner).toBe(true);
     expect(res?.isOwnerPreview).toBe(true);
   });
+
+  it("exposes isImmediateJoiner=true for Immediate notice period without leaking raw noticePeriod", async () => {
+    const mock = createSupabaseMock([]);
+    mock.from = vi.fn(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: {
+              ...PRIVATE_PROFILE_ROW,
+              visibility: "public",
+              is_public: true,
+              notice_period: "Immediate",
+            },
+            error: null,
+          }),
+        }),
+      }),
+    }));
+    (getServiceSupabase as ReturnType<typeof vi.fn>).mockReturnValue(mock);
+
+    const res = await getPublicCandidateById("cand-private-1", null);
+    expect(res).not.toBeNull();
+    expect(res?.isImmediateJoiner).toBe(true);
+    expect("noticePeriod" in (res ?? {})).toBe(false);
+  });
+
+  it("exposes isImmediateJoiner=false for employed notice periods like 60 days", async () => {
+    const mock = createSupabaseMock([]);
+    mock.from = vi.fn(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: {
+              ...PRIVATE_PROFILE_ROW,
+              visibility: "public",
+              is_public: true,
+              notice_period: "60 days",
+            },
+            error: null,
+          }),
+        }),
+      }),
+    }));
+    (getServiceSupabase as ReturnType<typeof vi.fn>).mockReturnValue(mock);
+
+    const res = await getPublicCandidateById("cand-private-1", null);
+    expect(res).not.toBeNull();
+    expect(res?.isImmediateJoiner).toBe(false);
+    expect("noticePeriod" in (res ?? {})).toBe(false);
+  });
+
+  it("respects show_immediate_badge=false even when notice_period is Immediate", async () => {
+    const mock = createSupabaseMock([]);
+    mock.from = vi.fn(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: {
+              ...PRIVATE_PROFILE_ROW,
+              visibility: "public",
+              is_public: true,
+              notice_period: "Immediate",
+              show_immediate_badge: false,
+            },
+            error: null,
+          }),
+        }),
+      }),
+    }));
+    (getServiceSupabase as ReturnType<typeof vi.fn>).mockReturnValue(mock);
+
+    const res = await getPublicCandidateById("cand-private-1", null);
+    expect(res).not.toBeNull();
+    expect(res?.isImmediateJoiner).toBe(false);
+  });
 });

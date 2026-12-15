@@ -23,6 +23,7 @@ import {
   RiSearchLine,
 } from "react-icons/ri";
 import TableSkeleton from "@/app/components/TableSkeleton";
+import AdminStatCard from "./comp/AdminStatCard";
 import RowActionMenu from "./comp/RowActionMenu";
 
 type Job = {
@@ -207,77 +208,6 @@ function formatDateTimeShort(value?: string) {
     hour: "2-digit",
     minute: "2-digit",
   });
-}
-
-function StatCard({
-  label,
-  value,
-  subtext,
-  icon: Icon,
-  loading,
-  href,
-}: {
-  label: string;
-  value: number | string;
-  subtext: React.ReactNode;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  loading: boolean;
-  href?: string;
-}) {
-  const content = (
-    <div
-      className={`group relative flex h-full flex-col justify-between rounded-panel bg-surface-card p-5 ring-1 ring-surface-muted transition-all duration-150 ${
-        href
-          ? "hover:-translate-y-0.5 hover:ring-brand/45 hover:shadow-card-hover"
-          : "hover:ring-brand/30 hover:shadow-card"
-      }`}
-    >
-      <div>
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-2xs font-semibold uppercase tracking-wider text-text-secondary">
-            {label}
-          </span>
-          <Icon
-            size={15}
-            className="shrink-0 text-brand"
-          />
-        </div>
-
-        {loading ? (
-          <div className="mt-4 h-8 w-24 animate-pulse rounded-control bg-surface-subtle" />
-        ) : (
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold tracking-tight text-text-primary tabular-nums">
-              {typeof value === "number" ? value.toLocaleString("en-IN") : value}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-surface-muted pt-3 text-xs text-text-muted">
-        <div className="truncate">{subtext}</div>
-        {href && (
-          <RiArrowRightSLine
-            size={14}
-            className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
-          />
-        )}
-      </div>
-    </div>
-  );
-
-  if (href) {
-    return (
-      <Link
-        href={href}
-        className="block h-full rounded-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      >
-        {content}
-      </Link>
-    );
-  }
-
-  return content;
 }
 
 export default function AdminDashboard() {
@@ -544,8 +474,8 @@ export default function AdminDashboard() {
               <span className="font-semibold text-text-primary">
                 {activeTimeframeLabel}
               </span>
-              <span className="rounded-control bg-surface-subtle px-1.5 py-0.5 text-3xs font-semibold text-text-muted">
-                {timeframeCounts[timeframe]}
+              <span className="text-2xs font-medium text-text-muted tabular-nums">
+                ({timeframeCounts[timeframe]})
               </span>
               <RiArrowDownSLine
                 size={14}
@@ -559,7 +489,7 @@ export default function AdminDashboard() {
               <div
                 role="listbox"
                 aria-label="Select dashboard period"
-                className="absolute right-0 top-full z-40 mt-1.5 w-52 rounded-panel bg-surface-card p-1.5 shadow-modal ring-1 ring-surface-muted"
+                className="absolute right-0 top-full z-40 mt-1.5 w-52 rounded-panel bg-surface-card p-1.5 shadow-modal"
               >
                 <div className="px-2.5 py-1.5 text-3xs font-bold uppercase tracking-wider text-text-muted">
                   Filter All Activity
@@ -661,7 +591,7 @@ export default function AdminDashboard() {
         <section aria-label="Key metrics">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {/* 1. Jobs */}
-            <StatCard
+            <AdminStatCard
               label="Jobs"
               value={timeframe === "all" ? periodData.totalJobsCount : periodData.periodJobsCount}
               subtext={
@@ -675,7 +605,7 @@ export default function AdminDashboard() {
             />
 
             {/* 2. Candidates */}
-            <StatCard
+            <AdminStatCard
               label="Candidates"
               value={
                 timeframe === "all"
@@ -693,7 +623,7 @@ export default function AdminDashboard() {
             />
 
             {/* 3. Views */}
-            <StatCard
+            <AdminStatCard
               label="Job Views"
               value={timeframe === "all" ? periodData.totalViews : periodData.periodViews}
               subtext={
@@ -706,7 +636,7 @@ export default function AdminDashboard() {
             />
 
             {/* 4. Unlocks & Earnings */}
-            <StatCard
+            <AdminStatCard
               label="Unlocks"
               value={
                 timeframe === "all"
@@ -737,10 +667,10 @@ export default function AdminDashboard() {
         {/* Main Job Listings Card */}
         <section
           id="job-listings-section"
-          className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted"
+          className="overflow-hidden rounded-panel bg-surface-card"
         >
           {/* Card Top Toolbar */}
-          <div className="flex flex-col justify-between gap-4 border-b border-surface-muted bg-surface-card p-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-4 bg-surface-card p-5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-brand-soft font-semibold text-brand">
                 <RiBriefcase2Fill size={17} />
@@ -775,7 +705,7 @@ export default function AdminDashboard() {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search role, company, city..."
-                  className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none ring-1 ring-surface-muted transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
+                  className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
                 />
               </div>
 
@@ -844,7 +774,7 @@ export default function AdminDashboard() {
                 {/* Desktop Table */}
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-left">
-                    <thead className="border-b border-surface-muted bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                    <thead className="bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
                       <tr>
                         <th className="py-3.5 pl-6 pr-4">Role &amp; Company</th>
                         <th className="px-4 py-3.5">Location</th>
@@ -998,7 +928,7 @@ export default function AdminDashboard() {
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 border-t border-surface-muted/60 pt-2.5 text-2xs">
+                        <div className="flex items-center justify-between gap-2 pt-2 text-2xs">
                           <div className="flex items-center gap-3">
                             <a
                               href={`/job-posters?jobId=${encodeURIComponent(job.id)}`}
@@ -1067,8 +997,8 @@ export default function AdminDashboard() {
           className="grid grid-cols-1 gap-4 lg:grid-cols-2"
         >
           {/* Candidate Signups in Selected Range */}
-          <div className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
-            <div className="flex items-center justify-between border-b border-surface-muted px-5 py-4">
+          <div className="overflow-hidden rounded-panel bg-surface-card">
+            <div className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-control bg-brand-soft text-brand">
                   <RiGroupFill size={14} />
@@ -1094,9 +1024,7 @@ export default function AdminDashboard() {
             </div>
 
             {loading ? (
-              <div className="p-5">
-                <TableSkeleton rows={3} />
-              </div>
+              <TableSkeleton rows={3} />
             ) : periodData.periodCandidates.length === 0 ? (
               <div className="px-5 py-10 text-center text-xs text-text-muted">
                 No candidate signups recorded for {activeTimeframeLabel.toLowerCase()}.
@@ -1131,8 +1059,8 @@ export default function AdminDashboard() {
           </div>
 
           {/* Unlocks in Selected Range */}
-          <div className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
-            <div className="flex items-center justify-between border-b border-surface-muted px-5 py-4">
+          <div className="overflow-hidden rounded-panel bg-surface-card">
+            <div className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-control bg-brand-soft text-brand">
                   <RiLockUnlockFill size={14} />
@@ -1158,9 +1086,7 @@ export default function AdminDashboard() {
             </div>
 
             {loading ? (
-              <div className="p-5">
-                <TableSkeleton rows={3} />
-              </div>
+              <TableSkeleton rows={3} />
             ) : periodData.periodUnlocks.length === 0 ? (
               <div className="px-5 py-10 text-center text-xs text-text-muted">
                 No contact unlocks recorded for {activeTimeframeLabel.toLowerCase()}.

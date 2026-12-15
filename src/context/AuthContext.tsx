@@ -74,6 +74,7 @@ export type CandidateProfile = {
   location: string | null;
   expected_salary?: string | null;
   notice_period?: string | null;
+  show_immediate_badge?: boolean | null;
   experience_years?: number | null;
   summary: string | null;
   resume_url: string | null;
@@ -187,6 +188,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           notice_period:
             profileRecord.notice_period ||
             (typeof meta.notice_period === "string" ? meta.notice_period : null),
+          show_immediate_badge:
+            typeof profileRecord.show_immediate_badge === "boolean"
+              ? profileRecord.show_immediate_badge
+              : typeof meta.show_immediate_badge === "boolean"
+                ? meta.show_immediate_badge
+                : true,
           experience_years:
             parseExperienceYears(profileRecord.experience_years) ??
             parseExperienceYears(meta.experience_years),
@@ -285,6 +292,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             typeof meta.expected_salary === "string" ? meta.expected_salary : null,
           notice_period:
             typeof meta.notice_period === "string" ? meta.notice_period : null,
+          show_immediate_badge:
+            typeof meta.show_immediate_badge === "boolean"
+              ? meta.show_immediate_badge
+              : true,
           experience_years: parseExperienceYears(meta.experience_years),
           summary: null,
           resume_url: meta.resume_url || null,

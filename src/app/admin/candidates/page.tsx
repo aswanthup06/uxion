@@ -1,28 +1,34 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import useSWR from "swr";
 import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
 import {
-  RiArrowRightUpLine,
   RiCalendar2Fill,
   RiCheckboxCircleFill,
   RiErrorWarningFill,
   RiExternalLinkLine,
   RiFileTextFill,
   RiGroupFill,
+  RiLockUnlockFill,
   RiMailFill,
   RiMapPin2Fill,
-  RiRefreshLine,
   RiSearchLine,
   RiUserFollowFill,
 } from "react-icons/ri";
 import type { CandidateProfile } from "@/context/AuthContext";
 import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
+import { getPublicProfilePath } from "@/lib/validation/username";
 import SelectMenu from "@/app/components/SelectMenu";
 import TableSkeleton from "@/app/components/TableSkeleton";
+import AdminStatCard from "../comp/AdminStatCard";
+import AdminTimeframePicker, {
+  type AdminTimeframe,
+  countByAdminTimeframe,
+  isDateInAdminTimeframe,
+} from "../comp/AdminTimeframePicker";
 import RowActionMenu, { type RowActionItem } from "../comp/RowActionMenu";
 
 type AdminCandidate = CandidateProfile & {
@@ -30,7 +36,13 @@ type AdminCandidate = CandidateProfile & {
   unlock_spent_inr?: number;
 };
 
-type FilterTab = "all" | "active" | "signed_in_only" | "has_resume" | "has_unlocks";
+type FilterTab =
+  | "all"
+  | "active"
+  | "completed"
+  | "signed_in_only"
+  | "has_resume"
+  | "has_unlocks";
 type SortOption = "newest" | "most_unlocks" | "highest_progress" | "name_asc";
 
 interface AccountProgress {
@@ -159,10 +171,10 @@ function ProgressBadge({ progress }: { progress: AccountProgress }) {
 }
 
 export default function AdminCandidatesPage() {
-  const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTab, setFilterTab] = useState<FilterTab>("all");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [timeframe, setTimeframe] = useState<AdminTimeframe>("today");
 
   const {
     data: candidatesData,
@@ -185,28 +197,33 @@ export default function AdminCandidatesPage() {
       : "Unable to load candidates"
     : null;
 
-  const refreshCandidates = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      await mutateCandidates();
-    } finally {
-      setRefreshing(false);
-    }
-  }, [mutateCandidates]);
+  const timeframeCounts = useMemo(
+    () => countByAdminTimeframe(candidates, (c) => c.created_at),
+    [candidates],
+  );
+
+  const periodCandidates = useMemo(
+    () =>
+      timeframe === "all"
+        ? candidates
+        : candidates.filter((c) => isDateInAdminTimeframe(c.created_at, timeframe)),
+    [candidates, timeframe],
+  );
 
   const candidatesWithMeta = useMemo(
     () =>
-      candidates.map((c) => ({
+      periodCandidates.map((c) => ({
         candidate: c,
         progress: getAccountProgress(c),
         unlockCount: c.unlock_count ?? 0,
         unlockSpentInr: c.unlock_spent_inr ?? 0,
       })),
-    [candidates],
+    [periodCandidates],
   );
 
   const summary = useMemo(() => {
     let activeProfiles = 0;
+    let completedProfiles = 0;
     let signedInOnly = 0;
     let withResume = 0;
     let withUnlocks = 0;
@@ -215,6 +232,7 @@ export default function AdminCandidatesPage() {
     for (const item of candidatesWithMeta) {
       if (item.progress.isSignedInOnly) signedInOnly++;
       else activeProfiles++;
+      if (item.progress.percentage === 100) completedProfiles++;
       if (item.candidate.resume_url) withResume++;
       if (item.unlockCount > 0) withUnlocks++;
       totalUnlocks += item.unlockCount;
@@ -223,6 +241,7 @@ export default function AdminCandidatesPage() {
     return {
       total: candidatesWithMeta.length,
       activeProfiles,
+      completedProfiles,
       signedInOnly,
       withResume,
       withUnlocks,
@@ -235,6 +254,7 @@ export default function AdminCandidatesPage() {
 
     const filtered = candidatesWithMeta.filter(({ candidate, progress, unlockCount }) => {
       if (filterTab === "active" && progress.isSignedInOnly) return false;
+      if (filterTab === "completed" && progress.percentage !== 100) return false;
       if (filterTab === "signed_in_only" && !progress.isSignedInOnly) return false;
       if (filterTab === "has_resume" && !candidate.resume_url) return false;
       if (filterTab === "has_unlocks" && unlockCount === 0) return false;
@@ -302,82 +322,61 @@ export default function AdminCandidatesPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void refreshCandidates()}
-            disabled={refreshing}
-            aria-label="Refresh candidates"
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50 sm:self-auto"
-          >
-            <RiRefreshLine
-              size={14}
-              className={refreshing ? "animate-spin text-brand" : ""}
-            />
-            <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
-          </button>
+          {/* Period Range Picker matching Dashboard */}
+          <AdminTimeframePicker
+            value={timeframe}
+            onChange={setTimeframe}
+            counts={timeframeCounts}
+            heading="Filter Signups"
+            ariaLabel="Select candidate signup period"
+          />
         </header>
 
         {/* Summary KPI Strip */}
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Total Candidates
-              </span>
-              <RiGroupFill size={14} className="text-brand" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-              {loading ? "—" : summary.total.toLocaleString("en-IN")}
-            </p>
-          </div>
+        <section aria-label="Candidate metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <AdminStatCard
+            label="Total Candidates"
+            value={summary.total}
+            subtext={
+              timeframe === "all"
+                ? "Registered candidate profiles"
+                : `All-time: ${candidates.length.toLocaleString("en-IN")}`
+            }
+            icon={RiGroupFill}
+            loading={loading}
+          />
 
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Profile Started
-              </span>
-              <RiCheckboxCircleFill size={14} className="text-brand" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-brand">
-              {loading ? "—" : summary.activeProfiles.toLocaleString("en-IN")}
-            </p>
-          </div>
+          <AdminStatCard
+            label="Profile Started"
+            value={summary.activeProfiles}
+            subtext={`With resume: ${summary.withResume.toLocaleString("en-IN")}`}
+            icon={RiCheckboxCircleFill}
+            loading={loading}
+            valueClassName="text-brand"
+          />
 
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Signed In Only
-              </span>
-              <RiUserFollowFill size={14} className="text-text-secondary" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-              {loading ? "—" : summary.signedInOnly.toLocaleString("en-IN")}
-            </p>
-          </div>
+          <AdminStatCard
+            label="Signed In Only"
+            value={summary.signedInOnly}
+            subtext="OAuth sign-in only"
+            icon={RiUserFollowFill}
+            loading={loading}
+          />
 
-          <Link
+          <AdminStatCard
+            label="Total Unlocks"
+            value={summary.totalUnlocks}
+            subtext={`By ${summary.withUnlocks.toLocaleString("en-IN")} candidates`}
+            icon={RiLockUnlockFill}
+            loading={loading}
             href="/admin/unlocks"
-            className="group rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:-translate-y-0.5 hover:ring-brand/45 hover:shadow-card-hover"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Total Unlocks
-              </span>
-              <RiArrowRightUpLine
-                size={15}
-                className="text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand"
-              />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-              {loading ? "—" : summary.totalUnlocks.toLocaleString("en-IN")}
-            </p>
-          </Link>
+          />
         </section>
 
         {/* Main Card */}
-        <section className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
+        <section className="overflow-hidden rounded-panel bg-surface-card">
           {/* Toolbar */}
-          <div className="space-y-3 border-b border-surface-muted p-4 sm:p-5">
+          <div className="space-y-3 p-4 sm:p-5">
             <div className="grid gap-3 md:grid-cols-[1.2fr_220px]">
               <div className="relative">
                 <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
@@ -386,7 +385,7 @@ export default function AdminCandidatesPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by name, email, role, location, or skill..."
-                  className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-4 text-xs text-text-primary outline-none ring-1 ring-surface-muted transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
+                  className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-4 text-xs text-text-primary outline-none transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
                 />
               </div>
 
@@ -410,6 +409,7 @@ export default function AdminCandidatesPage() {
                   [
                     { id: "all", label: `All (${summary.total})` },
                     { id: "active", label: `Profile started (${summary.activeProfiles})` },
+                    { id: "completed", label: `100% completed (${summary.completedProfiles})` },
                     { id: "signed_in_only", label: `Signed in only (${summary.signedInOnly})` },
                     { id: "has_resume", label: `Has resume (${summary.withResume})` },
                     { id: "has_unlocks", label: `Has unlocks (${summary.withUnlocks})` },
@@ -442,9 +442,7 @@ export default function AdminCandidatesPage() {
 
           {/* Content */}
           {loading ? (
-            <div className="p-4">
-              <TableSkeleton rows={6} showHeader />
-            </div>
+            <TableSkeleton rows={6} showHeader />
           ) : error ? (
             <div className="p-8 text-center text-status-error">
               <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6" />
@@ -454,7 +452,7 @@ export default function AdminCandidatesPage() {
               </p>
               <button
                 type="button"
-                onClick={() => void refreshCandidates()}
+                onClick={() => void mutateCandidates()}
                 className="mt-4 inline-flex h-9 cursor-pointer items-center rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
               >
                 Try Again
@@ -469,8 +467,8 @@ export default function AdminCandidatesPage() {
                 No candidates found
               </h3>
               <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-text-muted">
-                {searchQuery || filterTab !== "all"
-                  ? "No candidates match your current search or filter."
+                {searchQuery || filterTab !== "all" || timeframe !== "all"
+                  ? "No candidates match your current search, filter, or selected period."
                   : "No candidates have signed up yet."}
               </p>
             </div>
@@ -479,7 +477,7 @@ export default function AdminCandidatesPage() {
               {/* Desktop Table */}
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-surface-muted bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  <thead className="bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
                     <tr>
                       <th className="py-3.5 pl-6 pr-4">Candidate</th>
                       <th className="px-4 py-3.5">Account Progress</th>
@@ -512,7 +510,7 @@ export default function AdminCandidatesPage() {
                                     {candidate.full_name || "Unnamed Candidate"}
                                   </span>
                                   {candidate.email?.toLowerCase().endsWith("@zenoway.local") && (
-                                    <span className="shrink-0 rounded-pill bg-brand-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
+                                    <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-brand">
                                       Dummy
                                     </span>
                                   )}
@@ -593,7 +591,8 @@ export default function AdminCandidatesPage() {
                               menuLabel={`Actions for ${candidate.full_name || candidate.email || "candidate"}`}
                               primary={{
                                 label: "View",
-                                href: `/admin/candidates/${candidate.id}`,
+                                href: getPublicProfilePath(candidate),
+                                external: true,
                                 icon: <RiExternalLinkLine size={11} />,
                               }}
                               items={[
@@ -648,7 +647,7 @@ export default function AdminCandidatesPage() {
                                 {candidate.full_name || "Unnamed Candidate"}
                               </span>
                               {candidate.email?.toLowerCase().endsWith("@zenoway.local") && (
-                                <span className="shrink-0 rounded-pill bg-brand-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
+                                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-brand">
                                   Dummy
                                 </span>
                               )}
@@ -672,7 +671,7 @@ export default function AdminCandidatesPage() {
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-muted/60 pt-2.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
                         {candidate.resume_url ? (
                           <a
                             href={`/api/profile/resume?userId=${encodeURIComponent(candidate.id)}`}
@@ -688,12 +687,14 @@ export default function AdminCandidatesPage() {
                           </span>
                         )}
 
-                        <Link
-                          href={`/admin/candidates/${candidate.id}`}
+                        <a
+                          href={getPublicProfilePath(candidate)}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-2xs font-semibold text-text-primary transition hover:text-brand"
                         >
-                          View Profile <RiExternalLinkLine size={11} />
-                        </Link>
+                          View <RiExternalLinkLine size={11} />
+                        </a>
                       </div>
                     </div>
                   ),

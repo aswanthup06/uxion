@@ -79,6 +79,7 @@ export async function PUT(req: NextRequest) {
     const optionalColumns = [
       "expected_salary",
       "notice_period",
+      "show_immediate_badge",
       "categories",
       "target_roles",
       "target_locations",
@@ -132,6 +133,7 @@ export async function PUT(req: NextRequest) {
       "full_name",
       "expected_salary",
       "notice_period",
+      "show_immediate_badge",
       "categories",
       "target_roles",
       "target_locations",

@@ -180,20 +180,24 @@ export async function POST(req: NextRequest) {
       inputNotice || candidate?.notice_period?.trim() || "";
     const finalPhone = inputPhone || candidate?.phone?.trim() || "";
     const missingPhone = isContact && !finalPhone;
+    const hasResume = Boolean(candidate?.resume_url?.trim());
+    const missingResume = isContact && !hasResume;
 
-    if (!finalExpectedSalary || !finalNoticePeriod || missingPhone) {
+    if (!finalExpectedSalary || !finalNoticePeriod || missingPhone || missingResume) {
       return NextResponse.json(
         {
           code: "MISSING_HIRING_DETAILS",
           error: isContact
-            ? "Please fill your Expected CTC, Notice Period, and Phone Number before sharing contact details."
+            ? "Please fill your Expected CTC, Notice Period, Phone Number, and upload your Resume PDF before sharing contact details."
             : "Please fill your Expected CTC and Notice Period before sharing details.",
           missingExpectedSalary: !finalExpectedSalary,
           missingNoticePeriod: !finalNoticePeriod,
           missingPhone,
+          missingResume,
           expectedSalary: finalExpectedSalary,
           noticePeriod: finalNoticePeriod,
           phone: finalPhone,
+          hasResume,
         },
         { status: 422 }
       );
@@ -294,7 +298,6 @@ export async function POST(req: NextRequest) {
 
     const candidateEmail = candidate?.email || user.email || "";
     const candidatePhone = finalPhone || null;
-    const hasResume = Boolean(candidate?.resume_url);
 
     const summaryParts = [
       `Expected CTC: ${finalExpectedSalary}`,

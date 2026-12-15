@@ -296,6 +296,51 @@ export default function ProfilePreferencesAndLinksSections({
         )}
       </section>
 
+      {recommendedGroups.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <RiWhatsappFill size={13} className="text-brand" />
+              <ProfileSectionHeading>
+                Matching WhatsApp Groups
+              </ProfileSectionHeading>
+            </div>
+            <Link
+              href="/communities"
+              className="text-xs font-semibold text-brand hover:underline"
+            >
+              Browse all
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {recommendedGroups.slice(0, 3).map((group) => (
+              <a
+                key={group.id}
+                href={group.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-2 rounded-control bg-surface-card p-3 transition-colors hover:bg-brand-soft hover:text-brand"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-text-primary group-hover:text-brand">
+                    {group.groupName}
+                  </p>
+                  <p className="truncate text-3xs text-text-muted">
+                    {group.isCommonFallback
+                      ? "Zenoway General Community"
+                      : group.category}
+                  </p>
+                </div>
+                <RiArrowRightUpLine
+                  size={13}
+                  className="shrink-0 text-text-muted transition-colors group-hover:text-brand"
+                />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="space-y-4">
         <div className="flex items-baseline justify-between gap-2">
           <ProfileSectionHeading>
@@ -358,51 +403,6 @@ export default function ProfilePreferencesAndLinksSections({
           </div>
         )}
       </section>
-
-      {recommendedGroups.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <RiWhatsappFill size={13} className="text-brand" />
-              <ProfileSectionHeading>
-                Matching WhatsApp Groups
-              </ProfileSectionHeading>
-            </div>
-            <Link
-              href="/communities"
-              className="text-xs font-semibold text-brand hover:underline"
-            >
-              Browse all
-            </Link>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {recommendedGroups.slice(0, 3).map((group) => (
-              <a
-                key={group.id}
-                href={group.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-2 rounded-control bg-surface-card p-3 transition-colors hover:bg-brand-soft hover:text-brand"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-text-primary group-hover:text-brand">
-                    {group.groupName}
-                  </p>
-                  <p className="truncate text-3xs text-text-muted">
-                    {group.isCommonFallback
-                      ? "Zenoway General Community"
-                      : group.category}
-                  </p>
-                </div>
-                <RiArrowRightUpLine
-                  size={13}
-                  className="shrink-0 text-text-muted transition-colors group-hover:text-brand"
-                />
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
     </>
   );
 }

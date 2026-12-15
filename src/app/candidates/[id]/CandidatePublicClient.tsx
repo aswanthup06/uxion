@@ -399,7 +399,10 @@ export default function CandidatePublicClient({
               </p>
             )}
 
-            {(location || experienceYears !== null || links.length > 0) && (
+            {(location ||
+              experienceYears !== null ||
+              candidate.isImmediateJoiner ||
+              links.length > 0) && (
               <div
                 className="hero-in mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:mt-5 sm:justify-start sm:gap-x-5 sm:text-sm"
                 style={{ "--d": "320ms" } as React.CSSProperties}
@@ -417,6 +420,13 @@ export default function CandidatePublicClient({
                     {experienceYears === 0
                       ? "Fresher"
                       : `${experienceYears} yrs experience`}
+                  </span>
+                )}
+
+                {candidate.isImmediateJoiner && (
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-brand">
+                    <RiTimeFill size={13} className="text-brand" />
+                    Immediate Joiner
                   </span>
                 )}
 
@@ -1030,7 +1040,7 @@ export default function CandidatePublicClient({
               <span className="font-semibold text-text-primary">
                 Included once {firstName} approves:
               </span>
-              <span className="rounded-pill bg-brand-soft px-2 py-0.5 text-3xs font-bold text-brand">
+              <span className="text-3xs font-bold text-brand">
                 Free
               </span>
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { ADMIN_SWR_KEYS } from "@/lib/admin/swr";
@@ -13,11 +13,16 @@ import {
   RiGiftFill,
   RiLockUnlockFill,
   RiMoneyRupeeCircleFill,
-  RiRefreshLine,
   RiSearchLine,
   RiUser3Fill,
 } from "react-icons/ri";
 import TableSkeleton from "@/app/components/TableSkeleton";
+import AdminStatCard from "../comp/AdminStatCard";
+import AdminTimeframePicker, {
+  type AdminTimeframe,
+  countByAdminTimeframe,
+  isDateInAdminTimeframe,
+} from "../comp/AdminTimeframePicker";
 
 type UnlockItem = {
   id: string;
@@ -73,9 +78,9 @@ function UnlockTypeLabel({ type }: { type: UnlockItem["unlockType"] }) {
 }
 
 export default function AdminUnlocksPage() {
-  const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<UnlockFilter>("all");
+  const [timeframe, setTimeframe] = useState<AdminTimeframe>("today");
 
   const {
     data: unlocksData,
@@ -93,38 +98,59 @@ export default function AdminUnlocksPage() {
     () => (Array.isArray(unlocksData?.unlocks) ? unlocksData.unlocks : []),
     [unlocksData],
   );
-  const totalEarningsInr = Number(unlocksData?.totalEarningsInr) || 0;
-  const totalGrossInr = Number(unlocksData?.totalGrossEarningsInr) || 0;
-  const totalReferralCutInr = Number(unlocksData?.totalReferralCutInr) || 0;
   const loading = unlocksLoading && unlocksData === undefined;
   const error = unlocksError
     ? "Failed to load contact unlocks. Please try again."
     : null;
 
-  const loadUnlocks = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      await mutateUnlocks();
-    } finally {
-      setRefreshing(false);
+  const timeframeCounts = useMemo(
+    () => countByAdminTimeframe(unlocks, (u) => u.createdAt),
+    [unlocks],
+  );
+
+  const periodUnlocks = useMemo(
+    () =>
+      timeframe === "all"
+        ? unlocks
+        : unlocks.filter((u) => isDateInAdminTimeframe(u.createdAt, timeframe)),
+    [unlocks, timeframe],
+  );
+
+  const periodTotals = useMemo(() => {
+    if (timeframe === "all") {
+      return {
+        earningsInr: Number(unlocksData?.totalEarningsInr) || 0,
+        grossInr: Number(unlocksData?.totalGrossEarningsInr) || 0,
+        referralCutInr: Number(unlocksData?.totalReferralCutInr) || 0,
+      };
     }
-  }, [mutateUnlocks]);
+
+    let earningsInr = 0;
+    let grossInr = 0;
+    let referralCutInr = 0;
+    for (const u of periodUnlocks) {
+      earningsInr += Number(u.amountInr) || 0;
+      grossInr += Number(u.grossInr ?? u.amountInr) || 0;
+      referralCutInr += Number(u.referralCutInr) || 0;
+    }
+    return { earningsInr, grossInr, referralCutInr };
+  }, [timeframe, unlocksData, periodUnlocks]);
 
   const counts = useMemo(() => {
     let paid = 0;
     let free = 0;
     let referral = 0;
-    for (const u of unlocks) {
+    for (const u of periodUnlocks) {
       if (u.unlockType === "paid") paid++;
       else if (u.unlockType === "free") free++;
       else referral++;
     }
-    return { total: unlocks.length, paid, free, referral };
-  }, [unlocks]);
+    return { total: periodUnlocks.length, paid, free, referral };
+  }, [periodUnlocks]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return unlocks.filter((u) => {
+    return periodUnlocks.filter((u) => {
       if (filter !== "all" && u.unlockType !== filter) return false;
       if (!q) return true;
       return (
@@ -137,7 +163,7 @@ export default function AdminUnlocksPage() {
         u.razorpayOrderId.toLowerCase().includes(q)
       );
     });
-  }, [unlocks, filter, search]);
+  }, [periodUnlocks, filter, search]);
 
   return (
     <div className="flex-1 bg-surface-base text-text-primary">
@@ -160,83 +186,63 @@ export default function AdminUnlocksPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void loadUnlocks()}
-            disabled={refreshing || loading}
-            aria-label="Refresh contact unlocks"
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50 sm:self-auto"
-          >
-            <RiRefreshLine
-              size={14}
-              className={refreshing ? "animate-spin text-brand" : ""}
-            />
-            <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
-          </button>
+          <AdminTimeframePicker
+            value={timeframe}
+            onChange={setTimeframe}
+            counts={timeframeCounts}
+            heading="Filter Unlocks"
+            ariaLabel="Select contact unlock period"
+          />
         </header>
 
         {/* Summary Cards */}
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Total Unlocks
-              </span>
-              <RiLockUnlockFill size={14} className="text-brand" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-              {loading ? "—" : counts.total.toLocaleString("en-IN")}
-            </p>
-          </div>
+        <section aria-label="Unlock metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <AdminStatCard
+            label="Total Unlocks"
+            value={counts.total}
+            subtext={
+              timeframe === "all"
+                ? "Verified contact unlocks"
+                : `All-time: ${unlocks.length.toLocaleString("en-IN")}`
+            }
+            icon={RiLockUnlockFill}
+            loading={loading}
+          />
 
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Net Earnings
+          <AdminStatCard
+            label="Net Earnings"
+            value={`₹${periodTotals.earningsInr.toLocaleString("en-IN")}`}
+            subtext={
+              <span className="tabular-nums">
+                Gross ₹{periodTotals.grossInr.toLocaleString("en-IN")} − Ref ₹
+                {periodTotals.referralCutInr.toLocaleString("en-IN")}
               </span>
-              <RiMoneyRupeeCircleFill size={14} className="text-brand" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-brand">
-              {loading ? "—" : `₹${totalEarningsInr.toLocaleString("en-IN")}`}
-            </p>
-            {!loading && (
-              <p className="mt-1 text-3xs text-text-muted tabular-nums">
-                Gross ₹{totalGrossInr.toLocaleString("en-IN")} − Ref ₹
-                {totalReferralCutInr.toLocaleString("en-IN")}
-              </p>
-            )}
-          </div>
+            }
+            icon={RiMoneyRupeeCircleFill}
+            loading={loading}
+            valueClassName="text-brand"
+          />
 
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Paid (Razorpay)
-              </span>
-              <RiBankCardFill size={14} className="text-brand" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-              {loading ? "—" : counts.paid.toLocaleString("en-IN")}
-            </p>
-          </div>
+          <AdminStatCard
+            label="Paid (Razorpay)"
+            value={counts.paid}
+            subtext="Direct Razorpay payments"
+            icon={RiBankCardFill}
+            loading={loading}
+          />
 
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Free / Referral
-              </span>
-              <RiGiftFill size={14} className="text-text-secondary" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-              {loading
-                ? "—"
-                : (counts.free + counts.referral).toLocaleString("en-IN")}
-            </p>
-          </div>
+          <AdminStatCard
+            label="Free / Referral"
+            value={counts.free + counts.referral}
+            subtext={`Free: ${counts.free} · Referral: ${counts.referral}`}
+            icon={RiGiftFill}
+            loading={loading}
+          />
         </section>
 
         {/* Table Card */}
-        <section className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
-          <div className="flex flex-col gap-3 border-b border-surface-muted p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <section className="overflow-hidden rounded-panel bg-surface-card">
+          <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="flex flex-wrap items-center gap-1 rounded-control bg-surface-subtle p-1">
               {(
                 [
@@ -274,22 +280,20 @@ export default function AdminUnlocksPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search candidate, email, job, ref..."
-                className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none ring-1 ring-surface-muted transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
+                className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-3 text-xs text-text-primary placeholder:text-text-muted outline-none transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
               />
             </div>
           </div>
 
           {loading ? (
-            <div className="p-4">
-              <TableSkeleton rows={6} showHeader />
-            </div>
+            <TableSkeleton rows={6} showHeader />
           ) : error ? (
             <div className="p-10 text-center">
               <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6 text-status-error" />
               <p className="text-sm font-semibold text-status-error">{error}</p>
               <button
                 type="button"
-                onClick={() => void loadUnlocks()}
+                onClick={() => void mutateUnlocks()}
                 className="mt-4 inline-flex h-9 cursor-pointer items-center rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
               >
                 Try Again
@@ -302,8 +306,8 @@ export default function AdminUnlocksPage() {
                 No unlocks found
               </p>
               <p className="mt-1 text-xs text-text-muted">
-                {search || filter !== "all"
-                  ? "Try clearing your search or filter."
+                {search || filter !== "all" || timeframe !== "all"
+                  ? "Try clearing your search, filter, or selected period."
                   : "No recruiter contacts have been unlocked yet."}
               </p>
             </div>
@@ -312,7 +316,7 @@ export default function AdminUnlocksPage() {
               {/* Desktop Table */}
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-surface-muted bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
+                  <thead className="bg-surface-subtle/60 text-2xs font-semibold uppercase tracking-wider text-text-muted">
                     <tr>
                       <th className="py-3.5 pl-6 pr-4">Candidate</th>
                       <th className="px-4 py-3.5">Job Listing</th>

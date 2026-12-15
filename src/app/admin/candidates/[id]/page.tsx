@@ -367,37 +367,37 @@ export default function AdminCandidateDetailPage() {
 
               {/* Candidate Identity */}
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
                     {name}
                   </h1>
-                  <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-3xs font-bold uppercase tracking-wider text-brand">
+                  <span className="inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-wider text-brand">
                     <RiShieldCheckFill size={11} /> Google Verified
                   </span>
-                  <span className="rounded-pill bg-surface-subtle px-2 py-0.5 text-3xs font-semibold text-text-muted capitalize">
+                  <span className="text-3xs font-semibold text-text-muted capitalize">
                     {candidate.role || "Candidate"}
                   </span>
                   <span
-                    className={`rounded-pill px-2 py-0.5 text-3xs font-semibold ${
+                    className={`text-3xs font-semibold ${
                       isPublishedOnTalents
-                        ? "bg-brand-soft text-brand"
-                        : "bg-surface-subtle text-text-muted"
+                        ? "text-brand"
+                        : "text-text-muted"
                     }`}
                   >
                     {isPublishedOnTalents ? "Public on Talents" : "Private"}
                   </span>
                   {candidate.email?.toLowerCase().endsWith("@zenoway.local") && (
-                    <span className="rounded-pill bg-amber-500/15 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                    <span className="text-3xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                       Dummy
                     </span>
                   )}
                   {referralData?.isPartner && (
-                    <span className="inline-flex items-center gap-1 rounded-pill bg-brand px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-text-inverse">
+                    <span className="inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-wider text-brand">
                       <RiMoneyRupeeCircleFill size={10} /> Partner
                     </span>
                   )}
                   {unlockActivity && unlockActivity.total > 0 && (
-                    <span className="rounded-pill bg-surface-subtle px-2.5 py-0.5 text-3xs font-semibold text-text-secondary">
+                    <span className="text-3xs font-semibold text-text-secondary">
                       {unlockActivity.total} {unlockActivity.total === 1 ? "Unlock" : "Unlocks"}
                     </span>
                   )}
@@ -486,13 +486,13 @@ export default function AdminCandidateDetailPage() {
             <span>Contact Unlocks &amp; Activity</span>
             {unlockActivity && (
               <span
-                className={`rounded-pill px-2 py-0.2 text-3xs font-bold ${
+                className={`text-3xs font-bold tabular-nums ${
                   activeTab === "activity"
-                    ? "bg-brand text-text-inverse"
-                    : "bg-surface-muted text-text-muted"
+                    ? "text-brand"
+                    : "text-text-muted"
                 }`}
               >
-                {unlockActivity.total}
+                ({unlockActivity.total})
               </span>
             )}
           </button>
@@ -509,13 +509,13 @@ export default function AdminCandidateDetailPage() {
             <RiBriefcase2Fill size={14} />
             <span>Posted Jobs</span>
             <span
-              className={`rounded-pill px-2 py-0.2 text-3xs font-bold ${
+              className={`text-3xs font-bold tabular-nums ${
                 activeTab === "posted_jobs"
-                  ? "bg-brand text-text-inverse"
-                  : "bg-surface-muted text-text-muted"
+                  ? "text-brand"
+                  : "text-text-muted"
               }`}
             >
-              {postedJobs.length}
+              ({postedJobs.length})
             </span>
           </button>
 
@@ -1284,15 +1284,15 @@ export default function AdminCandidateDetailPage() {
                           {/* Unlock Type */}
                           <td className="px-4 py-3.5">
                             {u.unlockType === "paid" ? (
-                              <span className="inline-flex items-center gap-1 rounded-pill bg-status-success/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-status-success">
+                              <span className="inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-wider text-status-success">
                                 <RiBankCardFill size={10} /> Paid Unlock
                               </span>
                             ) : u.unlockType === "referral_balance" ? (
-                              <span className="inline-flex items-center gap-1 rounded-pill bg-purple-500/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-purple-600">
+                              <span className="inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
                                 <RiCoinsFill size={10} /> Referral Balance
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-pill bg-sky-500/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-sky-600">
+                              <span className="inline-flex items-center gap-1 text-3xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                                 <RiGiftFill size={10} /> Free Promo
                               </span>
                             )}
@@ -1401,15 +1401,15 @@ export default function AdminCandidateDetailPage() {
                         <td className="px-4 py-3.5 text-text-secondary">{job.location}</td>
                         <td className="px-4 py-3.5">
                           {job.status === "published" && !job.requiresReview ? (
-                            <span className="inline-flex items-center rounded-pill bg-status-success/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-status-success">
+                            <span className="inline-flex items-center text-3xs font-bold uppercase tracking-wider text-status-success">
                               Published
                             </span>
                           ) : job.status === "draft" || job.requiresReview ? (
-                            <span className="inline-flex items-center rounded-pill bg-amber-500/10 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-amber-600">
+                            <span className="inline-flex items-center text-3xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                               Pending Review
                             </span>
                           ) : (
-                            <span className="inline-flex items-center rounded-pill bg-surface-subtle px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-text-muted">
+                            <span className="inline-flex items-center text-3xs font-bold uppercase tracking-wider text-text-muted">
                               {job.status}
                             </span>
                           )}
@@ -1449,11 +1449,11 @@ export default function AdminCandidateDetailPage() {
                 </div>
 
                 {referralData?.isPartner ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-pill bg-brand-soft px-3 py-1 text-xs font-bold text-brand">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand">
                     <RiCheckboxCircleFill size={13} /> Active Affiliate Partner
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface-subtle px-3 py-1 text-xs font-medium text-text-muted">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted">
                     Not Enrolled in Referral Program
                   </span>
                 )}

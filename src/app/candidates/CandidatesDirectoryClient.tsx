@@ -11,10 +11,12 @@ import {
   RiCloseLine,
   RiEqualizerFill,
   RiGroupFill,
+  RiLockUnlockFill,
   RiMapPin2Fill,
   RiRestartLine,
   RiSearchLine,
   RiSendPlaneFill,
+  RiTimeFill,
   RiUser3Fill,
   RiVerifiedBadgeFill,
 } from "react-icons/ri";
@@ -178,6 +180,7 @@ function CandidateAvatar({
 function CandidateCardItem({
   candidate,
   isShortlisted,
+  requestStatus,
   onToggleShortlist,
   onSelect,
   onHideOwnProfile,
@@ -188,6 +191,7 @@ function CandidateCardItem({
 }: {
   candidate: DirectoryTalent;
   isShortlisted: boolean;
+  requestStatus?: "pending" | "approved" | "declined";
   onToggleShortlist: (id: string) => void;
   onSelect: (candidate: DirectoryTalent) => void;
   onHideOwnProfile: () => void;
@@ -299,25 +303,45 @@ function CandidateCardItem({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onToggleShortlist(candidate.id);
-            }}
-            aria-label={isShortlisted ? "Remove from shortlist" : "Shortlist talent"}
-            aria-pressed={isShortlisted}
-            className={`shrink-0 cursor-pointer rounded-control p-1.5 transition-colors ${
-              isShortlisted
-                ? "text-brand"
-                : "text-text-muted hover:text-text-primary"
-            }`}
-          >
-            <RiBookmarkFill
-              className={`h-3 w-3 ${isShortlisted ? "fill-brand" : ""}`}
-            />
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            {requestStatus === "approved" && (
+              <span
+                title="Unlocked"
+                aria-label="Unlocked"
+                className="inline-flex items-center justify-center p-1 text-brand"
+              >
+                <RiLockUnlockFill className="h-3.5 w-3.5" />
+              </span>
+            )}
+            {requestStatus === "pending" && (
+              <span
+                title="Requested (Pending)"
+                aria-label="Requested"
+                className="inline-flex items-center justify-center p-1 text-text-muted"
+              >
+                <RiTimeFill className="h-3.5 w-3.5" />
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onToggleShortlist(candidate.id);
+              }}
+              aria-label={isShortlisted ? "Remove from shortlist" : "Shortlist talent"}
+              aria-pressed={isShortlisted}
+              className={`shrink-0 cursor-pointer rounded-control p-1.5 transition-colors ${
+                isShortlisted
+                  ? "text-brand"
+                  : "text-text-muted hover:text-text-primary"
+              }`}
+            >
+              <RiBookmarkFill
+                className={`h-3 w-3 ${isShortlisted ? "fill-brand" : ""}`}
+              />
+            </button>
+          </div>
         </div>
 
         {!candidate.hasProfileDetails ? (
@@ -362,7 +386,7 @@ function CandidateCardItem({
             {/* Clean Editorial Metadata: Experience · Projects · Immediate */}
             {(candidate.experienceYears > 0 ||
               candidate.projectsCount > 0 ||
-              candidate.noticePeriod === "Immediate") && (
+              candidate.isImmediateJoiner) && (
               <div className="mt-3.5 flex items-center gap-x-2 overflow-hidden whitespace-nowrap text-xs text-text-secondary">
                 {candidate.experienceYears > 0 && (
                   <span>{candidate.experienceYears} yrs exp</span>
@@ -378,7 +402,7 @@ function CandidateCardItem({
                     </span>
                   </>
                 )}
-                {candidate.noticePeriod === "Immediate" && (
+                {candidate.isImmediateJoiner && (
                   <>
                     {(candidate.experienceYears > 0 ||
                       candidate.projectsCount > 0) && (
@@ -530,6 +554,9 @@ export default function CandidatesDirectoryClient({
   const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
   const [requestedIds, setRequestedIds] = useState<string[]>([]);
   const [requestedTalents, setRequestedTalents] = useState<DirectoryTalent[]>([]);
+  const [requestStatusById, setRequestStatusById] = useState<
+    Record<string, "pending" | "approved" | "declined">
+  >({});
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [activeCandidate, setActiveCandidate] =
     useState<DirectoryTalent | null>(null);
@@ -538,6 +565,7 @@ export default function CandidatesDirectoryClient({
     if (!user?.id) {
       setRequestedIds([]);
       setRequestedTalents([]);
+      setRequestStatusById({});
       return;
     }
 
@@ -556,11 +584,17 @@ export default function CandidatesDirectoryClient({
         const data = (await res.json()) as {
           requestedIds?: string[];
           requestedTalents?: DirectoryTalent[];
+          statusByCandidateId?: Record<string, "pending" | "approved" | "declined">;
         };
         if (cancelled) return;
         setRequestedIds(Array.isArray(data.requestedIds) ? data.requestedIds : []);
         setRequestedTalents(
           Array.isArray(data.requestedTalents) ? data.requestedTalents : []
+        );
+        setRequestStatusById(
+          data.statusByCandidateId && typeof data.statusByCandidateId === "object"
+            ? data.statusByCandidateId
+            : {}
         );
       } catch {
         // Ignore transient fetch errors
@@ -703,7 +737,7 @@ export default function CandidatesDirectoryClient({
       if (viewMode === "requested" && !requestedIds.includes(c.id)) continue;
       if (completeOnly && !c.isProfileComplete) continue;
       if (projectsOnly && (c.projectsCount ?? 0) === 0) continue;
-      if (immediateOnly && c.noticePeriod !== "Immediate") continue;
+      if (immediateOnly && !c.isImmediateJoiner) continue;
       if (
         workMode !== "All modes" &&
         !c.workModes.some((m) => m.toLowerCase() === workMode.toLowerCase())
@@ -1230,6 +1264,7 @@ export default function CandidatesDirectoryClient({
                     key={candidate.id}
                     candidate={candidate}
                     isShortlisted={shortlistedIds.includes(candidate.id)}
+                    requestStatus={requestStatusById[candidate.id]}
                     onToggleShortlist={toggleShortlist}
                     onSelect={openCandidatePreview}
                     onHideOwnProfile={handleHideOwnProfile}

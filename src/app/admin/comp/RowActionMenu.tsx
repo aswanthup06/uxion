@@ -25,6 +25,7 @@ export interface RowActionItem {
 export interface RowPrimaryAction {
   label: string;
   href?: string;
+  external?: boolean;
   onClick?: () => void;
   icon?: ReactNode;
   tone?: "brand" | "default";
@@ -128,14 +129,27 @@ export default function RowActionMenu({
     <div className="inline-flex items-center justify-end gap-1">
       {primary &&
         (primary.href ? (
-          <Link
-            href={primary.href}
-            aria-label={primary.ariaLabel || primary.label}
-            className={primaryClassName}
-          >
-            {primary.icon}
-            <span>{primary.label}</span>
-          </Link>
+          primary.external ? (
+            <a
+              href={primary.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={primary.ariaLabel || primary.label}
+              className={primaryClassName}
+            >
+              {primary.icon}
+              <span>{primary.label}</span>
+            </a>
+          ) : (
+            <Link
+              href={primary.href}
+              aria-label={primary.ariaLabel || primary.label}
+              className={primaryClassName}
+            >
+              {primary.icon}
+              <span>{primary.label}</span>
+            </Link>
+          )
         ) : (
           <button
             type="button"

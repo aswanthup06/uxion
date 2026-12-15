@@ -1,11 +1,17 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { ADMIN_SWR_KEYS, revalidateAdminJobs } from "@/lib/admin/swr";
 import JobTable from "../comp/JobTable";
 import TableSkeleton from "@/app/components/TableSkeleton";
+import AdminStatCard from "../comp/AdminStatCard";
+import AdminTimeframePicker, {
+  type AdminTimeframe,
+  countByAdminTimeframe,
+  isDateInAdminTimeframe,
+} from "../comp/AdminTimeframePicker";
 import JobPosterModal from "../comp/JobPosterModal";
 import { isJobArchived, isJobPending } from "../comp/jobTableHelpers";
 import { Job } from "../../types/job";
@@ -17,14 +23,14 @@ import {
   RiCheckboxCircleFill,
   RiErrorWarningFill,
   RiImageAddFill,
-  RiRefreshLine,
+  RiLockUnlockFill,
   RiTimeFill,
 } from "react-icons/ri";
 
 type UnlockMap = Record<string, { count: number; earningsInr: number }>;
 
 export default function JobListPage() {
-  const [refreshing, setRefreshing] = useState(false);
+  const [timeframe, setTimeframe] = useState<AdminTimeframe>("today");
   const [posterJob, setPosterJob] = useState<Job | null>(null);
   const [pendingDeleteJob, setPendingDeleteJob] = useState<Job | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -37,7 +43,7 @@ export default function JobListPage() {
     mutate: mutateJobs,
   } = useSWR<Job[]>(ADMIN_SWR_KEYS.jobsAll);
 
-  const { data: unlocksData, mutate: mutateUnlocks } = useSWR<{
+  const { data: unlocksData } = useSWR<{
     unlocksByJob?: UnlockMap;
   }>(ADMIN_SWR_KEYS.unlocks);
 
@@ -54,17 +60,18 @@ export default function JobListPage() {
     ? "Failed to load job listings. Please try again."
     : null;
 
-  const loadJobs = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      await Promise.all([mutateJobs(), mutateUnlocks()]);
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to load jobs.");
-    } finally {
-      setRefreshing(false);
-    }
-  }, [mutateJobs, mutateUnlocks]);
+  const timeframeCounts = useMemo(
+    () => countByAdminTimeframe(jobs, (job) => job.postedDate),
+    [jobs],
+  );
+
+  const periodJobs = useMemo(
+    () =>
+      timeframe === "all"
+        ? jobs
+        : jobs.filter((job) => isDateInAdminTimeframe(job.postedDate, timeframe)),
+    [jobs, timeframe],
+  );
 
   const kpi = useMemo(() => {
     let published = 0;
@@ -72,7 +79,7 @@ export default function JobListPage() {
     let totalViews = 0;
     let totalUnlocks = 0;
 
-    for (const job of jobs) {
+    for (const job of periodJobs) {
       if (isJobPending(job)) pending++;
       else if (!isJobArchived(job)) published++;
       totalViews += typeof job.views === "number" ? job.views : 0;
@@ -80,13 +87,13 @@ export default function JobListPage() {
     }
 
     return {
-      total: jobs.length,
+      total: periodJobs.length,
       published,
       pending,
       totalViews,
       totalUnlocks,
     };
-  }, [jobs, unlocksByJob]);
+  }, [periodJobs, unlocksByJob]);
 
   const handleConfirmDelete = async () => {
     if (!pendingDeleteJob) return;
@@ -191,19 +198,13 @@ export default function JobListPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void loadJobs()}
-              disabled={refreshing || loading}
-              aria-label="Refresh job listings"
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-surface-subtle px-3.5 text-xs font-semibold text-text-primary transition-colors duration-150 hover:bg-brand-soft hover:text-brand active:scale-[0.98] disabled:opacity-50"
-            >
-              <RiRefreshLine
-                size={14}
-                className={refreshing ? "animate-spin text-brand" : ""}
-              />
-              <span>{refreshing ? "Refreshing..." : "Refresh"}</span>
-            </button>
+            <AdminTimeframePicker
+              value={timeframe}
+              onChange={setTimeframe}
+              counts={timeframeCounts}
+              heading="Filter Listings"
+              ariaLabel="Select job listing period"
+            />
 
             <a
               href="/job-posters"
@@ -227,90 +228,68 @@ export default function JobListPage() {
         </header>
 
         {/* KPI Summary Strip */}
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Total Jobs
-              </span>
-              <RiBriefcase2Fill size={14} className="text-brand" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-              {loading ? "—" : kpi.total.toLocaleString("en-IN")}
-            </p>
-          </div>
+        <section aria-label="Job metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <AdminStatCard
+            label="Total Jobs"
+            value={kpi.total}
+            subtext={
+              timeframe === "all"
+                ? "All listings in system"
+                : `All-time: ${jobs.length.toLocaleString("en-IN")}`
+            }
+            icon={RiBriefcase2Fill}
+            loading={loading}
+          />
 
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Published
-              </span>
-              <RiCheckboxCircleFill size={14} className="text-brand" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-brand">
-              {loading ? "—" : kpi.published.toLocaleString("en-IN")}
-            </p>
-          </div>
+          <AdminStatCard
+            label="Published"
+            value={kpi.published}
+            subtext="Live on job board"
+            icon={RiCheckboxCircleFill}
+            loading={loading}
+            valueClassName="text-brand"
+          />
 
-          <div className="rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:ring-brand/30 hover:shadow-card">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Pending Review
-              </span>
-              <RiTimeFill size={14} className="text-status-warning" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">
-              {loading ? "—" : kpi.pending.toLocaleString("en-IN")}
-            </p>
-          </div>
+          <AdminStatCard
+            label="Pending Review"
+            value={kpi.pending}
+            subtext="Awaiting admin review"
+            icon={RiTimeFill}
+            loading={loading}
+            href={kpi.pending > 0 ? "/admin/submissions" : undefined}
+          />
 
-          <Link
+          <AdminStatCard
+            label="Total Unlocks"
+            value={kpi.totalUnlocks}
+            subtext={`Views: ${kpi.totalViews.toLocaleString("en-IN")}`}
+            icon={RiLockUnlockFill}
+            loading={loading}
             href="/admin/unlocks"
-            className="group rounded-panel bg-surface-card p-4 ring-1 ring-surface-muted transition-all duration-150 hover:-translate-y-0.5 hover:ring-brand/45 hover:shadow-card-hover"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">
-                Total Unlocks
-              </span>
-              <RiArrowRightUpLine
-                size={15}
-                className="text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand"
-              />
-            </div>
-            <div className="mt-2 flex items-baseline justify-between gap-2">
-              <p className="text-2xl font-bold tabular-nums text-text-primary">
-                {loading ? "—" : kpi.totalUnlocks.toLocaleString("en-IN")}
-              </p>
-              {!loading && (
-                <span className="text-3xs text-text-muted tabular-nums">
-                  {kpi.totalViews.toLocaleString("en-IN")} views
-                </span>
-              )}
-            </div>
-          </Link>
+          />
         </section>
 
         {/* Job table / states */}
         <section>
           {loading ? (
-            <div className="overflow-hidden rounded-panel bg-surface-card ring-1 ring-surface-muted">
+            <div className="overflow-hidden rounded-panel bg-surface-card">
               <TableSkeleton rows={6} showHeader />
             </div>
           ) : error ? (
-            <div className="rounded-panel bg-surface-card p-10 text-center ring-1 ring-surface-muted">
+            <div className="rounded-panel bg-surface-card p-10 text-center">
               <RiErrorWarningFill className="mx-auto mb-2 h-6 w-6 text-status-error" />
               <p className="text-sm font-semibold text-status-error">{error}</p>
               <button
                 type="button"
-                onClick={() => void loadJobs()}
+                onClick={() => void mutateJobs()}
                 className="mt-4 inline-flex h-9 cursor-pointer items-center rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
               >
                 Try Again
               </button>
             </div>
-          ) : jobs.length > 0 ? (
+          ) : periodJobs.length > 0 ? (
             <JobTable
-              jobs={jobs}
+              jobs={periodJobs}
               onDelete={(job) => setPendingDeleteJob(job)}
               onApprove={handleApprove}
               approvingId={approvingId}
@@ -318,18 +297,19 @@ export default function JobListPage() {
               unlocksByJob={unlocksByJob}
             />
           ) : (
-            <div className="rounded-panel bg-surface-card py-16 text-center ring-1 ring-surface-muted">
+            <div className="rounded-panel bg-surface-card py-16 text-center">
               <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-control bg-brand-soft text-brand">
                 <RiBriefcase2Fill size={18} />
               </span>
 
               <h2 className="mt-4 text-base font-semibold text-text-primary">
-                No job listings yet
+                {jobs.length > 0 ? "No jobs in selected period" : "No job listings yet"}
               </h2>
 
               <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-text-muted">
-                Your job postings will appear here once you add your first
-                listing.
+                {jobs.length > 0
+                  ? "No job listings were posted in this time range. Try switching Range to All time or add a new listing."
+                  : "Your job postings will appear here once you add your first listing."}
               </p>
 
               <Link
@@ -337,7 +317,7 @@ export default function JobListPage() {
                 className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition hover:bg-brand-hover"
               >
                 <RiAddLine size={14} />
-                <span>Add your first job</span>
+                <span>{jobs.length > 0 ? "Add Job" : "Add your first job"}</span>
               </Link>
             </div>
           )}
@@ -352,7 +332,7 @@ export default function JobListPage() {
           aria-labelledby="delete-job-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
         >
-          <div className="w-full max-w-md rounded-modal bg-surface-card p-6 shadow-modal ring-1 ring-surface-muted">
+          <div className="w-full max-w-md rounded-modal bg-surface-card p-6 shadow-modal">
             <h2
               id="delete-job-title"
               className="text-base font-semibold text-text-primary"

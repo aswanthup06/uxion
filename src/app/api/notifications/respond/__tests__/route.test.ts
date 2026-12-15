@@ -20,6 +20,7 @@ vi.mock("@/lib/supabase/public-candidates", () => ({
     email: "cand@example.com",
     expected_salary: "10 LPA",
     notice_period: "30 days",
+    resume_url: "https://example.com/resume.pdf",
   }),
 }));
 
@@ -245,5 +246,57 @@ describe("POST /api/notifications/respond", () => {
         }),
       })
     );
+  });
+
+  it("returns 422 with missingResume when approving contact_request without a resume", async () => {
+    const { mergeProfileRowWithMeta } = await import("@/lib/supabase/public-candidates");
+    (mergeProfileRowWithMeta as ReturnType<typeof vi.fn>).mockReturnValueOnce({
+      full_name: "Candidate Name",
+      username: "cand",
+      headline: "Designer",
+      location: "India",
+      email: "cand@example.com",
+      expected_salary: "10 LPA",
+      notice_period: "30 days",
+      phone: "+91 98765 43210",
+      resume_url: null,
+    });
+
+    const mockFrom = vi.fn((table: string) => {
+      if (table === "candidate_access_requests") {
+        return {
+          select: vi.fn().mockReturnThis(),
+          eq: vi.fn().mockReturnThis(),
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: {
+              id: "req-1",
+              candidate_id: "cand-1",
+              requester_id: "rec-1",
+              request_type: "contact_request",
+            },
+            error: null,
+          }),
+        };
+      }
+      return {
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+      };
+    });
+
+    (getServiceSupabase as ReturnType<typeof vi.fn>).mockReturnValue({ from: mockFrom });
+
+    const req = new NextRequest("http://localhost:3000/api/notifications/respond", {
+      method: "POST",
+      body: JSON.stringify({ requestId: "req-1", action: "approve" }),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    const res = await POST(req);
+    const body = await res.json();
+    expect(res.status).toBe(422);
+    expect(body.code).toBe("MISSING_HIRING_DETAILS");
+    expect(body.missingResume).toBe(true);
   });
 });

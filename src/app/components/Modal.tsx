@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useCallback, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { RiCloseLine } from "react-icons/ri";
 import { cn } from "@/lib/utils";
@@ -42,6 +42,9 @@ const maxWidthMap: Record<ModalMaxWidth, string> = {
   full: "max-w-5xl",
 };
 
+const MODAL_LOCK_CLASS = "modal-scroll-locked";
+let activeModalLockCount = 0;
+
 export default function Modal({
   isOpen,
   onClose,
@@ -64,8 +67,7 @@ export default function Modal({
   const descId = describedBy || `modal-desc-${autoId}`;
   const shouldReduceMotion = useReducedMotion();
 
-  // Scroll locking & focus management
-  const isLockedRef = useRef(false);
+  // Focus management & scroll-safe lock (never mutates html/body overflow, preventing scrollbar hiding & layout shake)
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -73,32 +75,59 @@ export default function Modal({
   onCloseRef.current = onClose;
   closeOnEscapeRef.current = closeOnEscape;
 
-  const lockScroll = useCallback(() => {
-    if (isLockedRef.current || typeof document === "undefined") return;
-    const widthBefore = document.documentElement.clientWidth;
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-    const widthDelta = document.documentElement.clientWidth - widthBefore;
-    if (widthDelta > 0) {
-      document.body.style.paddingRight = `${widthDelta}px`;
-    }
-    isLockedRef.current = true;
-  }, []);
+  // Block background wheel/touch scrolling while keeping the page scrollbar intact
+  useEffect(() => {
+    if (!isOpen) return;
 
-  const unlockScroll = useCallback(() => {
-    if (!isLockedRef.current || typeof document === "undefined") return;
-    document.documentElement.style.overflow = "";
-    document.body.style.overflow = "";
-    document.body.style.paddingRight = "";
-    isLockedRef.current = false;
-  }, []);
+    const canScrollInDialog = (target: EventTarget | null, deltaY: number): boolean => {
+      const dialog = dialogRef.current;
+      if (!dialog || !(target instanceof Node) || !dialog.contains(target)) {
+        return false;
+      }
 
-  // Lock scroll synchronously before paint so there is zero 1-frame layout shake
-  useLayoutEffect(() => {
-    if (isOpen) {
-      lockScroll();
-    }
-  }, [isOpen, lockScroll]);
+      let el: HTMLElement | null =
+        target instanceof HTMLElement ? target : target.parentElement;
+      while (el && el !== dialog.parentElement) {
+        if (el.scrollHeight > el.clientHeight + 1) {
+          const overflowY = window.getComputedStyle(el).overflowY;
+          if (overflowY === "auto" || overflowY === "scroll") {
+            if (deltaY === 0) return true;
+            if (deltaY < 0 && el.scrollTop > 0) return true;
+            if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) {
+              return true;
+            }
+          }
+        }
+        el = el.parentElement;
+      }
+      return false;
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (!canScrollInDialog(event.target, event.deltaY)) {
+        event.preventDefault();
+      }
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (!canScrollInDialog(event.target, 0)) {
+        event.preventDefault();
+      }
+    };
+
+    activeModalLockCount += 1;
+    document.documentElement.classList.add(MODAL_LOCK_CLASS);
+    window.addEventListener("wheel", handleWheel, { passive: false });
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    return () => {
+      activeModalLockCount = Math.max(0, activeModalLockCount - 1);
+      if (activeModalLockCount === 0) {
+        document.documentElement.classList.remove(MODAL_LOCK_CLASS);
+      }
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("touchmove", handleTouchMove);
+    };
+  }, [isOpen]);
 
   // Focus management (runs ONLY when isOpen changes)
   useEffect(() => {
@@ -122,7 +151,7 @@ export default function Modal({
       previousFocusRef.current.focus();
       previousFocusRef.current = null;
     }
-  }, [isOpen, lockScroll]);
+  }, [isOpen]);
 
   // Escape key & Tab focus-trap listener (uses refs so parent re-renders never steal focus)
   useEffect(() => {
@@ -163,13 +192,6 @@ export default function Modal({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
-
-  // Failsafe: restore scroll if modal is unmounted while still open
-  useEffect(() => {
-    return () => {
-      unlockScroll();
-    };
-  }, [unlockScroll]);
 
   const isSheet = variant === "sheet";
   const isAuto = variant === "auto";
@@ -224,7 +246,7 @@ export default function Modal({
       };
 
   return (
-    <AnimatePresence onExitComplete={unlockScroll}>
+    <AnimatePresence>
       {isOpen && (
         <motion.div
           key="modal-portal-wrapper"

@@ -232,51 +232,51 @@ export default function AdminJobDetailsPage() {
               </div>
 
               {/* Status & Badges */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 {status === "published" ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-control border border-status-success-border bg-status-success-bg px-2.5 py-0.5 text-xs font-semibold text-status-success">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-success">
                     <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
                     Published
                   </span>
                 ) : status === "draft" ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-control border border-status-warning-border bg-status-warning-bg px-2.5 py-0.5 text-xs font-semibold text-status-warning">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-warning">
                     <span className="h-1.5 w-1.5 rounded-full bg-status-warning" />
                     Draft
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-control bg-surface-subtle px-2.5 py-0.5 text-xs font-semibold text-text-secondary">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary">
                     <span className="h-1.5 w-1.5 rounded-full bg-border-strong" />
                     {status.charAt(0).toUpperCase() + status.slice(1)}
                   </span>
                 )}
 
                 {job.category && (
-                  <span className="inline-flex items-center gap-1 rounded-control bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-text-secondary">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-text-secondary">
                     <RiPriceTag3Fill size={11} className="text-text-secondary" />
                     {job.category}
                   </span>
                 )}
 
                 {job.isTestData && (
-                  <span className="inline-flex items-center gap-1 rounded-control border border-status-warning-border bg-status-warning-bg px-2.5 py-0.5 text-xs font-semibold text-status-warning">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-warning">
                     <RiShieldKeyholeFill size={12} />
                     Test Data
                   </span>
                 )}
 
                 {job.requiresReview && (
-                  <span className="inline-flex items-center gap-1 rounded-control border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 dark:text-purple-400">
                     <RiSparklingFill size={12} />
                     Pending Review
                   </span>
                 )}
 
                 {job.userId ? (
-                  <span className="inline-flex items-center gap-1 rounded-control border border-purple-200 bg-purple-50/70 px-2.5 py-0.5 text-xs font-semibold text-purple-700">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 dark:text-purple-400">
                     User Submission
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-control border border-status-info-border bg-status-info-bg px-2.5 py-0.5 text-xs font-semibold text-status-info">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-info">
                     Zenoway Official
                   </span>
                 )}

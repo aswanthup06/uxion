@@ -39,7 +39,7 @@ export interface DirectoryTalent {
   workMode: string;
   workModes: string[];
   experienceYears: number;
-  noticePeriod: string | null;
+  isImmediateJoiner: boolean;
   experienceLevel: ExperienceLevel;
   bio: string;
   skills: string[];
@@ -84,6 +84,7 @@ export interface PublicCandidateView {
   customLinks: CandidateCustomLink[];
   hasResume: boolean;
   hasPhone: boolean;
+  isImmediateJoiner: boolean;
   isPublic: boolean;
   visibility: ProfileVisibilityMode;
   isListedOnTalents: boolean;
@@ -96,6 +97,10 @@ function pickNonEmptyArray<T>(primary: unknown, fallback: unknown): T[] {
   if (Array.isArray(primary) && primary.length > 0) return primary as T[];
   if (Array.isArray(fallback) && fallback.length > 0) return fallback as T[];
   return [];
+}
+
+function isImmediateNoticePeriod(value: unknown): boolean {
+  return typeof value === "string" && value.trim().toLowerCase() === "immediate";
 }
 
 export function getExperienceLevel(years: number): ExperienceLevel {
@@ -176,6 +181,12 @@ export function mergeProfileRowWithMeta(
     notice_period:
       (row?.notice_period as string | null) ||
       (typeof meta.notice_period === "string" ? meta.notice_period : null),
+    show_immediate_badge:
+      typeof row?.show_immediate_badge === "boolean"
+        ? row.show_immediate_badge
+        : typeof meta.show_immediate_badge === "boolean"
+          ? meta.show_immediate_badge
+          : true,
     experience_years:
       parseExperienceYears(row?.experience_years) ??
       parseExperienceYears(meta.experience_years),
@@ -227,7 +238,7 @@ export function mergeProfileRowWithMeta(
   };
 }
 
-const DIRECTORY_PROFILE_COLUMNS = [
+const DIRECTORY_BASE_COLUMNS = [
   "id",
   "username",
   "email",
@@ -254,7 +265,14 @@ const DIRECTORY_PROFILE_COLUMNS = [
   "visibility",
   "created_at",
   "updated_at",
+];
+
+const DIRECTORY_PROFILE_COLUMNS = [
+  ...DIRECTORY_BASE_COLUMNS,
+  "show_immediate_badge",
 ].join(", ");
+
+const DIRECTORY_PROFILE_FALLBACK_COLUMNS = DIRECTORY_BASE_COLUMNS.join(", ");
 
 function buildDirectoryTalentFromRow(
   row: Record<string, unknown>
@@ -320,7 +338,9 @@ function buildDirectoryTalentFromRow(
     workMode: workModes[0] || "",
     workModes,
     experienceYears: expYears,
-    noticePeriod: typeof row.notice_period === "string" ? row.notice_period : null,
+    isImmediateJoiner:
+      isImmediateNoticePeriod(merged.notice_period) &&
+      merged.show_immediate_badge !== false,
     experienceLevel: expLevel,
     bio: merged.summary || "",
     skills: merged.skills || [],
@@ -349,12 +369,23 @@ function buildDirectoryTalentFromRow(
 async function fetchPublicDirectoryTalentsUncached(): Promise<DirectoryTalent[]> {
   try {
     const supabase = getServiceSupabase();
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from("profiles")
       .select(DIRECTORY_PROFILE_COLUMNS)
       .eq("is_public", true)
       .order("updated_at", { ascending: false })
       .limit(500);
+
+    if (error && error.message?.includes("show_immediate_badge")) {
+      const fallback = await supabase
+        .from("profiles")
+        .select(DIRECTORY_PROFILE_FALLBACK_COLUMNS)
+        .eq("is_public", true)
+        .order("updated_at", { ascending: false })
+        .limit(500);
+      data = fallback.data as typeof data;
+      error = fallback.error;
+    }
 
     if (error || !Array.isArray(data)) {
       return [];
@@ -470,6 +501,9 @@ function buildPublicCandidateView(
       .filter((x): x is CandidateCustomLink => Boolean(x)),
     hasResume: Boolean(merged.resume_url),
     hasPhone: Boolean(merged.phone),
+    isImmediateJoiner:
+      isImmediateNoticePeriod(merged.notice_period) &&
+      merged.show_immediate_badge !== false,
     isPublic: isListedOnTalents,
     visibility,
     isListedOnTalents,
@@ -641,10 +675,18 @@ export async function getRequestedCandidatesSummaryForViewer(
       return { requestedIds: [], statusByCandidateId: {}, requestedTalents: [] };
     }
 
-    const { data: profileRows } = await supabase
+    let { data: profileRows, error: profileRowsErr } = await supabase
       .from("profiles")
       .select(DIRECTORY_PROFILE_COLUMNS)
       .in("id", orderedIds);
+
+    if (profileRowsErr && profileRowsErr.message?.includes("show_immediate_badge")) {
+      const fallback = await supabase
+        .from("profiles")
+        .select(DIRECTORY_PROFILE_FALLBACK_COLUMNS)
+        .in("id", orderedIds);
+      profileRows = fallback.data as typeof profileRows;
+    }
 
     const talentById = new Map<string, DirectoryTalent>();
     for (const row of (profileRows || []) as unknown as Record<string, unknown>[]) {

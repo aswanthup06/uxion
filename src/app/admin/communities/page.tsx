@@ -26,7 +26,6 @@ import Modal from "@/app/components/Modal";
 import Checkbox from "@/app/components/Checkbox";
 import SelectMenu from "@/app/components/SelectMenu";
 import LocationTagInput from "@/app/components/LocationTagInput";
-import TableSkeleton from "@/app/components/TableSkeleton";
 import { JOB_CATEGORIES } from "@/data/categories";
 import {
   COMMUNITY_REGIONS,
@@ -612,7 +611,7 @@ export default function AdminCommunitiesPage() {
               Total Groups
             </p>
             <p className="mt-1.5 text-2xl font-bold text-text-primary">
-              {stats.total}
+              {loading ? "—" : stats.total}
             </p>
           </div>
           <div className="rounded-card bg-surface-card p-4 shadow-2xs">
@@ -620,7 +619,7 @@ export default function AdminCommunitiesPage() {
               Dedicated Links
             </p>
             <p className="mt-1.5 text-2xl font-bold text-brand">
-              {stats.dedicated}
+              {loading ? "—" : stats.dedicated}
             </p>
           </div>
           <div className="rounded-card bg-surface-card p-4 shadow-2xs">
@@ -628,7 +627,7 @@ export default function AdminCommunitiesPage() {
               Using Common Link
             </p>
             <p className="mt-1.5 text-2xl font-bold text-text-primary">
-              {stats.fallback}
+              {loading ? "—" : stats.fallback}
             </p>
           </div>
           <div className="rounded-card bg-surface-card p-4 shadow-2xs">
@@ -636,7 +635,7 @@ export default function AdminCommunitiesPage() {
               Hidden
             </p>
             <p className="mt-1.5 text-2xl font-bold text-text-secondary">
-              {stats.inactive}
+              {loading ? "—" : stats.inactive}
             </p>
           </div>
         </section>
@@ -679,7 +678,7 @@ export default function AdminCommunitiesPage() {
                 onChange={(e) => setCommonLinkDraft(e.target.value)}
                 placeholder="https://chat.whatsapp.com/..."
                 disabled={tableMissing}
-                className="h-9 w-full rounded-control bg-surface-subtle px-3 text-xs text-text-primary outline-none ring-1 ring-surface-muted focus:bg-surface-card focus:ring-2 focus:ring-brand/40 disabled:opacity-60"
+                className="h-9 w-full rounded-control bg-surface-subtle px-3 text-xs text-text-primary outline-none transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40 disabled:opacity-60"
               />
             </label>
 
@@ -693,7 +692,7 @@ export default function AdminCommunitiesPage() {
                 onChange={(e) => setChannelLinkDraft(e.target.value)}
                 placeholder="https://whatsapp.com/channel/..."
                 disabled={tableMissing}
-                className="h-9 w-full rounded-control bg-surface-subtle px-3 text-xs text-text-primary outline-none ring-1 ring-surface-muted focus:bg-surface-card focus:ring-2 focus:ring-brand/40 disabled:opacity-60"
+                className="h-9 w-full rounded-control bg-surface-subtle px-3 text-xs text-text-primary outline-none transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40 disabled:opacity-60"
               />
             </label>
 
@@ -768,7 +767,7 @@ export default function AdminCommunitiesPage() {
                   }
                 }}
                 placeholder="Search state, city, or region..."
-                className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-8 text-xs text-text-primary outline-none ring-1 ring-surface-muted focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
+                className="h-9 w-full rounded-control bg-surface-subtle pl-9 pr-8 text-xs text-text-primary outline-none transition focus:bg-surface-card focus:ring-2 focus:ring-brand/40"
               />
               {search && (
                 <button
@@ -923,7 +922,27 @@ export default function AdminCommunitiesPage() {
 
           {/* Groups List */}
           {loading ? (
-            <TableSkeleton rows={6} />
+            <div className="space-y-2.5">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="flex animate-pulse flex-col gap-3 rounded-card bg-surface-subtle/65 p-3.5 lg:flex-row lg:items-center lg:justify-between"
+                >
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="h-3 w-24 rounded-control bg-surface-muted" />
+                      <div className="h-3 w-16 rounded-control bg-surface-card" />
+                    </div>
+                    <div className="h-4 w-56 max-w-full rounded-control bg-surface-muted" />
+                  </div>
+                  <div className="flex items-center gap-2 lg:w-[420px]">
+                    <div className="h-8 flex-1 rounded-control bg-surface-card" />
+                    <div className="h-8 w-16 rounded-control bg-surface-muted" />
+                    <div className="h-8 w-8 rounded-control bg-surface-card" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : filteredGroups.length === 0 ? (
             <div className="rounded-control bg-surface-subtle p-8 text-center">
               <p className="text-sm font-semibold text-text-primary">
@@ -959,10 +978,10 @@ export default function AdminCommunitiesPage() {
                           {group.category}
                         </span>
                         <span
-                          className={`rounded-pill px-2 py-0.5 text-3xs font-semibold ${
+                          className={`text-3xs font-semibold ${
                             group.isCommonFallback
-                              ? "bg-surface-card text-text-muted"
-                              : "bg-status-success-bg text-status-success"
+                              ? "text-text-muted"
+                              : "text-status-success"
                           }`}
                         >
                           {group.isCommonFallback
@@ -970,7 +989,7 @@ export default function AdminCommunitiesPage() {
                             : "Dedicated link"}
                         </span>
                         {!group.isActive && (
-                          <span className="rounded-pill bg-status-warning-bg px-2 py-0.5 text-3xs font-semibold text-status-warning">
+                          <span className="text-3xs font-semibold text-status-warning">
                             Hidden
                           </span>
                         )}
@@ -1009,7 +1028,7 @@ export default function AdminCommunitiesPage() {
                             }))
                           }
                           placeholder={`Common link (${settings.commonInviteLink.slice(0, 34)}...)`}
-                          className="h-8 w-full rounded-control bg-surface-card pl-8 pr-2.5 text-xs text-text-primary outline-none ring-1 ring-surface-muted focus:ring-2 focus:ring-brand/40"
+                          className="h-8 w-full rounded-control bg-surface-card pl-8 pr-2.5 text-xs text-text-primary outline-none transition focus:ring-2 focus:ring-brand/40"
                         />
                       </div>
 
