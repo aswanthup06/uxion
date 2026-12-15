@@ -5,9 +5,9 @@ import { RiArrowLeftLine, RiArrowRightDownLine, RiArrowRightUpLine } from "react
 
 export default function NotFound() {
   return (
-    <div className="flex flex-1 w-full flex-col overflow-y-auto bg-surface-base text-text-primary">
+    <div className="flex flex-1 w-full flex-col bg-surface-base text-text-primary">
       {/* Main content */}
-      <section className="relative flex min-h-0 flex-1 items-center px-6 py-10 sm:px-10">
+      <section className="relative flex min-h-0 flex-1 items-center overflow-hidden px-6 py-10 sm:px-10">
         {/* Decorative typography */}
         <div
           aria-hidden="true"
@@ -51,7 +51,7 @@ export default function NotFound() {
 
             <Link
               href="/jobs"
-              className="group inline-flex cursor-pointer items-center gap-2  pb-1.5 text-sm font-medium text-text-secondary transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4"
+              className="group inline-flex cursor-pointer items-center gap-2 pb-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4"
             >
               Explore jobs
               <RiArrowRightUpLine
