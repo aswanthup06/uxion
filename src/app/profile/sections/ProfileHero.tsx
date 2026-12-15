@@ -13,6 +13,7 @@ import {
   RiLoader4Line,
   RiMapPin2Fill,
   RiPencilFill,
+  RiTimeFill,
   RiUpload2Line,
 } from "react-icons/ri";
 import toast from "react-hot-toast";
@@ -35,6 +36,7 @@ interface ProfileHeroProps {
   resumeUrl: string;
   resumeName: string;
   displayExperienceYears: number | null;
+  isImmediateJoiner?: boolean;
   activeLinks: ActiveLinkItem[];
   isUploadingAvatar: boolean;
   onSelectAvatarFile: (file: File) => void;
@@ -51,6 +53,7 @@ export default function ProfileHero({
   resumeUrl,
   resumeName,
   displayExperienceYears,
+  isImmediateJoiner = false,
   activeLinks,
   isUploadingAvatar,
   onSelectAvatarFile,
@@ -219,38 +222,48 @@ export default function ProfileHero({
               </span>
             )}
 
-            {activeLinks.length > 0 && (
-              <div className="basis-full h-0" aria-hidden="true" />
-            )}
-
-            {activeLinks.map((l) => (
-              <a
-                key={`${l.label}-${l.href}`}
-                href={l.href}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-medium text-brand transition hover:underline"
-              >
-                <LinkPlatformIcon url={l.href} size={13} />
-                <span>{l.label}</span>
-              </a>
-            ))}
-
-            {activeLinks.length < 9 && (
-              <button
-                type="button"
-                onClick={() => onOpenModal("links")}
-                className="inline-flex cursor-pointer items-center gap-1 font-medium text-brand transition hover:underline"
-              >
-                <RiLink size={12} />
-                <span>
-                  {activeLinks.length === 0
-                    ? "Add links (Portfolio, LinkedIn, GitHub, Behance...)"
-                    : "Add link"}
-                </span>
-              </button>
+            {isImmediateJoiner && (
+              <span className="inline-flex items-center gap-1.5 font-semibold text-brand">
+                <RiTimeFill size={13} className="text-brand" />
+                Immediate Joiner
+              </span>
             )}
           </div>
+
+          {(activeLinks.length > 0 || activeLinks.length < 9) && (
+            <div
+              className="hero-in mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:justify-start sm:gap-x-5 sm:text-sm"
+              style={{ "--d": "340ms" } as React.CSSProperties}
+            >
+              {activeLinks.map((l) => (
+                <a
+                  key={`${l.label}-${l.href}`}
+                  href={l.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-brand transition hover:underline"
+                >
+                  <LinkPlatformIcon url={l.href} size={13} />
+                  <span>{l.label}</span>
+                </a>
+              ))}
+
+              {activeLinks.length < 9 && (
+                <button
+                  type="button"
+                  onClick={() => onOpenModal("links")}
+                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-brand transition hover:underline"
+                >
+                  <RiLink size={12} />
+                  <span>
+                    {activeLinks.length === 0
+                      ? "Add links (Portfolio, LinkedIn, GitHub, Behance...)"
+                      : "Add link"}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
 
           <div
             className="hero-in mt-4 w-full max-w-2xl sm:mt-5"

@@ -401,35 +401,41 @@ export default function CandidatePublicClient({
 
             {(location ||
               experienceYears !== null ||
-              candidate.isImmediateJoiner ||
-              links.length > 0) && (
+              candidate.isImmediateJoiner) && (
+                <div
+                  className="hero-in mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:mt-5 sm:justify-start sm:gap-x-5 sm:text-sm"
+                  style={{ "--d": "320ms" } as React.CSSProperties}
+                >
+                  {location && (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                      <RiMapPin2Fill size={14} className="text-brand" />
+                      {location}
+                    </span>
+                  )}
+
+                  {experienceYears !== null && (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                      <RiBriefcase4Fill size={13} className="text-brand" />
+                      {experienceYears === 0
+                        ? "Fresher"
+                        : `${experienceYears} yrs experience`}
+                    </span>
+                  )}
+
+                  {candidate.isImmediateJoiner && (
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-brand">
+                      <RiTimeFill size={13} className="text-brand" />
+                      Immediate Joiner
+                    </span>
+                  )}
+                </div>
+              )}
+
+            {links.length > 0 && (
               <div
-                className="hero-in mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:mt-5 sm:justify-start sm:gap-x-5 sm:text-sm"
-                style={{ "--d": "320ms" } as React.CSSProperties}
+                className="hero-in mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:justify-start sm:gap-x-5 sm:text-sm"
+                style={{ "--d": "340ms" } as React.CSSProperties}
               >
-                {location && (
-                  <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
-                    <RiMapPin2Fill size={14} className="text-brand" />
-                    {location}
-                  </span>
-                )}
-
-                {experienceYears !== null && (
-                  <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
-                    <RiBriefcase4Fill size={13} className="text-brand" />
-                    {experienceYears === 0
-                      ? "Fresher"
-                      : `${experienceYears} yrs experience`}
-                  </span>
-                )}
-
-                {candidate.isImmediateJoiner && (
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-brand">
-                    <RiTimeFill size={13} className="text-brand" />
-                    Immediate Joiner
-                  </span>
-                )}
-
                 {links.map((l) => (
                   <a
                     key={`${l.label}-${l.href}`}
