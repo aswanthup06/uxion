@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "./components/Navbar";
 import BottomNavbar from "./components/BottomNavbar";
 import TopNavProgress from "./components/TopNavProgress";
+import { ZenowayFeatureModalHost } from "./components/ZenowayFeatureModalHost";
 import { AuthProvider } from "@/context/AuthContext";
 
 interface MainLayoutProps {
@@ -70,6 +71,7 @@ export default function MainLayout({
             {children}
           </main>
           {!hideBottomNav && <BottomNavbar />}
+          {!isAdminRoute && <ZenowayFeatureModalHost />}
         </div>
       )}
     </AuthProvider>

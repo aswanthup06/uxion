@@ -18,6 +18,7 @@ import Modal from "@/app/components/Modal";
 export interface ZenowayFeatureBannerProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultAudience?: Audience;
 }
 
 type Audience = "hr" | "candidate";
@@ -73,8 +74,9 @@ const CANDIDATE_FEATURES = [
 export function ZenowayFeatureBanner({
   isOpen,
   onClose,
+  defaultAudience = "hr",
 }: ZenowayFeatureBannerProps) {
-  const [audience, setAudience] = useState<Audience>("hr");
+  const [audience, setAudience] = useState<Audience>(defaultAudience);
   const isHr = audience === "hr";
   const features = isHr ? HR_FEATURES : CANDIDATE_FEATURES;
 
@@ -149,6 +151,7 @@ export function ZenowayFeatureBanner({
                   <Link
                     key={item.title}
                     href={item.href}
+                    onClick={onClose}
                     className="group -mx-2 flex items-start gap-3 rounded-card px-2 py-2 transition-colors hover:bg-surface-subtle"
                   >
                     <Icon size={16} className="mt-0.5 shrink-0 text-brand" />
@@ -170,6 +173,7 @@ export function ZenowayFeatureBanner({
           <div className="mt-6 flex items-center justify-end gap-2.5">
             <Link
               href={isHr ? "/post-job" : "/jobs"}
+              onClick={onClose}
               className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
             >
               {isHr ? "Post a Job" : "Explore Jobs"}
