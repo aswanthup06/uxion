@@ -322,6 +322,10 @@ export default function FullCandidateProfile() {
         resumeUrl={resumeUrl}
         resumeName={resumeName}
         displayExperienceYears={displayExperienceYears}
+        isImmediateJoiner={
+          profile?.notice_period?.trim().toLowerCase() === "immediate" &&
+          profile?.show_immediate_badge !== false
+        }
         activeLinks={activeLinks}
         isUploadingAvatar={isUploadingAvatar}
         onSelectAvatarFile={setPendingAvatarFile}
