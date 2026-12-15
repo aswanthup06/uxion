@@ -17,6 +17,7 @@ import ExperienceModal from "./ExperienceModal";
 import LinksModal from "./LinksModal";
 import PreferencesModal from "./PreferencesModal";
 import ProjectModal from "./ProjectModal";
+import QuickProfileSetupModal from "./QuickProfileSetupModal";
 import ResumeModal from "./ResumeModal";
 import SkillsModal from "./SkillsModal";
 import UsernameModal from "./UsernameModal";
@@ -80,6 +81,14 @@ export default function ProfileModalsHost({
 }: ProfileModalsHostProps) {
   return (
     <>
+      <QuickProfileSetupModal
+        isOpen={activeModal === "quick-setup"}
+        profile={profile}
+        user={user}
+        onClose={onCloseModal}
+        onSaved={onSaved}
+      />
+
       <BasicsModal
         isOpen={activeModal === "basics"}
         profile={profile}

@@ -30,7 +30,8 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (ENABLE_FULL_CANDIDATE_PROFILE && targetUsernamePath) {
-      router.replace(targetUsernamePath);
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      router.replace(`${targetUsernamePath}${search}`);
     }
   }, [router, targetUsernamePath]);
 

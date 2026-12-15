@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { RiArrowRightLine, RiSparklingFill } from "react-icons/ri";
 import {
   useAuth,
   type CandidateEducation,
@@ -14,6 +15,7 @@ import { getPublicProfilePath, validateUsername } from "@/lib/validation/usernam
 import type { RecommendedCommunityGroup } from "@/lib/community/constants";
 import CandidateDetailSkeleton from "@/app/components/CandidateDetailSkeleton";
 import {
+  computeProfileCompletion,
   extractCandidateViewData,
   splitFeaturedProject,
 } from "./profile-view-helpers";
@@ -55,6 +57,27 @@ export default function FullCandidateProfile() {
   const [recommendedGroups, setRecommendedGroups] = useState<
     RecommendedCommunityGroup[]
   >([]);
+  const hasAutoOpenedOnboarding = useRef(false);
+
+  const completion = useMemo(
+    () => computeProfileCompletion(profile, user),
+    [profile, user]
+  );
+
+  useEffect(() => {
+    if (hasAutoOpenedOnboarding.current || isLoading || !user || !profile) {
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("onboarding") === "1" && !completion.isComplete) {
+      hasAutoOpenedOnboarding.current = true;
+      setActiveModal("quick-setup");
+      params.delete("onboarding");
+      const nextSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`;
+      window.history.replaceState({}, "", nextUrl);
+    }
+  }, [completion.isComplete, isLoading, profile, user]);
 
   const currentVisibility: ProfileVisibilityMode = resolveProfileVisibility(
     profile?.visibility,
@@ -333,6 +356,32 @@ export default function FullCandidateProfile() {
       />
 
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-8 sm:pb-20">
+        {completion.pct < 70 && (
+          <div className="mb-6 flex flex-col gap-3 rounded-card bg-surface-subtle p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-2xs font-semibold text-brand">
+                  <RiSparklingFill size={12} /> {completion.pct}% Complete
+                </span>
+                <span className="text-xs font-semibold text-text-primary">
+                  Finish your core profile in 60 seconds
+                </span>
+              </div>
+              <p className="text-xs text-text-secondary">
+                Add your role, location, skills, and bio in one quick step so recruiters can discover and shortlist you.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openModal("quick-setup")}
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control bg-brand px-4 text-xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
+            >
+              <span>Quick Setup (60s)</span>
+              <RiArrowRightLine size={14} />
+            </button>
+          </div>
+        )}
+
         {featuredProject && (
           <FeaturedProjectSection
             project={featuredProject}

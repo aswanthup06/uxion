@@ -23,6 +23,7 @@ import Modal from "@/app/components/Modal";
 import { Button } from "@/app/components/Button";
 import { useAuth } from "@/context/AuthContext";
 import { getStoredReferralCode } from "@/components/referral/ReferralTracker";
+import { computeProfileCompletion } from "@/app/profile/profile-view-helpers";
 
 type ApplyModalProps = {
   open: boolean;
@@ -116,6 +117,10 @@ export default function ApplyModal({
 
   const isUnlocked = unlockedState !== null ? unlockedState : isInitialUnlocked;
   const activeEmail = unlockedEmailState !== null ? unlockedEmailState : email;
+  const profileCompletion = user ? computeProfileCompletion(profile, user) : null;
+  const showProfileNudge = Boolean(
+    user && isUnlocked && profileCompletion && !profileCompletion.isComplete
+  );
   const [emailCopied, setEmailCopied] = useState(false);
   const [subjectCopied, setSubjectCopied] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
@@ -661,6 +666,40 @@ export default function ApplyModal({
                 <RiArrowRightUpLine size={13} />
               </a>
             </div>
+
+            {showProfileNudge && profileCompletion && (
+              <div className="rounded-card bg-surface-subtle p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-text-primary">
+                    Get discovered by recruiters
+                  </p>
+                  <span className="rounded-pill bg-brand-soft px-2 py-0.5 text-2xs font-semibold text-brand tabular-nums">
+                    {profileCompletion.pct}% complete
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-base">
+                  <div
+                    className="h-full rounded-full bg-brand transition-all duration-300"
+                    style={{ width: `${Math.max(profileCompletion.pct, 6)}%` }}
+                  />
+                </div>
+                <p className="text-2xs leading-relaxed text-text-secondary">
+                  Hiring teams search Zenoway profiles directly. Finish yours in 60s so recruiters can find and shortlist you.
+                </p>
+                <Link
+                  href="/profile?onboarding=1"
+                  onClick={onClose}
+                  className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-control bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand hover:text-text-inverse"
+                >
+                  <span>
+                    {profileCompletion.pct <= 20
+                      ? "Start Your Profile (60s)"
+                      : "Finish Your Profile"}
+                  </span>
+                  <RiArrowRightUpLine size={14} />
+                </Link>
+              </div>
+            )}
           </div>
         )}
       </div>

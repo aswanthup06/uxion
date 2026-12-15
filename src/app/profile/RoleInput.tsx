@@ -274,11 +274,10 @@ export default function RoleInput({
                     e.preventDefault();
                     commitRole(role.title, role.category);
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-control px-2.5 py-2 text-left text-xs transition cursor-pointer ${
-                    isHighlighted
-                      ? "bg-brand-soft/40 text-brand"
-                      : "text-text-primary hover:bg-surface-subtle"
-                  }`}
+                  className={`flex w-full items-center justify-between gap-2 rounded-control px-2.5 py-2 text-left text-xs transition cursor-pointer ${isHighlighted
+                    ? "bg-brand-soft/40 text-brand"
+                    : "text-text-primary hover:bg-surface-subtle"
+                    }`}
                 >
                   <span className="font-medium truncate">{role.title}</span>
                   <span className="shrink-0 rounded-pill border border-border-subtle bg-surface-base px-2 py-0.5 text-[10px] text-text-muted">
@@ -296,11 +295,10 @@ export default function RoleInput({
                   e.preventDefault();
                   commitRole(trimmedQuery, customCategory);
                 }}
-                className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-control border-t border-border-subtle px-2.5 py-2 text-left text-xs transition cursor-pointer ${
-                  highlightedIndex === suggestions.length
-                    ? "bg-brand-soft/40 text-brand"
-                    : "text-brand hover:bg-brand-soft/20"
-                }`}
+                className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-control border-t border-border-subtle px-2.5 py-2 text-left text-xs transition cursor-pointer ${highlightedIndex === suggestions.length
+                  ? "bg-brand-soft/40 text-brand"
+                  : "text-brand hover:bg-brand-soft/20"
+                  }`}
               >
                 <span className="inline-flex items-center gap-1.5 font-semibold truncate">
                   <RiAddLine size={12} />

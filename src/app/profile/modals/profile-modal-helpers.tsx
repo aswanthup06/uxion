@@ -6,6 +6,7 @@ import type { ProfileVisibilityMode } from "@/context/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 
 export type ProfileModalType =
+  | "quick-setup"
   | "basics"
   | "preferences"
   | "bio"
