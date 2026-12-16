@@ -102,15 +102,10 @@ export function splitFeaturedProject(projects: CandidateProject[]): {
   return { featuredProject, otherProjects };
 }
 
-export function computeProfileCompletion(
+function evaluateProfileSteps(
   profile: CandidateProfile | null | undefined,
   user?: User | null
-): {
-  completed: number;
-  total: number;
-  pct: number;
-  isComplete: boolean;
-} {
+): { label: string; done: boolean }[] {
   const meta = (user?.user_metadata || {}) as Record<string, unknown>;
   const hasAvatar = Boolean(
     profile?.avatar_url?.trim() ||
@@ -169,19 +164,31 @@ export function computeProfileCompletion(
       (typeof meta.behance_url === "string" && meta.behance_url.trim())
   );
 
-  const steps = [
-    hasAvatar,
-    hasHeadline,
-    hasLocation,
-    hasBio,
-    hasSkills,
-    hasEducation,
-    hasExperienceOrProject,
-    hasResume,
-    hasPreferences,
-    hasLinks,
+  return [
+    { label: "Photo", done: hasAvatar },
+    { label: "Headline", done: hasHeadline },
+    { label: "Location", done: hasLocation },
+    { label: "Bio", done: hasBio },
+    { label: "Skills (3+)", done: hasSkills },
+    { label: "Education", done: hasEducation },
+    { label: "Experience / Project", done: hasExperienceOrProject },
+    { label: "Resume", done: hasResume },
+    { label: "Job preferences", done: hasPreferences },
+    { label: "Links", done: hasLinks },
   ];
-  const completed = steps.filter(Boolean).length;
+}
+
+export function computeProfileCompletion(
+  profile: CandidateProfile | null | undefined,
+  user?: User | null
+): {
+  completed: number;
+  total: number;
+  pct: number;
+  isComplete: boolean;
+} {
+  const steps = evaluateProfileSteps(profile, user);
+  const completed = steps.filter((s) => s.done).length;
   const total = steps.length;
   const pct = Math.round((completed / total) * 100);
 
@@ -191,6 +198,16 @@ export function computeProfileCompletion(
     pct,
     isComplete: completed === total,
   };
+}
+
+/** Returns labels of incomplete profile steps for nudges and checklists. */
+export function getMissingProfileSteps(
+  profile: CandidateProfile | null | undefined,
+  user?: User | null
+): string[] {
+  return evaluateProfileSteps(profile, user)
+    .filter((s) => !s.done)
+    .map((s) => s.label);
 }
 
 function pickNonEmptyArray<T>(primary?: T[] | null, fallback?: unknown): T[] {

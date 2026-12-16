@@ -13,6 +13,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { validateUsername } from "@/lib/validation/username";
 import ProfileSkeleton from "@/app/components/ProfileSkeleton";
+import { CandidateDetailSkeleton } from "@/app/components/CandidateDetailSkeleton";
 import FullCandidateProfile from "./FullCandidateProfile";
 
 /**
@@ -37,7 +38,7 @@ export default function ProfilePage() {
 
   if (ENABLE_FULL_CANDIDATE_PROFILE) {
     if (targetUsernamePath) {
-      return <ProfileSkeleton />;
+      return <CandidateDetailSkeleton />;
     }
     return <FullCandidateProfile />;
   }
