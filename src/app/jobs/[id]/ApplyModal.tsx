@@ -690,7 +690,21 @@ export default function ApplyModal({
                 </p>
 
                 <p className="text-2xs leading-relaxed text-text-muted">
-                  Include this link in your application email so recruiters can view your full profile.
+                  {profileCompletion.isComplete ? (
+                    <>
+                      <span className="font-semibold text-brand">
+                        Stand out to recruiters
+                      </span>{" "}
+                      — add this link to your application email so they can view your full profile.
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-semibold text-brand">
+                        Better profile, better visibility
+                      </span>{" "}
+                      — add this link to your application email so recruiters can view your full profile.
+                    </>
+                  )}
                 </p>
 
                 {profileCompletion.isComplete ? (
@@ -729,10 +743,7 @@ export default function ApplyModal({
                       </p>
                     )}
                     <p className="text-2xs leading-relaxed text-text-muted">
-                      <span className="font-semibold text-brand">
-                        Better profile, better visibility
-                      </span>{" "}
-                      — you can still apply without this link, though completing it first is recommended.
+                      You can still apply without this link, though completing your profile first is recommended.
                     </p>
                     <Link
                       href={
