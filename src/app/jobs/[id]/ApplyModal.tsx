@@ -93,6 +93,34 @@ function loadRazorpayCheckoutScript(): Promise<boolean> {
   });
 }
 
+function CopyAction({
+  copied,
+  onClick,
+  ariaLabel,
+}: {
+  copied: boolean;
+  onClick: () => void;
+  ariaLabel: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={ariaLabel}
+      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-control text-xs font-semibold text-brand transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      {copied ? (
+        <>
+          <RiCheckLine size={14} />
+          <span>Copied</span>
+        </>
+      ) : (
+        <RiFileCopyFill size={15} />
+      )}
+    </button>
+  );
+}
+
 export default function ApplyModal({
   open,
   onClose,
@@ -424,7 +452,7 @@ export default function ApplyModal({
               Apply for this role
             </p>
             {isUnlocked ? (
-              <span className="inline-flex items-center gap-1 rounded-pill bg-brand-soft px-2.5 py-0.5 text-2xs font-semibold text-brand">
+              <span className="inline-flex items-center gap-1 text-2xs font-semibold text-brand">
                 <RiLockUnlockFill size={11} /> Unlocked
               </span>
             ) : isFreeMode ? (
@@ -480,16 +508,11 @@ export default function ApplyModal({
                 <RiLockFill size={12} className="text-amber-500" /> Hidden until unlocked
               </span>
             ) : (
-              <Button
-                variant="secondary"
-                size="sm"
+              <CopyAction
+                copied={emailCopied}
                 onClick={handleCopyEmail}
-                aria-label="Copy contact email"
-                className="shrink-0 text-brand hover:bg-brand-soft"
-                leftIcon={emailCopied ? <RiCheckLine size={14} className="text-brand" /> : <RiFileCopyFill size={14} />}
-              >
-                {emailCopied ? "Copied" : "Copy"}
-              </Button>
+                ariaLabel="Copy contact email"
+              />
             )}
           </div>
 
@@ -636,16 +659,11 @@ export default function ApplyModal({
                   Suggested subject line
                 </p>
 
-                <Button
-                  variant="secondary"
-                  size="sm"
+                <CopyAction
+                  copied={subjectCopied}
                   onClick={handleCopySubject}
-                  aria-label="Copy subject line"
-                  className="shrink-0 text-brand hover:bg-brand-soft"
-                  leftIcon={subjectCopied ? <RiCheckLine size={14} className="text-brand" /> : <RiFileCopyFill size={14} />}
-                >
-                  {subjectCopied ? "Copied" : "Copy"}
-                </Button>
+                  ariaLabel="Copy subject line"
+                />
               </div>
 
               <p className="mt-1.5 text-xs font-medium text-text-secondary break-words">
@@ -660,22 +678,11 @@ export default function ApplyModal({
                     Your profile link
                   </p>
 
-                  <Button
-                    variant="secondary"
-                    size="sm"
+                  <CopyAction
+                    copied={profileLinkCopied}
                     onClick={handleCopyProfileLink}
-                    aria-label="Copy profile link"
-                    className="shrink-0 text-brand hover:bg-brand-soft"
-                    leftIcon={
-                      profileLinkCopied ? (
-                        <RiCheckLine size={14} className="text-brand" />
-                      ) : (
-                        <RiFileCopyFill size={14} />
-                      )
-                    }
-                  >
-                    {profileLinkCopied ? "Copied" : "Copy"}
-                  </Button>
+                    ariaLabel="Copy profile link"
+                  />
                 </div>
 
                 <p className="text-xs font-medium text-text-primary break-all select-all">
@@ -722,7 +729,10 @@ export default function ApplyModal({
                       </p>
                     )}
                     <p className="text-2xs leading-relaxed text-text-muted">
-                      You can still apply without sharing your profile link, though completing your profile first is recommended.
+                      <span className="font-semibold text-brand">
+                        Better profile, better visibility
+                      </span>{" "}
+                      — you can still apply without this link, though completing it first is recommended.
                     </p>
                     <Link
                       href={
