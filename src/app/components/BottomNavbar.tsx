@@ -23,6 +23,7 @@ export default function BottomNavbar() {
   const { user, profile, isLoading: authLoading } = useAuth();
 
   const [pendingPath, setPendingPath] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -42,6 +43,11 @@ export default function BottomNavbar() {
     effectivePath === "/login" ||
     Boolean(profile?.username && effectivePath === `/in/${profile.username}`);
   const profileHref = user || authLoading ? ownProfilePath : "/login";
+  const avatarUrl =
+    profile?.avatar_url ||
+    user?.user_metadata?.avatar_url ||
+    user?.user_metadata?.picture ||
+    "";
 
   return (
     <div className="fixed inset-x-3 bottom-[max(0.6rem,env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-md transition-all duration-200 md:hidden">
@@ -205,7 +211,18 @@ export default function BottomNavbar() {
                 : "text-text-muted hover:text-text-primary"
             }`}
           >
-            {isProfile ? (
+            {user && avatarUrl && !avatarError ? (
+              <img
+                src={avatarUrl}
+                alt={profile?.full_name || "Profile"}
+                onError={() => setAvatarError(true)}
+                className={`h-5 w-5 rounded-full object-cover transition-transform ${
+                  isProfile
+                    ? "scale-105 ring-2 ring-brand ring-offset-1 ring-offset-surface-card"
+                    : ""
+                }`}
+              />
+            ) : isProfile ? (
               <RiUser3Fill size={20} className="text-brand transition-transform scale-105" />
             ) : (
               <RiUser3Line size={20} className="transition-transform group-hover:scale-105" />
