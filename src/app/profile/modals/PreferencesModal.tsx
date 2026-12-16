@@ -339,7 +339,7 @@ function PreferencesModalForm({
                     >
                       <span>{cat}</span>
                       {idx === 0 && categoriesList.length > 1 && (
-                        <span className="rounded-pill bg-brand/15 px-1.5 py-0.2 text-[10px] font-semibold text-brand">
+                        <span className="rounded-pill bg-brand/15 px-1.5 py-0.2 text-3xs font-semibold text-brand">
                           Primary
                         </span>
                       )}

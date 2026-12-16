@@ -110,7 +110,7 @@ export default function ProfilePreferencesAndLinksSections({
                     >
                       <span>{cat}</span>
                       {idx === 0 && categories.length > 1 && (
-                        <span className="text-[10px] font-semibold text-brand">
+                        <span className="text-3xs font-semibold text-brand">
                           Primary
                         </span>
                       )}

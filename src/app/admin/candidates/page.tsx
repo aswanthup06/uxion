@@ -511,7 +511,7 @@ export default function AdminCandidatesPage() {
                                     {candidate.full_name || "Unnamed Candidate"}
                                   </span>
                                   {candidate.email?.toLowerCase().endsWith("@zenoway.local") && (
-                                    <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-brand">
+                                    <span className="shrink-0 text-3xs font-bold uppercase tracking-wider text-brand">
                                       Dummy
                                     </span>
                                   )}
@@ -648,7 +648,7 @@ export default function AdminCandidatesPage() {
                                 {candidate.full_name || "Unnamed Candidate"}
                               </span>
                               {candidate.email?.toLowerCase().endsWith("@zenoway.local") && (
-                                <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-brand">
+                                <span className="shrink-0 text-3xs font-bold uppercase tracking-wider text-brand">
                                   Dummy
                                 </span>
                               )}

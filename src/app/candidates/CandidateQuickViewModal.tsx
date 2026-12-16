@@ -149,7 +149,7 @@ export function CandidateQuickViewModal({
                     )
                   )}
                   {isOwnCard && (
-                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                    <span className="shrink-0 text-3xs font-semibold uppercase tracking-wider text-text-muted">
                       You
                     </span>
                   )}

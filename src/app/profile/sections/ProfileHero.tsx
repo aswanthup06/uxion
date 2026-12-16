@@ -157,7 +157,7 @@ export default function ProfileHero({
                 ) : (
                   <>
                     <RiCameraFill size={16} />
-                    <span className="mt-0.5 text-[10px] font-semibold tracking-wide">
+                    <span className="mt-0.5 text-3xs font-semibold tracking-wide">
                       Photo
                     </span>
                   </>

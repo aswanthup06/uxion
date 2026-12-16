@@ -248,7 +248,7 @@ export default function CategorySelect({
                       <span className="truncate">{cat}</span>
                       <span className="flex items-center gap-1.5 shrink-0">
                         {isSelected && selectedIdx === 0 && selectedCategories.length > 1 && (
-                          <span className="rounded-pill bg-brand/15 px-1.5 py-0.2 text-[10px] font-semibold text-brand">
+                          <span className="rounded-pill bg-brand/15 px-1.5 py-0.2 text-3xs font-semibold text-brand">
                             Primary
                           </span>
                         )}

@@ -191,7 +191,7 @@ function BasicsModalForm({
             <label className="block text-2xs font-semibold uppercase tracking-wider text-text-muted">
               Total Experience
             </label>
-            <span className="text-[11px] text-text-muted">
+            <span className="text-2xs text-text-muted">
               Auto-calculated: {autoExp} yrs
             </span>
           </div>
@@ -207,7 +207,7 @@ function BasicsModalForm({
                   onChange={(e) => updateExp(e.target.value, mVal)}
                   className="h-9 w-full rounded-control bg-surface-base pl-3 pr-12 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-text-muted">
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-2xs text-text-muted">
                   yrs
                 </span>
               </div>
@@ -221,7 +221,7 @@ function BasicsModalForm({
                   onChange={(e) => updateExp(yVal, e.target.value)}
                   className="h-9 w-full rounded-control bg-surface-base pl-3 pr-12 text-xs text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-text-muted">
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-2xs text-text-muted">
                   mos
                 </span>
               </div>

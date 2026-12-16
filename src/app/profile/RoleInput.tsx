@@ -259,7 +259,7 @@ export default function RoleInput({
             }}
             className="overflow-y-auto rounded-panel bg-surface-card p-1 shadow-lg animate-in fade-in duration-100"
           >
-            <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+            <div className="px-2.5 py-1 text-3xs font-semibold uppercase tracking-wider text-text-muted">
               {trimmedQuery ? "Matching Roles" : "Popular Tech & Design Roles"}
             </div>
 
@@ -280,7 +280,7 @@ export default function RoleInput({
                     }`}
                 >
                   <span className="font-medium truncate">{role.title}</span>
-                  <span className="shrink-0 rounded-pill border border-border-subtle bg-surface-base px-2 py-0.5 text-[10px] text-text-muted">
+                  <span className="shrink-0 rounded-pill border border-border-subtle bg-surface-base px-2 py-0.5 text-3xs text-text-muted">
                     {role.category}
                   </span>
                 </button>
@@ -304,7 +304,7 @@ export default function RoleInput({
                   <RiAddLine size={12} />
                   {isControlled ? `Use "${trimmedQuery}"` : `Add "${trimmedQuery}"`}
                 </span>
-                <span className="shrink-0 rounded-pill border border-brand/20 bg-brand-soft/30 px-2 py-0.5 text-[10px] font-medium text-brand">
+                <span className="shrink-0 rounded-pill border border-brand/20 bg-brand-soft/30 px-2 py-0.5 text-3xs font-medium text-brand">
                   → {customCategory}
                 </span>
               </button>

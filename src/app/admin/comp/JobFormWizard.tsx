@@ -3049,7 +3049,7 @@ export default function JobFormWizard({
                                 key={chip}
                                 type="button"
                                 onClick={() => setAiCustomInstruction(chip)}
-                                className="rounded-control bg-surface-card px-2 py-0.5 text-[10.5px] font-medium text-text-secondary hover:bg-brand-soft hover:text-brand transition cursor-pointer"
+                                className="rounded-control bg-surface-card px-2 py-0.5 text-3xs font-medium text-text-secondary hover:bg-brand-soft hover:text-brand transition cursor-pointer"
                               >
                                 + {chip}
                               </button>

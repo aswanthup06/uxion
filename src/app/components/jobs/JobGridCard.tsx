@@ -22,7 +22,7 @@ export function JobGridCard({ job }: { job: Job }) {
             </span>
           )}
         </div>
-        <h2 className="mt-3 line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight text-text-primary transition-colors group-hover:text-brand">
+        <h2 className="mt-3 line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-text-primary transition-colors group-hover:text-brand">
           {job.title}
         </h2>
         <p className="mt-1 truncate text-sm text-text-secondary">{job.company}</p>

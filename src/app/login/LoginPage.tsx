@@ -370,7 +370,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
                 priority
                 className="h-7 w-auto object-contain object-left"
               />
-              <span className="text-[20px] font-bold tracking-[-0.8px] text-text-primary">
+              <span className="text-xl font-bold tracking-[-0.8px] text-text-primary">
                 zenoway
               </span>
             </Link>
@@ -427,7 +427,7 @@ export default function LoginPage({ mode = "signin" }: LoginPageProps) {
                   priority
                   className="h-6 w-auto object-contain object-left"
                 />
-                <span className="text-[19px] font-bold tracking-[-0.8px] text-text-primary">
+                <span className="text-xl font-bold tracking-[-0.8px] text-text-primary">
                   zenoway
                 </span>
               </Link>

@@ -159,7 +159,7 @@ export function ZenowayFeatureBanner({
                       <p className="text-xs font-semibold text-text-primary group-hover:text-brand">
                         {item.title}
                       </p>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-text-secondary">
+                      <p className="mt-0.5 text-2xs leading-relaxed text-text-secondary">
                         {item.description}
                       </p>
                     </div>

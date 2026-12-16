@@ -65,7 +65,7 @@ export default function JobCard({ job }: JobCardProps) {
     >
       <div>
         {/* Title */}
-        <h2 className="line-clamp-2 text-[16px] font-semibold leading-snug tracking-[-0.015em] text-text-primary transition-colors group-hover:text-brand">
+        <h2 className="line-clamp-2 text-base font-semibold leading-snug tracking-[-0.015em] text-text-primary transition-colors group-hover:text-brand">
           {job.title}
         </h2>
 
@@ -97,7 +97,7 @@ export default function JobCard({ job }: JobCardProps) {
       {/* Bottom Row: Salary on left (if disclosed), Location on right */}
       <div className="mt-5 flex items-center justify-between gap-3 pt-1 text-xs">
         {isDisclosedSalary(job.salary) ? (
-          <span className="font-semibold text-text-primary text-[13.5px] tracking-tight">
+          <span className="font-semibold text-text-primary text-xs-compact tracking-tight">
             {job.salary!.trim()}
           </span>
         ) : (

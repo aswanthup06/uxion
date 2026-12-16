@@ -205,7 +205,7 @@ export function JobLocationBar({
                   type="button"
                   aria-pressed={locationScope === "all"}
                   onClick={() => setLocationScope("all")}
-                  className={`cursor-pointer rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-pill px-2.5 py-1 text-2xs font-semibold transition-colors ${
                     locationScope === "all"
                       ? "bg-surface-card text-text-primary shadow-subtle"
                       : "text-text-muted hover:text-text-primary"
@@ -217,7 +217,7 @@ export function JobLocationBar({
                   type="button"
                   aria-pressed={locationScope === "exact"}
                   onClick={() => setLocationScope("exact")}
-                  className={`cursor-pointer rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-pill px-2.5 py-1 text-2xs font-semibold transition-colors ${
                     locationScope === "exact"
                       ? "bg-brand text-text-inverse"
                       : "text-text-muted hover:text-text-primary"

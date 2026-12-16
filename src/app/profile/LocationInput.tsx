@@ -455,7 +455,7 @@ export default function LocationInput({
                 </span>
                 <span className="ml-2 flex shrink-0 items-center gap-1.5">
                   {isStateOption && (
-                    <span className="rounded-pill bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">
+                    <span className="rounded-pill bg-brand-soft px-1.5 py-0.5 text-3xs font-semibold text-brand">
                       State
                     </span>
                   )}

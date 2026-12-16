@@ -261,7 +261,7 @@ export default function Navbar() {
             />
           </span>
 
-          <span className="text-[20px] font-bold tracking-[-0.8px] text-text-primary sm:text-[21px]">
+          <span className="text-xl font-bold tracking-[-0.8px] text-text-primary sm:text-[21px]">
             zenoway
           </span>
 
@@ -673,7 +673,7 @@ export default function Navbar() {
                   )}
                   {unreadNotifCount > 0 && (
                     <span
-                      className={`absolute -right-0.5 -top-0.5 grid h-4 place-items-center rounded-full bg-brand text-[10px] font-bold leading-[0] tabular-nums text-text-inverse ring-2 ring-surface-card ${
+                      className={`absolute -right-0.5 -top-0.5 grid h-4 place-items-center rounded-full bg-brand text-3xs font-bold leading-[0] tabular-nums text-text-inverse ring-2 ring-surface-card ${
                         unreadNotifCount > 9 ? "min-w-4 px-1" : "w-4"
                       }`}
                     >
@@ -842,7 +842,7 @@ export default function Navbar() {
               )}
               {unreadNotifCount > 0 && (
                 <span
-                  className={`absolute right-0.5 top-0.5 grid h-4 place-items-center rounded-full bg-brand text-[10px] font-bold leading-[0] tabular-nums text-text-inverse ring-2 ring-surface-card ${
+                  className={`absolute right-0.5 top-0.5 grid h-4 place-items-center rounded-full bg-brand text-3xs font-bold leading-[0] tabular-nums text-text-inverse ring-2 ring-surface-card ${
                     unreadNotifCount > 9 ? "min-w-4 px-1" : "w-4"
                   }`}
                 >

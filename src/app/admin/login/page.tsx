@@ -127,7 +127,7 @@ export default function AdminLoginPage() {
 
         <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-2.5">
           <Image src={logoImg} alt="Zenoway" priority className="h-7 w-auto object-contain" />
-          <span className="text-[20px] font-bold tracking-[-0.8px] text-text-primary">
+          <span className="text-xl font-bold tracking-[-0.8px] text-text-primary">
             zenoway
           </span>
         </Link>
@@ -171,7 +171,7 @@ export default function AdminLoginPage() {
           <div className="mb-9 lg:hidden">
             <Link href="/" aria-label="Zenoway home" className="inline-flex cursor-pointer items-center gap-2">
               <Image src={logoImg} alt="Zenoway" className="h-6 w-auto object-contain" />
-              <span className="text-[19px] font-bold tracking-[-0.8px] text-text-primary">
+              <span className="text-xl font-bold tracking-[-0.8px] text-text-primary">
                 zenoway
               </span>
             </Link>

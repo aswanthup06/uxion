@@ -19,7 +19,7 @@ export function CursorTag({ name, action, color, dark, className = "" }: CursorT
       style={{ background: color }}
     >
       <span
-        className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] ${
+        className={`w-4 h-4 rounded-full flex items-center justify-center text-3xs ${
           dark ? "bg-black/10" : "bg-white/25"
         }`}
       >

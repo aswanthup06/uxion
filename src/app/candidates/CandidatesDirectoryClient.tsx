@@ -249,13 +249,13 @@ function CandidateCardItem({
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h2 className="truncate text-[16px] font-semibold leading-snug tracking-[-0.015em] text-text-primary transition-colors group-hover:text-brand">
+                <h2 className="truncate text-base font-semibold leading-snug tracking-[-0.015em] text-text-primary transition-colors group-hover:text-brand">
                   {candidate.name}
                 </h2>
                 {candidate.isProfileComplete ? (
                   <span
                     title="100% profile complete"
-                    className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold tabular-nums text-brand"
+                    className="inline-flex shrink-0 items-center gap-0.5 text-2xs font-semibold tabular-nums text-brand"
                   >
                     <RiVerifiedBadgeFill className="h-3.5 w-3.5 shrink-0" />
                     <span>100%</span>
@@ -264,19 +264,19 @@ function CandidateCardItem({
                   candidate.completionPct > 0 && (
                     <span
                       title={`${candidate.completionPct}% profile complete`}
-                      className="shrink-0 text-[11px] font-medium tabular-nums text-text-muted"
+                      className="shrink-0 text-2xs font-medium tabular-nums text-text-muted"
                     >
                       {candidate.completionPct}%
                     </span>
                   )
                 )}
                 {isOwnCard && (
-                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                  <span className="shrink-0 text-3xs font-semibold uppercase tracking-wider text-text-muted">
                     You
                   </span>
                 )}
                 {candidate.isDummy && (
-                  <span className="shrink-0 rounded-pill bg-brand-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
+                  <span className="shrink-0 rounded-pill bg-brand-soft px-2 py-0.5 text-3xs font-semibold uppercase tracking-wider text-brand">
                     Dummy
                   </span>
                 )}
@@ -351,7 +351,7 @@ function CandidateCardItem({
                     e.stopPropagation();
                     onHideOwnProfile();
                   }}
-                  className="inline-flex h-7.5 cursor-pointer items-center justify-center rounded-control px-2.5 text-[11px] font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-7.5 cursor-pointer items-center justify-center rounded-control px-2.5 text-2xs font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isHidingProfile ? "Hiding..." : "Hide profile"}
                 </button>
@@ -362,7 +362,7 @@ function CandidateCardItem({
                     e.stopPropagation();
                     onCompleteOwnProfile();
                   }}
-                  className="inline-flex h-7.5 cursor-pointer items-center justify-center rounded-control bg-brand px-2.5 text-[11px] font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
+                  className="inline-flex h-7.5 cursor-pointer items-center justify-center rounded-control bg-brand px-2.5 text-2xs font-semibold text-text-inverse transition-colors hover:bg-brand-hover"
                 >
                   Complete profile
                 </button>
@@ -408,7 +408,7 @@ function CandidateCardItem({
 
             {/* Compact Skills */}
             {visibleSkills.length > 0 && (
-              <div className="mt-2.5 flex items-center gap-x-2 overflow-hidden whitespace-nowrap text-[11px] font-medium text-text-secondary">
+              <div className="mt-2.5 flex items-center gap-x-2 overflow-hidden whitespace-nowrap text-2xs font-medium text-text-secondary">
                 {visibleSkills.map((skill, idx) => (
                   <span key={skill} className="inline-flex shrink-0 items-center gap-2">
                     {idx > 0 && (
@@ -429,7 +429,7 @@ function CandidateCardItem({
             {/* Preferred Locations & Relocate Status */}
             {preferenceParts.length > 0 && (
               <p
-                className={`mt-2.5 truncate text-[11px] ${matchTier === 2 || matchTier === 3
+                className={`mt-2.5 truncate text-2xs ${matchTier === 2 || matchTier === 3
                     ? "font-medium text-brand"
                     : "text-text-muted"
                   }`}
@@ -1150,7 +1150,7 @@ export default function CandidatesDirectoryClient({
                     type="button"
                     aria-pressed={locationScope === "all"}
                     onClick={() => setLocationScope("all")}
-                    className={`cursor-pointer rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors ${locationScope === "all"
+                    className={`cursor-pointer rounded-pill px-2.5 py-1 text-2xs font-semibold transition-colors ${locationScope === "all"
                         ? "bg-surface-card text-text-primary shadow-subtle"
                         : "text-text-muted hover:text-text-primary"
                       }`}
@@ -1161,7 +1161,7 @@ export default function CandidatesDirectoryClient({
                     type="button"
                     aria-pressed={locationScope === "exact"}
                     onClick={() => setLocationScope("exact")}
-                    className={`cursor-pointer rounded-pill px-2.5 py-1 text-[11px] font-semibold transition-colors ${locationScope === "exact"
+                    className={`cursor-pointer rounded-pill px-2.5 py-1 text-2xs font-semibold transition-colors ${locationScope === "exact"
                         ? "bg-brand text-text-inverse"
                         : "text-text-muted hover:text-text-primary"
                       }`}
@@ -1174,7 +1174,7 @@ export default function CandidatesDirectoryClient({
 
             {locDropdownOpen && locationSuggestions.length > 0 && (
               <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-64 overflow-y-auto rounded-panel bg-surface-card p-2 shadow-dropdown">
-                <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                <p className="px-3 py-1.5 text-3xs font-semibold uppercase tracking-wider text-text-muted">
                   {location.trim()
                     ? "Matching cities"
                     : "Popular cities"}

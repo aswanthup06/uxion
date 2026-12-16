@@ -73,7 +73,7 @@ export default function BottomNavbar() {
             <RiBriefcase4Line size={20} className="transition-transform group-hover:scale-105" />
           )}
           <span
-            className={`mt-1 text-[10px] tracking-tight leading-none ${
+            className={`mt-1 text-3xs tracking-tight leading-none ${
               isJobs ? "font-bold text-brand" : "font-medium text-text-muted"
             }`}
           >
@@ -99,7 +99,7 @@ export default function BottomNavbar() {
             <RiUserSearchLine size={20} className="transition-transform group-hover:scale-105" />
           )}
           <span
-            className={`mt-1 text-[10px] tracking-tight leading-none ${
+            className={`mt-1 text-3xs tracking-tight leading-none ${
               isTalents ? "font-bold text-brand" : "font-medium text-text-muted"
             }`}
           >
@@ -142,7 +142,7 @@ export default function BottomNavbar() {
             <RiGroupLine size={20} className="transition-transform group-hover:scale-105" />
           )}
           <span
-            className={`mt-1 text-[10px] tracking-tight leading-none ${
+            className={`mt-1 text-3xs tracking-tight leading-none ${
               isCommunity ? "font-bold text-brand" : "font-medium text-text-muted"
             }`}
           >
@@ -191,7 +191,7 @@ export default function BottomNavbar() {
                 <RiUser3Line size={20} className="transition-transform group-hover:scale-105" />
               )}
               <span
-                className={`mt-1 text-[10px] tracking-tight leading-none ${
+                className={`mt-1 text-3xs tracking-tight leading-none ${
                   isProfile ? "font-bold text-brand" : "font-medium text-text-muted"
                 }`}
               >
@@ -228,7 +228,7 @@ export default function BottomNavbar() {
               <RiUser3Line size={20} className="transition-transform group-hover:scale-105" />
             )}
             <span
-              className={`mt-1 text-[10px] tracking-tight leading-none ${
+              className={`mt-1 text-3xs tracking-tight leading-none ${
                 isProfile ? "font-bold text-brand" : "font-medium text-text-muted"
               }`}
             >

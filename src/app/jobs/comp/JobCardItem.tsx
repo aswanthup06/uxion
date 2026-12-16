@@ -37,7 +37,7 @@ export function JobCardItem({
       <div>
         {/* Top: Job Title + Unlocked Badge */}
         <div className="flex items-start justify-between gap-3">
-          <h2 className="line-clamp-2 text-[16px] font-semibold leading-snug tracking-[-0.015em] text-text-primary transition-colors group-hover:text-brand">
+          <h2 className="line-clamp-2 text-base font-semibold leading-snug tracking-[-0.015em] text-text-primary transition-colors group-hover:text-brand">
             <Link
               href={`/jobs/${job.id}`}
               prefetch={true}
@@ -108,7 +108,7 @@ export function JobCardItem({
             )}
 
             {isDisclosedSalary(job.salary) && (
-              <span className="shrink-0 font-semibold text-text-primary text-[13.5px] tracking-tight">
+              <span className="shrink-0 font-semibold text-text-primary text-xs-compact tracking-tight">
                 {job.salary!.trim()}
               </span>
             )}

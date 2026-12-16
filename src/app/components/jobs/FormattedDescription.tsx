@@ -61,7 +61,7 @@ export default function FormattedDescription({
           {currentList.map((item, idx) => (
             <li
               key={idx}
-              className="flex items-start gap-2 text-sm sm:text-[14.5px] leading-relaxed text-text-secondary"
+              className="flex items-start gap-2 text-sm sm:text-base-compact leading-relaxed text-text-secondary"
             >
               <RiArrowRightSLine
                 className="mt-1 h-3.5 w-3.5 shrink-0 text-brand"
@@ -147,7 +147,7 @@ export default function FormattedDescription({
     elements.push(
       <p
         key={`p-${index}`}
-        className="my-2 text-sm sm:text-[14.5px] leading-relaxed text-text-secondary"
+        className="my-2 text-sm sm:text-base-compact leading-relaxed text-text-secondary"
       >
         {renderInlineFormatting(line)}
       </p>
