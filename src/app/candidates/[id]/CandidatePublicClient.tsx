@@ -99,13 +99,14 @@ export default function CandidatePublicClient({
   };
 
   const handleShareProfile = async () => {
-    const shareUrl =
-      typeof window !== "undefined"
-        ? window.location.href
-        : `https://www.zenoway.online${candidate.username
-          ? `/in/${candidate.username}`
-          : `/candidates/${candidate.id}`
-        }`;
+    const siteOrigin = (
+      process.env.NEXT_PUBLIC_SITE_URL || "https://www.zenoway.online"
+    ).replace(/\/+$/, "");
+    const shareUrl = `${siteOrigin}${
+      candidate.username
+        ? `/in/${candidate.username}`
+        : `/candidates/${candidate.id}`
+    }`;
 
     const fullText = formatCandidateForWhatsApp({
       fullName: name,

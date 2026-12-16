@@ -2,6 +2,10 @@
  * Formats shareable entities into WhatsApp-friendly styled text (*bold* and links, no emojis).
  */
 
+const SITE_ORIGIN = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.zenoway.online"
+).replace(/\/+$/, "");
+
 function summarizeDescription(raw?: string | null, maxLen = 170): string | null {
   if (!raw) return null;
   const cleaned = raw.replace(/\s+/g, " ").trim();
@@ -21,8 +25,7 @@ export function formatJobForWhatsApp(job: {
   salary?: string | null;
   description?: string | null;
 }): string {
-  const origin =
-    typeof window !== "undefined" ? window.location.origin : "https://www.zenoway.online";
+  const origin = SITE_ORIGIN;
   const url = `${origin}/jobs/${job.id}`;
 
   const lines = [`*HIRING ALERT: ${job.title}*`, "", `Company: *${job.company}*`];
