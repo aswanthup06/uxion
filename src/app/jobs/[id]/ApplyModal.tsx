@@ -246,7 +246,7 @@ export default function ApplyModal({
     }
   };
 
-  const subjectText = `Application for ${jobTitle} at ${company}`;
+  const subjectText = `Application for ${jobTitle}`;
 
   useEffect(() => {
     if (!open) return;
@@ -497,37 +497,163 @@ export default function ApplyModal({
       )}
 
       <div className="mt-4 space-y-3">
-        {/* Email Card */}
-        <div className="rounded-card bg-surface-subtle p-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-text-muted">
-              Employer recruitment email
-            </p>
-            {!isUnlocked ? (
-              <span className="text-2xs font-medium text-text-muted flex items-center gap-1">
-                <RiLockFill size={12} className="text-amber-500" /> Hidden until unlocked
+        {/* Email, Subject & Profile Link Card */}
+        <div className="rounded-card bg-surface-subtle p-3.5 space-y-3.5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-text-muted">
+                Employer recruitment email
+              </p>
+              {!isUnlocked ? (
+                <span className="text-2xs font-medium text-text-muted flex items-center gap-1">
+                  <RiLockFill size={12} className="text-amber-500" /> Hidden until unlocked
+                </span>
+              ) : (
+                <CopyAction
+                  copied={emailCopied}
+                  onClick={handleCopyEmail}
+                  ariaLabel="Copy contact email"
+                />
+              )}
+            </div>
+
+            <div className="mt-1.5 flex items-center gap-2">
+              <RiMailFill size={14} className="shrink-0 text-brand" />
+              <span
+                className={`min-w-0 flex-1 text-xs-compact font-medium ${
+                  isUnlocked
+                    ? "select-all break-all text-text-primary"
+                    : "tracking-wider text-text-muted select-none filter blur-[1.5px]"
+                }`}
+              >
+                {activeEmail || "******************"}
               </span>
-            ) : (
-              <CopyAction
-                copied={emailCopied}
-                onClick={handleCopyEmail}
-                ariaLabel="Copy contact email"
-              />
-            )}
+            </div>
           </div>
 
-          <div className="mt-1.5 flex items-center gap-2">
-            <RiMailFill size={14} className="shrink-0 text-brand" />
-            <span
-              className={`min-w-0 flex-1 text-sm font-semibold ${
-                isUnlocked
-                  ? "select-all break-all text-text-primary"
-                  : "tracking-wider text-text-muted select-none filter blur-[1.5px]"
-              }`}
-            >
-              {activeEmail || "******************"}
-            </span>
-          </div>
+          {isUnlocked && (
+            <>
+              <div className="-mx-3.5 h-px bg-surface-card" />
+
+              {/* Suggested subject line */}
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-text-muted">
+                    Suggested subject line
+                  </p>
+
+                  <CopyAction
+                    copied={subjectCopied}
+                    onClick={handleCopySubject}
+                    ariaLabel="Copy subject line"
+                  />
+                </div>
+
+                <p className="mt-1.5 text-xs-compact font-medium text-text-primary break-words">
+                  {subjectText}
+                </p>
+              </div>
+
+              {user && profileCompletion && (
+                <>
+                  <div className="-mx-3.5 h-px bg-surface-card" />
+
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-text-muted">
+                        Your profile link
+                      </p>
+
+                      <CopyAction
+                        copied={profileLinkCopied}
+                        onClick={handleCopyProfileLink}
+                        ariaLabel="Copy profile link"
+                      />
+                    </div>
+
+                    <p className="text-xs-compact font-medium text-text-primary break-all select-all">
+                      {publicProfileUrl}
+                    </p>
+
+                    <p className="text-2xs leading-relaxed text-text-muted">
+                      {profileCompletion.isComplete ? (
+                        <>
+                          <span className="font-semibold text-brand">
+                            Stand out to recruiters
+                          </span>{" "}
+                          — add this link to your application email so they can view your full profile.
+                        </>
+                      ) : (
+                        <>
+                          <span className="font-semibold text-brand">
+                            Better profile, better visibility
+                          </span>{" "}
+                          — add this link to your application email so recruiters can view your full profile.
+                        </>
+                      )}
+                    </p>
+
+                    {profileCompletion.isComplete ? (
+                      <div className="flex items-center gap-1.5 rounded-control bg-brand-soft/60 px-2.5 py-2 text-2xs font-medium text-brand">
+                        <RiCheckLine size={14} className="shrink-0" />
+                        <span>Profile 100% complete — your link is ready to share!</span>
+                      </div>
+                    ) : (
+                      <div className="space-y-2 pt-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-2xs font-medium text-text-muted">
+                            Profile strength
+                          </span>
+                          <span
+                            className={`text-2xs font-semibold tabular-nums ${
+                              profileCompletion.pct < 50
+                                ? "text-rose-600 dark:text-rose-400"
+                                : "text-brand"
+                            }`}
+                          >
+                            {profileCompletion.pct}% complete
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-base">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              profileCompletion.pct < 50 ? "bg-rose-500" : "bg-brand"
+                            }`}
+                            style={{ width: `${Math.max(profileCompletion.pct, 6)}%` }}
+                          />
+                        </div>
+                        {missingProfileSteps.length > 0 && (
+                          <p className="text-2xs leading-relaxed text-text-secondary">
+                            <span className="font-semibold text-text-primary">Missing:</span>{" "}
+                            {missingProfileSteps.join(", ")}
+                          </p>
+                        )}
+                        <p className="text-2xs leading-relaxed text-text-muted">
+                          You can still apply without this link, though completing your profile first is recommended.
+                        </p>
+                        <Link
+                          href={
+                            usernameCheck.valid
+                              ? `/in/${usernameCheck.normalized}?onboarding=1`
+                              : "/profile?onboarding=1"
+                          }
+                          onClick={onClose}
+                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-control bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand hover:text-text-inverse"
+                        >
+                          <span>
+                            {profileCompletion.pct <= 20
+                              ? "Start Your Profile (60s)"
+                              : "Finish Your Profile"}
+                          </span>
+                          <RiArrowRightUpLine size={14} />
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </>
+          )}
         </div>
 
         {/* LOCKED STATE PROMO & UNLOCK BUTTON */}
@@ -643,125 +769,6 @@ export default function ApplyModal({
                   <p className="text-center text-2xs text-text-muted">
                     Partner balance: <span className="font-semibold text-brand">₹{referralBalance}</span>. Earn ₹{5 - referralBalance} more to unlock for free.
                   </p>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* UNLOCKED STATE ACTIONS */}
-        {isUnlocked && (
-          <div className="space-y-3">
-            {/* Suggested subject line */}
-            <div className="rounded-card bg-surface-subtle p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium text-text-muted">
-                  Suggested subject line
-                </p>
-
-                <CopyAction
-                  copied={subjectCopied}
-                  onClick={handleCopySubject}
-                  ariaLabel="Copy subject line"
-                />
-              </div>
-
-              <p className="mt-1.5 text-xs font-medium text-text-secondary break-words">
-                {subjectText}
-              </p>
-            </div>
-
-            {user && profileCompletion && (
-              <div className="rounded-card bg-surface-subtle p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-text-muted">
-                    Your profile link
-                  </p>
-
-                  <CopyAction
-                    copied={profileLinkCopied}
-                    onClick={handleCopyProfileLink}
-                    ariaLabel="Copy profile link"
-                  />
-                </div>
-
-                <p className="text-xs font-medium text-text-primary break-all select-all">
-                  {publicProfileUrl}
-                </p>
-
-                <p className="text-2xs leading-relaxed text-text-muted">
-                  {profileCompletion.isComplete ? (
-                    <>
-                      <span className="font-semibold text-brand">
-                        Stand out to recruiters
-                      </span>{" "}
-                      — add this link to your application email so they can view your full profile.
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-semibold text-brand">
-                        Better profile, better visibility
-                      </span>{" "}
-                      — add this link to your application email so recruiters can view your full profile.
-                    </>
-                  )}
-                </p>
-
-                {profileCompletion.isComplete ? (
-                  <div className="flex items-center gap-1.5 rounded-control bg-brand-soft/60 px-2.5 py-2 text-2xs font-medium text-brand">
-                    <RiCheckLine size={14} className="shrink-0" />
-                    <span>Profile 100% complete — your link is ready to share!</span>
-                  </div>
-                ) : (
-                  <div className="space-y-2 pt-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-2xs font-medium text-text-muted">
-                        Profile strength
-                      </span>
-                      <span
-                        className={`text-2xs font-semibold tabular-nums ${
-                          profileCompletion.pct < 50
-                            ? "text-rose-600 dark:text-rose-400"
-                            : "text-brand"
-                        }`}
-                      >
-                        {profileCompletion.pct}% complete
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-base">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          profileCompletion.pct < 50 ? "bg-rose-500" : "bg-brand"
-                        }`}
-                        style={{ width: `${Math.max(profileCompletion.pct, 6)}%` }}
-                      />
-                    </div>
-                    {missingProfileSteps.length > 0 && (
-                      <p className="text-2xs leading-relaxed text-text-secondary">
-                        <span className="font-semibold text-text-primary">Missing:</span>{" "}
-                        {missingProfileSteps.join(", ")}
-                      </p>
-                    )}
-                    <p className="text-2xs leading-relaxed text-text-muted">
-                      You can still apply without this link, though completing your profile first is recommended.
-                    </p>
-                    <Link
-                      href={
-                        usernameCheck.valid
-                          ? `/in/${usernameCheck.normalized}?onboarding=1`
-                          : "/profile?onboarding=1"
-                      }
-                      onClick={onClose}
-                      className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-control bg-brand-soft px-3 text-xs font-semibold text-brand transition-colors hover:bg-brand hover:text-text-inverse"
-                    >
-                      <span>
-                        {profileCompletion.pct <= 20
-                          ? "Start Your Profile (60s)"
-                          : "Finish Your Profile"}
-                      </span>
-                      <RiArrowRightUpLine size={14} />
-                    </Link>
-                  </div>
                 )}
               </div>
             )}
