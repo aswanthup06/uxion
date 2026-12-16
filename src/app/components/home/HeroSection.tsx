@@ -367,7 +367,7 @@ export default function HeroSection({
                         }}
                         className="flex items-center gap-3 rounded-control px-2 py-3"
                       >
-                        <div className="flex h-10 w-10 items-center justify-center rounded-control border border-brand-soft bg-brand-soft text-sm font-semibold text-brand">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-control bg-brand-soft text-sm font-semibold text-brand">
                           {person.initial}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -382,7 +382,7 @@ export default function HeroSection({
                       </motion.div>
                     ))}
 
-                    <div className="mt-3 flex items-center gap-2 border-t border-border-subtle pt-4 text-xs text-text-secondary">
+                    <div className="mt-3 flex items-center gap-2 pt-4 text-xs text-text-secondary">
                       <RiGroupFill size={14} className="text-brand" />
                       Your next great hire starts here.
                     </div>
@@ -424,7 +424,7 @@ export default function HeroSection({
                           href={job.id ? `/jobs/${job.id}` : "/jobs"}
                           className="group flex items-center gap-3 rounded-control px-2 py-3 transition-colors hover:bg-surface-subtle"
                         >
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-brand-soft bg-brand-soft text-sm font-semibold text-brand">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-brand-soft text-sm font-semibold text-brand">
                             {job.mark}
                           </div>
 
@@ -453,7 +453,7 @@ export default function HeroSection({
 
                     <Link
                       href="/jobs"
-                      className="mt-3 flex items-center justify-between border-t border-border-subtle pt-4 text-xs font-semibold text-brand hover:text-brand-hover"
+                      className="mt-3 flex items-center justify-between pt-4 text-xs font-semibold text-brand hover:text-brand-hover"
                     >
                       Browse all roles
                       <RiArrowRightLine size={14} />
