@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import {
   RiArrowRightUpLine,
   RiBookmarkFill,
+  RiCheckLine,
   RiCloseLine,
   RiExternalLinkLine,
+  RiFileCopyLine,
   RiFolder3Fill,
   RiLoader4Line,
   RiMapPin2Fill,
@@ -46,6 +48,20 @@ export function CandidateQuickViewModal({
   isHidingProfile = false,
   isOwnCard,
 }: CandidateQuickViewModalProps) {
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyProfileLink = async (path: string) => {
+    const siteOrigin = (
+      process.env.NEXT_PUBLIC_SITE_URL || "https://www.zenoway.online"
+    ).replace(/\/+$/, "");
+    try {
+      await navigator.clipboard.writeText(`${siteOrigin}${path}`);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
   const router = useRouter();
   const [cachedCandidate, setCachedCandidate] =
     useState<DirectoryTalent | null>(activeCandidate);
@@ -397,6 +413,24 @@ export function CandidateQuickViewModal({
               </>
             ) : (
               <>
+                <button
+                  type="button"
+                  onClick={() => handleCopyProfileLink(profileHref)}
+                  className="inline-flex h-9 flex-1 sm:flex-initial cursor-pointer items-center justify-center gap-1.5 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-secondary transition-colors hover:text-text-primary"
+                >
+                  {copiedLink ? (
+                    <>
+                      <RiCheckLine className="h-3.5 w-3.5 text-brand" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <RiFileCopyLine className="h-3.5 w-3.5" />
+                      <span>Copy &amp; Share</span>
+                    </>
+                  )}
+                </button>
+
                 <button
                   type="button"
                   onClick={() => onToggleShortlist(current.id)}

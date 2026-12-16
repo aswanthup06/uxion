@@ -337,8 +337,8 @@ export default function JobDetailsClient({
     showToast(
       copied
         ? userReferralCode
-          ? "Referral link copied for WhatsApp!"
-          : "Copied for WhatsApp!"
+          ? "Referral link copied to clipboard!"
+          : "Job details copied to clipboard!"
         : "Couldn't copy the job details",
     );
   };
