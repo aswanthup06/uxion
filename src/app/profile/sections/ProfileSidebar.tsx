@@ -6,7 +6,7 @@ import {
   RiCheckLine,
   RiLoader4Line,
   RiSettings3Fill,
-  RiShareFill,
+  RiFileCopyLine,
 } from "react-icons/ri";
 import type {
   CandidateProfile,
@@ -249,8 +249,8 @@ export default function ProfileSidebar({
               </>
             ) : (
               <>
-                <RiShareFill size={13} />
-                <span>Copy Public Link</span>
+                <RiFileCopyLine size={13} />
+                <span>Copy &amp; Share</span>
               </>
             )}
           </button>

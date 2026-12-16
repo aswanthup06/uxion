@@ -1,5 +1,7 @@
 "use client";
 
+import { formatCandidateForWhatsApp } from "@/lib/share-copy";
+
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,7 +23,7 @@ import {
   RiMapPin2Fill,
   RiPencilFill,
   RiPhoneFill,
-  RiShareFill,
+  RiFileCopyLine,
   RiStackFill,
   RiTimeFill,
 } from "react-icons/ri";
@@ -105,22 +107,17 @@ export default function CandidatePublicClient({
           : `/candidates/${candidate.id}`
         }`;
 
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share({
-          title: `${name} | Zenoway`,
-          url: shareUrl,
-        });
-        return;
-      }
-    } catch {
-      // User dismissed native share or share unsupported; fall back to clipboard
-    }
+    const fullText = formatCandidateForWhatsApp({
+      fullName: name,
+      headline: candidate.headline,
+      location: candidate.location,
+      url: shareUrl,
+    });
 
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(fullText);
       setCopiedProfileLink(true);
-      toast.success("Profile link copied!");
+      toast.success("Copied for WhatsApp!");
       setTimeout(() => setCopiedProfileLink(false), 2000);
     } catch {
       toast.error("Failed to copy link");
@@ -533,14 +530,14 @@ export default function CandidatePublicClient({
               <button
                 type="button"
                 onClick={handleShareProfile}
-                aria-label="Share profile"
-                title="Share profile"
+                aria-label="Copy & Share profile"
+                title="Copy & Share profile"
                 className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-control bg-surface-subtle text-text-primary transition-colors hover:bg-brand-soft hover:text-brand active:scale-[0.98]"
               >
                 {copiedProfileLink ? (
                   <RiCheckLine size={15} className="text-brand" />
                 ) : (
-                  <RiShareFill size={15} />
+                  <RiFileCopyLine size={15} />
                 )}
               </button>
             </div>

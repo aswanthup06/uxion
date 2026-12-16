@@ -12,7 +12,7 @@ import {
   RiImageAddFill,
   RiLockUnlockFill,
   RiMapPin2Fill,
-  RiShareFill,
+  RiFileCopyLine,
 } from "react-icons/ri";
 import type { Job } from "@/app/types/job";
 import Modal from "@/app/components/Modal";
@@ -209,9 +209,9 @@ export function JobDetailModal({
                 {shareCopied ? (
                   <RiCheckLine className="h-3.5 w-3.5 text-brand" />
                 ) : (
-                  <RiShareFill className="h-3.5 w-3.5" />
+                  <RiFileCopyLine className="h-3.5 w-3.5" />
                 )}
-                <span>{shareCopied ? "Copied" : "Share"}</span>
+                <span>{shareCopied ? "Copied" : "Copy & Share"}</span>
               </Button>
             </div>
 

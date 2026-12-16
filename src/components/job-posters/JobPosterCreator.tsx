@@ -1,5 +1,7 @@
 "use client";
 
+import { formatJobForWhatsApp } from "@/lib/share-copy";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { toBlob, getFontEmbedCSS } from "html-to-image";
@@ -404,16 +406,22 @@ export function JobPosterCreator({
 
   const handleCopyJobLink = async () => {
     if (!selectedJob) return;
-    const origin =
-      typeof window !== "undefined"
-        ? window.location.origin
-        : "https://www.zenoway.online";
-    const baseUrl = `${origin}/jobs/${selectedJob.id}`;
-    const url = activeReferralCode
-      ? `${baseUrl}?ref=${encodeURIComponent(activeReferralCode)}`
-      : baseUrl;
-
-    const shareText = `${selectedJob.title} at ${selectedJob.company}\nApply on Zenoway: ${url}`;
+    const baseText = formatJobForWhatsApp({
+      id: selectedJob.id,
+      title: selectedJob.title,
+      company: selectedJob.company,
+      location: selectedJob.location,
+      workMode: selectedJob.workMode,
+      experience: selectedJob.experience,
+      salary: selectedJob.salary,
+      description: selectedJob.description,
+    });
+    const shareText = activeReferralCode
+      ? baseText.replace(
+          `/jobs/${selectedJob.id}`,
+          `/jobs/${selectedJob.id}?ref=${encodeURIComponent(activeReferralCode)}`,
+        )
+      : baseText;
     try {
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(shareText);
@@ -1049,7 +1057,7 @@ export function JobPosterCreator({
               ) : (
                 <>
                   <RiFileCopyFill size={14} />
-                  <span>Copy Job Link</span>
+                  <span>Copy &amp; Share</span>
                 </>
               )}
             </button>

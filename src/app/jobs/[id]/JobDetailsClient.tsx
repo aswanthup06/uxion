@@ -1,5 +1,7 @@
 "use client";
 
+import { formatJobForWhatsApp } from "@/lib/share-copy";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -12,7 +14,7 @@ import {
   RiGlobalFill,
   RiImageAddFill,
   RiMapPin2Fill,
-  RiShareFill,
+  RiFileCopyLine,
   RiWhatsappFill,
 } from "react-icons/ri";
 
@@ -313,40 +315,30 @@ export default function JobDetailsClient({
   }, []);
 
   const shareJob = async () => {
-    const baseUrl = `${window.location.origin}/jobs/${job.id}`;
-    const url = userReferralCode
-      ? `${baseUrl}?ref=${encodeURIComponent(userReferralCode)}`
-      : baseUrl;
+    const baseText = formatJobForWhatsApp({
+      id: job.id,
+      title: job.title,
+      company: job.company,
+      location: locationLabel,
+      workMode: job.workMode,
+      experience: job.experience,
+      salary: job.salary,
+      description,
+    });
+    const fullText = userReferralCode
+      ? baseText.replace(
+          `/jobs/${job.id}`,
+          `/jobs/${job.id}?ref=${encodeURIComponent(userReferralCode)}`,
+        )
+      : baseText;
 
-    const shareText = [
-      job.title,
-      `Company: ${job.company}`,
-      `Location: ${locationLabel}`,
-      `Experience: ${job.experience || "Not specified"}`,
-      "",
-      description.slice(0, 180),
-    ].join("\n");
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: job.title,
-          text: shareText,
-          url,
-        });
-      } catch {
-        // The user may cancel sharing.
-      }
-      return;
-    }
-
-    const copied = await copyText(`${shareText}\n\n${url}`);
+    const copied = await copyText(fullText);
 
     showToast(
       copied
         ? userReferralCode
-          ? "Referral link copied to clipboard!"
-          : "Job details copied to clipboard"
+          ? "Referral link copied for WhatsApp!"
+          : "Copied for WhatsApp!"
         : "Couldn't copy the job details",
     );
   };
@@ -704,8 +696,8 @@ export default function JobDetailsClient({
             {/* Top Actions: Desktop Only (Beside title) */}
             <div className="hidden shrink-0 flex-wrap items-center gap-2.5 sm:flex">
               <ActionButton onClick={shareJob}>
-                <RiShareFill size={14} />
-                Share
+                <RiFileCopyLine size={14} />
+                Copy &amp; Share
               </ActionButton>
 
               {canApply ? (
@@ -724,8 +716,8 @@ export default function JobDetailsClient({
           {/* Top Actions: Mobile Only (Below metadata - 50/50 Equal Split) */}
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:hidden">
             <ActionButton onClick={shareJob} className="w-full h-10 font-semibold">
-              <RiShareFill size={14} />
-              <span>Share</span>
+              <RiFileCopyLine size={14} />
+              <span>Copy &amp; Share</span>
             </ActionButton>
 
             {canApply ? (
@@ -775,8 +767,8 @@ export default function JobDetailsClient({
                   onClick={shareJob}
                   className="w-full sm:w-auto h-11 sm:h-9 text-xs font-semibold"
                 >
-                  <RiShareFill size={14} />
-                  <span>Share</span>
+                  <RiFileCopyLine size={14} />
+                  <span>Copy &amp; Share</span>
                 </ActionButton>
               </div>
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { formatJobForWhatsApp } from "@/lib/share-copy";
+
 import {
   Suspense,
   useCallback,
@@ -377,39 +379,24 @@ function JobsViewContent({
   const [shareCopied, setShareCopied] = useState(false);
 
   const shareJob = async (job: Job) => {
-    const baseUrl = `${window.location.origin}/jobs/${job.id}`;
-    const url = userReferralCode
-      ? `${baseUrl}?ref=${encodeURIComponent(userReferralCode)}`
-      : baseUrl;
-
-    const shareTitle = `${job.title} at ${job.company}`;
-    const shareText = [
-      job.title,
-      `Company: ${job.company}`,
-      job.location ? `Location: ${job.location}` : null,
-      job.experience ? `Experience: ${job.experience}` : null,
-      job.salary ? `Salary: ${job.salary}` : null,
-      "",
-      "Apply directly on Zenoway:",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: shareTitle,
-          text: shareText,
-          url,
-        });
-        return;
-      } catch {
-        // User cancelled share or dismissed
-      }
-    }
+    const baseText = formatJobForWhatsApp({
+      id: job.id,
+      title: job.title,
+      company: job.company,
+      location: job.location,
+      workMode: job.workMode,
+      experience: job.experience,
+      salary: job.salary,
+      description: job.description,
+    });
+    const fullText = userReferralCode
+      ? baseText.replace(
+          `/jobs/${job.id}`,
+          `/jobs/${job.id}?ref=${encodeURIComponent(userReferralCode)}`
+        )
+      : baseText;
 
     try {
-      const fullText = `${shareText}\n\n${url}`;
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(fullText);
       } else {

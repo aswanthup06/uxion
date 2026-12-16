@@ -1,5 +1,7 @@
 "use client";
 
+import { formatCommunityForWhatsApp } from "@/lib/share-copy";
+
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -19,7 +21,7 @@ import {
   RiMegaphoneFill,
   RiNotification3Fill,
   RiSearchLine,
-  RiShareFill,
+  RiFileCopyLine,
   RiWhatsappFill,
 } from "react-icons/ri";
 import type { CommunityCategoryItem } from "@/lib/community/constants";
@@ -469,7 +471,7 @@ function GroupResult({
           onClick={() => onShare(group)}
           className="flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface-subtle px-3 text-xs font-semibold text-text-primary transition hover:bg-brand-soft hover:text-brand"
         >
-          <RiShareFill className="h-3.5 w-3.5" /> Share
+          <RiFileCopyLine className="h-3.5 w-3.5" /> Copy &amp; Share
         </button>
       </div>
     </motion.article>
@@ -547,22 +549,18 @@ export default function CommunitiesClient({
   };
 
   const shareLink = async (group: Group) => {
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({
-          title: group.name,
-          text: group.description,
-          url: group.link,
-        });
-      } catch {
-        /* Share dismissed. */
-      }
-    } else {
-      window.open(
-        `https://wa.me/?text=${encodeURIComponent(`${group.name}\n${group.link}`)}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
+    const fullText = formatCommunityForWhatsApp({
+      name: group.name,
+      description: group.description,
+      url: group.link,
+    });
+    try {
+      await navigator.clipboard.writeText(fullText);
+      setCopied(group.id);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(null), 1800);
+    } catch {
+      // Clipboard unavailable
     }
   };
 
