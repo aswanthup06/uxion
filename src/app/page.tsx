@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import HeroSection, { type HeroRole } from "./components/home/HeroSection";
 import StatsBand, { type Stat } from "./components/home/StatsBand";
 import HowItWorks from "./components/home/HowItWorks";
-import HappyWork from "./components/home/HappyWork";
 import Faq from "./components/home/Faq";
-
+import BottomCta from "./components/home/BottomCta";
 import SiteFooter from "./components/home/SiteFooter";
 import { getRecentPublishedJobs, getPublishedJobStats } from "@/lib/supabase/jobs";
 import { formatLocationLabel } from "@/lib/supabase/locations-data";
@@ -106,8 +105,9 @@ export default async function Home() {
 
       <HowItWorks />
 
-      <HappyWork />
       <Faq />
+
+      <BottomCta />
 
       <SiteFooter />
     </div>
