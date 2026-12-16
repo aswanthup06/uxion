@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { RiArrowRightUpLine, RiBriefcase2Fill } from "react-icons/ri";
 import { Button } from "../Button";
-import ctaPhoto from "../../../../public/cta-photo.jpg";
+import ctaPhotoLight from "../../../../public/cta-photo-light.jpg";
+import ctaPhotoDark from "../../../../public/cta-photo-dark.jpg";
 
 // Progressive blur: each layer has its own blur strength and a mask window
 // along the fade direction. Strongest blur at the text side, clearing out
@@ -69,11 +70,19 @@ export default function BottomCta() {
           {/* --dir = fade direction: top→bottom on mobile, left→right on desktop */}
           <div className="relative min-h-[260px] [--dir:to_bottom] sm:min-h-[320px] lg:-ml-24 lg:min-h-full lg:[--dir:to_right]">
             <Image
-              src={ctaPhoto}
+              src={ctaPhotoLight}
               alt="Designer working happily on a laptop in a bright workspace"
               fill
               sizes="(max-width: 1024px) 100vw, 55vw"
-              className="object-cover object-center"
+              className="object-cover object-center dark:hidden"
+              style={{ maskImage: IMAGE_FADE, WebkitMaskImage: IMAGE_FADE }}
+            />
+            <Image
+              src={ctaPhotoDark}
+              alt="Designer working happily on a laptop in a warm evening workspace"
+              fill
+              sizes="(max-width: 1024px) 100vw, 55vw"
+              className="hidden object-cover object-center dark:block"
               style={{ maskImage: IMAGE_FADE, WebkitMaskImage: IMAGE_FADE }}
             />
 
