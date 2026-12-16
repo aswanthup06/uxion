@@ -273,7 +273,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop navigation */}
-        <nav className="ml-6 hidden h-full items-center gap-5 md:flex lg:ml-10 lg:gap-7">
+        <nav className="ml-6 hidden h-full items-center gap-5 lg:ml-10 lg:flex lg:gap-7">
           {!isAdminRoute ? (
             <>
               <Link
@@ -624,7 +624,7 @@ export default function Navbar() {
 
         {/* Desktop actions */}
         {!isAdminRoute ? (
-          <div className="hidden shrink-0 h-full items-center gap-3 md:flex lg:gap-3">
+          <div className="hidden shrink-0 h-full items-center gap-3 lg:flex">
             <ThemeToggle />
 
             <Link
@@ -794,7 +794,7 @@ export default function Navbar() {
             )}
           </div>
         ) : (
-          <div className="hidden shrink-0 items-center gap-2 md:flex">
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
             <ThemeToggle />
 
             <button
@@ -819,7 +819,7 @@ export default function Navbar() {
         )}
 
         {/* Mobile menu toggle & quick action */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 md:hidden">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 lg:hidden">
           {!isAdminRoute && user && (
             <Link
               href="/notifications"
@@ -912,7 +912,7 @@ export default function Navbar() {
 
       {/* Mobile navigation */}
       {mobileOpen && (
-        <div className="absolute inset-x-0 top-full overflow-hidden bg-surface-card shadow-dropdown md:hidden animate-in fade-in-0 duration-150 motion-reduce:animate-none">
+        <div className="absolute inset-x-0 top-full overflow-hidden bg-surface-card shadow-dropdown lg:hidden animate-in fade-in-0 duration-150 motion-reduce:animate-none">
             <div className="max-h-[calc(100dvh-var(--spacing-nav-height))] overflow-y-auto px-5 pb-6">
               {!isAdminRoute ? (
                 <>
